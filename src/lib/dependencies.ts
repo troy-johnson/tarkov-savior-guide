@@ -1,0 +1,60 @@
+import type { QuestStepDefinition } from '../types';
+
+export type StepState = {
+  isApplicable: boolean;
+  isDone: boolean;
+  isAvailable: boolean;
+  waitingFor: string[];
+};
+
+// Works out, for every step, whether it applies, whether it is done, and whether its requirements are met.
+// `isDone` reads the saved status; a step that does not apply counts as satisfied for the steps that require it.
+export function evaluateSteps(steps: QuestStepDefinition[], isDoneById: (stepId: string) => boolean): Map<string, StepState> {
+  const byId = new Map(steps.map((step) => [step.id, step]));
+  const done = (id: string) => isDoneById(id);
+
+  const applicable = (step: QuestStepDefinition) =>
+    !(step.skip_if_done ?? []).some(done) && (step.only_if_done ?? []).every(done);
+
+  const satisfied = (id: string) => {
+    const step = byId.get(id);
+    return done(id) || (step ? !applicable(step) : true);
+  };
+
+  const result = new Map<string, StepState>();
+  for (const step of steps) {
+    const isApplicable = applicable(step);
+    const isDone = done(step.id);
+    const waitingFor = (step.requires ?? []).filter((id) => !satisfied(id)).map((id) => byId.get(id)?.title ?? id);
+
+    if (step.requires_min) {
+      const count = step.requires_min.step_ids.filter(done).length;
+      if (count < step.requires_min.min) {
+        waitingFor.push(`${step.requires_min.min} of ${step.requires_min.step_ids.length} linked steps (${count} done)`);
+      }
+    }
+
+    result.set(step.id, {
+      isApplicable,
+      isDone,
+      isAvailable: isApplicable && !isDone && waitingFor.length === 0,
+      waitingFor,
+    });
+  }
+
+  return result;
+}
+
+// Step IDs whose status must change together with `stepId` (linked steps, both directions).
+export function linkedStepIds(steps: QuestStepDefinition[], stepId: string): string[] {
+  const ids = new Set<string>();
+  for (const step of steps) {
+    if (step.id === stepId) {
+      (step.linked_step_ids ?? []).forEach((id) => ids.add(id));
+    } else if ((step.linked_step_ids ?? []).includes(stepId)) {
+      ids.add(step.id);
+    }
+  }
+  ids.delete(stepId);
+  return [...ids];
+}

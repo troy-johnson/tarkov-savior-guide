@@ -1,40 +1,54 @@
 # Tarkov Savior Guide
 
-A shared-run dashboard that syncs Tarkov Savior quest progress across a squad with optional Supabase persistence.
+A dashboard that tracks progress through the Escape from Tarkov story chapters toward the Savior ending.
 
 ## What the app does
 
-- Loads seeded task definitions immediately so the UI works during local setup.
-- Connects to Supabase when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured.
-- Stores run identity/metadata in the `runs` table.
-- Stores canonical checked-off step state in `step_progress` with one row per `(run_id, step_id)` containing `status`, `current_note`, and `updated_at`.
-- Reads optional quest-step logistics metadata from `quest_steps.time_gate`, `quest_steps.required_items`, `quest_steps.items_to_obtain`, and `quest_steps.notes`.
-- Uses localStorage only as a client-side fallback/cache when Supabase is unavailable or a write fails.
-- Subscribes to Supabase Realtime updates for shared progress changes.
+- Loads the quest data from `src/data/quests.json`. This file is the only source of quest data.
+- Saves step status and notes in the browser's localStorage. Progress is not shared between browsers or devices.
+- Keeps a separate progress profile for each run ID that you enter in the RUN PROFILE field.
+- Plans the next raid: it ranks maps by the number of active story steps on each map.
+- Exports and imports progress as a JSON file (EXPORT PROGRESS and IMPORT PROGRESS). Use this to move progress between browsers. An import replaces all progress in the current run profile.
 
 ## Setup
 
 1. Install dependencies with `npm install`.
-2. Create a `.env` file with:
-   ```bash
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-key
-   ```
-3. Start the Vite dev server:
-   ```bash
-   npm run dev
-   ```
+2. Start the dev server with `npm run dev`.
+3. Run the type check with `npm run check` and the data tests with `npm test` (Node 24 or later).
 
-## Suggested Supabase schema
+## Updating quest data
 
-The app also renders this schema in the UI for quick copy/paste:
+- Edit `src/data/quests.json`. Update `verified_on` and `game_patch` at the top of the file.
+- Do not change an existing step `id`. Saved progress uses the step ID as its key. If you change an ID, the saved progress for that step is lost.
+- Give each new step a new, unique ID in the form `<quest-id>--<short-slug>`.
+- `sort_order` sets the step order within a chapter.
+- Steps whose title starts with `(Optional)` should have `is_required: false`.
+- Dependency links (see `src/types.ts` and `src/lib/dependencies.ts`):
+  - `requires`: step IDs that must be done first. A step that does not apply counts as done.
+  - `requires_min`: at least `min` of `step_ids` must be done (used for 8 of 9 major evidence).
+  - `skip_if_done` and `only_if_done`: branch choices (used for the Falling Skies armored case).
+  - `linked_step_ids`: steps that the game completes together (the Lab hacking device in Blue Fire and Boreas).
+  - `major_evidence`: the step gives a major evidence item for The Ticket.
+- Steps in one game sub-task share the same `requires`, so you can do them in any order.
+- Run `npm test` after a data change. It checks that every link points to a real step and that no required step is stuck.
+- Sources and the research behind the current data are in `docs/quest-research-2026-12.md`.
 
-- `runs` (run identity/metadata only)
-- `story_quests`
-- `quest_steps`
-- `quest_steps` should also include optional logistics columns for `time_gate`, `required_items`, `items_to_obtain`, and `notes`
-- `step_progress` (canonical checklist state)
-- `map_telemetry`
-- `boss_intel`
+## Field map and journal data
 
-These tables should match the types defined in `src/types.ts` and the SQL in `src/lib/supabase.ts`.
+`src/data/field-data.json` holds map projections, story pins, guide text, location images, and item icons.
+Rebuild it after a change to `src/data/quests.json`:
+
+```bash
+python3 -I scripts/build_field_data.py
+```
+
+Sources and licences:
+
+- Map images and projections: [tarkov.dev](https://github.com/the-hideout/tarkov-dev) (map images CC BY-NC-SA 4.0, code MIT). The app loads the map images from `assets.tarkov.dev`.
+- Story pin positions: [szepiz/tarkov-quest-data](https://github.com/szepiz/tarkov-quest-data) (CC0).
+- Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-SA 3.0. The app loads the images from the wiki.
+- The in-game journal text (dialog) is not available from any of these sources, so the journal shows guide text instead.
+
+## Deploy
+
+A push to `main` builds the site and deploys it to GitHub Pages (`.github/workflows/deploy-pages.yml`). The build needs no secrets.

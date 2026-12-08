@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Raid planner — Savior Guide</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/e8ab332fe04d87e0d4922093c13a59ee">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Barlow:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C4FD6}a:hover{color:#123A9E}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F2EFE6; color: #1A1D1A; font-family: Barlow, system-ui, sans-serif;">
+
+<!-- Run overview (compact header, 2.4) -->
+<header class="appbar" style="padding: 12px 32px;">
+  <div style="max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#F2EFE6" stroke-width="2"/><path d="M15 4v6M15 20v6M4 15h6M20 15h6" stroke="#F2EFE6" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#7EA2FF"/></svg>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: .02em;">Savior Guide</span>
+    </div>
+    <nav aria-label="Main" style="display: flex; gap: 4px;">
+      <a class="tab" href="#/planner" aria-current="page">Raid planner</a>
+      <a class="tab" href="#/journal/the-unheard">Journal</a>
+    </nav>
+    <div style="display: flex; flex-wrap: wrap; gap: 28px; align-items: center; flex: 1 1 520px;">
+      <div class="stat"><span class="v">69%</span><span class="k">Required steps</span></div>
+      <div class="stat"><span class="v">5 / 10</span><span class="k">Chapters</span></div>
+      <div class="stat"><span class="v" style="display: flex; align-items: center; gap: 8px;">4 / 9 <span style="display: flex; gap: 4px;" aria-hidden="true"><i class="ev-dot on"></i><i class="ev-dot on"></i><i class="ev-dot on"></i><i class="ev-dot on"></i><i class="ev-dot need"></i><i class="ev-dot need"></i><i class="ev-dot need"></i><i class="ev-dot need"></i><i class="ev-dot"></i></span></span><span class="k">Major evidence · need 8</span></div>
+      <div class="stat"><span class="v" style="color: #9DB8FF;">21</span><span class="k">Available now</span></div>
+      <a href="#/journal/the-ticket" style="display: flex; align-items: center; gap: 10px; text-decoration: none; background: #B3261E; color: #fff; border-radius: 8px; padding: 6px 12px; min-height: 44px;">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3z" fill="#fff"/><path d="M12 10v5M12 17.5v.5" stroke="#B3261E" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span style="font-weight: 700; font-size: 15px; line-height: 18px;">3 points of no return ahead</span>
+      </a>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <button class="btn dark" type="button" aria-haspopup="menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        [Run profile]
+        <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main style="max-width: 1440px; margin: 0 auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 20px;">
+
+  <!-- Map switcher -->
+  <section aria-labelledby="maps-h" style="display: flex; flex-direction: column; gap: 10px;">
+    <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;">
+      <h1 id="maps-h" class="h2">Pick a raid</h1>
+      <span class="small muted">Steps available now on each map. The best raid is selected.</span>
+    </div>
+    <nav aria-label="Maps" style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;">
+      <a class="mapchip" href="#/planner/streets" aria-current="true"><span class="best">
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3 7h7l-5.5 4.5L18.5 21 12 16.5 5.5 21l2-7.5L2 9h7z" fill="#fff"/></svg>Best raid</span><span class="n">Streets of Tarkov</span><span class="c"><b>7 now</b> · [n] locked</span></a>
+      <a class="mapchip" href="#/planner/woods"><span class="n">Woods</span><span class="c"><b>5 now</b> · [n] locked</span></a>
+      <a class="mapchip" href="#/planner/shoreline"><span class="n">Shoreline</span><span class="c"><b>4 now</b> · [n] locked</span></a>
+      <a class="mapchip" href="#/planner/lighthouse"><span class="n">Lighthouse</span><span class="c"><b>3 now</b> · [n] locked</span></a>
+      <a class="mapchip" href="#/planner/customs"><span class="n">Customs</span><span class="c"><b>1 now</b> · [n] locked</span></a>
+      <a class="mapchip" href="#/planner/reserve"><span class="n">Reserve</span><span class="c"><b>1 now</b> · [n] locked</span></a>
+      <a class="mapchip zero" href="#/planner/interchange"><span class="n">Interchange</span><span class="c">0 now · [n] locked</span></a>
+      <a class="mapchip zero" href="#/planner/icebreaker"><span class="n">Icebreaker</span><span class="c">0 now · [n] locked</span></a>
+      <a class="mapchip zero" href="#/planner/terminal"><span class="n">Terminal</span><span class="c">0 now · [n] locked</span></a>
+      <a class="mapchip zero" href="#/planner/the-lab"><span class="n">The Lab</span><span class="c">0 now · [n] locked</span></a>
+    </nav>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start;">
+
+    <!-- Map column -->
+    <section aria-labelledby="map-h" style="flex: 999 1 760px; min-width: 0; display: flex; flex-direction: column; gap: 12px;">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;">
+        <h2 id="map-h" class="h1">Streets of Tarkov</h2>
+        <span class="chip avail">7 steps available · 2 with pins</span>
+        <span style="flex: 1;"></span>
+        <label class="toggle"><span class="sw" aria-hidden="true"></span><input class="sr" type="checkbox">Show locked</label>
+        <label class="toggle"><span class="sw" aria-hidden="true"></span><input class="sr" type="checkbox">Show done</label>
+      </div>
+
+      <div class="map" style="height: 680px;">
+        <!-- Map art stand-in: the build places the tarkov.dev image here -->
+        <svg width="100%" height="100%" viewBox="0 0 1000 680" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0;">
+          <rect width="1000" height="680" fill="#E9E4D4"/>
+          <path d="M0 520 C 180 500 260 560 420 548 S 760 500 1000 560 L1000 680 L0 680Z" fill="#C5D6DC"/>
+          <rect x="70" y="60" width="190" height="130" rx="6" fill="#D3DDBF"/>
+          <g fill="#D2CAB3">
+            <rect x="300" y="50" width="120" height="90" rx="3"/><rect x="440" y="50" width="160" height="90" rx="3"/><rect x="620" y="50" width="110" height="90" rx="3"/><rect x="750" y="50" width="190" height="90" rx="3"/>
+            <rect x="70" y="220" width="190" height="120" rx="3"/><rect x="300" y="170" width="120" height="120" rx="3"/><rect x="440" y="170" width="160" height="120" rx="3"/><rect x="620" y="170" width="110" height="120" rx="3"/><rect x="750" y="170" width="190" height="120" rx="3"/>
+            <rect x="70" y="370" width="190" height="110" rx="3"/><rect x="300" y="320" width="120" height="160" rx="3"/><rect x="440" y="320" width="160" height="70" rx="3"/><rect x="440" y="410" width="160" height="70" rx="3"/><rect x="620" y="320" width="110" height="160" rx="3"/><rect x="750" y="320" width="190" height="160" rx="3"/>
+          </g>
+          <g stroke="#FBF9F2" stroke-width="14" fill="none">
+            <path d="M0 205 H1000"/><path d="M0 355 H1000"/><path d="M280 0 V520"/><path d="M740 0 V540"/>
+          </g>
+          <g stroke="#FBF9F2" stroke-width="7" fill="none"><path d="M430 0 V500"/><path d="M610 0 V510"/><path d="M0 155 H1000"/><path d="M0 495 H1000"/></g>
+          <g font-family="Barlow, sans-serif" font-size="13" font-weight="600" fill="#62675E" letter-spacing=".08em">
+            <text x="96" y="130">PARK</text><text x="455" y="105">CONCORDIA</text><text x="770" y="245">CARDINAL</text><text x="300" y="610">CANAL</text>
+          </g>
+        </svg>
+
+        <!-- Pins -->
+        <button class="pin active" type="button" aria-label="Pin 1: Access A.P.'s corporate apartment, floor 1, in progress" style="left: 84%; top: 37%;"><span class="head"></span><span class="lab">1</span></button>
+        <button class="pin" type="button" aria-label="Pin 2: Learn more about The Unheard's protocol" aria-expanded="true" style="left: 52%; top: 56%;"><span class="head"></span><span class="lab">2</span></button>
+
+        <!-- Hover card for pin 2 -->
+        <div class="hovercard" role="dialog" aria-label="Pin 2" style="position: absolute; left: calc(52% - 372px); top: 18%; width: 340px; overflow: hidden;">
+          <div class="photo" style="height: 150px; border-radius: 0;"><img src="/_blob/82fb60cfcd85568fb07e73db4a217d7d" alt="Document on the pile of documents"></div>
+          <div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; gap: 8px; align-items: center;"><span class="numb">2</span><span class="label">The Unheard</span></div>
+            <div style="font-weight: 700; font-size: 18px; line-height: 23px;">Learn more about The Unheard's protocol</div>
+            <div class="label" style="margin-top: 4px;">Pick up</div>
+            <div style="display: flex; align-items: center; gap: 10px;"><span class="icon"><img src="/_blob/78b1ecd00e574724187552ea8d2592fe" alt=""></span><span style="font-weight: 500; line-height: 20px;">Document mentioning a protocol</span></div>
+            <div class="small muted" style="border-top: 1px solid #CEC7B4; padding-top: 8px;">Click the pin to open the step.</div>
+          </div>
+        </div>
+
+        <!-- Map controls -->
+        <div style="position: absolute; right: 14px; top: 14px; display: flex; flex-direction: column; gap: 6px;">
+          <button class="btn icon" type="button" aria-label="Zoom in"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4"/></svg></button>
+          <button class="btn icon" type="button" aria-label="Zoom out"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.4"/></svg></button>
+          <button class="btn icon" type="button" aria-label="Fit map"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+        </div>
+
+        <!-- Legend -->
+        <div style="position: absolute; left: 14px; bottom: 14px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: rgba(255,253,248,.94); border: 1px solid #CEC7B4; border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600;">
+          <span style="display: flex; align-items: center; gap: 6px;"><i style="width: 14px; height: 14px; border-radius: 50%; background: #1C4FD6;"></i>Available</span>
+          <span style="display: flex; align-items: center; gap: 6px;"><i style="width: 14px; height: 14px; border-radius: 50%; background: #1C4FD6; box-shadow: 0 0 0 3px rgba(28,79,214,.35);"></i>In progress</span>
+          <span style="display: flex; align-items: center; gap: 6px;"><i style="width: 14px; height: 14px; border-radius: 50%; border: 2px dashed #6F736B;"></i>Locked</span>
+          <span style="display: flex; align-items: center; gap: 6px;"><i style="width: 14px; height: 14px; border-radius: 50%; background: #3B6A32;"></i>Done</span>
+        </div>
+        <div style="position: absolute; right: 14px; bottom: 14px; font-size: 12px; color: #454A43; background: rgba(255,253,248,.9); border-radius: 6px; padding: 2px 8px;">Map: tarkov.dev (CC BY-NC-SA 4.0) · Pins: szepiz/tarkov-quest-data (CC0)</div>
+      </div>
+      <p class="small muted" style="margin: 0;">5 of the 7 steps on Streets have no map pin. They are in the list with “no pin”.</p>
+    </section>
+
+    <!-- Side column -->
+    <div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px;">
+
+      <section class="card" aria-labelledby="list-h" style="padding: 16px 16px 8px;">
+        <div class="sectionhead" style="margin-bottom: 6px;"><h2 id="list-h" class="h3">Steps on this map</h2><span class="count">7</span></div>
+        <div class="row"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb half" aria-hidden="true"></span></label><span class="numb">1</span><div style="min-width: 0; flex: 1;"><div class="t">Access A.P.'s corporate apartment</div><div class="s">The Unheard · Floor 1 · In progress</div></div></div>
+        <div class="row"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><span class="numb">2</span><div style="min-width: 0; flex: 1;"><div class="t">Learn more about The Unheard's protocol</div><div class="s">The Unheard</div></div></div>
+        <div class="row"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb half" aria-hidden="true"></span></label><span class="numb nopin">no pin</span><div style="min-width: 0; flex: 1;"><div class="t">Access the hidden room in A.P.'s apartment</div><div class="s">The Unheard · In progress</div></div></div>
+        <div class="row"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><span class="numb nopin">no pin</span><div style="min-width: 0; flex: 1;"><div class="t">Study the TerraGroup documentation in A.P.'s office</div><div class="s" style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">The Unheard <span class="chip ev" style="height: 22px;">Major evidence</span></div></div></div>
+        <div class="row"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><span class="numb nopin">no pin</span><div style="min-width: 0; flex: 1;"><div class="t">Study the role of the Blue Ice catalyst in The Unheard's protocol</div><div class="s">The Unheard</div></div></div>
+        <div class="row"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><span class="numb nopin">no pin</span><div style="min-width: 0; flex: 1;"><div class="t">Figure out how The Unheard are connected to Tarkov</div><div class="s">The Unheard</div></div></div>
+        <div class="row" style="border-bottom: 0;"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb half" aria-hidden="true"></span></label><span class="numb nopin">no pin</span><div style="min-width: 0; flex: 1;"><div class="t">Collect the RFID card encryption device to activate Kruglov's keycard</div><div class="s">The Ticket · In progress · Must be found in raid</div></div></div>
+        <button class="btn" type="button" style="width: 100%; margin: 8px 0;">Show [n] locked steps on Streets</button>
+      </section>
+
+      <section class="card" aria-labelledby="kit-h" style="padding: 16px;">
+        <div class="sectionhead"><h2 id="kit-h" class="h3">Raid kit</h2></div>
+        <div class="label" style="margin: 12px 0 4px; color: #1A1D1A; font-size: 15px;">Special equipment</div>
+        <div class="item"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb sm" aria-hidden="true"></span></label><span class="icon"><img src="/_blob/174d08c74c96c5ce1371000082bd7a24" alt=""></span><div style="flex: 1; min-width: 0;"><div class="t">TerraGroup corporate apartment key</div><div class="s">For step 1 · Access A.P.'s corporate apartment</div></div><span class="small muted">Packed</span></div>
+        <div class="item" style="border-bottom: 0;"><label class="cbwrap"><input class="sr" type="checkbox" checked><span class="cb sm on" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="#fff" stroke-width="3.2"/></svg></span></label><span class="icon missing" aria-hidden="true">KC</span><div style="flex: 1; min-width: 0;"><div class="t">Reprogrammed keycard for A.P.'s apartment lock (Green)</div><div class="s">For step 1 · No icon on the wiki</div></div><span class="small" style="color: #3B6A32; font-weight: 600;">Packed</span></div>
+
+        <details open style="margin-top: 14px; border-top: 1px solid #CEC7B4; padding-top: 10px;">
+          <summary style="display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none;"><span class="label" style="color: #1A1D1A; font-size: 15px;">Baseline loadout</span><span class="chip">Suggestion · mixed range</span></summary>
+          <dl style="margin: 4px 0 0; display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 6px 12px; font-size: 14px; line-height: 19px;">
+            <dt class="muted" style="font-weight: 600;">Primary</dt><dd style="margin: 0;">Assault rifle (5.56 or 7.62x39) with a 1x-4x optic and a suppressor</dd>
+            <dt class="muted" style="font-weight: 600;">Ammo</dt><dd style="margin: 0;">Mid-to-high penetration rounds; 4 or more spare magazines</dd>
+            <dt class="muted" style="font-weight: 600;">Armor</dt><dd style="margin: 0;">Class 4 or 5 armor</dd>
+            <dt class="muted" style="font-weight: 600;">Helmet</dt><dd style="margin: 0;">Helmet with headset</dd>
+            <dt class="muted" style="font-weight: 600;">Rig</dt><dd style="margin: 0;">Chest rig with room for magazines, meds, and a flare</dd>
+            <dt class="muted" style="font-weight: 600;">Backpack</dt><dd style="margin: 0;">Medium backpack with free space for quest items</dd>
+            <dt class="muted" style="font-weight: 600;">Meds</dt><dd style="margin: 0;">IFAK or AFAK, 2 tourniquets, CMS or Surv12, painkillers</dd>
+            <dt class="muted" style="font-weight: 600;">Stims</dt><dd style="margin: 0;">Propital and a stamina stim</dd>
+            <dt class="muted" style="font-weight: 600;">Container</dt><dd style="margin: 0;">Keep a free slot for found-in-raid quest items</dd>
+          </dl>
+        </details>
+      </section>
+
+      <section class="card" aria-labelledby="off-h" style="padding: 16px 16px 8px;">
+        <div class="sectionhead"><h2 id="off-h" class="h3">Off-raid now</h2><span class="count">3</span></div>
+        <p class="small muted" style="margin: 2px 0 6px;">Traders and Hideout. Do these between raids.</p>
+        <div class="row"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><div style="min-width: 0; flex: 1;"><div class="t">Report to Mechanic</div><div class="s">Boreas · Mechanic</div></div></div>
+        <div class="row"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb half" aria-hidden="true"></span></label><div style="min-width: 0; flex: 1;"><div class="t">Use the Laboratory master pass to activate Kruglov's keycard</div><div class="s">The Ticket · Intelligence Center · In progress</div></div></div>
+        <div class="row" style="border-bottom: 0;"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb half" aria-hidden="true"></span></label><div style="min-width: 0; flex: 1;"><div class="t">Activate the RFID card from the case</div><div class="s">The Ticket · Intelligence Center level 1 · In progress</div></div></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="small muted" style="border-top: 1px solid #CEC7B4; padding-top: 14px;">
+    Map images: tarkov.dev (CC BY-NC-SA 4.0). Pins: szepiz/tarkov-quest-data (CC0). Guide text, photos and icons: Escape from Tarkov Wiki (CC BY-SA 3.0). Progress is saved in this browser only.
+  </footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

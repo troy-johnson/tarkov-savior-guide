@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Journal — phone</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/e8ab332fe04d87e0d4922093c13a59ee">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Barlow:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C4FD6}a:hover{color:#123A9E}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F2EFE6; color: #1A1D1A; font-family: Barlow, system-ui, sans-serif;">
+
+<header class="appbar" style="padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 10px;">
+  <div style="display: flex; align-items: center; gap: 8px;">
+    <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; flex: 1;">Savior Guide</span>
+    <span class="small" style="color: #CFCBBF;">69% · 4/9 evidence · 21 now</span>
+  </div>
+  <nav aria-label="Main" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;">
+    <a class="tab" href="#/planner" style="justify-content: center;">Raid planner</a>
+    <a class="tab" href="#/journal/they-are-already-here" aria-current="page" style="justify-content: center;">Journal</a>
+  </nav>
+</header>
+
+<main style="padding: 14px 16px 24px; display: flex; flex-direction: column; gap: 18px;">
+  <!-- Chapter rail becomes a picker -->
+  <label style="display: flex; flex-direction: column; gap: 6px;">
+    <span class="label">Chapter</span>
+    <span style="position: relative; display: block;">
+      <select style="width: 100%; min-height: 48px; appearance: none; border: 1.5px solid #1A1D1A; border-radius: 10px; background: #FFFDF8; padding: 0 40px 0 14px; font-weight: 600;">
+        <option>Tour · 27/27 ✓</option><option>Falling Skies · 18/18 ✓</option><option>Accidental Witness · 20/20 ✓</option><option>Batya · 35/38</option><option>Blue Fire · 11/11 ✓</option><option>Boreas · 2/22</option><option>The Unheard · 21/27</option><option selected>They Are Already Here · 8/29</option><option>The Labyrinth · 6/6 ✓</option><option>The Ticket · 19/45</option>
+      </select>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="position: absolute; right: 14px; top: 15px; pointer-events: none;"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+    </span>
+  </label>
+
+  <section style="border-radius: 14px; background: #1A1D1A; color: #F2EFE6; padding: 18px; display: flex; flex-direction: column; gap: 8px;">
+    <div style="display: flex; gap: 8px; align-items: center;"><span class="chip avail">Active</span><span class="small" style="color: #CFCBBF;">Chapter 8 of 10</span></div>
+    <h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 34px; line-height: 36px;">They Are Already Here</h1>
+    <p style="margin: 0; font-size: 16px; line-height: 23px; color: #E2DED2;">Follow the Eye of the World and reset ARRS Station 14-4 KORD on Interchange.</p>
+    <span class="bar" style="height: 8px; background: #454A43;"><i style="width: 28%; background: #9DB8FF;"></i></span>
+    <span class="small" style="font-weight: 600;">8 of 29 done · <span style="color: #9DB8FF;">8 available now</span></span>
+  </section>
+
+  <button class="btn" type="button" aria-expanded="false" style="justify-content: space-between;"><span>Earlier entries · 8 done</span><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button>
+
+  <section aria-labelledby="jp-cur" style="display: flex; flex-direction: column; gap: 8px;">
+    <div class="sectionhead"><h2 id="jp-cur" class="h2" style="font-size: 26px;">Current objectives</h2><span class="count">8</span></div>
+
+    <article class="entry" style="border: 2px solid #1A1D1A;">
+      <div class="sum" style="align-items: flex-start; padding-top: 6px;"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb half" aria-hidden="true"></span></label><div style="flex: 1; min-width: 0; padding-top: 8px;"><h3 class="h3" style="font-size: 20px; line-height: 24px;">Locate the place marked with the Eye of the World on Lighthouse</h3><div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;"><span class="chip">Lighthouse · pin 1</span><span class="chip prog">In progress</span></div></div></div>
+      <div style="padding: 4px 14px 16px; display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <div class="label">Optional sub-objective</div>
+          <div class="item" style="border-bottom: 0;"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb sm" aria-hidden="true"></span></label><div class="t">Locate the victim's belongings</div></div>
+        </div>
+        <div>
+          <div class="label">Pick up / read</div>
+          <div class="item" style="border-bottom: 0;"><label class="cbwrap"><input class="sr" type="checkbox" checked><span class="cb sm on" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="#fff" stroke-width="3.2"/></svg></span></label><span class="icon"><img src="/_blob/bf3c9b721383618f3d78c6b90230ab1a" alt=""></span><div class="t">Victim's note</div></div>
+        </div>
+        <div>
+          <div class="label" style="margin-bottom: 4px;">Guide</div>
+          <p style="margin: 0; font-size: 16px; line-height: 25px;">The wanted place is the small southern bedroom on the second floor of the northern blue chalet on Lighthouse. The Victim's note to pick up and read can be found on the adjacent balcony.</p>
+        </div>
+        <div style="display: flex; gap: 8px; overflow-x: auto;">
+          <button type="button" class="photo" aria-label="Enlarge photo: chalet marked on map" style="flex: none; width: 220px; height: 140px; border: 0; padding: 0;"><img src="/_blob/3f56c8497c82c07f20bc8f9beb24b0f6" alt="Chalet marked on map"></button>
+          <button type="button" class="photo" aria-label="Enlarge photo: note on the balcony" style="flex: none; width: 220px; height: 140px; border: 0; padding: 0;"><img src="/_blob/d63638387bf80aefccdd27a09338bc60" alt="Note on the balcony"></button>
+        </div>
+        <div class="status" role="radiogroup" aria-label="Status" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));"><span role="radio" aria-checked="false" style="justify-content: center; padding: 0 4px; font-size: 13px;">Pending</span><span class="on" role="radio" aria-checked="true" style="justify-content: center; padding: 0 4px; font-size: 13px;">In progress</span><span role="radio" aria-checked="false" style="justify-content: center; padding: 0 4px; font-size: 13px;">Blocked</span><span role="radio" aria-checked="false" style="justify-content: center; padding: 0 4px; font-size: 13px;">Done</span></div>
+      </div>
+    </article>
+
+    <div class="entry"><div class="sum"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><div style="flex: 1; min-width: 0;"><div style="font-weight: 600;">Investigate the ransacked cultist room in the chalet</div><div class="small muted">Lighthouse</div></div></div></div>
+    <div class="entry"><div class="sum"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><div style="flex: 1; min-width: 0;"><div style="font-weight: 600;">Locate and obtain the key mentioned in the victim's note</div><div class="small muted">Lighthouse</div></div></div></div>
+    <div class="entry"><div class="sum"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb half" aria-hidden="true"></span></label><div style="flex: 1; min-width: 0;"><div style="font-weight: 600;">Locate the place marked with the Eye of the World on Woods</div><div class="small muted">Woods · In progress</div></div></div></div>
+    <div class="entry"><div class="sum"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><div style="flex: 1; min-width: 0;"><div style="font-weight: 600;">Investigate the cultists' house marked with the Eye of the World</div><div class="small muted">Woods</div></div></div></div>
+    <div class="entry"><div class="sum"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb half" aria-hidden="true"></span></label><div style="flex: 1; min-width: 0;"><div style="font-weight: 600;">Locate the place marked with the Eye of the World on Shoreline</div><div class="small muted">Shoreline · In progress</div></div></div></div>
+    <div class="entry"><div class="sum"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><div style="flex: 1; min-width: 0;"><div style="font-weight: 600;">Investigate the area around the Sordi communications tower</div><div class="small muted">Shoreline</div></div></div></div>
+    <div class="entry"><div class="sum"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb" aria-hidden="true"></span></label><div style="flex: 1; min-width: 0;"><div style="font-weight: 600;">Repair the Sordi tower</div><div class="small muted">Shoreline · Bring a Toolset</div></div></div></div>
+  </section>
+
+  <section aria-labelledby="jp-later" style="display: flex; flex-direction: column; gap: 8px;">
+    <div class="sectionhead"><h2 id="jp-later" class="h3">Later</h2><span class="count">13 locked</span></div>
+    <div class="card" style="padding: 2px 6px;">
+      <div class="row locked" style="padding-right: 4px;"><span class="cbwrap"><span class="cb na" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><div class="t">Restore Arshavin's keycard</div><div class="s">Waiting for: the 8 current objectives</div></div></div>
+      <div class="row locked" style="padding-right: 4px; align-items: flex-start; padding-top: 8px;"><span class="cbwrap"><span class="cb na" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><div class="t">Restore the ARRS station to backup settings</div><div class="s">Waiting for: Survive and extract from Interchange</div><span class="chip" style="margin-top: 6px; background: #F8E8C6; color: #6B4000; box-shadow: inset 0 0 0 1.5px #D9A84E;">Warning: order matters</span></div></div>
+      <div class="row locked" style="padding-right: 4px; border-bottom: 0;"><span class="cbwrap"><span class="cb na" aria-hidden="true"></span></span><div style="flex: 1; min-width: 0;"><div class="t">Read the ARRS station specifications</div><div class="s">Waiting for: Hand over the flash drive</div></div></div>
+      <button class="btn" type="button" style="width: 100%; margin: 6px 0;">Show all 13 locked steps</button>
+    </div>
+  </section>
+
+  <footer class="small muted" style="border-top: 1px solid #CEC7B4; padding-top: 12px;">Entry text is the step's guide text from the Escape from Tarkov Wiki (CC BY-SA 3.0). Progress is saved in this browser only.</footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":2240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+import { useCallback, useEffect, useState } from 'react';
+
+// Hash routes: #/planner[/<map-slug>[/<step-id>]], #/journal[/<chapter-id>[/<step-id>]], #/overview
+export type Route =
+  | { view: 'planner'; map?: string; step?: string }
+  | { view: 'journal'; chapter?: string; step?: string }
+  | { view: 'overview' };
+
+export function parseRoute(hash: string): Route {
+  const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  if (parts[0] === 'journal') return { view: 'journal', chapter: parts[1], step: parts[2] };
+  if (parts[0] === 'overview') return { view: 'overview' };
+  return { view: 'planner', map: parts[1], step: parts[2] };
+}
+
+export function routeHash(route: Route): string {
+  const enc = (s?: string) => (s ? `/${encodeURIComponent(s)}` : '');
+  if (route.view === 'journal') return `#/journal${enc(route.chapter)}${route.chapter ? enc(route.step) : ''}`;
+  if (route.view === 'overview') return '#/overview';
+  return `#/planner${enc(route.map)}${route.map ? enc(route.step) : ''}`;
+}
+
+export function useRoute() {
+  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+  useEffect(() => {
+    const onHash = () => setRoute(parseRoute(window.location.hash));
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  const go = useCallback((next: Route) => {
+    const hash = routeHash(next);
+    if (window.location.hash !== hash) window.location.hash = hash;
+  }, []);
+  return { route, go };
+}

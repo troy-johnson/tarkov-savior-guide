@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Run overview</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/e8ab332fe04d87e0d4922093c13a59ee">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Barlow:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C4FD6}a:hover{color:#123A9E}
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F2EFE6; color: #1A1D1A; font-family: Barlow, system-ui, sans-serif;">
+
+<header class="appbar" style="padding: 12px 32px; position: relative;">
+  <div style="max-width: 1440px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px;">
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#F2EFE6" stroke-width="2"/><path d="M15 4v6M15 20v6M4 15h6M20 15h6" stroke="#F2EFE6" stroke-width="2"/><circle cx="15" cy="15" r="3" fill="#7EA2FF"/></svg>
+      <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 24px; letter-spacing: .02em;">Savior Guide</span>
+    </div>
+    <nav aria-label="Main" style="display: flex; gap: 4px;">
+      <a class="tab" href="#/planner" aria-current="page">Raid planner</a>
+      <a class="tab" href="#/journal/the-unheard">Journal</a>
+    </nav>
+    <button type="button" aria-expanded="true" aria-controls="overview" style="display: flex; flex-wrap: wrap; gap: 28px; align-items: center; flex: 1 1 520px; background: #2B2E29; border: 0; border-radius: 10px; padding: 6px 14px; color: #F2EFE6; text-align: left; cursor: pointer;">
+      <span class="stat"><span class="v">69%</span><span class="k">Required steps</span></span>
+      <span class="stat"><span class="v">5 / 10</span><span class="k">Chapters</span></span>
+      <span class="stat"><span class="v">4 / 9</span><span class="k">Major evidence · need 8</span></span>
+      <span class="stat"><span class="v" style="color: #9DB8FF;">21</span><span class="k">Available now</span></span>
+      <span style="display: flex; align-items: center; gap: 8px; background: #B3261E; border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 15px;">3 points of no return ahead</span>
+      <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>
+    </button>
+    <button class="btn dark" type="button" aria-haspopup="menu" aria-expanded="true" style="background: #F2EFE6; color: #1A1D1A; border-color: #F2EFE6;">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      [Run profile]
+    </button>
+  </div>
+
+  <!-- Profile menu, open -->
+  <div role="menu" aria-label="Run profile" class="hovercard" style="position: absolute; right: 32px; top: 72px; width: 340px; color: #1A1D1A; padding: 16px; display: flex; flex-direction: column; gap: 12px; z-index: 2;">
+    <label style="display: flex; flex-direction: column; gap: 6px;"><span class="label">Run profile name</span><input type="text" placeholder="[Run profile]" style="min-height: 44px; border: 1.5px solid #A39C88; border-radius: 8px; padding: 0 12px; background: #FFFDF8;"></label>
+    <button class="btn" type="button" role="menuitem" style="justify-content: flex-start;"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Export progress</button>
+    <button class="btn" type="button" role="menuitem" style="justify-content: flex-start;"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V9m0 0-4 4m4-4 4 4M5 4h14" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Import progress</button>
+    <p class="small" style="margin: 0; display: flex; gap: 8px; align-items: flex-start; color: #454A43;"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="flex: none; margin-top: 1px;"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Progress is saved in this browser only. Export it to move it to another device.</p>
+  </div>
+</header>
+
+<main id="overview" style="max-width: 1440px; margin: 0 auto; padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 24px;">
+  <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;"><h1 class="h1">Run overview</h1><span class="small muted">Opens from the header. Always visible as the compact bar above.</span></div>
+
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; max-width: 1040px;">
+    <section class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <span class="label">Required steps done</span>
+      <span class="num" style="font-size: 48px; line-height: 48px;">69%</span>
+      <span class="bar" style="height: 8px;"><i style="width: 69%;"></i></span>
+    </section>
+    <section class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <span class="label">Chapters complete</span>
+      <span class="num" style="font-size: 48px; line-height: 48px;">5 <span style="font-size: 26px; color: #62675E;">of 10</span></span>
+      <span style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 3px;" aria-hidden="true"><i style="height: 8px; border-radius: 2px; background: #3B6A32;"></i><i style="height: 8px; border-radius: 2px; background: #3B6A32;"></i><i style="height: 8px; border-radius: 2px; background: #3B6A32;"></i><i style="height: 8px; border-radius: 2px; background: #CEC7B4;"></i><i style="height: 8px; border-radius: 2px; background: #3B6A32;"></i><i style="height: 8px; border-radius: 2px; background: #CEC7B4;"></i><i style="height: 8px; border-radius: 2px; background: #CEC7B4;"></i><i style="height: 8px; border-radius: 2px; background: #CEC7B4;"></i><i style="height: 8px; border-radius: 2px; background: #3B6A32;"></i><i style="height: 8px; border-radius: 2px; background: #CEC7B4;"></i></span>
+    </section>
+    <section class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 10px; border-color: #5A3A98;">
+      <span class="label" style="color: #5A3A98;">Major evidence</span>
+      <span class="num" style="font-size: 48px; line-height: 48px;">4 <span style="font-size: 26px; color: #62675E;">of 9 · need 8</span></span>
+      <span style="display: flex; gap: 5px; align-items: center;" aria-hidden="true"><i style="width: 18px; height: 18px; border-radius: 50%; background: #5A3A98;"></i><i style="width: 18px; height: 18px; border-radius: 50%; background: #5A3A98;"></i><i style="width: 18px; height: 18px; border-radius: 50%; background: #5A3A98;"></i><i style="width: 18px; height: 18px; border-radius: 50%; background: #5A3A98;"></i><i style="width: 18px; height: 18px; border-radius: 50%; border: 2px dashed #5A3A98;"></i><i style="width: 18px; height: 18px; border-radius: 50%; border: 2px dashed #5A3A98;"></i><i style="width: 18px; height: 18px; border-radius: 50%; border: 2px dashed #5A3A98;"></i><i style="width: 18px; height: 18px; border-radius: 50%; border: 2px dashed #5A3A98;"></i><i style="width: 18px; height: 18px; border-radius: 50%; border: 2px solid #CEC7B4;"></i></span>
+      <span class="small" style="color: #454A43;">4 more needed. You can miss only 1.</span>
+    </section>
+    <section class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 10px;">
+      <span class="label">Available now</span>
+      <span class="num" style="font-size: 48px; line-height: 48px; color: #1C4FD6;">21</span>
+      <span class="small" style="color: #454A43;">18 in raid on 6 maps · 3 off-raid</span>
+    </section>
+  </div>
+
+  <section aria-labelledby="ahead-h" style="max-width: 1040px; display: flex; flex-direction: column; gap: 10px;">
+    <div class="sectionhead"><h2 id="ahead-h" class="h3">Savior warnings still ahead</h2><span class="count">3</span></div>
+    <div class="crit"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="flex: none;"><path d="M12 3 2 21h20L12 3z" fill="#fff"/><path d="M12 10v5M12 17.5v.5" stroke="#B3261E" stroke-width="2.4" stroke-linecap="round"/></svg><div style="flex: 1;"><div class="k">POINT OF NO RETURN</div><div style="font-weight: 600;">The Ticket · Accept Mr. Kerman's offer</div><div>Refusing sends you to the Survivor ending.</div></div><a href="#/journal/the-ticket" style="color: #fff; font-weight: 700; align-self: center;">Open</a></div>
+    <div class="crit"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="flex: none;"><path d="M12 3 2 21h20L12 3z" fill="#fff"/><path d="M12 10v5M12 17.5v.5" stroke="#B3261E" stroke-width="2.4" stroke-linecap="round"/></svg><div style="flex: 1;"><div class="k">POINT OF NO RETURN</div><div style="font-weight: 600;">The Ticket · Agree to find dirt on TerraGroup for Mr. Kerman</div><div>Refusing sends you to the Fallen ending.</div></div><a href="#/journal/the-ticket" style="color: #fff; font-weight: 700; align-self: center;">Open</a></div>
+    <div class="crit"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" style="flex: none;"><path d="M12 3 2 21h20L12 3z" fill="#fff"/><path d="M12 10v5M12 17.5v.5" stroke="#B3261E" stroke-width="2.4" stroke-linecap="round"/></svg><div style="flex: 1;"><div class="k">ENDS THE SAVIOR ROUTE</div><div style="font-weight: 600;">The Ticket · Reach 0.4 standing with BTR Driver</div><div>Complete “The Price of Independence”. Completing “Choose Your Friends Wisely” ends the Savior route.</div></div><a href="#/journal/the-ticket" style="color: #fff; font-weight: 700; align-self: center;">Open</a></div>
+  </section>
+
+  <footer class="small" style="max-width: 1040px; border-top: 1px solid #CEC7B4; padding-top: 14px; color: #454A43;">
+    <div class="label" style="margin-bottom: 4px;">Credits (page footer on every screen)</div>
+    Map images: tarkov.dev (CC BY-NC-SA 4.0). Pins: szepiz/tarkov-quest-data (CC0). Guide text, photos and icons: Escape from Tarkov Wiki (CC BY-SA 3.0).
+  </footer>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

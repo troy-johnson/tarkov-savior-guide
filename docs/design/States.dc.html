@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>States</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/e8ab332fe04d87e0d4922093c13a59ee">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Barlow:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C4FD6}a:hover{color:#123A9E}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1560px; box-sizing: border-box; padding: 40px 48px; background: #F2EFE6; color: #1A1D1A; font-family: Barlow, system-ui, sans-serif; display: flex; flex-direction: column; gap: 24px;">
+  <h1 class="h1">States</h1>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; align-items: start;">
+
+    <!-- Pin hover card -->
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="label">1 · Pin hover card (also opens on focus)</h2>
+      <div class="hovercard" style="overflow: hidden;">
+        <div style="height: 110px; background: #E7E2D3; display: flex; align-items: center; justify-content: center; gap: 8px; color: #454A43; font-size: 14px; border-bottom: 1px solid #CEC7B4;">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="m5 18 5-5 4 4 2-2 3 3" fill="none" stroke="currentColor" stroke-width="2"/></svg>No photo on the wiki</div>
+        <div style="padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;"><span class="numb">1</span><span class="label">The Unheard</span><span class="chip" style="height: 24px;">Floor 1</span><span class="chip prog" style="height: 24px;">In progress</span></div>
+          <div style="font-weight: 700; font-size: 18px; line-height: 23px;">Access A.P.'s corporate apartment</div>
+          <div class="label" style="margin-top: 2px;">Bring</div>
+          <div style="display: flex; align-items: center; gap: 10px;"><span class="icon"><img src="/_blob/174d08c74c96c5ce1371000082bd7a24" alt=""></span><span style="font-weight: 500; line-height: 20px;">TerraGroup corporate apartment key</span></div>
+          <div style="display: flex; align-items: center; gap: 10px;"><span class="icon missing" aria-hidden="true">RK</span><span style="font-weight: 500; line-height: 20px;">Reprogrammed keycard for A.P.'s apartment lock (Green)</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cluster card -->
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="label">2 · Cluster pin and card (Woods, Scav bunker)</h2>
+      <div style="display: flex; gap: 16px; align-items: flex-start;">
+        <div style="position: relative; width: 56px; height: 56px; flex: none;"><span class="pin" style="left: 24px; top: 48px;"><span class="head"></span><span class="lab">1</span><span class="count">2</span></span></div>
+        <div class="hovercard" style="overflow: hidden; flex: 1; min-width: 0;">
+          <div class="photo" style="height: 110px; border-radius: 0;"><img src="/_blob/8b8dc5a11dade068dffead0ddf30111d" alt="The equipment"></div>
+          <div style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px;">
+            <div class="label">2 steps at this spot · Boreas</div>
+            <a href="#/step/boreas-locate" style="display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 6px 0; text-decoration: none; color: #1A1D1A; border-bottom: 1px solid #CEC7B4;"><span class="numb">1</span><span><span style="font-weight: 700; display: block; line-height: 21px;">Locate the equipment under the cellular tower on Woods</span><span class="small muted">In progress</span></span></a>
+            <a href="#/step/boreas-repair" style="display: flex; gap: 8px; align-items: flex-start; min-height: 44px; padding: 6px 0; text-decoration: none; color: #1A1D1A;"><span class="numb">2</span><span style="min-width: 0;"><span style="font-weight: 700; display: block; line-height: 21px;">Repair the equipment under the cellular tower on Woods</span><span style="display: flex; align-items: center; gap: 6px; margin-top: 4px;"><span class="icon" style="width: 32px; height: 32px;"><img src="/_blob/f22ee989e733c95894f2f8c95e6a8f65" alt="" style="width: 28px; height: 28px;"></span><span class="small">Bring Toolset (used up)</span></span></span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pin states -->
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="label">3 · Pin states</h2>
+      <div class="card" style="padding: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 12px; justify-items: center;">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><span style="position: relative; width: 40px; height: 44px;"><span class="pin" style="left: 20px; top: 42px;"><span class="head"></span><span class="lab">3</span></span></span><span class="small">Available</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><span style="position: relative; width: 40px; height: 44px;"><span class="pin active" style="left: 20px; top: 42px;"><span class="head"></span><span class="lab">3</span></span></span><span class="small">In progress</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><span style="position: relative; width: 40px; height: 44px;"><span class="pin locked" style="left: 20px; top: 42px;"><span class="head"></span><span class="lab">8</span></span></span><span class="small">Locked (toggle)</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><span style="position: relative; width: 40px; height: 44px;"><span class="pin done" style="left: 20px; top: 42px;"><span class="head"></span><span class="lab">✓</span></span></span><span class="small">Done (toggle)</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><span style="position: relative; width: 40px; height: 44px;"><span class="pin" style="left: 20px; top: 42px;"><span class="head"></span><span class="lab">1</span><span class="count">2</span></span></span><span class="small">Cluster</span></div>
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px;"><span style="position: relative; width: 40px; height: 44px; outline: 3px solid #1C4FD6; outline-offset: 4px; border-radius: 8px;"><span class="pin" style="left: 20px; top: 42px;"><span class="head"></span><span class="lab">2</span></span></span><span class="small">Keyboard focus</span></div>
+      </div>
+      <p class="small muted" style="margin: 0;">Number = row number in the map's step list. Locked pins are hollow and dashed, so they differ by shape and lightness, not hue alone.</p>
+    </section>
+
+    <!-- Step row states -->
+    <section style="display: flex; flex-direction: column; gap: 10px; grid-column: span 2;">
+      <h2 class="label">4 · Step rows: available, in progress, locked, done, does not apply, linked</h2>
+      <div class="card" style="padding: 4px 12px;">
+        <div class="row"><span class="cbwrap"><span class="cb" aria-hidden="true"></span></span><div style="flex: 1;"><div class="t">Learn more about The Unheard's protocol</div><div class="s">The Unheard · Streets of Tarkov</div></div><span class="chip avail">Available</span></div>
+        <div class="row"><span class="cbwrap"><span class="cb half" aria-hidden="true"></span></span><div style="flex: 1;"><div class="t">Wait for the news from Elektronik</div><div class="s">The Unheard · Mechanic</div></div><span class="chip wait"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Wait about 1.5 h</span><span class="chip prog">In progress</span></div>
+        <div class="row locked"><span class="cbwrap"><span class="cb na" aria-hidden="true"></span></span><div style="flex: 1;"><div class="t">Restore Arshavin's keycard</div><div class="s">Waiting for: Repair the Sordi tower, Locate the place marked with the Eye of the World on Woods, and 6 more</div></div><span class="chip locked"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Locked</span></div>
+        <div class="row done"><span class="cbwrap"><span class="cb on" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="#fff" stroke-width="3.2"/></svg></span></span><div style="flex: 1;"><div class="t">Keep the armored case</div><div class="s">Falling Skies · branch you chose</div></div><span class="chip done">Done</span></div>
+        <div class="row na"><span class="cbwrap"><span class="cb na" aria-hidden="true"></span></span><div style="flex: 1;"><div class="t">Give the armored case to Prapor</div><div class="s">Falling Skies · you kept the case</div></div><span class="chip na">Does not apply (branch choice)</span></div>
+        <div class="row" style="border-bottom: 0;"><span class="cbwrap"><span class="cb on" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="#fff" stroke-width="3.2"/></svg></span></span><div style="flex: 1;"><div class="t">Stash the hacking device in the Lab server room</div><div class="s" style="display: flex; align-items: center; gap: 6px;"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1" fill="none" stroke="currentColor" stroke-width="2"/></svg>Blue Fire · same in-game action as Boreas. Ticking one ticks both.</div></div><span class="chip done">Done</span></div>
+      </div>
+    </section>
+
+    <!-- Missing icon -->
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="label">5 · Item icon and missing icon</h2>
+      <div class="card" style="padding: 4px 12px;">
+        <div class="item"><span class="cbwrap"><span class="cb sm" aria-hidden="true"></span></span><span class="icon"><img src="/_blob/9509184196c85f89ac76a92467dd49fe" alt=""></span><div><div class="t">RFID keycard encryption device</div><div class="s">Icon from the wiki</div></div></div>
+        <div class="item" style="border-bottom: 0;"><span class="cbwrap"><span class="cb sm" aria-hidden="true"></span></span><span class="icon missing" aria-hidden="true">SP</span><div><div class="t">Station 14-4 KORD Arshavin K. pass (Damaged)</div><div class="s">No icon: initials of the item, dashed tile</div></div></div>
+      </div>
+      <p class="small muted" style="margin: 0;">Icons sit on a dark tile, as in the game, so the wiki art reads well on paper. The fallback uses the same size so rows do not shift when an icon loads or fails.</p>
+    </section>
+
+    <!-- Critical warning -->
+    <section style="display: flex; flex-direction: column; gap: 10px; grid-column: span 2;">
+      <h2 class="label">6 · Critical warning in a step, and a caution</h2>
+      <div class="card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; border: 2px solid #B3261E;">
+        <div class="crit"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true" style="flex: none;"><path d="M12 3 2 21h20L12 3z" fill="#fff"/><path d="M12 10v5M12 17.5v.5" stroke="#B3261E" stroke-width="2.4" stroke-linecap="round"/></svg><div><div class="k" style="font-size: 24px; line-height: 28px;">POINT OF NO RETURN</div><div style="font-size: 17px; line-height: 24px;">Refusing sends you to the Survivor ending.</div></div></div>
+        <div style="display: flex; gap: 4px; align-items: center;"><span class="cbwrap"><span class="cb" aria-hidden="true" style="border-color: #B3261E;"></span></span><h3 class="h2" style="font-size: 26px;">Accept Mr. Kerman's offer</h3><span style="flex: 1;"></span><span class="chip">Intelligence Center</span><span class="chip">The Ticket</span></div>
+        <p class="small" style="margin: 0 0 0 48px; color: #454A43;">Ticking a step with a critical warning asks once: “Did you accept the offer in game?” Yes / Not yet.</p>
+        <div class="caution" style="margin-left: 48px;"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style="flex: none;"><path d="M12 3 2 21h20L12 3z" fill="#8A5300"/><path d="M12 10v5M12 17.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>WARNING</b> (other step, lower level): do this BEFORE you collect the flash drive, or you lose the ARRS major evidence. Button under the table. Only 1 player per raid.</div></div>
+      </div>
+    </section>
+
+    <!-- Empty map -->
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="label">7 · Empty map (no steps available)</h2>
+      <div class="map" style="height: 300px; display: flex; align-items: center; justify-content: center; background: #E9E4D4;">
+        <svg width="100%" height="100%" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0; opacity: .5;"><g fill="#D2CAB3"><rect x="40" y="40" width="140" height="90" rx="4"/><rect x="210" y="40" width="150" height="90" rx="4"/><rect x="40" y="160" width="320" height="100" rx="4"/></g></svg>
+        <div class="card" style="position: relative; padding: 18px; max-width: 300px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(26,29,26,.12);">
+          <div class="h3">Nothing to do on Interchange yet</div>
+          <p class="small" style="margin: 0; color: #454A43;">0 steps available. The Interchange steps open after Restore Arshavin's keycard.</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;"><a class="btn primary" href="#/planner/streets">Go to Streets (7 now)</a><button class="btn" type="button">Show locked</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chips -->
+    <section style="display: flex; flex-direction: column; gap: 10px; grid-column: span 2;">
+      <h2 class="label">8 · Step chips</h2>
+      <div class="card" style="padding: 18px; display: flex; flex-wrap: wrap; gap: 10px;">
+        <span class="chip">Streets of Tarkov</span>
+        <span class="chip ev"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9 12h7M9 16h5" stroke="currentColor" stroke-width="2"/></svg>Major evidence</span>
+        <span class="chip wait">Wait about 1.5 h</span>
+        <span class="chip prog">In progress</span>
+        <span class="chip na">Does not apply (branch choice)</span>
+        <span class="chip locked">Locked</span>
+        <span class="chip done">Done</span>
+        <span class="chip crit">Point of no return</span>
+        <span class="chip">Floor 1</span>
+        <span class="chip">no pin</span>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

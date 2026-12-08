@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Components and tokens</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/e8ab332fe04d87e0d4922093c13a59ee">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Barlow:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C4FD6}a:hover{color:#123A9E}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1700px; box-sizing: border-box; padding: 40px 48px; background: #F2EFE6; color: #1A1D1A; font-family: Barlow, system-ui, sans-serif; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-content: start;">
+
+  <div style="display: flex; flex-direction: column; gap: 28px;">
+    <div><h1 class="h1">Field map: tokens</h1><p style="margin: 6px 0 0; color: #454A43;">Paper ground, ink text, one blue for “do this now”. State colours differ in lightness and shape as well as hue.</p></div>
+
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="h3">Colour</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #F2EFE6; border-bottom: 1px solid #CEC7B4;"></div><div style="padding: 8px 10px;"><div class="mono small">--paper #F2EFE6</div><div class="small muted">Page ground</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #FFFDF8; border-bottom: 1px solid #CEC7B4;"></div><div style="padding: 8px 10px;"><div class="mono small">--card #FFFDF8</div><div class="small muted">Cards, sheets</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #E7E2D3;"></div><div style="padding: 8px 10px;"><div class="mono small">--paper-2 #E7E2D3</div><div class="small muted">Sunken, chips</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #1A1D1A;"></div><div style="padding: 8px 10px;"><div class="mono small">--ink #1A1D1A</div><div class="small muted">Text, header, selected</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #454A43;"></div><div style="padding: 8px 10px;"><div class="mono small">--ink-2 #454A43</div><div class="small muted">Secondary text 7.9:1</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #62675E;"></div><div style="padding: 8px 10px;"><div class="mono small">--ink-3 #62675E</div><div class="small muted">Meta text 5.1:1</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #1C4FD6;"></div><div style="padding: 8px 10px;"><div class="mono small">--avail #1C4FD6</div><div class="small muted">Available, in progress</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #6F736B;"></div><div style="padding: 8px 10px;"><div class="mono small">--locked #6F736B</div><div class="small muted">Locked (dashed, hollow)</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #3B6A32;"></div><div style="padding: 8px 10px;"><div class="mono small">--done #3B6A32</div><div class="small muted">Done, packed</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #B3261E;"></div><div style="padding: 8px 10px;"><div class="mono small">--critical #B3261E</div><div class="small muted">Point of no return only</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #F8E8C6; border-bottom: 2px solid #D9A84E;"></div><div style="padding: 8px 10px;"><div class="mono small">--caution #8A5300 / soft</div><div class="small muted">WARNING notes, wait time</div></div></div>
+        <div class="card" style="overflow: hidden;"><div style="height: 48px; background: #5A3A98;"></div><div style="padding: 8px 10px;"><div class="mono small">--evidence #5A3A98</div><div class="small muted">Major evidence</div></div></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px;">
+        <div><div style="height: 28px; border-radius: 6px; background: #E9E4D4; border: 1px solid #CEC7B4;"></div><div class="mono" style="font-size: 12px;">--map-land #E9E4D4</div></div>
+        <div><div style="height: 28px; border-radius: 6px; background: #D2CAB3;"></div><div class="mono" style="font-size: 12px;">--map-block #D2CAB3</div></div>
+        <div><div style="height: 28px; border-radius: 6px; background: #FBF9F2; border: 1px solid #CEC7B4;"></div><div class="mono" style="font-size: 12px;">--map-road #FBF9F2</div></div>
+        <div><div style="height: 28px; border-radius: 6px; background: #C5D6DC;"></div><div class="mono" style="font-size: 12px;">--map-water #C5D6DC</div></div>
+        <div><div style="height: 28px; border-radius: 6px; background: #CEC7B4;"></div><div class="mono" style="font-size: 12px;">--rule #CEC7B4</div></div>
+      </div>
+      <p class="small muted" style="margin: 0;">Soft tints for chips: avail #DDE6FB, done #DCE7D2, locked #E3E0D6, critical #FCE3DE, evidence #E9E2F5. Focus ring: 3 px --avail, 2 px offset.</p>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="h3">Type</h2>
+      <div class="card" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="mono small muted" style="width: 170px; flex: none;">Display 52/54 700</span><span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 52px; line-height: 54px;">They Are Already Here</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="mono small muted" style="width: 170px; flex: none;">H1 40/44 700</span><span class="h1">Streets of Tarkov</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="mono small muted" style="width: 170px; flex: none;">H2 28/32 700</span><span class="h2">Current objectives</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="mono small muted" style="width: 170px; flex: none;">H3 21/26 600</span><span class="h3">Raid kit</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="mono small muted" style="width: 170px; flex: none;">Guide 17/27 400</span><span style="font-size: 17px; line-height: 27px;">The wanted place is a red metal shack at the radio tower.</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="mono small muted" style="width: 170px; flex: none;">Body 16/24 · row 600</span><span style="font-weight: 600;">Access A.P.'s corporate apartment</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="mono small muted" style="width: 170px; flex: none;">Small 14/20</span><span class="small">The Unheard · Floor 1 · In progress</span></div>
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="mono small muted" style="width: 170px; flex: none;">Label 13/16 600</span><span class="label">Pick up / read</span></div>
+        <p class="small muted" style="margin: 0;">Barlow Condensed for headings and numbers; Barlow for text; IBM Plex Mono only for counts like 35/38. Sentence case everywhere. Capitals only inside critical warnings.</p>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 10px;">
+      <h2 class="h3">Space, size, shape</h2>
+      <div class="card" style="padding: 16px 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; font-size: 15px;">
+        <div><span class="mono">space</span> 4 · 8 · 12 · 16 · 20 · 24 · 32</div>
+        <div><span class="mono">radius</span> sm 6 · md 10 · lg 14 · pill</div>
+        <div><span class="mono">target</span> min 44 × 44 (checkbox hit area)</div>
+        <div><span class="mono">checkbox</span> 28 box, 2.5 border</div>
+        <div><span class="mono">pin</span> 40, number 19 px bold</div>
+        <div><span class="mono">item icon</span> 44 tile, dark #2B2E29</div>
+        <div><span class="mono">breakpoints</span> 1440 · 1024 · 390</div>
+        <div><span class="mono">shadow</span> cards: rule line; floating: --shadow</div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <h2 class="h1">Components</h2>
+    <p style="margin: 0; color: #454A43;">React 19 + TypeScript, plain CSS. Data comes from useProgress, dependencies, mapProjection, fieldData and kit.</p>
+    <div class="card" style="padding: 6px 18px;">
+      <dl style="margin: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr); font-size: 15px; line-height: 21px;">
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">AppHeader</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">Logo, tabs, RunStats, NoReturnBadge, ProfileMenu (name, Export, Import, “saved in this browser only”).</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">RunOverview</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">Expanded stats: StatTile × 4, EvidenceMeter (9 slots, need 8), WarningsAhead list.</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">MapSwitcher</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">MapChip: name, “N now · M locked”, BestRaid tag, zero state dashed. Scrolls sideways on phone.</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">MapView</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">MapCanvas (pan, zoom, fit; wide and tall images), Pin, PinCluster, PinCard (hover and focus), MapLegend, MapControls, layer toggles, EmptyMap.</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">StepList</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">StepRow: Checkbox, PinNumber or “no pin”, title, meta, chips. Variants: available, in progress, locked, done, does not apply, linked.</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">RaidKit</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">KitItem (ItemIcon, “for step N”, Packed checkbox), LoadoutList labelled as a suggestion.</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">OffRaidList</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">StepRow list for traders and the Hideout.</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">Journal</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">ChapterRail (select on phone), ChapterBanner, EntryGroup: Earlier (collapsed), Current (open), Later (locked, “Waiting for”).</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">StepDetail</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">Inline in the journal; a side sheet from the map. StepChips, SubObjectives, ItemList (Bring, Pick up), Notes, Guide, PhotoGrid + Lightbox, WaitingFor, StatusSegmented, NoteField.</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">CriticalWarning</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">Solid red block above the title for POINT OF NO RETURN and ENDS the Savior route. Confirm once on tick. Caution: amber block for WARNING notes.</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">ItemIcon</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">44 px dark tile with wiki icon; on missing or failed load, dashed tile with 2 initials.</dd>
+        <dt class="mono" style="padding: 10px 0; border-bottom: 1px solid #CEC7B4;">Checkbox</dt><dd style="margin: 0; padding: 10px 0; border-bottom: 1px solid #CEC7B4;">Native input, drawn box. States: empty, in progress (blue tint), done (green tick), not available (dashed).</dd>
+        <dt class="mono" style="padding: 10px 0;">Credits</dt><dd style="margin: 0; padding: 10px 0;">Footer on every screen: tarkov.dev (CC BY-NC-SA 4.0), szepiz/tarkov-quest-data (CC0), Escape from Tarkov Wiki (CC BY-SA 3.0).</dd>
+      </dl>
+    </div>
+    <div class="note small" style="color: #454A43;"><b>Map without a new library.</b> One absolutely placed image plus a pin layer, moved with a CSS transform (pointer drag, wheel and pinch zoom). For The Lab, The Labyrinth and Icebreaker, draw the tiles of one fixed zoom level into the same layer. mapProjection.ts gives each pin its image position.</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

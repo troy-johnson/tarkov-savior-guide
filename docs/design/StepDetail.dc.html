@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Step detail — opened from a Lighthouse pin</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/e8ab332fe04d87e0d4922093c13a59ee">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&amp;family=Barlow:wght@400;500;600;700&amp;family=IBM+Plex+Mono:wght@500&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#1C4FD6}a:hover{color:#123A9E}
+</style>
+</helmet>
+<div style="position: relative; min-height: 100vh; background: #F2EFE6; color: #1A1D1A; font-family: Barlow, system-ui, sans-serif; display: flex; flex-wrap: wrap;">
+
+  <!-- Planner behind the sheet (Lighthouse: a tall map) -->
+  <div style="flex: 999 1 640px; min-width: 0; padding: 24px 32px; display: flex; flex-direction: column; gap: 12px;">
+    <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+      <a class="btn" href="#/planner/lighthouse"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>Raid planner</a>
+      <h1 class="h1">Lighthouse</h1>
+      <span class="chip avail">3 steps available · 2 with pins</span>
+    </div>
+    <div class="map" style="height: 1220px; display: flex; justify-content: center; background: #DCD7C6;">
+      <!-- Tall map: image keeps its shape and is centred; empty sides use the sunken tint -->
+      <div style="position: relative; height: 100%; aspect-ratio: 0.62; background: #E9E4D4;">
+        <svg width="100%" height="100%" viewBox="0 0 620 1000" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0;">
+          <path d="M0 0 H180 C150 160 200 300 150 460 S 120 760 170 1000 H0Z" fill="#C5D6DC"/>
+          <g fill="#D3DDBF"><ellipse cx="420" cy="180" rx="150" ry="110"/><ellipse cx="470" cy="620" rx="120" ry="160"/></g>
+          <path d="M260 0 C 300 200 250 380 320 520 S 380 820 340 1000" stroke="#FBF9F2" stroke-width="14" fill="none"/>
+          <g fill="#D2CAB3"><rect x="300" y="380" width="44" height="30" rx="3"/><rect x="352" y="400" width="40" height="28" rx="3"/><rect x="310" y="430" width="36" height="26" rx="3"/><rect x="230" y="820" width="90" height="60" rx="3"/></g>
+          <g font-family="Barlow, sans-serif" font-size="13" font-weight="600" fill="#62675E" letter-spacing=".08em"><text x="360" y="372">CHALETS</text><text x="236" y="906">WATER TREATMENT</text><text x="40" y="520">SEA</text></g>
+        </svg>
+        <button class="pin active" type="button" aria-label="Pin 1, open: Locate the place marked with the Eye of the World on Lighthouse" style="left: 56%; top: 40%;"><span class="head"></span><span class="lab">1</span></button>
+        <button class="pin" type="button" aria-label="Pin 2: Locate and obtain the key mentioned in the victim's note" style="left: 44%; top: 50%;"><span class="head"></span><span class="lab">2</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step detail sheet -->
+  <aside role="dialog" aria-labelledby="sd-title" style="flex: 1 1 560px; max-width: 620px; background: #FFFDF8; border-left: 2px solid #1A1D1A; box-shadow: -12px 0 32px rgba(26,29,26,.16); padding: 20px 28px 32px; display: flex; flex-direction: column; gap: 20px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <span class="numb">1</span><span class="label">Pin 1 on Lighthouse</span><span style="flex: 1;"></span>
+      <a class="btn" href="#/journal/they-are-already-here">Open in journal</a>
+      <button class="btn icon" type="button" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4"/></svg></button>
+    </div>
+
+    <div style="display: flex; gap: 4px; align-items: flex-start;">
+      <label class="cbwrap" style="margin-top: 2px;"><input class="sr" type="checkbox" aria-labelledby="sd-title"><span class="cb half" aria-hidden="true"></span></label>
+      <h2 id="sd-title" class="h2" style="padding-top: 6px;">Locate the place marked with the Eye of the World on Lighthouse</h2>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-left: 48px; margin-top: -8px;">
+      <span class="chip">Lighthouse</span>
+      <span class="chip">They Are Already Here</span>
+      <span class="chip prog">In progress</span>
+    </div>
+
+    <section aria-labelledby="sd-sub" style="margin-left: 48px;">
+      <h3 id="sd-sub" class="label" style="margin: 0 0 2px;">Optional sub-objectives</h3>
+      <div class="item" style="border-bottom: 0; border-left: 2px dashed #CEC7B4; padding-left: 8px;"><label class="cbwrap"><input class="sr" type="checkbox"><span class="cb sm" aria-hidden="true"></span></label><div class="t">Locate the victim's belongings</div></div>
+    </section>
+
+    <section aria-labelledby="sd-pick" style="margin-left: 48px;">
+      <h3 id="sd-pick" class="label" style="margin: 0 0 2px;">Pick up / read</h3>
+      <div class="item" style="border-bottom: 0;"><label class="cbwrap"><input class="sr" type="checkbox" checked><span class="cb sm on" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" fill="none" stroke="#fff" stroke-width="3.2"/></svg></span></label><span class="icon"><img src="/_blob/bf3c9b721383618f3d78c6b90230ab1a" alt=""></span><div><div class="t">Victim's note</div><div class="s">On the balcony · picked up</div></div></div>
+    </section>
+
+    <section aria-labelledby="sd-guide" style="margin-left: 48px; display: flex; flex-direction: column; gap: 10px;">
+      <h3 id="sd-guide" class="label" style="margin: 0;">Guide</h3>
+      <p style="margin: 0; font-size: 17px; line-height: 27px;">The wanted place is the small southern bedroom on the second floor of the northern blue chalet on Lighthouse. The Victim's note to pick up and read can be found on the adjacent balcony.</p>
+      <p style="margin: 0; font-size: 17px; line-height: 27px;">The Station 14-4 KORD Arshavin K. pass (Damaged) is located on an ATV in front of the garage opposite the chalet.</p>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;">
+        <div><button type="button" class="photo" aria-label="Enlarge photo: chalet marked on map" style="display: block; width: 100%; height: 170px; border: 0; padding: 0; cursor: zoom-in;"><img src="/_blob/3f56c8497c82c07f20bc8f9beb24b0f6" alt="Chalet marked on map"></button><div class="small muted" style="padding-top: 4px;">Chalet marked on map</div></div>
+        <div><button type="button" class="photo" aria-label="Enlarge photo: note on the balcony" style="display: block; width: 100%; height: 170px; border: 0; padding: 0; cursor: zoom-in;"><img src="/_blob/d63638387bf80aefccdd27a09338bc60" alt="Note on the balcony"></button><div class="small muted" style="padding-top: 4px;">Note on the balcony</div></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="sd-status" style="margin-left: 48px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid #CEC7B4; padding-top: 16px;">
+      <h3 id="sd-status" class="label" style="margin: 0;">Status</h3>
+      <div class="status" role="radiogroup" aria-label="Status" style="align-self: flex-start;"><span role="radio" aria-checked="false">Pending</span><span class="on" role="radio" aria-checked="true">In progress</span><span role="radio" aria-checked="false">Blocked</span><span role="radio" aria-checked="false">Done</span></div>
+      <label style="display: flex; flex-direction: column; gap: 6px;"><span class="label">Your note</span><textarea rows="3" placeholder="Saved as you type" style="font: inherit; border: 1.5px solid #A39C88; border-radius: 8px; padding: 10px 12px; background: #FFFDF8; resize: vertical;"></textarea></label>
+      <p class="small muted" style="margin: 0;">Ticks save at once. Ticking this step unlocks Restore Arshavin's keycard when the other 7 current objectives are done.</p>
+    </section>
+  </aside>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1380}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

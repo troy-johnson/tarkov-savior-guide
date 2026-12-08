@@ -1,0 +1,24 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-12-08T19:30:00Z"},
+  "title": "Tarkov Savior Guide — Redesign",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1700, "title": "2.1 Raid planner · 1440", "expand": "fill"},
+    "Journal.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 2120, "title": "2.2 Journal · 1440", "expand": "fill"},
+    "StepDetail.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 1380, "title": "2.3 Step detail (opened from a map pin) · 1440", "expand": "fill"},
+    "RunOverview.dc.html": {"x": 4560, "y": 0, "w": 1440, "h": 820, "title": "2.4 Run overview · header, menu, credits", "expand": "fill"},
+    "PlannerPhone.dc.html": {"x": 0, "y": 2600, "w": 390, "h": 2560, "title": "Raid planner · 390", "expand": "fill"},
+    "JournalPhone.dc.html": {"x": 470, "y": 2600, "w": 390, "h": 2240, "title": "Journal · 390", "expand": "fill"},
+    "States.dc.html": {"x": 940, "y": 2600, "w": 1440, "h": 1560, "title": "States"},
+    "Tokens.dc.html": {"x": 2460, "y": 2600, "w": 1440, "h": 1700, "title": "Components and tokens"}
+  },
+  "order": ["Main.dc.html", "Journal.dc.html", "StepDetail.dc.html", "RunOverview.dc.html", "PlannerPhone.dc.html", "JournalPhone.dc.html", "States.dc.html", "Tokens.dc.html"],
+  "notes": {
+    "row1": {"x": 0, "y": -300, "text": "Screens at 1440 px", "kind": "title1", "maxW": 6000},
+    "row2": {"x": 0, "y": 2300, "text": "Phone (390 px), states, components and tokens", "kind": "title1", "maxW": 3900},
+    "mapnote": {"x": -460, "y": 0, "w": 380, "text": "Map art on these boards is a drawn stand-in. The build uses the real tarkov.dev image (SVG or tiles) under the same pin layer. Locked counts ([n]) are not in the sample data.", "fill": "orange"}
+  },
+  "designSystems": []
+}
