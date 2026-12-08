@@ -1,0 +1,199 @@
+import { useState, type ReactNode } from 'react';
+import { itemRefs, type StepImage } from '../data/fieldData';
+import type { StepStatus, StepView } from '../types';
+
+// ---------- Checkbox: native input, drawn box, 44 px hit area ----------
+export type CheckState = 'empty' | 'progress' | 'done' | 'na';
+
+export function Checkbox({ state, label, onChange, small, disabled }: {
+  state: CheckState;
+  label: string;
+  onChange?: (checked: boolean) => void;
+  small?: boolean;
+  disabled?: boolean;
+}) {
+  return (
+    <label className="cbwrap" title={label}>
+      <input
+        className="sr"
+        type="checkbox"
+        aria-label={label}
+        checked={state === 'done'}
+        disabled={disabled || state === 'na'}
+        onChange={(event) => onChange?.(event.target.checked)}
+      />
+      <span className={`cb${small ? ' sm' : ''}${state === 'done' ? ' on' : state === 'progress' ? ' half' : state === 'na' ? ' na' : ''}`} aria-hidden="true">
+        {state === 'done' ? (
+          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        ) : null}
+      </span>
+    </label>
+  );
+}
+
+export function stepCheckState(step: StepView): CheckState {
+  if (!step.isApplicable) return 'na';
+  if (step.isComplete) return 'done';
+  if (step.progress.status === 'in_progress') return 'progress';
+  return 'empty';
+}
+
+// ---------- Chips ----------
+export function Chip({ kind, children }: { kind?: 'avail' | 'prog' | 'ev' | 'wait' | 'na' | 'done' | 'locked' | 'crit'; children: ReactNode }) {
+  return <span className={`chip${kind ? ` ${kind}` : ''}`}>{children}</span>;
+}
+
+// ---------- Notes: critical (point of no return), caution (warning), plain ----------
+export type NoteLevel = 'critical' | 'caution' | 'plain';
+
+export function noteLevel(notes: string): NoteLevel {
+  if (/POINT OF NO RETURN|ENDS the Savior/i.test(notes)) return 'critical';
+  if (/\bWARNING\b/.test(notes)) return 'caution';
+  return 'plain';
+}
+
+export function criticalHeading(notes: string) {
+  if (/POINT OF NO RETURN/i.test(notes)) return 'Point of no return';
+  if (/ENDS the Savior/i.test(notes)) return 'Ends the Savior route';
+  return 'Warning';
+}
+
+export function CriticalWarning({ notes }: { notes: string }) {
+  const body = notes.replace(/^POINT OF NO RETURN\.?\s*/i, '');
+  return (
+    <div className="crit" role="alert">
+      <WarnIcon />
+      <div>
+        <div className="k">{criticalHeading(notes).toUpperCase()}</div>
+        <div>{body}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Caution({ notes }: { notes: string }) {
+  const body = notes.replace(/^WARNING:?\s*/i, '');
+  return (
+    <div className="caution">
+      <WarnIcon dark />
+      <div><b>WARNING</b> {body}</div>
+    </div>
+  );
+}
+
+export function WarnIcon({ dark }: { dark?: boolean }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none', marginTop: 2 }}>
+      <path d="M12 2L1 21h22L12 2z" fill={dark ? '#8A5300' : '#fff'} />
+      <path d="M12 9v5M12 17v.5" stroke={dark ? '#F8E8C6' : '#B3261E'} strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+// ---------- Item icon with a fallback tile ----------
+const initials = (name: string) =>
+  name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
+
+export function ItemIcon({ label, size = 44 }: { label: string; size?: number }) {
+  const ref = itemRefs(label).find((r) => r.icon);
+  const [failed, setFailed] = useState(false);
+  if (!ref?.icon || failed) {
+    return <span className="icon missing" style={{ width: size, height: size }} title="No icon on the wiki">{initials(itemRefs(label)[0]?.name ?? label)}</span>;
+  }
+  return (
+    <span className="icon" style={{ width: size, height: size }}>
+      <img src={ref.icon} alt="" referrerPolicy="no-referrer" loading="lazy" onError={() => setFailed(true)} />
+    </span>
+  );
+}
+
+// ---------- Item list with checkboxes (sub-steps) ----------
+export function ItemChecklist({ step, kind, onToggle }: { step: StepView; kind: 'bring' | 'get'; onToggle: (key: string, checked: boolean) => void }) {
+  const labels = kind === 'bring' ? step.required_items : step.items_to_obtain;
+  if (labels.length === 0) return null;
+  return (
+    <div className="detail-block">
+      <div className="label">{kind === 'bring' ? 'Bring' : 'Pick up / read'}</div>
+      {labels.map((label) => {
+        const key = `${kind}:${label}`;
+        const checked = Boolean(step.progress.substeps?.[key]);
+        const wiki = itemRefs(label)[0]?.wiki;
+        return (
+          <div key={key} className={`item${checked ? ' is-checked' : ''}`}>
+            <Checkbox small state={checked ? 'done' : 'empty'} label={`${label}: ${kind === 'bring' ? 'packed' : 'picked up'}`} onChange={(c) => onToggle(key, c)} />
+            <ItemIcon label={label} />
+            <div style={{ minWidth: 0 }}>
+              <div className="t">{label}</div>
+              <div className="s">
+                {checked ? (kind === 'bring' ? 'Packed' : 'Picked up') : kind === 'bring' ? 'Not packed' : 'Not picked up'}
+                {wiki ? <> · <a href={wiki} target="_blank" rel="noreferrer">wiki</a></> : null}
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ---------- Status segmented control ----------
+const STATUSES: Array<[StepStatus, string]> = [['not_started', 'Pending'], ['in_progress', 'In progress'], ['blocked', 'Blocked'], ['done', 'Done']];
+
+export function StatusSegmented({ value, onChange }: { value: StepStatus; onChange: (s: StepStatus) => void }) {
+  return (
+    <div className="status" role="radiogroup" aria-label="Status">
+      {STATUSES.map(([key, label]) => (
+        <button key={key} type="button" role="radio" aria-checked={value === key} className={value === key ? 'on' : ''} onClick={() => onChange(key)}>
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ---------- Photo grid with lightbox ----------
+export function PhotoGrid({ images }: { images: StepImage[] }) {
+  const [open, setOpen] = useState<number | null>(null);
+  if (images.length === 0) return null;
+  const current = open == null ? null : images[open];
+  return (
+    <>
+      <div className="photos">
+        {images.slice(0, 6).map((image, i) => (
+          <button key={image.thumb} type="button" className="photo" onClick={() => setOpen(i)} aria-label={`Enlarge: ${image.caption || 'photo'}`}>
+            <img src={image.thumb} alt={image.caption} referrerPolicy="no-referrer" loading="lazy" />
+            {image.caption ? <span className="cap">{image.caption}</span> : null}
+          </button>
+        ))}
+      </div>
+      {current ? (
+        <div className="lightbox" role="dialog" aria-label={current.caption || 'Photo'} onClick={() => setOpen(null)}>
+          <figure onClick={(e) => e.stopPropagation()}>
+            <img src={current.full} alt={current.caption} referrerPolicy="no-referrer" />
+            <figcaption>
+              {current.caption} · {open! + 1} of {images.length}
+              {images.length > 1 ? (
+                <>
+                  {' '}<button type="button" onClick={() => setOpen((open! + images.length - 1) % images.length)}>Previous</button>
+                  {' '}<button type="button" onClick={() => setOpen((open! + 1) % images.length)}>Next</button>
+                </>
+              ) : null}
+              {' '}<button type="button" onClick={() => setOpen(null)}>Close</button>
+            </figcaption>
+          </figure>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+// ---------- Toggle switch ----------
+export function Toggle({ on, label, onChange }: { on: boolean; label: string; onChange: (on: boolean) => void }) {
+  return (
+    <label className="toggle">
+      <input className="sr" type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <span className={`sw${on ? ' on' : ''}`} aria-hidden="true" />
+      {label}
+    </label>
+  );
+}

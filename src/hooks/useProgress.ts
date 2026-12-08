@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getRaidMapsForLabel, normalizeRaidMapLabel, seedBossIntelByMap, seedMapTelemetry } from '../components/dashboard/dashboardData';
+import { mapsForLabel } from '../lib/maps';
 import { seedQuestSteps, seedStoryQuests } from '../data/tasks';
 import { evaluateSteps, linkedStepIds } from '../lib/dependencies';
 import type {
@@ -17,7 +17,7 @@ const STORAGE_KEY = 'tarkov-savior-guide-run';
 const STORAGE_PROGRESS_PREFIX = 'tarkov-savior-guide-progress:';
 const DEFAULT_RUN_ID = 'shared-savior-run';
 const DEFAULT_RUN_NAME = 'Savior Run';
-const DEFAULT_MAP = 'Ground Zero';
+const DEFAULT_MAP = 'Woods';
 
 type ForecastCategory = 'current' | 'next' | 'follow_on' | 'other_map' | 'excluded';
 type MapPriorityPlan = {
@@ -72,8 +72,6 @@ function writeLocalProgress(runId: string, progressByStep: Record<string, StepPr
   window.localStorage.setItem(getLocalProgressKey(runId), JSON.stringify(rows));
 }
 
-const mapTelemetrySeedRows = Object.values(seedMapTelemetry);
-const bossIntelSeedRows = Object.values(seedBossIntelByMap);
 const normalizeQuestStep = (step: QuestStepDefinition): QuestStepDefinition => ({
   ...step,
   time_gate: step.time_gate ?? '',
@@ -82,7 +80,7 @@ const normalizeQuestStep = (step: QuestStepDefinition): QuestStepDefinition => (
   notes: step.notes ?? '',
 });
 
-const getStepRaidMaps = (step: Pick<QuestStepDefinition, 'map'>) => getRaidMapsForLabel(step.map);
+const getStepRaidMaps = (step: Pick<QuestStepDefinition, 'map'>) => mapsForLabel(step.map);
 
 function getStepVerb(step: Pick<QuestStepDefinition, 'title' | 'details'>) {
   const text = `${step.title} ${step.details}`.trim().toLowerCase();
@@ -324,7 +322,7 @@ export function useProgress() {
     }>();
 
     const getPlan = (map: string) => {
-      const canonicalMap = normalizeRaidMapLabel(map);
+      const canonicalMap = map;
       let plan = planByMap.get(canonicalMap);
       if (!plan) {
         plan = {
@@ -495,8 +493,6 @@ export function useProgress() {
   const prioritySteps = mapPriorityPlans[0]?.currentSteps ?? [];
   const nextNonRaidSteps = activeSteps.filter((step) => getStepRaidMaps(step).length === 0);
   const prioritySetupSteps = mapPriorityPlans[0]?.setupSteps ?? [];
-  const mapTelemetry = seedMapTelemetry[priorityMap] ?? seedMapTelemetry[DEFAULT_MAP] ?? mapTelemetrySeedRows[0];
-  const bossIntel = seedBossIntelByMap[priorityMap] ?? seedBossIntelByMap[DEFAULT_MAP] ?? bossIntelSeedRows[0];
 
   const completion = useMemo(() => {
     const requiredSteps = allSteps.filter((step) => step.is_required && step.isApplicable);
@@ -511,16 +507,12 @@ export function useProgress() {
     activeMapBreakdown,
     activeSteps,
     allSteps,
-    bossIntel,
-    bossIntelByMap: seedBossIntelByMap,
     completion,
     error,
     exportProgress,
     importProgress,
     lastSavedAt,
     mapPriorityPlans,
-    mapTelemetry,
-    mapTelemetryByMap: seedMapTelemetry,
     nextNonRaidSteps,
     priorityMap,
     prioritySetupSteps,

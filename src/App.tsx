@@ -1,41 +1,49 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { getTabFromHash, tabs, tabMeta } from './components/dashboard/dashboardData';
-import { FieldMapView } from './components/views/FieldMapView';
-import { PriorityDeploymentView } from './components/views/PriorityDeploymentView';
-import { QuestInformationView } from './components/views/QuestInformationView';
-import { StorylineProgressView } from './components/views/StorylineProgressView';
+import { useCallback, useMemo, useState } from 'react';
+import { AppHeader, type RunStats } from './components/AppHeader';
+import type { StepActions } from './components/StepDetail';
+import { criticalHeading, noteLevel } from './components/ui';
 import { questDataGamePatch, questDataVerifiedOn } from './data/tasks';
+import { fieldData } from './data/fieldData';
 import { useProgress } from './hooks/useProgress';
+import { useRoute } from './hooks/useRoute';
+import type { StepStatus, StepView } from './types';
+import { JournalView } from './views/JournalView';
+import { OverviewView } from './views/OverviewView';
+import { PlannerView } from './views/PlannerView';
 
 function App() {
-  const {
-    activeMapBreakdown,
-    bossIntel,
-    bossIntelByMap,
-    completion,
-    error,
-    exportProgress,
-    importProgress,
-    lastSavedAt,
-    mapTelemetryByMap,
-    mapPriorityPlans,
-    mapTelemetry,
-    nextNonRaidSteps,
-    priorityMap,
-    prioritySetupSteps,
-    prioritySteps,
-    run,
-    selectRun,
-    setStatus,
-    setSubstep,
-    storyQuests,
-    updateStep,
-  } = useProgress();
-  const [runInput, setRunInput] = useState(run.id);
+  const { allSteps, error, exportProgress, importProgress, priorityMap, run, selectRun, setStatus, setSubstep, storyQuests, updateStep } = useProgress();
+  const { route, go } = useRoute();
   const [importMessage, setImportMessage] = useState<string | null>(null);
-  const importInputRef = useRef<HTMLInputElement>(null);
 
-  const handleExport = () => {
+  const actions = useMemo<StepActions>(() => ({
+    setStatus: (step: StepView, status: StepStatus) => {
+      // Ticking a step with a critical warning asks once.
+      if (status === 'done' && !step.isComplete && noteLevel(step.notes) === 'critical') {
+        const ok = window.confirm(`${criticalHeading(step.notes)}.\n\n${step.title}\n\n${step.notes}\n\nDid you do this in game?`);
+        if (!ok) return;
+      }
+      void setStatus(step.id, status);
+    },
+    setSubstep,
+    setNote: (stepId: string, note: string) => void updateStep(stepId, { current_note: note }),
+  }), [setStatus, setSubstep, updateStep]);
+
+  const evidence = allSteps.filter((s) => s.major_evidence);
+  const warnings = allSteps.filter((s) => s.isApplicable && !s.isComplete && noteLevel(s.notes) === 'critical');
+  const counted = allSteps.filter((s) => s.is_required && s.isApplicable);
+  const stats: RunStats = {
+    requiredPct: counted.length ? Math.round((100 * counted.filter((s) => s.isComplete).length) / counted.length) : 0,
+    chaptersDone: storyQuests.filter((q) => q.isComplete).length,
+    chaptersTotal: storyQuests.length,
+    evidenceDone: evidence.filter((s) => s.isComplete).length,
+    evidenceTotal: evidence.length,
+    evidenceNeed: 8,
+    availableNow: allSteps.filter((s) => s.isActive).length,
+    warningsAhead: warnings.length,
+  };
+
+  const onExport = useCallback(() => {
     const blob = new Blob([exportProgress()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -43,177 +51,36 @@ function App() {
     link.download = `tarkov-savior-progress-${run.id}.json`;
     link.click();
     URL.revokeObjectURL(url);
-  };
+  }, [exportProgress, run.id]);
 
-  const handleImport = async (file: File | undefined) => {
-    if (!file) {
-      return;
-    }
-    if (!window.confirm(`Replace all progress in run "${run.id}" with the contents of ${file.name}?`)) {
-      return;
-    }
+  const onImport = useCallback(async (file: File) => {
+    if (!window.confirm(`Replace all progress in run "${run.id}" with ${file.name}?`)) return;
     try {
       const { loaded, unknown } = importProgress(await file.text());
       setImportMessage(`Imported ${loaded} steps.${unknown.length ? ` Skipped ${unknown.length} unknown step IDs.` : ''}`);
-    } catch (importError) {
-      setImportMessage(`Import failed: ${importError instanceof Error ? importError.message : 'unknown error'}`);
+    } catch (e) {
+      setImportMessage(`Import failed: ${e instanceof Error ? e.message : 'unknown error'}`);
     }
-  };
-  const [activeTab, setActiveTab] = useState(() => getTabFromHash(window.location.hash));
-  const [selectedPriorityMap, setSelectedPriorityMap] = useState(priorityMap);
-
-  useEffect(() => {
-    setRunInput(run.id);
-  }, [run.id]);
-
-  useEffect(() => {
-    if (!mapPriorityPlans.some((plan) => plan.map === selectedPriorityMap)) {
-      setSelectedPriorityMap(priorityMap);
-    }
-  }, [mapPriorityPlans, priorityMap, selectedPriorityMap]);
-
-  useEffect(() => {
-    const syncTabFromLocation = () => setActiveTab(getTabFromHash(window.location.hash));
-    syncTabFromLocation();
-    window.addEventListener('hashchange', syncTabFromLocation);
-    return () => window.removeEventListener('hashchange', syncTabFromLocation);
-  }, []);
-
-  useEffect(() => {
-    const nextHash = tabMeta[activeTab].hash;
-    if (window.location.hash !== nextHash) {
-      window.location.hash = nextHash;
-    }
-  }, [activeTab]);
-
-  const activeTabMeta = useMemo(() => tabMeta[activeTab], [activeTab]);
-  const requiredSteps = storyQuests.reduce((sum, quest) => sum + quest.requiredSteps, 0);
-  const evidenceSteps = storyQuests.flatMap((quest) => quest.steps).filter((step) => step.major_evidence);
-  const evidenceDone = evidenceSteps.filter((step) => step.isComplete).length;
-  const selectedPlan = useMemo(
-    () => mapPriorityPlans.find((plan) => plan.map === selectedPriorityMap) ?? mapPriorityPlans[0],
-    [mapPriorityPlans, selectedPriorityMap],
-  );
-  const displayedPriorityMap = selectedPlan?.map ?? priorityMap;
-  const displayedPrioritySteps = selectedPlan?.currentSteps ?? prioritySteps;
-  const displayedPrioritySetupSteps = selectedPlan?.setupSteps ?? prioritySetupSteps;
-  const selectedMapTelemetry = mapTelemetryByMap[displayedPriorityMap] ?? mapTelemetry;
-  const selectedBossIntel = bossIntelByMap[displayedPriorityMap] ?? bossIntel;
+  }, [importProgress, run.id]);
 
   return (
-    <main className="dashboard-shell">
-      <header className="topbar">
-        <div className="topbar__brand">
-          <div className="brand">TARKOV_SAVIOR_GUIDE</div>
-          <div className="brand-subtitle">{activeTabMeta.description}</div>
-        </div>
-        <nav className="topbar__nav" aria-label="Dashboard views">
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              className={`tab-button${tab === activeTab ? ' is-active' : ''}`}
-              onClick={() => setActiveTab(tab)}
-              aria-current={tab === activeTab ? 'page' : undefined}
-            >
-              {tabMeta[tab].label}
-            </button>
-          ))}
-        </nav>
-      </header>
+    <div className="app">
+      <AppHeader route={route} go={go} stats={stats} runId={run.id} onLoadRun={(id) => void selectRun(id)} onExport={onExport} onImport={(f) => void onImport(f)} importMessage={importMessage} />
+      {error ? <div className="crit savefail" role="alert">Progress could not be saved: {error}</div> : null}
 
-      <section className={`status-banner${error ? ' status-banner--error' : ''}`}>
-        <div className="status-banner__content">
-          <span>
-            {error
-              ? `Progress could not be saved: ${error}`
-              : `Progress is saved in this browser only. Quest data verified ${questDataVerifiedOn} (patch ${questDataGamePatch}).`}
-          </span>
-        </div>
-        <span>{error ? 'SAVE FAILED' : 'LOCAL'}</span>
-      </section>
-
-      <section className="control-strip">
-        <div className="control-card">
-          <span className="meta-label">RUN PROFILE</span>
-          <div className="control-card__inline">
-            <input value={runInput} onChange={(event) => setRunInput(event.target.value)} placeholder="shared-savior-run" />
-            <button type="button" onClick={() => void selectRun(runInput)}>LOAD RUN</button>
-          </div>
-          <div className="control-card__inline control-card__inline--actions">
-            <button type="button" onClick={handleExport}>EXPORT PROGRESS</button>
-            <button type="button" onClick={() => importInputRef.current?.click()}>IMPORT PROGRESS</button>
-            <input
-              ref={importInputRef}
-              type="file"
-              accept="application/json,.json"
-              hidden
-              onChange={(event) => {
-                void handleImport(event.target.files?.[0]);
-                event.target.value = '';
-              }}
-            />
-          </div>
-          {importMessage ? <small className="control-card__message">{importMessage}</small> : null}
-        </div>
-        <div className="control-card control-card--stats">
-          <div>
-            <span className="meta-label">STEP COMPLETION</span>
-            <strong>{completion}%</strong>
-          </div>
-          <div>
-            <span className="meta-label">BEST RAID</span>
-            <strong>{priorityMap}</strong>
-          </div>
-          <div>
-            <span className="meta-label">MAJOR EVIDENCE</span>
-            <strong>{evidenceDone} / {evidenceSteps.length} (need 8)</strong>
-          </div>
-          <div>
-            <span className="meta-label">TRACKED STEPS</span>
-            <strong>{requiredSteps}</strong>
-          </div>
-          <div>
-            <span className="meta-label">LAST SAVE</span>
-            <strong>{lastSavedAt ? new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}</strong>
-          </div>
-        </div>
-      </section>
-
-      {activeTab === 'PRIORITY_DEPLOYMENT' ? (
-        <PriorityDeploymentView
-          activeMapBreakdown={activeMapBreakdown}
-          bossIntel={selectedBossIntel}
-          completion={completion}
-          mapTelemetry={selectedMapTelemetry}
-          nextNonRaidSteps={nextNonRaidSteps}
-          priorityMap={displayedPriorityMap}
-          prioritySetupSteps={displayedPrioritySetupSteps}
-          prioritySteps={displayedPrioritySteps}
-          run={run}
-          selectedPriorityMap={displayedPriorityMap}
-          setStatus={setStatus}
-          setSelectedPriorityMap={setSelectedPriorityMap}
-          updateStep={updateStep}
-        />
+      {route.view === 'planner' ? (
+        <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap={priorityMap} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={run.id} />
       ) : null}
-
-      {activeTab === 'FIELD_MAP' ? (
-        <FieldMapView storyQuests={storyQuests} actions={{ setStatus, updateStep, setSubstep }} bestMap={priorityMap} />
+      {route.view === 'journal' ? (
+        <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions} />
       ) : null}
+      {route.view === 'overview' ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
 
-      {activeTab === 'STORYLINE_PROGRESS' ? <StorylineProgressView storyQuests={storyQuests} /> : null}
-      {activeTab === 'QUEST_INFORMATION' ? (
-        <QuestInformationView storyQuests={storyQuests} actions={{ setStatus, updateStep, setSubstep }} />
-      ) : null}
-
-      <footer className="footer-bar">
-        <span>◼ STORAGE: LOCAL</span>
-        <span>GAME PATCH: {questDataGamePatch}</span>
-        <span>VIEW: {activeTabMeta.label}</span>
-        <span>CURRENT TIME: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
+      <footer className="credits small">
+        <p>{Object.values(fieldData.attribution).join(' ')}</p>
+        <p>Quest data verified {questDataVerifiedOn} (patch {questDataGamePatch}). Progress is saved in this browser only.</p>
       </footer>
-    </main>
+    </div>
   );
 }
 

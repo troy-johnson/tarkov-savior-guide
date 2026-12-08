@@ -21,18 +21,17 @@ Last updated: 2026-12-08.
 
 ## Views
 
-- `FIELD_MAP` (default): a map for each raid map with pins for the story steps, tooltips with location images and items, a step list with checkboxes, a special-equipment list from the steps, and a baseline loadout suggestion. You can switch to any map; the best raid has a star.
-- `JOURNAL` (`#/quest-information`): each chapter as the game shows it: earlier entries, current objectives, and later locked steps. Each step and each item to bring or pick up has a checkbox.
+The UI follows the Claude Design canvas in `docs/design/` (redesign of 2026-12-08: light "field map" style, Barlow fonts).
 
-- `PRIORITY_DEPLOYMENT`: next raid plan by map, with setup steps, required gear, and editable task cards.
-- `STORYLINE_PROGRESS`: progress by chapter and by map, with dependency chains.
-- `QUEST_INFORMATION`: per-step detail with requirements, items, time gates, notes, and status controls.
-- Tabs use hash routes (`#/priority-deployment`, `#/storyline-progress`, `#/quest-information`).
+- **Raid planner** (`#/planner/<map>/<step>`): map switcher with the best raid marked, a pan-and-zoom tarkov.dev map with numbered pins, cluster pins, and hover cards, the step list for the map, the raid kit (special equipment with "packed" ticks, baseline loadout suggestion), and off-raid steps. Clicking a pin opens the step in a side sheet.
+- **Journal** (`#/journal/<chapter>/<step>`): chapter rail, chapter banner, earlier entries (collapsed), current objectives (expand a step for items, guide, photos, status, and note), and later locked stages with "Waiting for".
+- **Run overview** (`#/overview`): required steps, chapters, major evidence (need 8 of 9), available steps, and the points of no return still ahead.
+- The header shows the run stats on every screen. The profile menu has the run name, export, and import.
+- Ticking a step with a point of no return asks for confirmation once.
 
 ## Known gaps
 
 - The game does not write story progress to its log files. To update progress from the game, take screenshots of the story chapter screens and map them to steps by hand.
-- The map panel on PRIORITY_DEPLOYMENT is still a CSS placeholder. The FIELD_MAP view has the real maps.
 - 84 of 321 steps have a map pin. The other steps show "no map pin" in the list.
 - Pins are drawn on the ground-floor map. The tooltip shows the floor when it is not the ground floor.
 - Icebreaker, The Lab, and The Labyrinth use map tiles. Their map bounds include empty space.
