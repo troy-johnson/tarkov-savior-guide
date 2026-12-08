@@ -56,9 +56,10 @@ export function connectSquad(squad: string, handlers: { onMessage: (m: ServerMes
       attempt = 0;
       handlers.onStatus('live');
       while (queue.length && socket.readyState === WebSocket.OPEN) socket.send(queue.shift()!);
-      ping = window.setInterval(() => socket.readyState === WebSocket.OPEN && socket.send('{"t":"ping"}'), 30000);
+      ping = window.setInterval(() => socket.readyState === WebSocket.OPEN && socket.send('ping'), 30000);
     };
     socket.onmessage = (e) => {
+      if (e.data === 'pong') return;
       try { handlers.onMessage(JSON.parse(e.data)); } catch { /* ignore bad frames */ }
     };
     socket.onclose = () => {

@@ -85,6 +85,12 @@ export default {
 };
 
 export class Squad extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    // Keep-alive pings get an automatic reply without waking the object (no billable duration).
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
+
   async init(name: string): Promise<{ player: Player }> {
     const existing = await this.ctx.storage.get<Meta>('meta');
     if (existing) return { player: existing.players[0] };
