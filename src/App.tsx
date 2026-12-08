@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { AppHeader, type RunStats } from './components/AppHeader';
+import { useConfirm } from './components/ConfirmDialog';
 import type { StepActions } from './components/StepDetail';
 import { criticalHeading, noteLevel } from './components/ui';
 import { questDataGamePatch, questDataVerifiedOn } from './data/tasks';
@@ -15,19 +16,21 @@ function App() {
   const { allSteps, error, exportProgress, importProgress, priorityMap, run, selectRun, setStatus, setSubstep, storyQuests, updateStep } = useProgress();
   const { route, go } = useRoute();
   const [importMessage, setImportMessage] = useState<string | null>(null);
+  const { ask, dialog } = useConfirm();
 
   const actions = useMemo<StepActions>(() => ({
     setStatus: (step: StepView, status: StepStatus) => {
       // Ticking a step with a critical warning asks once.
       if (status === 'done' && !step.isComplete && noteLevel(step.notes) === 'critical') {
-        const ok = window.confirm(`${criticalHeading(step.notes)}.\n\n${step.title}\n\n${step.notes}\n\nDid you do this in game?`);
-        if (!ok) return;
+        void ask({ title: criticalHeading(step.notes), body: `${step.title}\n\n${step.notes}\n\nDid you do this in game?`, okLabel: 'Yes, mark it done', cancelLabel: 'Not yet', danger: true })
+          .then((ok) => { if (ok) void setStatus(step.id, status); });
+        return;
       }
       void setStatus(step.id, status);
     },
     setSubstep,
     setNote: (stepId: string, note: string) => void updateStep(stepId, { current_note: note }),
-  }), [setStatus, setSubstep, updateStep]);
+  }), [ask, setStatus, setSubstep, updateStep]);
 
   const evidence = allSteps.filter((s) => s.major_evidence);
   const warnings = allSteps.filter((s) => s.isApplicable && !s.isComplete && noteLevel(s.notes) === 'critical');
@@ -54,14 +57,18 @@ function App() {
   }, [exportProgress, run.id]);
 
   const onImport = useCallback(async (file: File) => {
-    if (!window.confirm(`Replace all progress in run "${run.id}" with ${file.name}?`)) return;
+    const ok = await ask({ title: 'Import progress', body: `Replace all progress in run "${run.id}" with ${file.name}?`, okLabel: 'Import' });
+    if (!ok) {
+      setImportMessage('Import cancelled. Nothing changed.');
+      return;
+    }
     try {
       const { loaded, unknown } = importProgress(await file.text());
       setImportMessage(`Imported ${loaded} steps.${unknown.length ? ` Skipped ${unknown.length} unknown step IDs.` : ''}`);
     } catch (e) {
       setImportMessage(`Import failed: ${e instanceof Error ? e.message : 'unknown error'}`);
     }
-  }, [importProgress, run.id]);
+  }, [ask, importProgress, run.id]);
 
   return (
     <div className="app">
@@ -76,6 +83,7 @@ function App() {
       ) : null}
       {route.view === 'overview' ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
 
+      {dialog}
       <footer className="credits small">
         <p>{Object.values(fieldData.attribution).join(' ')}</p>
         <p>Quest data verified {questDataVerifiedOn} (patch {questDataGamePatch}). Progress is saved in this browser only.</p>
