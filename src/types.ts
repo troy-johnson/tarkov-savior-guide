@@ -62,7 +62,22 @@ export interface StoryQuestView extends StoryQuestDefinition {
   isComplete: boolean;
 }
 
+// One player's state for a step (squad mode has one mark per player).
+export interface SquadMark {
+  playerId: string;
+  name: string;
+  isMe: boolean;
+  status: StepStatus;
+  isComplete: boolean;
+  isAvailable: boolean;
+  isApplicable: boolean;
+}
+
+// Fields below are merged over all players: available if anyone can do it, complete if everyone has.
+// `me` and `progress` are this browser's player.
 export interface StepView extends QuestStepDefinition {
+  me: { isComplete: boolean; isAvailable: boolean; isApplicable: boolean };
+  squad: SquadMark[];
   quest: StoryQuestDefinition;
   progress: StepProgressRecord;
   // Available and required. The planner uses these.

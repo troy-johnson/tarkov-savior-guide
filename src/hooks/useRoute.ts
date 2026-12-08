@@ -4,12 +4,14 @@ import { useCallback, useEffect, useState } from 'react';
 export type Route =
   | { view: 'planner'; map?: string; step?: string }
   | { view: 'journal'; chapter?: string; step?: string }
-  | { view: 'overview' };
+  | { view: 'overview' }
+  | { view: 'join'; squad: string };
 
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   if (parts[0] === 'journal') return { view: 'journal', chapter: parts[1], step: parts[2] };
   if (parts[0] === 'overview') return { view: 'overview' };
+  if (parts[0] === 'join' && parts[1]) return { view: 'join', squad: parts[1] };
   return { view: 'planner', map: parts[1], step: parts[2] };
 }
 
@@ -17,6 +19,7 @@ export function routeHash(route: Route): string {
   const enc = (s?: string) => (s ? `/${encodeURIComponent(s)}` : '');
   if (route.view === 'journal') return `#/journal${enc(route.chapter)}${route.chapter ? enc(route.step) : ''}`;
   if (route.view === 'overview') return '#/overview';
+  if (route.view === 'join') return `#/join/${encodeURIComponent(route.squad)}`;
   return `#/planner${enc(route.map)}${route.map ? enc(route.step) : ''}`;
 }
 

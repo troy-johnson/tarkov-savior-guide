@@ -42,12 +42,48 @@ Rebuild it after a change to `src/data/quests.json`:
 python3 -I scripts/build_field_data.py
 ```
 
+`src/data/map-intel.json` holds floor layers, callouts, bosses (PvP and PvE), extracts, transits, and PMC spawns. Rebuild it after a game patch:
+
+```bash
+python3 -I scripts/build_map_intel.py
+```
+
 Sources and licences:
 
 - Map images and projections: [tarkov.dev](https://github.com/the-hideout/tarkov-dev) (map images CC BY-NC-SA 4.0, code MIT). The app loads the map images from `assets.tarkov.dev`.
+- Bosses, extracts, transits, and spawns: [json.tarkov.dev](https://json.tarkov.dev) (tarkov.dev's data files; the same data [eftboss.com](https://eftboss.com) shows).
+- Floor layers and callouts: tarkov.dev `maps.json` (MIT) and szepiz/tarkov-quest-data (CC0).
 - Story pin positions: [szepiz/tarkov-quest-data](https://github.com/szepiz/tarkov-quest-data) (CC0).
 - Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-SA 3.0. The app loads the images from the wiki.
 - The in-game journal text (dialog) is not available from any of these sources, so the journal shows guide text instead.
+
+## Squad sync (Cloudflare)
+
+Two or more players can share one plan, live:
+
+- Profile menu → **Create a squad** → **Copy invite link** → send it to your buddy. They open it and pick **Join**.
+- Each step has a tick for each player. Anyone in the squad can tick for anyone.
+- The planner, map, and kit count a step when **any** player still needs it. A step is complete when **every** player has done it. The header stats are for your own player.
+- The invite link is the only key: anyone with it can see and edit the squad.
+
+The server is a Cloudflare Worker with one Durable Object per squad, in `worker/`:
+
+```bash
+cd worker && npm install && npx wrangler deploy
+```
+
+It is deployed at `https://tarkov-savior-sync.troyjohnson.workers.dev` (set in `src/lib/squad.ts`). Allowed browser origins are listed in `worker/src/index.ts`.
+
+## Nightly data refresh
+
+`.github/workflows/refresh-data.yml` runs daily at 10:00 UTC (and on demand from the Actions tab). It rebuilds
+`src/data/map-intel.json` and `src/data/field-data.json`. If the data changed (ignoring the build date), it runs the
+tests and the build, commits the data to `main`, and starts the Pages deploy.
+
+- Cost: free while the repo is public (standard GitHub-hosted runners). In a private repo it uses the account's
+  included Actions minutes (about 1 to 2 minutes per run).
+- GitHub turns off scheduled workflows in a public repo after 60 days without repo activity. Re-enable it in the
+  Actions tab if that happens.
 
 ## Deploy
 

@@ -31,11 +31,31 @@ export function Checkbox({ state, label, onChange, small, disabled }: {
   );
 }
 
+// The main checkbox is this browser's player.
 export function stepCheckState(step: StepView): CheckState {
-  if (!step.isApplicable) return 'na';
-  if (step.isComplete) return 'done';
+  if (!step.me.isApplicable) return 'na';
+  if (step.me.isComplete) return 'done';
   if (step.progress.status === 'in_progress') return 'progress';
   return 'empty';
+}
+
+// Squad mode: one small tick per player. Anyone can tick for anyone.
+export function SquadTicks({ step, onToggle }: { step: StepView; onToggle: (playerId: string, done: boolean) => void }) {
+  if (step.squad.length < 2) return null;
+  return (
+    <span className="squadticks" aria-label="Squad progress">
+      {step.squad.map((m) => {
+        const state = !m.isApplicable ? 'na' : m.isComplete ? 'done' : m.isAvailable ? 'avail' : 'locked';
+        const label = `${m.name}${m.isMe ? ' (you)' : ''}: ${state === 'done' ? 'done' : state === 'na' ? 'does not apply' : state === 'avail' ? 'available' : 'locked'}`;
+        return (
+          <button key={m.playerId} type="button" className={`sq ${state}${m.isMe ? ' me' : ''}`} title={`${label}. Click to ${m.isComplete ? 'untick' : 'tick'}.`} aria-label={label}
+            disabled={!m.isApplicable} onClick={(e) => { e.stopPropagation(); onToggle(m.playerId, !m.isComplete); }}>
+            <span className="sq__i">{m.name.slice(0, 1).toUpperCase()}</span>{state === 'done' ? '✓' : state === 'locked' ? '🔒' : ''}
+          </button>
+        );
+      })}
+    </span>
+  );
 }
 
 // ---------- Chips ----------

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StepBody, StepChips, subObjectives, type StepActions } from '../components/StepDetail';
-import { Checkbox, Chip, CriticalWarning, noteLevel, stepCheckState } from '../components/ui';
+import { Checkbox, Chip, CriticalWarning, SquadTicks, noteLevel, stepCheckState } from '../components/ui';
 import type { Route } from '../hooks/useRoute';
 import type { StepView, StoryQuestView } from '../types';
 
@@ -39,6 +39,7 @@ function JournalStep({ step, quest, allSteps, actions, open, onToggle, optional 
           <span className={open ? 'h3' : 't'}>{step.title.replace('(Optional) ', '')}</span>
         </button>
         <div className="jstep__chips">
+          <SquadTicks step={step} onToggle={(p, d) => actions.setStatus(step, d ? 'done' : 'not_started', p)} />
           {critical && !open ? <Chip kind="crit">Point of no return</Chip> : null}
           {optional ? <Chip kind="na">Optional</Chip> : null}
           <StepChips step={step} />

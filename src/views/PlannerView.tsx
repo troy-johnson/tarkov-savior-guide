@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { stepField } from '../data/fieldData';
 import { baselineKit, specialKit } from '../data/kit';
-import { MapView, type PinItem } from '../components/MapView';
+import { MapView, defaultOverlays, type Overlays, type PinItem } from '../components/MapView';
+import { intelBuiltAt, mapIntel, readMode, writeMode, type GameMode } from '../data/mapIntel';
 import { StepDetail, type StepActions } from '../components/StepDetail';
-import { Checkbox, Chip, ItemIcon, Toggle, stepCheckState } from '../components/ui';
+import { Checkbox, Chip, ItemIcon, SquadTicks, Toggle, stepCheckState } from '../components/ui';
 import { usePacked } from '../hooks/usePacked';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapFromSlug, mapSlug, mapsForLabel } from '../lib/maps';
@@ -33,6 +34,7 @@ function StepRow({ step, number, pinned, selected, actions, onOpen }: {
       {number ? <span className="numb">{number}</span> : step.isAvailable && !pinned ? <span className="numb nopin">no pin</span> : !step.isAvailable && !step.isComplete ? <span className="numb locked">🔒</span> : <span className="numb nopin">✓</span>}
       <button type="button" className="row__open" onClick={onOpen}>
         <span className="t">{step.title}</span>
+        {step.squad.length > 1 ? <span className="s"><SquadTicks step={step} onToggle={(p, d) => actions.setStatus(step, d ? 'done' : 'not_started', p)} /></span> : null}
         <span className="s">{meta}{step.major_evidence ? <> <Chip kind="ev">Major evidence</Chip></> : null}{!step.isAvailable && !step.isComplete && step.waitingFor[0] ? ` · Waiting for: ${step.waitingFor[0]}${step.waitingFor.length > 1 ? ` +${step.waitingFor.length - 1}` : ''}` : ''}</span>
       </button>
     </div>
@@ -55,8 +57,25 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const [showDone, setShowDone] = useState(false);
   const [loadoutOpen, setLoadoutOpen] = useState(() => window.innerWidth > 720);
   const { packed, toggle } = usePacked(runId, map);
+  const [floor, setFloor] = useState<string | null>(null);
+  const [mode, setModeState] = useState<GameMode>(readMode);
+  const setMode = (m: GameMode) => { writeMode(m); setModeState(m); };
+  const [overlays, setOverlays] = useState<Overlays>(() => {
+    try { return { ...defaultOverlays, ...JSON.parse(window.localStorage.getItem('tarkov-savior-guide-overlays') ?? '{}') }; } catch { return defaultOverlays; }
+  });
+  const setOverlay = (k: keyof Overlays, v: boolean) => setOverlays((o) => { const n = { ...o, [k]: v }; window.localStorage.setItem('tarkov-savior-guide-overlays', JSON.stringify(n)); return n; });
+  const intel = mapIntel(map);
+  // Same-name spawns (for example many Raider groups) are merged into one row with a chance range.
+  const bosses = Object.values((intel?.bosses[mode] ?? []).filter((b) => b.isBoss || (b.chance ?? 0) >= 0.2).reduce<Record<string, { mob: string; name: string; isBoss: boolean; lo: number; hi: number; groups: number; maxEscorts: number; locations: string[]; triggers: string[] }>>((acc, b) => {
+    const c = b.chance ?? 0;
+    const e = (acc[b.name] ??= { mob: b.mob, name: b.name, isBoss: b.isBoss, lo: c, hi: c, groups: 0, maxEscorts: 0, locations: [], triggers: [] });
+    e.lo = Math.min(e.lo, c); e.hi = Math.max(e.hi, c); e.groups += 1; e.maxEscorts = Math.max(e.maxEscorts, b.maxEscorts);
+    for (const l of b.locations) { const t = `${l.name}${l.chance != null && b.locations.length > 1 ? ` ${Math.round(l.chance * 100)}%` : ''}`; if (!e.locations.includes(t)) e.locations.push(t); }
+    if (b.trigger && !e.triggers.includes(b.trigger)) e.triggers.push(b.trigger);
+    return acc;
+  }, {})).sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || b.hi - a.hi);
 
-  useEffect(() => { setShowLocked(false); setShowDone(false); }, [map]);
+  useEffect(() => { setShowLocked(false); setShowDone(false); setFloor(null); }, [map]);
 
   const hasPin = (s: StepView) => (stepField(s.id).pins ?? []).some((p) => p.map === map);
   const availPinned = summary.available.filter(hasPin);
@@ -109,8 +128,16 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <Toggle on={showLocked} label="Show locked" onChange={setShowLocked} />
             <Toggle on={showDone} label="Show done" onChange={setShowDone} />
           </div>
+          <div className="overlaybar">
+            <span className="label">On the map</span>
+            <Toggle on={overlays.callouts} label="Callouts" onChange={(v) => setOverlay('callouts', v)} />
+            {overlays.callouts ? <Toggle on={overlays.moreCallouts} label="More callouts" onChange={(v) => setOverlay('moreCallouts', v)} /> : null}
+            <Toggle on={overlays.bosses} label="Bosses" onChange={(v) => setOverlay('bosses', v)} />
+            <Toggle on={overlays.extracts} label="Extracts" onChange={(v) => setOverlay('extracts', v)} />
+            <Toggle on={overlays.spawns} label="PMC spawns" onChange={(v) => setOverlay('spawns', v)} />
+          </div>
           <div className="mapbox">
-            <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} />
+            <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} />
             {summary.available.length === 0 && !showLocked && !showDone ? (
               <div className="emptymap">
                 <div className="hovercard">
@@ -139,6 +166,26 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
                 {showLocked ? 'Hide' : 'Show'} {summary.locked.length} locked step{summary.locked.length === 1 ? '' : 's'} on {map}
               </button>
             ) : null}
+          </section>
+
+          <section className="card pad">
+            <div className="sectionhead"><h3 className="h2">Bosses on {map}</h3>
+              <span className="status small" role="radiogroup" aria-label="Game mode">
+                <button type="button" role="radio" aria-checked={mode === 'regular'} className={mode === 'regular' ? 'on' : ''} onClick={() => setMode('regular')}>PvP</button>
+                <button type="button" role="radio" aria-checked={mode === 'pve'} className={mode === 'pve' ? 'on' : ''} onClick={() => setMode('pve')}>PvE</button>
+              </span>
+            </div>
+            {bosses.length === 0 ? <p className="small muted">No boss spawns listed for {map} in {mode === 'pve' ? 'PvE' : 'PvP'}.</p> : null}
+            {bosses.map((b) => (
+              <div key={b.name} className="bossrow">
+                <span className={`bosschance${b.hi >= 0.5 ? ' high' : ''}`}>{b.lo === b.hi ? `${Math.round(b.hi * 100)}%` : `${Math.round(b.lo * 100)}–${Math.round(b.hi * 100)}%`}</span>
+                <div style={{ minWidth: 0 }}>
+                  <div className="t">{b.name}{b.groups > 1 ? <span className="small muted"> · {b.groups} spawn groups</span> : null}{b.maxEscorts ? <span className="small muted"> · up to {b.maxEscorts} guards</span> : null}</div>
+                  <div className="s">{b.locations.length ? b.locations.slice(0, 6).join(' · ') + (b.locations.length > 6 ? ` +${b.locations.length - 6}` : '') : 'Location not listed'}{b.triggers.length ? ` · trigger: ${b.triggers.join(', ')}` : ''}</div>
+                </div>
+              </div>
+            ))}
+            <p className="small muted">Spawn chances from tarkov.dev (the data eftboss.com shows), as of {intelBuiltAt}. They change with patches and events.</p>
           </section>
 
           <section className="card pad">
@@ -178,6 +225,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
                   <Checkbox state={stepCheckState(s)} label={`Mark done: ${s.title}`} onChange={(c) => actions.setStatus(s, c ? 'done' : 'not_started')} />
                   <a className="row__open" href={`#/journal/${s.quest_id}/${s.id}`}>
                     <span className="t">{s.title}</span>
+                    {s.squad.length > 1 ? <span className="s"><SquadTicks step={s} onToggle={(p, d) => actions.setStatus(s, d ? 'done' : 'not_started', p)} /></span> : null}
                     <span className="s">{s.quest.title} · {s.map || 'Off-raid'}</span>
                   </a>
                 </div>

@@ -1,45 +1,52 @@
 import { useCallback, useMemo, useState } from 'react';
 import { AppHeader, type RunStats } from './components/AppHeader';
 import { useConfirm } from './components/ConfirmDialog';
+import { SquadPanel } from './components/SquadPanel';
 import type { StepActions } from './components/StepDetail';
 import { criticalHeading, noteLevel } from './components/ui';
-import { questDataGamePatch, questDataVerifiedOn } from './data/tasks';
 import { fieldData } from './data/fieldData';
+import { questDataGamePatch, questDataVerifiedOn } from './data/tasks';
 import { useProgress } from './hooks/useProgress';
 import { useRoute } from './hooks/useRoute';
 import type { StepStatus, StepView } from './types';
+import { JoinView } from './views/JoinView';
 import { JournalView } from './views/JournalView';
 import { OverviewView } from './views/OverviewView';
 import { PlannerView } from './views/PlannerView';
 
 function App() {
-  const { allSteps, error, exportProgress, importProgress, priorityMap, run, selectRun, setStatus, setSubstep, storyQuests, updateStep } = useProgress();
+  const p = useProgress();
+  const { allSteps, storyQuests, run, session, players, me, sync } = p;
   const { route, go } = useRoute();
   const [importMessage, setImportMessage] = useState<string | null>(null);
   const { ask, dialog } = useConfirm();
 
   const actions = useMemo<StepActions>(() => ({
-    setStatus: (step: StepView, status: StepStatus) => {
-      // Ticking a step with a critical warning asks once.
-      if (status === 'done' && !step.isComplete && noteLevel(step.notes) === 'critical') {
-        void ask({ title: criticalHeading(step.notes), body: `${step.title}\n\n${step.notes}\n\nDid you do this in game?`, okLabel: 'Yes, mark it done', cancelLabel: 'Not yet', danger: true })
-          .then((ok) => { if (ok) void setStatus(step.id, status); });
+    setStatus: (step: StepView, status: StepStatus, playerId?: string) => {
+      const target = playerId ?? me;
+      const mark = step.squad.find((m) => m.playerId === target);
+      // Ticking a point of no return asks once.
+      if (status === 'done' && !mark?.isComplete && noteLevel(step.notes) === 'critical') {
+        const who = step.squad.length > 1 && mark ? ` (${mark.name})` : '';
+        void ask({ title: criticalHeading(step.notes), body: `${step.title}${who}\n\n${step.notes}\n\nDid you do this in game?`, okLabel: 'Yes, mark it done', cancelLabel: 'Not yet', danger: true })
+          .then((ok) => { if (ok) p.setStatus(step.id, status, target); });
         return;
       }
-      void setStatus(step.id, status);
+      p.setStatus(step.id, status, target);
     },
-    setSubstep,
-    setNote: (stepId: string, note: string) => void updateStep(stepId, { current_note: note }),
-  }), [ask, setStatus, setSubstep, updateStep]);
+    setSubstep: p.setSubstep,
+    setNote: (stepId: string, note: string) => p.updateStep(stepId, { current_note: note }),
+  }), [ask, me, p]);
 
+  // Header stats are for this browser's player; "available now" is for the whole squad.
   const evidence = allSteps.filter((s) => s.major_evidence);
-  const warnings = allSteps.filter((s) => s.isApplicable && !s.isComplete && noteLevel(s.notes) === 'critical');
-  const counted = allSteps.filter((s) => s.is_required && s.isApplicable);
+  const warnings = allSteps.filter((s) => s.me.isApplicable && !s.me.isComplete && noteLevel(s.notes) === 'critical');
+  const counted = allSteps.filter((s) => s.is_required && s.me.isApplicable);
   const stats: RunStats = {
-    requiredPct: counted.length ? Math.round((100 * counted.filter((s) => s.isComplete).length) / counted.length) : 0,
-    chaptersDone: storyQuests.filter((q) => q.isComplete).length,
+    requiredPct: counted.length ? Math.round((100 * counted.filter((s) => s.me.isComplete).length) / counted.length) : 0,
+    chaptersDone: storyQuests.filter((q) => q.steps.filter((s) => s.is_required && s.me.isApplicable).every((s) => s.me.isComplete)).length,
     chaptersTotal: storyQuests.length,
-    evidenceDone: evidence.filter((s) => s.isComplete).length,
+    evidenceDone: evidence.filter((s) => s.me.isComplete).length,
     evidenceTotal: evidence.length,
     evidenceNeed: 8,
     availableNow: allSteps.filter((s) => s.isActive).length,
@@ -47,46 +54,60 @@ function App() {
   };
 
   const onExport = useCallback(() => {
-    const blob = new Blob([exportProgress()], { type: 'application/json' });
+    const blob = new Blob([p.exportProgress()], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
     link.download = `tarkov-savior-progress-${run.id}.json`;
     link.click();
     URL.revokeObjectURL(url);
-  }, [exportProgress, run.id]);
+  }, [p, run.id]);
 
   const onImport = useCallback(async (file: File) => {
-    const ok = await ask({ title: 'Import progress', body: `Replace all progress in run "${run.id}" with ${file.name}?`, okLabel: 'Import' });
-    if (!ok) {
-      setImportMessage('Import cancelled. Nothing changed.');
-      return;
-    }
+    const target = session ? `your progress (${run.id}) in the squad` : `run "${run.id}"`;
+    const ok = await ask({ title: 'Import progress', body: `Replace all progress in ${target} with ${file.name}?`, okLabel: 'Import' });
+    if (!ok) { setImportMessage('Import cancelled. Nothing changed.'); return; }
     try {
-      const { loaded, unknown } = importProgress(await file.text());
+      const { loaded, unknown } = p.importProgress(await file.text());
       setImportMessage(`Imported ${loaded} steps.${unknown.length ? ` Skipped ${unknown.length} unknown step IDs.` : ''}`);
     } catch (e) {
       setImportMessage(`Import failed: ${e instanceof Error ? e.message : 'unknown error'}`);
     }
-  }, [ask, importProgress, run.id]);
+  }, [ask, p, run.id, session]);
+
+  const squadPanel = (
+    <SquadPanel session={session} players={players} me={me} sync={sync}
+      onStart={async (name, upload) => { await p.startSquad(name, upload); }}
+      onChooseMe={p.chooseMe}
+      onLeave={async () => {
+        if (await ask({ title: 'Leave squad', body: 'This browser stops syncing with the squad and goes back to its own local progress. The squad keeps its data; you can rejoin with the invite link.', okLabel: 'Leave' })) p.leaveSquad();
+      }} />
+  );
+
+  const needsPick = session && !session.me && route.view !== 'join';
 
   return (
     <div className="app">
-      <AppHeader route={route} go={go} stats={stats} runId={run.id} onLoadRun={(id) => void selectRun(id)} onExport={onExport} onImport={(f) => void onImport(f)} importMessage={importMessage} />
-      {error ? <div className="crit savefail" role="alert">Progress could not be saved: {error}</div> : null}
+      <AppHeader route={route} go={go} stats={stats} runId={run.id} onLoadRun={p.selectRun} onExport={onExport}
+        onImport={(f) => void onImport(f)} importMessage={importMessage} squadPanel={squadPanel} sync={sync} isSquad={Boolean(session)} />
+      {p.error ? <div className="crit savefail" role="alert">{p.error}</div> : null}
 
-      {route.view === 'planner' ? (
-        <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap={priorityMap} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={run.id} />
+      {route.view === 'join' || needsPick ? (
+        <JoinView squad={route.view === 'join' ? route.squad : session!.squad} session={session} players={players} sync={sync}
+          onOpen={p.openSquad} onChooseMe={p.chooseMe} onJoin={p.joinAs} onDone={() => go({ view: 'planner' })} />
       ) : null}
-      {route.view === 'journal' ? (
+      {route.view === 'planner' && !needsPick ? (
+        <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap="" mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id} />
+      ) : null}
+      {route.view === 'journal' && !needsPick ? (
         <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions} />
       ) : null}
-      {route.view === 'overview' ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
+      {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
 
       {dialog}
       <footer className="credits small">
         <p>{Object.values(fieldData.attribution).join(' ')}</p>
-        <p>Quest data verified {questDataVerifiedOn} (patch {questDataGamePatch}). Progress is saved in this browser only.</p>
+        <p>Quest data verified {questDataVerifiedOn} (patch {questDataGamePatch}). {session ? 'Squad progress is saved on Cloudflare and shared with everyone who has the invite link.' : 'Progress is saved in this browser only.'}</p>
       </footer>
     </div>
   );
