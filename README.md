@@ -64,7 +64,7 @@ Sources and licences:
 - Map images and projections: [tarkov.dev](https://github.com/the-hideout/tarkov-dev) (map images CC BY-NC-SA 4.0, code MIT). The app loads the map images from `assets.tarkov.dev`.
 - Bosses, extracts, transits, and spawns: [json.tarkov.dev](https://json.tarkov.dev) (tarkov.dev's data files; the same data [eftboss.com](https://eftboss.com) shows).
 - Floor layers and callouts: tarkov.dev `maps.json` (MIT) and szepiz/tarkov-quest-data (CC0).
-- Trader quests (Quests tab): [json.tarkov.dev](https://json.tarkov.dev) `tasks`, `tasks_en`, `maps`, `traders`, `items_en`. Loyalty tab per quest: szepiz/tarkov-quest-data `api/firstparty/quests.json` (CC0).
+- Trader quests (Quests tab): [json.tarkov.dev](https://json.tarkov.dev) `tasks`, `tasks_en`, `maps`, `traders`, `items_en`. Loyalty tab per quest: Escape from Tarkov Wiki quest infoboxes (CC BY-NC-SA) and szepiz/tarkov-quest-data `api/firstparty/quests.json` (CC0).
 - Story pin positions: [szepiz/tarkov-quest-data](https://github.com/szepiz/tarkov-quest-data) (CC0).
 - Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-NC-SA (non-commercial use only). The app loads the images from the wiki.
 - The in-game journal text (dialog) is not available from any of these sources, so the journal shows guide text instead.

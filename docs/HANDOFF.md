@@ -28,8 +28,8 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 2. **Trader quest log by map: first version done** (branch `trader-quest-log`). Quests tab, `scripts/build_trader_tasks.py`,
    `src/lib/traderTasks.ts`, `src/views/QuestsView.tsx`, `tests/trader-tasks.test.ts`. Still open:
    - Draw quest zones as pins on the raid planner map (zone positions are in the data).
-   - Loyalty-tab gates are worked out from szepiz in-game tab readings (see `scripts/build_trader_tasks.py`).
-     Confirm the rule in game: on a trader's LL2 tab, does a gated quest open after N quests on that tab are done?
+   - Loyalty-tab gates: the wiki confirms the tab and count for 167 of 168 gates (see `scripts/build_trader_tasks.py`).
+     Still to test in game: a gated quest opens after N quests of that trader on that tab are done.
    - PvE quest list (`json.tarkov.dev/pve/tasks`) for the PvE mode toggle.
 3. **Season levelling planner:** player level, unlocked traders, "next best raid" by XP and quests stacked per map.
 4. FIR item checklist, keys needed, spawn-to-extract route (shortest order, avoid high-chance boss zones).

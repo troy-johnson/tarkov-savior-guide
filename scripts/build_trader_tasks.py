@@ -5,6 +5,8 @@ Sources (fetched at build time), all tarkov.dev data files (json.tarkov.dev):
 - regular/maps: map IDs to map names. regular/traders_en: trader names. regular/items_en: key names.
 - szepiz/tarkov-quest-data api/firstparty/quests.json (CC0): the loyalty tab each quest card sits on in game,
   read from screenshots (game 1.1.0, matched to tarkov.dev IDs by szepiz).
+- Escape from Tarkov Wiki quest infoboxes (CC BY-NC-SA): "LL requirement" (the loyalty tab) and "LL quests" (the
+  gate count). The wiki is kept up to date by players, so it is the first source for the tab.
 
 Loyalty tabs and gates. Each trader screen lists quests on loyalty tabs LL1 to LL4. 168 quests have a
 "globalVariable" requirement: a counter that must reach N. Each counter belongs to one trader, and the gated quests
@@ -19,12 +21,15 @@ Tasks with no map are in the "Any map" group in the app.
 Run from the repo root:  python3 -I scripts/build_trader_tasks.py
 """
 import json
+import re
 import time
+import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "tarkov-savior-guide-build/1.0"}
 JSON_API = "https://json.tarkov.dev/regular"
 OUT = "src/data/trader-tasks.json"
+WIKI_API = "https://escapefromtarkov.fandom.com/api.php"
 SZEPIZ_TABS = "https://raw.githubusercontent.com/szepiz/tarkov-quest-data/main/api/firstparty/quests.json"
 
 # Game map normalizedName -> raid map name used in the app (src/lib/maps.ts). Variants join their base map.
@@ -51,6 +56,34 @@ def get_json(url):
             time.sleep(3 * (attempt + 1))
 
 
+def wiki_loyalty(tasks):
+    """Task ID -> {"tab": int|None, "count": int|None} from the wiki quest infobox. Missing pages are skipped."""
+    titles = {}
+    for t in tasks:
+        link = t.get("wikiLink") or ""
+        if "/wiki/" in link:
+            titles[t["id"]] = urllib.parse.unquote(link.rsplit("/wiki/", 1)[1]).replace("_", " ")
+    fields = {}
+    names = sorted(set(titles.values()))
+    for i in range(0, len(names), 50):
+        query = urllib.parse.urlencode({"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main",
+                                        "format": "json", "redirects": 1, "titles": "|".join(names[i:i + 50])})
+        r = get_json(f"{WIKI_API}?{query}")["query"]
+        # Map the page title back to the title that was asked for.
+        back = {n["to"]: n["from"] for n in r.get("normalized", [])}
+        redirected = {x["to"]: x["from"] for x in r.get("redirects", [])}
+        for page in r["pages"].values():
+            if "revisions" not in page:
+                continue
+            src = page["revisions"][0]["slots"]["main"]["*"]
+            asked = redirected.get(page["title"], page["title"])
+            asked = back.get(asked, asked)
+            num = lambda key: (lambda m: int(m.group(1)) if m else None)(re.search(r"\|\s*" + re.escape(key) + r"\s*=\s*(\d+)", src))
+            fields[asked] = {"tab": num("LL requirement"), "count": num("LL quests")}
+        time.sleep(1)
+    return {tid: fields[name] for tid, name in titles.items() if name in fields}
+
+
 def r1(v):
     return round(v, 1)
 
@@ -62,6 +95,7 @@ def main():
     traders_en = get_json(f"{JSON_API}/traders_en")["data"]
     items_en = get_json(f"{JSON_API}/items_en")["data"]
     traders = get_json(f"{JSON_API}/traders")["data"]
+    wiki = wiki_loyalty(raw.values())
     seen_tab = {r["questId"]: r["availableAtLoyalty"] for r in get_json(SZEPIZ_TABS)["quests"]
                 if r.get("questId") and isinstance(r.get("availableAtLoyalty"), int)}
 
@@ -89,8 +123,18 @@ def main():
             if o.get("type") == "globalVariable" and o["variableId"] in counter_tab:
                 gate_of[t["id"]] = counter_tab[o["variableId"]]
 
+    # The two tab sources agree on every quest that both cover (checked 2026-12-08). Report any change.
+    for tid, w in wiki.items():
+        if w["tab"] and tid in seen_tab and w["tab"] != seen_tab[tid]:
+            print(f"Tab differs for {raw[tid].get('normalizedName')}: wiki LL{w['tab']}, szepiz LL{seen_tab[tid]} (using the wiki)")
+        if w["tab"] and tid in gate_of and w["tab"] != gate_of[tid]:
+            print(f"Gate tab differs for {raw[tid].get('normalizedName')}: wiki LL{w['tab']}, worked out LL{gate_of[tid]}")
+
     def loyalty_tab(t):
-        # In-game tab when known, then the tab of the quest's own gate, then its own trader's loyalty requirement.
+        # Wiki tab, then the in-game tab (szepiz), then the tab of the quest's own gate, then its own trader's
+        # loyalty requirement in the feed.
+        if wiki.get(t["id"], {}).get("tab"):
+            return wiki[t["id"]]["tab"]
         if t["id"] in seen_tab:
             return seen_tab[t["id"]]
         if t["id"] in gate_of:
@@ -205,7 +249,7 @@ def main():
     out = {
         "built_at": time.strftime("%Y-%m-%d", time.gmtime()),
         "mode": "regular",
-        "attribution": "Trader quests: tarkov.dev (json.tarkov.dev). Loyalty tabs: szepiz/tarkov-quest-data (CC0).",
+        "attribution": "Trader quests: tarkov.dev (json.tarkov.dev). Loyalty tabs: Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0).",
         "traders": trader_out,
         "tasks": tasks,
     }

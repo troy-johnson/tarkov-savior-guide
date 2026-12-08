@@ -53,6 +53,29 @@ export const TASK_KEY = /^task-[0-9a-f]{24}$/;
 
 export const ANY_MAP = 'Any map';
 
+// A player's level and trader loyalty levels. Saved as JSON in the note of the progress record "levels", so they
+// sync with the squad like quest progress. A value that is not set does not gate anything.
+export type PlayerLevels = { level?: number; ll?: Record<string, number> };
+export const LEVELS_KEY = 'levels';
+export function parseLevels(note: string | undefined): PlayerLevels {
+  try {
+    const v = JSON.parse(note || '{}');
+    const level = Number.isInteger(v?.level) && v.level > 0 ? v.level : undefined;
+    const ll: Record<string, number> = {};
+    for (const [k, n] of Object.entries(v?.ll ?? {})) if (Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 4) ll[k] = n as number;
+    return { level, ll };
+  } catch {
+    return {};
+  }
+}
+
+// The loyalty level a quest needs with each trader: its own tab, and the feed's requirements for other traders.
+export function loyaltyNeeds(t: TraderTask): Array<{ trader: string; level: number }> {
+  const needs = new Map<string, number>([[t.trader, t.tab]]);
+  for (const r of t.traderLevels ?? []) if (r.trader !== t.trader) needs.set(r.trader, Math.max(needs.get(r.trader) ?? 1, r.level));
+  return [...needs].filter(([, level]) => level > 1).map(([trader, level]) => ({ trader, level }));
+}
+
 // "[PVP ZONE]" quests are for the Arena PvP zone, not a raid map.
 export const isArenaTask = (t: TraderTask) => /\[PVP ZONE\]/i.test(t.name);
 
@@ -71,7 +94,8 @@ export type TaskState = {
 
 // One player's state for every quest. `statusOf` reads that player's saved status for a task ID.
 // `traderName` turns a trader ID into a name for the "waiting for" text.
-export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) => TaskStatus, traderName: (id: string) => string = (id) => id): Map<string, TaskState> {
+// `levels` gates quests by player level and trader loyalty level, when they are set.
+export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) => TaskStatus, traderName: (id: string) => string = (id) => id, levels: PlayerLevels = {}): Map<string, TaskState> {
   const byId = new Map(tasks.map((t) => [t.id, t]));
   // Done quests per trader loyalty tab: the counters behind the loyalty-tab gates.
   const doneOnTab = new Map<string, number>();
@@ -94,7 +118,13 @@ export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) =>
     const status = statusOf(t.id);
     const isDone = status === 'done';
     const isFailed = status === 'blocked';
-    const waitingFor = (t.requires ?? []).filter((r) => !met(r)).map(label);
+    const waitingFor: string[] = [];
+    if (levels.level != null && t.minLevel > levels.level) waitingFor.push(`Player level ${t.minLevel} (you are ${levels.level})`);
+    for (const n of loyaltyNeeds(t)) {
+      const have = levels.ll?.[n.trader];
+      if (have != null && have < n.level) waitingFor.push(`${traderName(n.trader)} LL${n.level} (you have LL${have})`);
+    }
+    waitingFor.push(...(t.requires ?? []).filter((r) => !met(r)).map(label));
     let unknownGate = false;
     for (const g of t.gates ?? []) {
       if (g.kind !== 'loyaltyTab') continue;

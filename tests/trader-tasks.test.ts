@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { RAID_MAPS } from '../src/lib/maps.ts';
-import { ANY_MAP, TASK_KEY, evaluateTasks, taskGroups, taskKey, type TaskStatus, type TraderTask, type TraderTaskFile } from '../src/lib/traderTasks.ts';
+import { ANY_MAP, TASK_KEY, evaluateTasks, loyaltyNeeds, parseLevels, taskGroups, taskKey, type TaskStatus, type TraderTask, type TraderTaskFile } from '../src/lib/traderTasks.ts';
 
 const data: TraderTaskFile = JSON.parse(readFileSync(new URL('../src/data/trader-tasks.json', import.meta.url), 'utf8'));
 const ids = new Set(data.tasks.map((t) => t.id));
@@ -112,4 +112,22 @@ test('from an empty profile, every quest opens except ones that need a failed qu
   };
   const stuck = data.tasks.filter((t) => !status.has(t.id) && !needsFail(t)).map((t) => t.name);
   assert.deepEqual(stuck, []);
+});
+
+test('a gated quest sits on the loyalty tab its gate counts', () => {
+  for (const t of data.tasks) {
+    for (const g of t.gates ?? []) if (g.kind === 'loyaltyTab') assert.equal(g.tab, t.tab, `${t.name}: gate counts LL${g.tab}, quest is on LL${t.tab}`);
+  }
+});
+
+test('player level and trader loyalty levels gate quests only when they are set', () => {
+  const q: TraderTask = { id: 'q', name: 'Q', trader: 'p', minLevel: 20, tab: 3, xp: 0, maps: [], objectives: [], wiki: '', traderLevels: [{ trader: 's', level: 2 }] };
+  assert.deepEqual(loyaltyNeeds(q), [{ trader: 'p', level: 3 }, { trader: 's', level: 2 }]);
+  const run = (levels: object) => evaluateTasks([q], () => 'not_started', (id) => id.toUpperCase(), parseLevels(JSON.stringify(levels))).get('q')!;
+  assert.equal(run({}).isAvailable, true);
+  assert.deepEqual(run({ level: 15, ll: { p: 2, s: 2 } }).waitingFor, ['Player level 20 (you are 15)', 'P LL3 (you have LL2)']);
+  assert.equal(run({ level: 20, ll: { p: 3, s: 2 } }).isAvailable, true);
+  // Bad values are ignored.
+  assert.deepEqual(parseLevels('{"level":-1,"ll":{"p":9,"s":2}}'), { level: undefined, ll: { s: 2 } });
+  assert.deepEqual(parseLevels('not json'), {});
 });

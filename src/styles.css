@@ -494,3 +494,8 @@ html, body, #root { min-height: 100%; }
 }
 .task.gated { border-style: dashed; }
 .sq.gated { border-style: dashed; }
+.levels { margin-bottom: 16px; }
+.levels .sectionhead { margin-bottom: 8px; }
+.levels__row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
+.qf.ll { min-width: 0; width: 112px; }
+@media (max-width: 720px) { .qf.ll { flex: 1 1 96px; width: auto; } }

@@ -14,7 +14,7 @@ import { JournalView } from './views/JournalView';
 import { OverviewView } from './views/OverviewView';
 import { PlannerView } from './views/PlannerView';
 import { QuestsView } from './views/QuestsView';
-import { taskKey } from './lib/traderTasks';
+import { LEVELS_KEY, taskKey } from './lib/traderTasks';
 
 function App() {
   const p = useProgress();
@@ -106,7 +106,8 @@ function App() {
       ) : null}
       {route.view === 'quests' && !needsPick ? (
         <QuestsView players={players} me={me} progressByPlayer={p.progressByPlayer} mapSlugParam={route.map} taskParam={route.task} go={go}
-          setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)} />
+          setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
+          setLevels={(levels) => p.updateStep(LEVELS_KEY, { current_note: JSON.stringify(levels) })} />
       ) : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
 

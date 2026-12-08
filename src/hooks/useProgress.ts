@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { seedQuestSteps, seedStoryQuests } from '../data/tasks';
 import { evaluateSteps, linkedStepIds } from '../lib/dependencies';
 import { connectSquad, createSquad, readSession, writeSession, type Connection, type Player, type ServerMessage, type Session } from '../lib/squad';
-import { TASK_KEY } from '../lib/traderTasks';
+import { LEVELS_KEY, TASK_KEY } from '../lib/traderTasks';
 import type { QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
 
 // Two modes:
@@ -53,8 +53,8 @@ const normalizeQuestStep = (step: QuestStepDefinition): QuestStepDefinition => (
 const quests: StoryQuestDefinition[] = seedStoryQuests;
 const steps: QuestStepDefinition[] = seedQuestSteps.map(normalizeQuestStep);
 const knownIds = new Set(steps.map((s) => s.id));
-// Story step IDs, plus trader quest keys ("task-<id>") from the quest log.
-const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id);
+// Story step IDs, plus trader quest keys ("task-<id>") and the player's levels from the quest log.
+const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY;
 const VALID_STATUSES = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
 
 // One player's view of every step.
