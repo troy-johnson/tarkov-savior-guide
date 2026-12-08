@@ -30,11 +30,17 @@ The UI follows the Claude Design canvas in `docs/design/` (redesign of 2026-12-0
 
 - **Raid planner** (`#/planner/<map>/<step>`): map switcher with the best raid marked, a pan-and-zoom tarkov.dev map with numbered pins, cluster pins, and hover cards, the step list for the map, the raid kit (special equipment with "packed" ticks, baseline loadout suggestion), and off-raid steps. Clicking a pin opens the step in a side sheet.
 - **Journal** (`#/journal/<chapter>/<step>`): chapter rail, chapter banner, earlier entries (collapsed), current objectives (expand a step for items, guide, photos, status, and note), and later locked stages with "Waiting for".
+- **Quests** (`#/quests/<map>/<task>`): every trader quest (506, PvP data from tarkov.dev) grouped by raid map, with an "Any map" group. Map chips show the quests available now, their XP, and the quests to check in game. A "Your levels" panel holds your player level and your loyalty level with each trader; they sync with the squad, and each player's levels gate only that player's marks. Filters: trader, side (USEC or BEAR), search, Kappa only, Arena and prestige quests. A card shows the objectives (with the floor when the zone is in a multi-level building), keys, prerequisites, loyalty gates, and a status (Not taken, Active, Done, Failed). Progress syncs with the squad.
 - **Run overview** (`#/overview`): required steps, chapters, major evidence (need 8 of 9), available steps, and the points of no return still ahead.
 - The header shows the run stats on every screen. The profile menu has the run name, export, and import.
 - Ticking a step with a point of no return asks for confirmation once.
 
 ## Known gaps
+
+- Trader quests: 168 quests open after N quests on one loyalty tab of their trader are done (the wiki shows "LL<n> quests completed: N"). The feed gives only a counter ID. The build matches each counter to a tab, and the app counts your done quests of that trader on that tab. On 2026-12-08 the wiki's "LL requirement" and "LL quests" fields matched the worked-out tab and count for 167 of the 168 gated quests (the other quest has no wiki value), and szepiz's in-game tab readings (game 1.1.0) matched the wiki for all 225 quests that both cover. Nobody has tested the rule in game in this project yet. If the game offers a quest that the app shows as locked, mark it Active: an active quest is always available. A counter that cannot be matched shows its quests under "Check in game".
+- Trader quests: 12 quests need a talk with a trader first. They show as available with a "Talk first" chip.
+- Trader quests: levels are entered by hand. A level that is not set does not hide any quest. Trader reputation and money spent are not tracked.
+- Trader quests: the data is PvP only. PvE has about 50 different quests. Quest zones are not drawn on the map yet.
 
 - The game does not write story progress to its log files. To update progress from the game, take screenshots of the story chapter screens and map them to steps by hand.
 - 84 of 321 steps have a map pin. The other steps show "no map pin" in the list.

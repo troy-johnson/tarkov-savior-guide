@@ -467,3 +467,35 @@ html, body, #root { min-height: 100%; }
 .status.small button { min-height: 32px; padding: 0 10px; }
 
 .layer-tiles.dim { opacity: .35; }
+
+/* Trader quests */
+.questfilters { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin-bottom: 20px; }
+.qf { display: grid; gap: 4px; min-width: 160px; }
+.qf.narrow { min-width: 0; width: 96px; }
+.qf.grow { flex: 1 1 220px; }
+.qf.toggles { display: flex; gap: 16px; flex-wrap: wrap; min-width: 0; }
+.task .jstep__title { display: grid; gap: 2px; }
+.task.locked .t { color: var(--ink-2); font-weight: 500; }
+.task .xp { min-width: 64px; text-align: right; font-size: 18px; }
+.task__body { display: grid; gap: 14px; padding-top: 14px; }
+.task__body .status { justify-self: start; }
+.objs { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.objs .s, .obj .s { color: var(--ink-3); font-size: 14px; }
+.obj.optional { color: var(--ink-2); }
+.obj.elsewhere { color: var(--ink-3); }
+.quests__more { margin-top: 24px; }
+.quests__more .h3 { margin-bottom: 8px; }
+.quests__note { margin-top: 20px; }
+@media (max-width: 720px) {
+  .qf { flex: 1 1 140px; min-width: 0; }
+  .qf.narrow { width: auto; }
+  .qf.grow, .qf.toggles { flex: 1 1 100%; }
+  .task .jstep__chips { flex: 1 1 auto; justify-content: flex-start; padding-left: 44px; }
+}
+.task.gated { border-style: dashed; }
+.sq.gated { border-style: dashed; }
+.levels { margin-bottom: 16px; }
+.levels .sectionhead { margin-bottom: 8px; }
+.levels__row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
+.qf.ll { min-width: 0; width: 112px; }
+@media (max-width: 720px) { .qf.ll { flex: 1 1 96px; width: auto; } }

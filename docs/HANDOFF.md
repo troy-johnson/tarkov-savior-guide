@@ -25,8 +25,12 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 1. **Community survey: done.** Report: `docs/community-survey-2026-12.md`. Top picks: squad raid bundle by map and
    XP, Season 2 mode and rules panel (Season 2 "UNTAR Control", late Dec 2026), levelling planner, squad FIR
    "don't sell" list, keys per bundle. Link out (do not build): flea prices, ammo charts, overlays, hideout/Kappa.
-2. **Full trader quest log grouped by map** from `https://json.tarkov.dev/regular/tasks` (+ `tasks_en` for text).
-   506 tasks with XP, trader, level gates, and objective zones with height (exact floor).
+2. **Trader quest log by map: first version done** (branch `trader-quest-log`). Quests tab, `scripts/build_trader_tasks.py`,
+   `src/lib/traderTasks.ts`, `src/views/QuestsView.tsx`, `tests/trader-tasks.test.ts`. Still open:
+   - Draw quest zones as pins on the raid planner map (zone positions are in the data).
+   - Loyalty-tab gates: the wiki confirms the tab and count for 167 of 168 gates (see `scripts/build_trader_tasks.py`).
+     Still to test in game: a gated quest opens after N quests of that trader on that tab are done.
+   - PvE quest list (`json.tarkov.dev/pve/tasks`) for the PvE mode toggle.
 3. **Season levelling planner:** player level, unlocked traders, "next best raid" by XP and quests stacked per map.
 4. FIR item checklist, keys needed, spawn-to-extract route (shortest order, avoid high-chance boss zones).
 5. Planned move to a private repo: GitHub Free cannot serve Pages from a private repo. Move hosting to Cloudflare
@@ -37,6 +41,12 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 - The owner asked to use Orca tab `web-terminal-d956ec8c-6085-4fa0-a170-b1d22b9e5a6e` for UX changes. It was not in
   `orca terminal list` at handoff. Check what runs in it before sending anything.
 - Do not read game memory or intercept game traffic (BSG licence 4.3.4; ban risk). Logs hold no story progress.
+- Log import was checked and skipped on 2026-12-08 (reconsider when Season 2 starts). Findings from the PC
+  (`C:\Battlestate Games\Escape from Tarkov\Logs`, read-only): `*notifications*.log` has "Got notification |
+  ChatMessageReceived" entries with `message.type` 10/11/12 (quest started/failed/finished) and `templateId`
+  "<task id> …"; the `text` field is wrong ("quest started" on finished quests). "GroupMatchRaidReady" holds
+  `extendedProfile.Info.Level`. `application` logs have "Session mode: Regular|PvpSeason". Only 9 log folders since
+  2026-08-05 and 6 quest events in total, so the logs are not a progress history. No trader loyalty data.
 - Story pins have no height; quest-zone data from json.tarkov.dev does.
 - Wiki content is CC BY-NC-SA (checked with the wiki API): keep attribution and do not use it commercially.
 - Throwaway test squads exist on the Worker from testing. They hold only test data.

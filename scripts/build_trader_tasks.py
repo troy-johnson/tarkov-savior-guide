@@ -1,0 +1,268 @@
+"""Build src/data/trader-tasks.json: every trader quest (PvP), with map, XP, level gate, prerequisites, keys, and objectives.
+
+Sources (fetched at build time), all tarkov.dev data files (json.tarkov.dev):
+- regular/tasks and tasks_en: tasks and their English text (names and objective text are locale keys).
+- regular/maps: map IDs to map names. regular/traders_en: trader names. regular/items_en: key names.
+- szepiz/tarkov-quest-data api/firstparty/quests.json (CC0): the loyalty tab each quest card sits on in game,
+  read from screenshots (game 1.1.0, matched to tarkov.dev IDs by szepiz).
+- Escape from Tarkov Wiki quest infoboxes (CC BY-NC-SA): "LL requirement" (the loyalty tab) and "LL quests" (the
+  gate count). The wiki is kept up to date by players, so it is the first source for the tab.
+
+Loyalty tabs and gates. Each trader screen lists quests on loyalty tabs LL1 to LL4. 168 quests have a
+"globalVariable" requirement: a counter that must reach N. Each counter belongs to one trader, and the gated quests
+of one counter all sit on one tab, so the counter is that tab (the wiki shows it as "LL<n> quests completed: N").
+This script gives each counter its tab: the most common in-game tab of its quests, or the one tab of that trader
+that no other counter uses. The app counts a player's done quests of that trader on that tab. This rule is inferred
+from the data (tests/trader-tasks.test.ts checks that every gate can be reached); it is not confirmed in game.
+
+The quest log groups tasks by raid map. A task is on a map when the task or any of its objectives names that map.
+Tasks with no map are in the "Any map" group in the app.
+
+Run from the repo root:  python3 -I scripts/build_trader_tasks.py
+"""
+import json
+import re
+import time
+import urllib.parse
+import urllib.request
+
+UA = {"User-Agent": "tarkov-savior-guide-build/1.0"}
+JSON_API = "https://json.tarkov.dev/regular"
+OUT = "src/data/trader-tasks.json"
+WIKI_API = "https://escapefromtarkov.fandom.com/api.php"
+SZEPIZ_TABS = "https://raw.githubusercontent.com/szepiz/tarkov-quest-data/main/api/firstparty/quests.json"
+
+# Game map normalizedName -> raid map name used in the app (src/lib/maps.ts). Variants join their base map.
+MAP_NAMES = {
+    "customs": "Customs", "factory": "Factory", "night-factory": "Factory", "infected-factory": "Factory",
+    "woods": "Woods", "lighthouse": "Lighthouse", "shoreline": "Shoreline", "reserve": "Reserve",
+    "interchange": "Interchange", "streets-of-tarkov": "Streets of Tarkov",
+    "the-lab": "The Lab", "the-lab-dark": "The Lab", "infected-lab": "The Lab",
+    "ground-zero": "Ground Zero", "ground-zero-21": "Ground Zero", "ground-zero-tutorial": "Ground Zero",
+    "terminal": "Terminal", "the-labyrinth": "The Labyrinth", "icebreaker": "Icebreaker",
+}
+# Shown on the objective when the variant matters.
+MAP_VARIANTS = {"night-factory": "night", "ground-zero-21": "level 21+", "the-lab-dark": "dark", "infected-lab": "infected", "infected-factory": "infected"}
+
+
+def get_json(url):
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except Exception:
+            if attempt == 3:
+                raise
+            time.sleep(3 * (attempt + 1))
+
+
+def wiki_loyalty(tasks):
+    """Task ID -> {"tab": int|None, "count": int|None} from the wiki quest infobox. Missing pages are skipped."""
+    titles = {}
+    for t in tasks:
+        link = t.get("wikiLink") or ""
+        if "/wiki/" in link:
+            titles[t["id"]] = urllib.parse.unquote(link.rsplit("/wiki/", 1)[1]).replace("_", " ")
+    fields = {}
+    names = sorted(set(titles.values()))
+    for i in range(0, len(names), 50):
+        query = urllib.parse.urlencode({"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main",
+                                        "format": "json", "redirects": 1, "titles": "|".join(names[i:i + 50])})
+        r = get_json(f"{WIKI_API}?{query}")["query"]
+        # Map the page title back to the title that was asked for.
+        back = {n["to"]: n["from"] for n in r.get("normalized", [])}
+        redirected = {x["to"]: x["from"] for x in r.get("redirects", [])}
+        for page in r["pages"].values():
+            if "revisions" not in page:
+                continue
+            src = page["revisions"][0]["slots"]["main"]["*"]
+            asked = redirected.get(page["title"], page["title"])
+            asked = back.get(asked, asked)
+            num = lambda key: (lambda m: int(m.group(1)) if m else None)(re.search(r"\|\s*" + re.escape(key) + r"\s*=\s*(\d+)", src))
+            fields[asked] = {"tab": num("LL requirement"), "count": num("LL quests")}
+        time.sleep(1)
+    return {tid: fields[name] for tid, name in titles.items() if name in fields}
+
+
+def r1(v):
+    return round(v, 1)
+
+
+def main():
+    raw = get_json(f"{JSON_API}/tasks")["data"]["tasks"]
+    en = get_json(f"{JSON_API}/tasks_en")["data"]
+    maps = get_json(f"{JSON_API}/maps")["data"]["maps"]
+    traders_en = get_json(f"{JSON_API}/traders_en")["data"]
+    items_en = get_json(f"{JSON_API}/items_en")["data"]
+    traders = get_json(f"{JSON_API}/traders")["data"]
+    wiki = wiki_loyalty(raw.values())
+    seen_tab = {r["questId"]: r["availableAtLoyalty"] for r in get_json(SZEPIZ_TABS)["quests"]
+                if r.get("questId") and isinstance(r.get("availableAtLoyalty"), int)}
+
+    # Counter ID -> loyalty tab.
+    counters = {}
+    for t in raw.values():
+        for o in t.get("otherRequirements") or []:
+            if o.get("type") == "globalVariable":
+                counters.setdefault(o["variableId"], {"trader": t["trader"], "tabs": []})["tabs"].append(seen_tab.get(t["id"]))
+    counter_tab = {}
+    for vid, c in counters.items():
+        known = [x for x in c["tabs"] if x is not None]
+        if known:
+            counter_tab[vid] = max(set(known), key=known.count)
+    for vid, c in counters.items():
+        if vid in counter_tab:
+            continue
+        used = {counter_tab[v] for v, o in counters.items() if v in counter_tab and o["trader"] == c["trader"]}
+        free = {1, 2, 3, 4} - used
+        if len(free) == 1:
+            counter_tab[vid] = free.pop()
+    gate_of = {}
+    for t in raw.values():
+        for o in t.get("otherRequirements") or []:
+            if o.get("type") == "globalVariable" and o["variableId"] in counter_tab:
+                gate_of[t["id"]] = counter_tab[o["variableId"]]
+
+    # The two tab sources agree on every quest that both cover (checked 2026-12-08). Report any change.
+    for tid, w in wiki.items():
+        if w["tab"] and tid in seen_tab and w["tab"] != seen_tab[tid]:
+            print(f"Tab differs for {raw[tid].get('normalizedName')}: wiki LL{w['tab']}, szepiz LL{seen_tab[tid]} (using the wiki)")
+        if w["tab"] and tid in gate_of and w["tab"] != gate_of[tid]:
+            print(f"Gate tab differs for {raw[tid].get('normalizedName')}: wiki LL{w['tab']}, worked out LL{gate_of[tid]}")
+
+    def loyalty_tab(t):
+        # Wiki tab, then the in-game tab (szepiz), then the tab of the quest's own gate, then its own trader's
+        # loyalty requirement in the feed.
+        if wiki.get(t["id"], {}).get("tab"):
+            return wiki[t["id"]]["tab"]
+        if t["id"] in seen_tab:
+            return seen_tab[t["id"]]
+        if t["id"] in gate_of:
+            return gate_of[t["id"]]
+        own = [r["value"] for r in t.get("traderRequirements") or [] if r.get("trader") == t["trader"] and r.get("requirementType") == "level"]
+        return max(own) if own else 1
+
+    norm = {mid: m["normalizedName"] for mid, m in maps.items()}
+    unknown_maps = sorted({n for n in norm.values() if n not in MAP_NAMES})
+    map_name = lambda mid: MAP_NAMES.get(norm.get(mid, ""))
+    text = lambda key: en.get(key) or ""
+    item_name = lambda iid: items_en.get(f"{iid} Name") or iid
+
+    trader_out = {
+        tid: {"name": traders_en.get(t["name"]) or t.get("normalizedName") or tid, "slug": t.get("normalizedName") or tid}
+        for tid, t in traders.items()
+    }
+
+    tasks = []
+    for t in raw.values():
+        task_maps = set()
+        if t.get("map") and map_name(t["map"]):
+            task_maps.add(map_name(t["map"]))
+        objectives = []
+        for o in t.get("objectives", []):
+            omaps = sorted({map_name(m) for m in o.get("maps") or [] if map_name(m)})
+            variants = sorted({MAP_VARIANTS[norm[m]] for m in o.get("maps") or [] if norm.get(m) in MAP_VARIANTS})
+            # Only a variant (for example night Factory) counts when the base map is not also allowed.
+            base_allowed = any(norm.get(m) in MAP_NAMES and norm.get(m) not in MAP_VARIANTS for m in o.get("maps") or [])
+            task_maps.update(omaps)
+            zones, seen = [], set()
+            for z in o.get("zones") or []:
+                zm = map_name(z.get("map"))
+                p = z.get("position")
+                if not zm or not p:
+                    continue
+                key = (zm, r1(p["x"]), r1(p["z"]))
+                if key in seen:
+                    continue
+                seen.add(key)
+                # Zone names are internal IDs (for example "TerragroupBOX_2"), so they are not kept.
+                zones.append({"map": zm, "x": r1(p["x"]), "y": r1(p["y"]), "z": r1(p["z"])})
+            obj = {"type": o["type"], "text": text(o["description"]) or o["type"]}
+            if o.get("optional"):
+                obj["optional"] = True
+            if (o.get("count") or 0) > 1:
+                obj["count"] = o["count"]
+            if o.get("foundInRaid"):
+                obj["fir"] = True
+            if omaps:
+                obj["maps"] = omaps
+            if variants and not base_allowed:
+                obj["variant"] = variants
+            if zones:
+                obj["zones"] = zones
+            objectives.append(obj)
+
+        keys = []
+        for k in t.get("neededKeys") or []:
+            km = map_name(k.get("map"))
+            names = sorted({item_name(i) for i in k.get("keys") or []})
+            if names:
+                keys.append({"map": km, "names": names})
+
+        rec = {
+            "id": t["id"],
+            "name": text(t["name"]) or t.get("normalizedName") or t["id"],
+            "trader": t["trader"],
+            "minLevel": t.get("minPlayerLevel") or 0,
+            "tab": loyalty_tab(t),
+            "xp": t.get("experience") or 0,
+            "maps": sorted(task_maps),
+            "objectives": objectives,
+            "wiki": t.get("wikiLink") or "",
+        }
+        if t.get("taskRequirements"):
+            rec["requires"] = [{"task": r["task"], "status": r["status"]} for r in t["taskRequirements"]]
+        lv = [{"trader": r["trader"], "level": r["value"]} for r in t.get("traderRequirements") or [] if r.get("requirementType") == "level"]
+        if lv:
+            rec["traderLevels"] = lv
+        if keys:
+            rec["keys"] = keys
+        # "loyaltyTab": the quest opens after N quests of its trader on that loyalty tab are done ("tab" is null when
+        # the counter could not be matched to a tab; the app then asks the player to check in game).
+        # "dialogue": the quest opens after a talk with a trader.
+        gates = []
+        for o in t.get("otherRequirements") or []:
+            if o.get("type") == "globalVariable":
+                gates.append({"kind": "loyaltyTab", "counter": o.get("variableId"), "tab": counter_tab.get(o.get("variableId")), "min": o.get("value")})
+            elif o.get("type") == "dialogue":
+                gates.append({"kind": "dialogue", "traders": o.get("traders") or []})
+        if gates:
+            rec["gates"] = gates
+        if t.get("kappaRequired"):
+            rec["kappa"] = True
+        if t.get("lightkeeperRequired"):
+            rec["lightkeeper"] = True
+        if t.get("factionName") and t["factionName"] != "Any":
+            rec["faction"] = t["factionName"]
+        if t.get("requiredPrestige"):
+            rec["prestige"] = True
+        if t.get("restartable"):
+            rec["restartable"] = True
+        if t.get("failConditions"):
+            rec["canFail"] = True
+        delay = t.get("availableDelaySecondsMax") or 0
+        if delay:
+            rec["delayHours"] = [round((t.get("availableDelaySecondsMin") or 0) / 3600, 1), round(delay / 3600, 1)]
+        tasks.append(rec)
+
+    tasks.sort(key=lambda r: (r["minLevel"], r["name"]))
+    out = {
+        "built_at": time.strftime("%Y-%m-%d", time.gmtime()),
+        "mode": "regular",
+        "attribution": "Trader quests: tarkov.dev (json.tarkov.dev). Loyalty tabs: Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0).",
+        "traders": trader_out,
+        "tasks": tasks,
+    }
+    with open(OUT, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
+    print(f"Wrote {OUT}: {len(tasks)} tasks, {sum(1 for t in tasks if not t['maps'])} with no map.")
+    unresolved = [v for v in counters if v not in counter_tab]
+    if unresolved:
+        print(f"Loyalty counters with no tab ({len(unresolved)}); their quests show 'Check in game':", ", ".join(unresolved))
+    if unknown_maps:
+        print("Maps not grouped (add them to MAP_NAMES if they are raid maps):", ", ".join(unknown_maps))
+
+
+if __name__ == "__main__":
+    main()

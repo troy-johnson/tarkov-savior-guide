@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { seedQuestSteps, seedStoryQuests } from '../data/tasks';
 import { evaluateSteps, linkedStepIds } from '../lib/dependencies';
 import { connectSquad, createSquad, readSession, writeSession, type Connection, type Player, type ServerMessage, type Session } from '../lib/squad';
+import { LEVELS_KEY, TASK_KEY } from '../lib/traderTasks';
 import type { QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
 
 // Two modes:
@@ -52,6 +53,8 @@ const normalizeQuestStep = (step: QuestStepDefinition): QuestStepDefinition => (
 const quests: StoryQuestDefinition[] = seedStoryQuests;
 const steps: QuestStepDefinition[] = seedQuestSteps.map(normalizeQuestStep);
 const knownIds = new Set(steps.map((s) => s.id));
+// Story step IDs, plus trader quest keys ("task-<id>") and the player's levels from the quest log.
+const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY;
 const VALID_STATUSES = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
 
 // One player's view of every step.
@@ -226,7 +229,7 @@ export function useProgress() {
     const next: ProgressMap = {};
     const unknown: string[] = [];
     for (const row of rows as Array<Partial<StepProgressRecord>>) {
-      if (typeof row?.step_id !== 'string' || !knownIds.has(row.step_id)) { unknown.push(String(row?.step_id)); continue; }
+      if (typeof row?.step_id !== 'string' || !isKnownId(row.step_id)) { unknown.push(String(row?.step_id)); continue; }
       next[row.step_id] = {
         run_id: runId, step_id: row.step_id,
         status: row.status && VALID_STATUSES.has(row.status) ? row.status : 'not_started',
@@ -313,7 +316,7 @@ export function useProgress() {
   }, [players, progressByPlayer, me, runId]);
 
   return {
-    allSteps, storyQuests, error, lastSavedAt, runId,
+    allSteps, storyQuests, error, lastSavedAt, runId, progressByPlayer,
     run: { id: session ? (players.find((p) => p.id === me)?.name ?? 'Squad') : runId },
     session, players, me, sync,
     setStatus, setSubstep, updateStep, exportProgress, importProgress, selectRun,
