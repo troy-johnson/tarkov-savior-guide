@@ -23,7 +23,8 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Extract through Klimov Street."
+          "notes": "Extract through Klimov Street.",
+          "requires": []
         },
         {
           "id": "tour--talk-to-therapist",
@@ -36,7 +37,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--escape-ground-zero"
+          ]
         },
         {
           "id": "tour--hand-over-the-cash-to-therapist",
@@ -49,7 +53,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--escape-ground-zero"
+          ]
         },
         {
           "id": "tour--optional-collect-the-required-250-000-roubles",
@@ -64,7 +71,10 @@
             "250,000 Roubles"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--escape-ground-zero"
+          ]
         },
         {
           "id": "tour--talk-to-ragman",
@@ -77,7 +87,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-therapist",
+            "tour--hand-over-the-cash-to-therapist"
+          ]
         },
         {
           "id": "tour--survive-and-extract-from-interchange-or-visit-it-3-times",
@@ -90,7 +104,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "The 'visit 3 times' option came in patch 1.0.4.0."
+          "notes": "The 'visit 3 times' option came in patch 1.0.4.0.",
+          "requires": [
+            "tour--talk-to-therapist",
+            "tour--hand-over-the-cash-to-therapist"
+          ]
         },
         {
           "id": "tour--tell-ragman-what-you-found-during-the-recon",
@@ -103,7 +121,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-therapist",
+            "tour--hand-over-the-cash-to-therapist"
+          ]
         },
         {
           "id": "tour--talk-to-skier",
@@ -116,7 +138,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-ragman",
+            "tour--survive-and-extract-from-interchange-or-visit-it-3-times",
+            "tour--tell-ragman-what-you-found-during-the-recon"
+          ]
         },
         {
           "id": "tour--survive-and-extract-from-customs-or-visit-it-3-times",
@@ -129,7 +156,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "The 'visit 3 times' option came in patch 1.0.4.0."
+          "notes": "The 'visit 3 times' option came in patch 1.0.4.0.",
+          "requires": [
+            "tour--talk-to-ragman",
+            "tour--survive-and-extract-from-interchange-or-visit-it-3-times",
+            "tour--tell-ragman-what-you-found-during-the-recon"
+          ]
         },
         {
           "id": "tour--hand-over-any-5-found-in-raid-building-materials-items-to-sk",
@@ -144,7 +176,12 @@
             "5 FIR building materials or tools"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-ragman",
+            "tour--survive-and-extract-from-interchange-or-visit-it-3-times",
+            "tour--tell-ragman-what-you-found-during-the-recon"
+          ]
         },
         {
           "id": "tour--optional-find-any-5-items-in-raid-from-the-building-material",
@@ -159,7 +196,12 @@
             "5 FIR building materials or tools"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-ragman",
+            "tour--survive-and-extract-from-interchange-or-visit-it-3-times",
+            "tour--tell-ragman-what-you-found-during-the-recon"
+          ]
         },
         {
           "id": "tour--talk-to-mechanic",
@@ -172,7 +214,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-skier",
+            "tour--survive-and-extract-from-customs-or-visit-it-3-times",
+            "tour--hand-over-any-5-found-in-raid-building-materials-items-to-sk"
+          ]
         },
         {
           "id": "tour--survive-and-extract-from-factory-or-visit-it-3-times",
@@ -185,7 +232,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "The 'visit 3 times' option came in patch 1.0.4.0."
+          "notes": "The 'visit 3 times' option came in patch 1.0.4.0.",
+          "requires": [
+            "tour--talk-to-skier",
+            "tour--survive-and-extract-from-customs-or-visit-it-3-times",
+            "tour--hand-over-any-5-found-in-raid-building-materials-items-to-sk"
+          ]
         },
         {
           "id": "tour--hand-over-any-2-found-in-raid-weapons-to-mechanic",
@@ -200,7 +252,12 @@
             "2 FIR weapons"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-skier",
+            "tour--survive-and-extract-from-customs-or-visit-it-3-times",
+            "tour--hand-over-any-5-found-in-raid-building-materials-items-to-sk"
+          ]
         },
         {
           "id": "tour--optional-find-any-2-weapons-in-raid",
@@ -215,7 +272,12 @@
             "2 FIR weapons"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-skier",
+            "tour--survive-and-extract-from-customs-or-visit-it-3-times",
+            "tour--hand-over-any-5-found-in-raid-building-materials-items-to-sk"
+          ]
         },
         {
           "id": "tour--talk-to-skier-2",
@@ -228,7 +290,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-mechanic",
+            "tour--survive-and-extract-from-factory-or-visit-it-3-times",
+            "tour--hand-over-any-2-found-in-raid-weapons-to-mechanic"
+          ]
         },
         {
           "id": "tour--eliminate-any-3-targets-on-woods",
@@ -241,7 +308,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-mechanic",
+            "tour--survive-and-extract-from-factory-or-visit-it-3-times",
+            "tour--hand-over-any-2-found-in-raid-weapons-to-mechanic"
+          ]
         },
         {
           "id": "tour--survive-and-extract-from-woods-or-visit-it-3-times",
@@ -254,7 +326,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "The 'visit 3 times' option came in patch 1.0.4.0."
+          "notes": "The 'visit 3 times' option came in patch 1.0.4.0.",
+          "requires": [
+            "tour--talk-to-mechanic",
+            "tour--survive-and-extract-from-factory-or-visit-it-3-times",
+            "tour--hand-over-any-2-found-in-raid-weapons-to-mechanic"
+          ]
         },
         {
           "id": "tour--locate-the-entrance-to-the-port-terminal",
@@ -267,7 +344,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-skier-2",
+            "tour--eliminate-any-3-targets-on-woods",
+            "tour--survive-and-extract-from-woods-or-visit-it-3-times"
+          ]
         },
         {
           "id": "tour--find-a-way-to-contact-the-soldiers-at-the-terminal",
@@ -280,7 +362,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-skier-2",
+            "tour--eliminate-any-3-targets-on-woods",
+            "tour--survive-and-extract-from-woods-or-visit-it-3-times"
+          ]
         },
         {
           "id": "tour--use-the-intercom-to-contact-the-port-garrison",
@@ -293,7 +380,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--talk-to-skier-2",
+            "tour--eliminate-any-3-targets-on-woods",
+            "tour--survive-and-extract-from-woods-or-visit-it-3-times"
+          ]
         },
         {
           "id": "tour--learn-how-to-escape-tarkov",
@@ -306,7 +398,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--locate-the-entrance-to-the-port-terminal",
+            "tour--find-a-way-to-contact-the-soldiers-at-the-terminal",
+            "tour--use-the-intercom-to-contact-the-port-garrison"
+          ]
         },
         {
           "id": "tour--survive-and-extract-from-shoreline-or-visit-it-3-times",
@@ -319,7 +416,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "The 'visit 3 times' option came in patch 1.0.4.0."
+          "notes": "The 'visit 3 times' option came in patch 1.0.4.0.",
+          "requires": [
+            "tour--learn-how-to-escape-tarkov"
+          ]
         },
         {
           "id": "tour--hand-over-5-pmc-dogtags-to-prapor",
@@ -334,7 +434,10 @@
             "5 PMC dogtags"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--survive-and-extract-from-shoreline-or-visit-it-3-times"
+          ]
         },
         {
           "id": "tour--optional-find-5-pmc-dogtags-in-raid",
@@ -347,7 +450,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--survive-and-extract-from-shoreline-or-visit-it-3-times"
+          ]
         },
         {
           "id": "tour--hand-over-8-000-usd-to-mechanic",
@@ -362,7 +468,10 @@
             "8,000 USD"
           ],
           "items_to_obtain": [],
-          "notes": "Unlocks Lighthouse."
+          "notes": "Unlocks Lighthouse.",
+          "requires": [
+            "tour--hand-over-5-pmc-dogtags-to-prapor"
+          ]
         },
         {
           "id": "tour--optional-collect-the-required-8-000-usd",
@@ -375,7 +484,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--hand-over-5-pmc-dogtags-to-prapor"
+          ]
         },
         {
           "id": "tour--ensure-access-to-the-lab",
@@ -388,7 +500,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--hand-over-8-000-usd-to-mechanic"
+          ]
         },
         {
           "id": "tour--access-the-secret-terragroup-facility",
@@ -401,7 +516,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--ensure-access-to-the-lab"
+          ]
         },
         {
           "id": "tour--optional-obtain-a-keycard-or-access-codes-to-enter-the-facil",
@@ -416,7 +534,10 @@
             "TerraGroup Labs access keycard"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--ensure-access-to-the-lab"
+          ]
         },
         {
           "id": "tour--optional-locate-the-entrance-to-the-facility-on-factory",
@@ -429,7 +550,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--ensure-access-to-the-lab"
+          ]
         },
         {
           "id": "tour--optional-locate-the-entrance-to-the-facility-on-streets-of-t",
@@ -442,7 +566,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--ensure-access-to-the-lab"
+          ]
         },
         {
           "id": "tour--search-the-top-management-offices-in-the-lab",
@@ -455,7 +582,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Office O21."
+          "notes": "Office O21.",
+          "requires": [
+            "tour--ensure-access-to-the-lab"
+          ]
         },
         {
           "id": "tour--search-the-server-room-in-the-lab",
@@ -468,7 +598,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "tour--ensure-access-to-the-lab"
+          ]
         },
         {
           "id": "tour--locate-the-escape-path-through-the-drainage-system-in-the-la",
@@ -481,7 +614,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Sewage Conduit extract."
+          "notes": "Sewage Conduit extract.",
+          "requires": [
+            "tour--ensure-access-to-the-lab"
+          ]
         }
       ]
     },
@@ -506,7 +642,13 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "East side of Woods."
+          "notes": "East side of Woods.",
+          "requires": [
+            "tour--access-the-secret-terragroup-facility",
+            "tour--search-the-top-management-offices-in-the-lab",
+            "tour--search-the-server-room-in-the-lab",
+            "tour--locate-the-escape-path-through-the-drainage-system-in-the-la"
+          ]
         },
         {
           "id": "falling-skies--reach-loyalty-level-2-with-prapor",
@@ -519,7 +661,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--locate-the-fallen-plane"
+          ]
         },
         {
           "id": "falling-skies--ask-the-traders-about-the-fallen-plane",
@@ -532,7 +677,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--reach-loyalty-level-2-with-prapor"
+          ]
         },
         {
           "id": "falling-skies--optional-hand-over-2-000-usd-to-therapist-to-learn-details-a",
@@ -547,7 +695,10 @@
             "2,000 USD"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--reach-loyalty-level-2-with-prapor"
+          ]
         },
         {
           "id": "falling-skies--retrieve-the-flash-drive-from-one-of-the-g-wagon-suvs",
@@ -562,7 +713,10 @@
             "G-Wagon flash drive"
           ],
           "items_to_obtain": [],
-          "notes": "G-Wagon near the Tunnel extract. Must be found in raid."
+          "notes": "G-Wagon near the Tunnel extract. Must be found in raid.",
+          "requires": [
+            "falling-skies--reach-loyalty-level-2-with-prapor"
+          ]
         },
         {
           "id": "falling-skies--hand-over-the-flash-drive-to-prapor",
@@ -575,7 +729,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--reach-loyalty-level-2-with-prapor"
+          ]
         },
         {
           "id": "falling-skies--wait-for-information-from-prapor",
@@ -588,7 +745,12 @@
           "time_gate": "30 min",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--ask-the-traders-about-the-fallen-plane",
+            "falling-skies--retrieve-the-flash-drive-from-one-of-the-g-wagon-suvs",
+            "falling-skies--hand-over-the-flash-drive-to-prapor"
+          ]
         },
         {
           "id": "falling-skies--retrieve-the-plane-s-flight-recorder",
@@ -603,7 +765,10 @@
           "items_to_obtain": [
             "Flight recorder"
           ],
-          "notes": "Must be found in raid."
+          "notes": "Must be found in raid.",
+          "requires": [
+            "falling-skies--wait-for-information-from-prapor"
+          ]
         },
         {
           "id": "falling-skies--leave-the-flight-recorder-in-the-specified-spot",
@@ -618,7 +783,10 @@
             "Flight recorder"
           ],
           "items_to_obtain": [],
-          "notes": "Destroyed room of the island house."
+          "notes": "Destroyed room of the island house.",
+          "requires": [
+            "falling-skies--wait-for-information-from-prapor"
+          ]
         },
         {
           "id": "falling-skies--visit-prapor",
@@ -631,7 +799,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--retrieve-the-plane-s-flight-recorder",
+            "falling-skies--leave-the-flight-recorder-in-the-specified-spot"
+          ]
         },
         {
           "id": "falling-skies--hand-over-3-found-in-raid-rechargeable-batteries",
@@ -646,7 +818,10 @@
             "3 FIR Rechargeable battery"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--visit-prapor"
+          ]
         },
         {
           "id": "falling-skies--hand-over-5-found-in-raid-printed-circuit-boards",
@@ -661,7 +836,10 @@
             "5 FIR Printed circuit boards"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--visit-prapor"
+          ]
         },
         {
           "id": "falling-skies--hand-over-2-found-in-raid-toolsets",
@@ -676,7 +854,11 @@
             "2 FIR Toolset"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--hand-over-3-found-in-raid-rechargeable-batteries",
+            "falling-skies--hand-over-5-found-in-raid-printed-circuit-boards"
+          ]
         },
         {
           "id": "falling-skies--wait-for-information-from-prapor-2",
@@ -689,7 +871,10 @@
           "time_gate": "3-5 hours",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--hand-over-2-found-in-raid-toolsets"
+          ]
         },
         {
           "id": "falling-skies--hand-over-the-flight-crew-s-transcript-to-prapor",
@@ -704,7 +889,10 @@
             "Plane crew transcript"
           ],
           "items_to_obtain": [],
-          "notes": "Chairman's house on Shoreline. Must be found in raid. Reward 300k RUB."
+          "notes": "Chairman's house on Shoreline. Must be found in raid. Reward 300k RUB.",
+          "requires": [
+            "falling-skies--wait-for-information-from-prapor-2"
+          ]
         },
         {
           "id": "falling-skies--hand-over-elektronik-s-secure-flash-drive-to-prapor",
@@ -719,7 +907,10 @@
             "Elektronik's flash drive"
           ],
           "items_to_obtain": [],
-          "notes": "Chairman's house on Shoreline. Must be found in raid."
+          "notes": "Chairman's house on Shoreline. Must be found in raid.",
+          "requires": [
+            "falling-skies--wait-for-information-from-prapor-2"
+          ]
         },
         {
           "id": "falling-skies--wait-for-information-from-prapor-3",
@@ -732,7 +923,11 @@
           "time_gate": "1-3 hours",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--hand-over-the-flight-crew-s-transcript-to-prapor",
+            "falling-skies--hand-over-elektronik-s-secure-flash-drive-to-prapor"
+          ]
         },
         {
           "id": "falling-skies--retrieve-the-armored-case",
@@ -747,7 +942,10 @@
           "items_to_obtain": [
             "Armored case"
           ],
-          "notes": "Behind the plane cockpit on Woods. Must be found in raid."
+          "notes": "Behind the plane cockpit on Woods. Must be found in raid.",
+          "requires": [
+            "falling-skies--wait-for-information-from-prapor-3"
+          ]
         },
         {
           "id": "falling-skies--optional-find-any-additional-clues",
@@ -762,7 +960,10 @@
           "items_to_obtain": [
             "Note from Mr. Kerman"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "falling-skies--wait-for-information-from-prapor-3"
+          ]
         },
         {
           "id": "falling-skies--keep-the-armored-case",
@@ -775,7 +976,32 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "BRANCH. Keeping costs -0.7 Prapor rep. Giving it to Prapor does NOT lock Savior: The Ticket adds a Lighthouse/Lightkeeper recovery path. The choice also changes the Boreas transport cost."
+          "notes": "BRANCH. Keeping costs -0.7 Prapor rep. Mark only one of the two case choices.",
+          "requires": [
+            "falling-skies--retrieve-the-armored-case"
+          ],
+          "skip_if_done": [
+            "falling-skies--give-the-armored-case-to-prapor"
+          ]
+        },
+        {
+          "id": "falling-skies--give-the-armored-case-to-prapor",
+          "sort_order": 21,
+          "title": "Give the armored case to Prapor",
+          "details": "Give the armored case to Prapor",
+          "step_type": "trader",
+          "map": "Prapor",
+          "is_required": false,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "BRANCH. Does NOT lock Savior. The Ticket then adds a Lighthouse/Lightkeeper recovery path. Mark only one of the two case choices.",
+          "requires": [
+            "falling-skies--retrieve-the-armored-case"
+          ],
+          "skip_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ]
         }
       ]
     },
@@ -802,7 +1028,8 @@
           "items_to_obtain": [
             "Note for Kozlov"
           ],
-          "notes": "White car with writing, dorm courtyard."
+          "notes": "White car with writing, dorm courtyard.",
+          "requires": []
         },
         {
           "id": "accidental-witness--read-the-note-on-kozlov-s-door",
@@ -820,7 +1047,8 @@
             "Letter from Kozlov's room",
             "Note from the repair shop"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": []
         },
         {
           "id": "accidental-witness--find-out-what-kozlov-was-involved-in",
@@ -833,7 +1061,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--figure-out-where-kozlov-lived",
+            "accidental-witness--read-the-note-on-kozlov-s-door"
+          ]
         },
         {
           "id": "accidental-witness--optional-access-kozlov-s-room",
@@ -846,7 +1078,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--figure-out-where-kozlov-lived",
+            "accidental-witness--read-the-note-on-kozlov-s-door"
+          ]
         },
         {
           "id": "accidental-witness--optional-figure-out-where-to-get-kozlov-s-key",
@@ -859,7 +1095,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--figure-out-where-kozlov-lived",
+            "accidental-witness--read-the-note-on-kozlov-s-door"
+          ]
         },
         {
           "id": "accidental-witness--optional-investigate-kozlov-s-room",
@@ -872,7 +1112,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--figure-out-where-kozlov-lived",
+            "accidental-witness--read-the-note-on-kozlov-s-door"
+          ]
         },
         {
           "id": "accidental-witness--ask-the-traders-about-anastasia",
@@ -885,7 +1129,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--find-out-what-kozlov-was-involved-in"
+          ]
         },
         {
           "id": "accidental-witness--access-skier-s-accomplice-s-apartment",
@@ -900,7 +1147,10 @@
             "Zmeisky 3 apartment key"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--ask-the-traders-about-anastasia"
+          ]
         },
         {
           "id": "accidental-witness--optional-find-the-key-to-the-apartment",
@@ -913,7 +1163,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--ask-the-traders-about-anastasia"
+          ]
         },
         {
           "id": "accidental-witness--learn-more-about-skier-s-accomplice",
@@ -926,7 +1179,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--ask-the-traders-about-anastasia"
+          ]
         },
         {
           "id": "accidental-witness--optional-investigate-the-apartment",
@@ -939,7 +1195,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--ask-the-traders-about-anastasia"
+          ]
         },
         {
           "id": "accidental-witness--read-the-documents-in-skier-s-accomplice-s-apartment",
@@ -957,7 +1216,10 @@
             "The Ninth Circle #19",
             "Tarkov Herald Summary"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--ask-the-traders-about-anastasia"
+          ]
         },
         {
           "id": "accidental-witness--survive-and-extract-from-streets-of-tarkov",
@@ -970,7 +1232,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--ask-the-traders-about-anastasia"
+          ]
         },
         {
           "id": "accidental-witness--report-to-skier",
@@ -983,7 +1248,13 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--access-skier-s-accomplice-s-apartment",
+            "accidental-witness--learn-more-about-skier-s-accomplice",
+            "accidental-witness--read-the-documents-in-skier-s-accomplice-s-apartment",
+            "accidental-witness--survive-and-extract-from-streets-of-tarkov"
+          ]
         },
         {
           "id": "accidental-witness--talk-to-ragman",
@@ -996,7 +1267,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--report-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--locate-anastasia-s-apartment",
@@ -1009,7 +1283,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Chekannaya 13, 2nd floor mailbox."
+          "notes": "Chekannaya 13, 2nd floor mailbox.",
+          "requires": [
+            "accidental-witness--report-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--learn-more-about-anastasia",
@@ -1022,7 +1299,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--report-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--investigate-the-entrance-of-anastasia-s-building",
@@ -1038,7 +1318,10 @@
             "Letter from the mailbox",
             "Tarkov Herald newspaper with article by A. Mikhailova"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--report-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--locate-courier-pasha",
@@ -1051,7 +1334,13 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--talk-to-ragman",
+            "accidental-witness--locate-anastasia-s-apartment",
+            "accidental-witness--learn-more-about-anastasia",
+            "accidental-witness--investigate-the-entrance-of-anastasia-s-building"
+          ]
         },
         {
           "id": "accidental-witness--search-the-ambush-spot",
@@ -1066,7 +1355,13 @@
           "items_to_obtain": [
             "Unsealed envelope"
           ],
-          "notes": "Bicycle next to the dorms."
+          "notes": "Bicycle next to the dorms.",
+          "requires": [
+            "accidental-witness--talk-to-ragman",
+            "accidental-witness--locate-anastasia-s-apartment",
+            "accidental-witness--learn-more-about-anastasia",
+            "accidental-witness--investigate-the-entrance-of-anastasia-s-building"
+          ]
         },
         {
           "id": "accidental-witness--talk-to-skier",
@@ -1079,7 +1374,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--locate-courier-pasha",
+            "accidental-witness--search-the-ambush-spot"
+          ]
         },
         {
           "id": "accidental-witness--locate-reshala-s-stash",
@@ -1096,7 +1395,10 @@
           "items_to_obtain": [
             "Note with an address"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--talk-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--optional-locate-and-neutralize-reshala",
@@ -1111,7 +1413,10 @@
           "items_to_obtain": [
             "Note with a warning"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--talk-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--optional-obtain-the-key-to-reshala-s-stash",
@@ -1126,7 +1431,10 @@
           "items_to_obtain": [
             "Letter from Reshala's bunkhouse"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--talk-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--investigate-reshala-s-bunkhouse",
@@ -1139,7 +1447,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--talk-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--optional-obtain-reshalas-s-work-notes",
@@ -1152,7 +1463,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--talk-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--optional-obtain-courier-pasha-s-belongings",
@@ -1165,7 +1479,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "accidental-witness--talk-to-skier"
+          ]
         },
         {
           "id": "accidental-witness--locate-kozlov-s-hideout",
@@ -1181,7 +1498,11 @@
             "Audio tape with incriminating evidence",
             "Newspaper clipping with a photo of Anastasia"
           ],
-          "notes": "Shoreline west village, house 3."
+          "notes": "Shoreline west village, house 3.",
+          "requires": [
+            "accidental-witness--locate-reshala-s-stash",
+            "accidental-witness--investigate-reshala-s-bunkhouse"
+          ]
         },
         {
           "id": "accidental-witness--locate-and-obtain-kozlov-s-evidence",
@@ -1196,7 +1517,12 @@
           "items_to_obtain": [
             "Audio tape with incriminating evidence"
           ],
-          "notes": "Flower bed at Kozlov's hideout. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9)."
+          "notes": "Flower bed at Kozlov's hideout. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9).",
+          "requires": [
+            "accidental-witness--locate-reshala-s-stash",
+            "accidental-witness--investigate-reshala-s-bunkhouse"
+          ],
+          "major_evidence": true
         }
       ]
     },
@@ -1223,7 +1549,8 @@
           "items_to_obtain": [
             "Bogatyrs patch"
           ],
-          "notes": "Start: Customs Scav base mattress, Reserve radome, Shoreline bunker, or the rock at the Woods USEC camp."
+          "notes": "Start: Customs Scav base mattress, Reserve radome, Shoreline bunker, or the rock at the Woods USEC camp.",
+          "requires": []
         },
         {
           "id": "batya--optional-locate-and-obtain-the-bogatyr-squad-patch",
@@ -1236,7 +1563,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-traces-of-the-bear-special-squad"
+          ]
         },
         {
           "id": "batya--learn-more-about-the-bogatyr-squad-from-the-traders",
@@ -1249,7 +1579,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-traces-of-the-bear-special-squad"
+          ]
         },
         {
           "id": "batya--locate-the-ryabina-outpost",
@@ -1262,7 +1595,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--learn-more-about-the-bogatyr-squad-from-the-traders"
+          ]
         },
         {
           "id": "batya--find-more-information-about-the-bogatyr-squad",
@@ -1278,7 +1614,10 @@
             "Strelets' amulet",
             "Hostage evac report from Voevoda"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--learn-more-about-the-bogatyr-squad-from-the-traders"
+          ]
         },
         {
           "id": "batya--optional-locate-and-obtain-a-keepsake-of-one-of-the-bogatyrs",
@@ -1291,7 +1630,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-ryabina-outpost",
+            "batya--find-more-information-about-the-bogatyr-squad"
+          ]
         },
         {
           "id": "batya--locate-the-carousel-outpost",
@@ -1304,7 +1647,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "ULTRA mall, across from the IDEA checkout."
+          "notes": "ULTRA mall, across from the IDEA checkout.",
+          "requires": [
+            "batya--locate-the-ryabina-outpost",
+            "batya--find-more-information-about-the-bogatyr-squad"
+          ]
         },
         {
           "id": "batya--find-the-bogatyr-squad-s-personal-notes",
@@ -1320,7 +1667,10 @@
             "Strelets' personal file",
             "Strelets' note"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-carousel-outpost"
+          ]
         },
         {
           "id": "batya--learn-more-about-strelets",
@@ -1333,7 +1683,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--find-the-bogatyr-squad-s-personal-notes"
+          ]
         },
         {
           "id": "batya--learn-more-about-taran",
@@ -1349,7 +1702,10 @@
             "Taran's personal file",
             "Taran's postcard"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--find-the-bogatyr-squad-s-personal-notes"
+          ]
         },
         {
           "id": "batya--optional-locate-and-obtain-a-personal-item-of-one-of-the-bog",
@@ -1362,7 +1718,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--learn-more-about-strelets",
+            "batya--learn-more-about-taran"
+          ]
         },
         {
           "id": "batya--learn-more-about-voevoda",
@@ -1375,7 +1735,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--learn-more-about-strelets",
+            "batya--learn-more-about-taran"
+          ]
         },
         {
           "id": "batya--find-voevoda-s-personal-belongings",
@@ -1392,7 +1756,10 @@
             "Voevoda's audio recorder",
             "Voevoda's thoughts audio tape"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--learn-more-about-voevoda"
+          ]
         },
         {
           "id": "batya--optional-locate-and-obtain-the-squad-commander-s-recorder",
@@ -1405,7 +1772,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--find-voevoda-s-personal-belongings"
+          ]
         },
         {
           "id": "batya--locate-the-gnezdo-outpost",
@@ -1418,7 +1788,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "East of ULTRA."
+          "notes": "East of ULTRA.",
+          "requires": [
+            "batya--find-voevoda-s-personal-belongings"
+          ]
         },
         {
           "id": "batya--search-the-gnezdo-outpost",
@@ -1438,7 +1811,10 @@
             "First pice of code note",
             "Audio tape with report"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-gnezdo-outpost"
+          ]
         },
         {
           "id": "batya--figure-out-what-happened-to-the-bogatyr-squad",
@@ -1451,7 +1827,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-gnezdo-outpost"
+          ]
         },
         {
           "id": "batya--figure-out-where-the-bogatyr-squad-got-ambushed",
@@ -1464,7 +1843,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-gnezdo-outpost"
+          ]
         },
         {
           "id": "batya--learn-more-about-the-bogatyr-squad-s-activities",
@@ -1477,7 +1859,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--search-the-gnezdo-outpost",
+            "batya--figure-out-what-happened-to-the-bogatyr-squad",
+            "batya--figure-out-where-the-bogatyr-squad-got-ambushed"
+          ]
         },
         {
           "id": "batya--learn-more-about-the-bogatyr-squad-s-members",
@@ -1490,7 +1877,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--search-the-gnezdo-outpost",
+            "batya--figure-out-what-happened-to-the-bogatyr-squad",
+            "batya--figure-out-where-the-bogatyr-squad-got-ambushed"
+          ]
         },
         {
           "id": "batya--locate-the-ambush-spot",
@@ -1503,7 +1895,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Near the ZB-016 extract."
+          "notes": "Near the ZB-016 extract.",
+          "requires": [
+            "batya--learn-more-about-the-bogatyr-squad-s-activities",
+            "batya--learn-more-about-the-bogatyr-squad-s-members"
+          ]
         },
         {
           "id": "batya--obtain-more-information-about-the-bogatyr-squad",
@@ -1520,7 +1916,11 @@
             "Moreman's phone",
             "Moreman's dogtag"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--learn-more-about-the-bogatyr-squad-s-activities",
+            "batya--learn-more-about-the-bogatyr-squad-s-members"
+          ]
         },
         {
           "id": "batya--inspect-moreman-s-body",
@@ -1533,7 +1933,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--learn-more-about-the-bogatyr-squad-s-activities",
+            "batya--learn-more-about-the-bogatyr-squad-s-members"
+          ]
         },
         {
           "id": "batya--optional-locate-and-obtain-moreman-s-phone",
@@ -1546,7 +1950,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-ambush-spot",
+            "batya--obtain-more-information-about-the-bogatyr-squad",
+            "batya--inspect-moreman-s-body"
+          ]
         },
         {
           "id": "batya--optional-locate-and-obtain-a-dogtag-of-one-of-the-bogatyrs",
@@ -1559,7 +1968,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-ambush-spot",
+            "batya--obtain-more-information-about-the-bogatyr-squad",
+            "batya--inspect-moreman-s-body"
+          ]
         },
         {
           "id": "batya--retrieve-more-information-about-the-ambush-from-moreman-s-ph",
@@ -1575,7 +1989,12 @@
             "Moreman's audio tape #1",
             "moreman's audio tape #2"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-ambush-spot",
+            "batya--obtain-more-information-about-the-bogatyr-squad",
+            "batya--inspect-moreman-s-body"
+          ]
         },
         {
           "id": "batya--obtain-intelligence-center-level-3",
@@ -1588,7 +2007,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--retrieve-more-information-about-the-ambush-from-moreman-s-ph"
+          ]
         },
         {
           "id": "batya--contact-the-bogatyr-squad",
@@ -1601,7 +2023,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Radio frequency 35.70, code 27.893.2000."
+          "notes": "Radio frequency 35.70, code 27.893.2000.",
+          "requires": [
+            "batya--obtain-intelligence-center-level-3"
+          ]
         },
         {
           "id": "batya--gain-access-to-lightkeeper",
@@ -1614,7 +2039,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "'To the Light' chain was reworked in 1.1.5.0: needs Lighthouse unlocked, LL3 with all traders except Fence and Ref, Fence rep >= 2.0, then ask Mechanic."
+          "notes": "'To the Light' chain was reworked in 1.1.5.0: needs Lighthouse unlocked, LL3 with all traders except Fence and Ref, Fence rep >= 2.0, then ask Mechanic.",
+          "requires": [
+            "batya--contact-the-bogatyr-squad"
+          ]
         },
         {
           "id": "batya--stay-on-good-terms-with-lightkeeper",
@@ -1627,7 +2055,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--contact-the-bogatyr-squad"
+          ]
         },
         {
           "id": "batya--bring-all-the-bogatyr-squad-s-items-to-lightkeeper",
@@ -1646,7 +2077,10 @@
             "Bogatyrs patch"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--contact-the-bogatyr-squad"
+          ]
         },
         {
           "id": "batya--wait-for-voevoda-to-reach-out",
@@ -1659,7 +2093,12 @@
           "time_gate": "6-12 h",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Wiki value; story timers were cut in 1.0.4.0."
+          "notes": "Wiki value; story timers were cut in 1.0.4.0.",
+          "requires": [
+            "batya--gain-access-to-lightkeeper",
+            "batya--stay-on-good-terms-with-lightkeeper",
+            "batya--bring-all-the-bogatyr-squad-s-items-to-lightkeeper"
+          ]
         },
         {
           "id": "batya--reach-the-light-machine-guns-skill-level-5",
@@ -1672,7 +2111,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--wait-for-voevoda-to-reach-out"
+          ]
         },
         {
           "id": "batya--reach-the-assault-rifles-skill-level-10",
@@ -1685,7 +2127,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--wait-for-voevoda-to-reach-out"
+          ]
         },
         {
           "id": "batya--reach-the-stress-resistance-skill-level-10",
@@ -1698,7 +2143,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--wait-for-voevoda-to-reach-out"
+          ]
         },
         {
           "id": "batya--reach-the-strength-skill-level-15",
@@ -1711,7 +2159,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--wait-for-voevoda-to-reach-out"
+          ]
         },
         {
           "id": "batya--eliminate-any-15-targets-without-dying",
@@ -1724,7 +2175,13 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--reach-the-light-machine-guns-skill-level-5",
+            "batya--reach-the-assault-rifles-skill-level-10",
+            "batya--reach-the-stress-resistance-skill-level-10",
+            "batya--reach-the-strength-skill-level-15"
+          ]
         },
         {
           "id": "batya--eliminate-4-pmc-operatives-without-dying",
@@ -1737,7 +2194,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--eliminate-any-15-targets-without-dying"
+          ]
         },
         {
           "id": "batya--contact-voevoda",
@@ -1750,7 +2210,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--eliminate-4-pmc-operatives-without-dying"
+          ]
         },
         {
           "id": "batya--locate-the-traces-of-the-traitors",
@@ -1765,7 +2228,10 @@
           "items_to_obtain": [
             "Note mentioning Prapor"
           ],
-          "notes": "Lighthouse BEAR camp. Prapor's camp area moved in the 1.1.5.0 Lighthouse rework."
+          "notes": "Lighthouse BEAR camp. Prapor's camp area moved in the 1.1.5.0 Lighthouse rework.",
+          "requires": [
+            "batya--contact-voevoda"
+          ]
         },
         {
           "id": "batya--interrogate-prapor",
@@ -1778,7 +2244,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--contact-voevoda"
+          ]
         },
         {
           "id": "batya--figure-out-how-the-cultists-are-connected-to-the-general",
@@ -1794,7 +2263,11 @@
             "Voevoda's photo with a cultist mark",
             "Note mentioning General"
           ],
-          "notes": "Photo: Shoreline island house. Note: Prapor's men left orders in the cultist circles (Customs, Reserve, Woods)."
+          "notes": "Photo: Shoreline island house. Note: Prapor's men left orders in the cultist circles (Customs, Reserve, Woods).",
+          "requires": [
+            "batya--locate-the-traces-of-the-traitors",
+            "batya--interrogate-prapor"
+          ]
         },
         {
           "id": "batya--optional-investigate-the-cultist-circle-on-customs",
@@ -1807,7 +2280,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-traces-of-the-traitors",
+            "batya--interrogate-prapor"
+          ]
         },
         {
           "id": "batya--optional-investigate-the-cultist-circle-on-reserve",
@@ -1820,7 +2297,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-traces-of-the-traitors",
+            "batya--interrogate-prapor"
+          ]
         },
         {
           "id": "batya--optional-investigate-the-cultist-circle-on-woods",
@@ -1833,7 +2314,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--locate-the-traces-of-the-traitors",
+            "batya--interrogate-prapor"
+          ]
         },
         {
           "id": "batya--talk-to-lightkeeper",
@@ -1848,7 +2333,10 @@
           "items_to_obtain": [
             "Agent network deployment report"
           ],
-          "notes": "Pick up the report in a new raid, in Lightkeeper's locked area on a red crate. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9)."
+          "notes": "Pick up the report in a new raid, in Lightkeeper's locked area on a red crate. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9).",
+          "requires": [
+            "batya--figure-out-how-the-cultists-are-connected-to-the-general"
+          ]
         },
         {
           "id": "batya--wait-for-lightkeeper-to-prepare-the-documents-on-the-unheard",
@@ -1861,7 +2349,11 @@
           "time_gate": "6 h",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "batya--talk-to-lightkeeper"
+          ],
+          "major_evidence": true
         }
       ]
     },
@@ -1886,7 +2378,8 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Start: Woods EMERCOM container, Interchange tents, ULTRA EMERCOM unit, or The Labyrinth."
+          "notes": "Start: Woods EMERCOM container, Interchange tents, ULTRA EMERCOM unit, or The Labyrinth.",
+          "requires": []
         },
         {
           "id": "blue-fire--talk-to-mechanic-about-the-emp-blast",
@@ -1899,7 +2392,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "blue-fire--read-the-emercom-leaflet-or-the-note-by-item-1156"
+          ]
         },
         {
           "id": "blue-fire--optional-gain-access-to-mechanic",
@@ -1912,7 +2408,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "blue-fire--read-the-emercom-leaflet-or-the-note-by-item-1156"
+          ]
         },
         {
           "id": "blue-fire--locate-and-obtain-the-unknown-device-fragment",
@@ -1929,7 +2428,10 @@
           "items_to_obtain": [
             "Unknown device fragment"
           ],
-          "notes": "LexOs closed section (claymores) or the Chekannaya 13 marked room. Must be found in raid."
+          "notes": "LexOs closed section (claymores) or the Chekannaya 13 marked room. Must be found in raid.",
+          "requires": [
+            "blue-fire--talk-to-mechanic-about-the-emp-blast"
+          ]
         },
         {
           "id": "blue-fire--hand-over-the-device-fragment-to-mechanic",
@@ -1944,7 +2446,10 @@
             "Unknown device fragment"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "blue-fire--talk-to-mechanic-about-the-emp-blast"
+          ]
         },
         {
           "id": "blue-fire--stash-the-local-network-hacking-device-in-the-server-room-in",
@@ -1959,7 +2464,14 @@
             "Local network hacking device"
           ],
           "items_to_obtain": [],
-          "notes": "Mechanic mails the device. Completes automatically if done in Boreas."
+          "notes": "Mechanic mails the device. Completes automatically if done in Boreas.",
+          "requires": [
+            "blue-fire--locate-and-obtain-the-unknown-device-fragment",
+            "blue-fire--hand-over-the-device-fragment-to-mechanic"
+          ],
+          "linked_step_ids": [
+            "boreas--stash-the-local-network-hacking-device-in-the-lab-server-roo"
+          ]
         },
         {
           "id": "blue-fire--talk-to-mechanic",
@@ -1972,7 +2484,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "blue-fire--stash-the-local-network-hacking-device-in-the-server-room-in"
+          ]
         },
         {
           "id": "blue-fire--keep-the-fragment-of-item-1156-or-hand-it-to-mechanic",
@@ -1985,7 +2500,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "BRANCH. Keep = 'Better Served' achievement. Hand over = 1,500,000 RUB. The wiki lists no effect on the endings."
+          "notes": "BRANCH. Keep = 'Better Served' achievement. Hand over = 1,500,000 RUB. The wiki lists no effect on the endings.",
+          "requires": [
+            "blue-fire--talk-to-mechanic"
+          ]
         },
         {
           "id": "blue-fire--find-a-lead-on-item-1156",
@@ -2000,7 +2518,10 @@
           "items_to_obtain": [
             "Note mentioning Item #1156"
           ],
-          "notes": "Ground Zero level 21+ office 4 (science office key), Lighthouse north chalet, or Lab office O22. Must be found in raid."
+          "notes": "Ground Zero level 21+ office 4 (science office key), Lighthouse north chalet, or Lab office O22. Must be found in raid.",
+          "requires": [
+            "blue-fire--keep-the-fragment-of-item-1156-or-hand-it-to-mechanic"
+          ]
         },
         {
           "id": "blue-fire--investigate-the-rus-post-office",
@@ -2017,7 +2538,10 @@
             "Rus Post audio tape 11.05 / 002",
             "Rus Post audio tape 11.05 / 003"
           ],
-          "notes": "Listen to all 3 tapes. Must be found in raid."
+          "notes": "Listen to all 3 tapes. Must be found in raid.",
+          "requires": [
+            "blue-fire--find-a-lead-on-item-1156"
+          ]
         },
         {
           "id": "blue-fire--locate-the-rus-post-car",
@@ -2032,7 +2556,10 @@
             "Rus Post car key"
           ],
           "items_to_obtain": [],
-          "notes": "The key always spawns by the back-right wheel."
+          "notes": "The key always spawns by the back-right wheel.",
+          "requires": [
+            "blue-fire--find-a-lead-on-item-1156"
+          ]
         },
         {
           "id": "blue-fire--obtain-the-item-1156-specification",
@@ -2047,7 +2574,12 @@
           "items_to_obtain": [
             "Item #1156 specification"
           ],
-          "notes": "Back of the Rus Post car. Must be found in raid. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9)."
+          "notes": "Back of the Rus Post car. Must be found in raid. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9).",
+          "requires": [
+            "blue-fire--investigate-the-rus-post-office",
+            "blue-fire--locate-the-rus-post-car"
+          ],
+          "major_evidence": true
         }
       ]
     },
@@ -2074,7 +2606,8 @@
             "Intelligence Center level 3 (radio start)"
           ],
           "items_to_obtain": [],
-          "notes": "Chapter added in 1.0.5.0. Icebreaker is a PvE location for 1-3 players."
+          "notes": "Chapter added in 1.0.5.0. Icebreaker is a PvE location for 1-3 players.",
+          "requires": []
         },
         {
           "id": "boreas--ask-mechanic-about-the-distress-signal",
@@ -2087,7 +2620,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--find-the-paradigm-shipping-poster-or-check-the-distress-sign"
+          ]
         },
         {
           "id": "boreas--locate-the-equipment-under-the-cellular-tower-on-woods",
@@ -2100,7 +2636,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "North-west part of Woods, near the Scav bunker."
+          "notes": "North-west part of Woods, near the Scav bunker.",
+          "requires": [
+            "boreas--ask-mechanic-about-the-distress-signal"
+          ]
         },
         {
           "id": "boreas--repair-the-equipment-under-the-cellular-tower-on-woods",
@@ -2115,7 +2654,10 @@
             "Toolset (consumed)"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--ask-mechanic-about-the-distress-signal"
+          ]
         },
         {
           "id": "boreas--report-to-mechanic",
@@ -2128,7 +2670,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--ask-mechanic-about-the-distress-signal"
+          ]
         },
         {
           "id": "boreas--read-the-paradigm-shipping-directive",
@@ -2143,7 +2688,12 @@
           "items_to_obtain": [
             "Paradigm Shipping directive"
           ],
-          "notes": "Freight yard warehouse. Must be found in raid."
+          "notes": "Freight yard warehouse. Must be found in raid.",
+          "requires": [
+            "boreas--locate-the-equipment-under-the-cellular-tower-on-woods",
+            "boreas--repair-the-equipment-under-the-cellular-tower-on-woods",
+            "boreas--report-to-mechanic"
+          ]
         },
         {
           "id": "boreas--tell-mechanic-about-the-directive",
@@ -2156,7 +2706,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--read-the-paradigm-shipping-directive"
+          ]
         },
         {
           "id": "boreas--arrange-transport-with-prapor",
@@ -2171,7 +2724,10 @@
             "AMG-10 fluid (quest item, from Reserve)"
           ],
           "items_to_obtain": [],
-          "notes": "Gave case to Prapor: AMG-10 only. Kept case: also 3 FIR Military power filters. Falling Skies not done: 30 kills on Reserve + yellow flare at the Woods transit on Reserve + AMG-10."
+          "notes": "Gave case to Prapor: AMG-10 only. Kept case: also 3 FIR Military power filters. Falling Skies not done: 30 kills on Reserve + yellow flare at the Woods transit on Reserve + AMG-10.",
+          "requires": [
+            "boreas--tell-mechanic-about-the-directive"
+          ]
         },
         {
           "id": "boreas--optional-arrange-transport-with-the-btr-driver-instead",
@@ -2184,7 +2740,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "The Price of Independence done: go to the Hideout, then the BTR. Choose Your Friends Wisely done: 200 7.62x54R BT gzh + burn Skier's docs on Customs + 15 kills at smuggler bases. Neither: 10 kills at smuggler bases."
+          "notes": "The Price of Independence done: go to the Hideout, then the BTR. Choose Your Friends Wisely done: 200 7.62x54R BT gzh + burn Skier's docs on Customs + 15 kills at smuggler bases. Neither: 10 kills at smuggler bases.",
+          "requires": [
+            "boreas--tell-mechanic-about-the-directive"
+          ]
         },
         {
           "id": "boreas--board-the-icebreaker",
@@ -2199,7 +2758,10 @@
             "Sudak-Tudak marine repair kit (one use)"
           ],
           "items_to_obtain": [],
-          "notes": "Transit from Shoreline or Lighthouse. Kit required since 1.1.5.0; first kit from Ragman's 'Pay the Fare!'. Leaving needs a green flare and about 2,500 EUR."
+          "notes": "Transit from Shoreline or Lighthouse. Kit required since 1.1.5.0; first kit from Ragman's 'Pay the Fare!'. Leaving needs a green flare and about 2,500 EUR.",
+          "requires": [
+            "boreas--arrange-transport-with-prapor"
+          ]
         },
         {
           "id": "boreas--talk-to-the-scientist-and-obtain-the-engine-room-keycard",
@@ -2214,7 +2776,10 @@
           "items_to_obtain": [
             "Engine room keycard"
           ],
-          "notes": "Medical room, level 1."
+          "notes": "Medical room, level 1.",
+          "requires": [
+            "boreas--arrange-transport-with-prapor"
+          ]
         },
         {
           "id": "boreas--break-the-chain-on-the-engine-room-roof-door",
@@ -2229,7 +2794,11 @@
             "SZ-1 explosive charge"
           ],
           "items_to_obtain": [],
-          "notes": "Buy the SZ-1 from Prapor LL1."
+          "notes": "Buy the SZ-1 from Prapor LL1.",
+          "requires": [
+            "boreas--board-the-icebreaker",
+            "boreas--talk-to-the-scientist-and-obtain-the-engine-room-keycard"
+          ]
         },
         {
           "id": "boreas--enter-the-superstructure-and-fight-wedge-s-squad-in-the-crew",
@@ -2242,7 +2811,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--break-the-chain-on-the-engine-room-roof-door"
+          ]
         },
         {
           "id": "boreas--ask-mechanic-for-help-with-the-door-code",
@@ -2255,7 +2827,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--enter-the-superstructure-and-fight-wedge-s-squad-in-the-crew"
+          ]
         },
         {
           "id": "boreas--stash-the-local-network-hacking-device-in-the-lab-server-roo",
@@ -2270,7 +2845,13 @@
             "Local network hacking device"
           ],
           "items_to_obtain": [],
-          "notes": "Completes automatically if done in Blue Fire."
+          "notes": "Completes automatically if done in Blue Fire.",
+          "requires": [
+            "boreas--ask-mechanic-for-help-with-the-door-code"
+          ],
+          "linked_step_ids": [
+            "blue-fire--stash-the-local-network-hacking-device-in-the-server-room-in"
+          ]
         },
         {
           "id": "boreas--open-compartment-c-1",
@@ -2285,7 +2866,10 @@
             "C-1 keycard"
           ],
           "items_to_obtain": [],
-          "notes": "Door code 3-1-2-2-2-0."
+          "notes": "Door code 3-1-2-2-2-0.",
+          "requires": [
+            "boreas--stash-the-local-network-hacking-device-in-the-lab-server-roo"
+          ]
         },
         {
           "id": "boreas--thaw-the-bridge-hatch",
@@ -2300,7 +2884,10 @@
             "BBQ-S43 gas torch"
           ],
           "items_to_obtain": [],
-          "notes": "Torch is in the kitchen, level 3."
+          "notes": "Torch is in the kitchen, level 3.",
+          "requires": [
+            "boreas--open-compartment-c-1"
+          ]
         },
         {
           "id": "boreas--obtain-the-3-hard-drives-from-compartment-c-1",
@@ -2315,7 +2902,10 @@
           "items_to_obtain": [
             "3 Icebreaker hard drives"
           ],
-          "notes": "Must be found in raid."
+          "notes": "Must be found in raid.",
+          "requires": [
+            "boreas--thaw-the-bridge-hatch"
+          ]
         },
         {
           "id": "boreas--rescue-the-icebreaker-captain",
@@ -2328,7 +2918,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--obtain-the-3-hard-drives-from-compartment-c-1"
+          ]
         },
         {
           "id": "boreas--ask-mechanic-to-decode-the-hard-drives",
@@ -2347,7 +2940,11 @@
           "items_to_obtain": [
             "Icebreaker archive data"
           ],
-          "notes": "Archive data arrives by mail. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9). Boreas is the 9th item, so it is optional if you have the other 8."
+          "notes": "Archive data arrives by mail. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9). Boreas is the 9th item, so it is optional if you have the other 8.",
+          "requires": [
+            "boreas--rescue-the-icebreaker-captain"
+          ],
+          "major_evidence": true
         },
         {
           "id": "boreas--complete-hangover-and-eliminate-20-targets-on-icebreaker",
@@ -2360,7 +2957,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--ask-mechanic-to-decode-the-hard-drives"
+          ]
         },
         {
           "id": "boreas--hand-over-evacuation-supplies-to-the-btr-driver",
@@ -2377,7 +2977,10 @@
             "1 Kirasa-N"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--complete-hangover-and-eliminate-20-targets-on-icebreaker"
+          ]
         },
         {
           "id": "boreas--talk-to-the-scientist-and-the-btr-driver-to-evacuate-the-sci",
@@ -2390,7 +2993,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "boreas--hand-over-evacuation-supplies-to-the-btr-driver"
+          ]
         }
       ]
     },
@@ -2418,7 +3024,8 @@
             "Document on changes in enterprise interactions",
             "Cargo transport fax"
           ],
-          "notes": "Start: Note with ramblings about the Purification (Streets TerraGroup security post/office or Ground Zero level 21+ office 4)."
+          "notes": "Start: Note with ramblings about the Purification (Streets TerraGroup security post/office or Ground Zero level 21+ office 4).",
+          "requires": []
         },
         {
           "id": "the-unheard--learn-more-about-the-fuel-mentioned-in-the-note",
@@ -2431,7 +3038,8 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": []
         },
         {
           "id": "the-unheard--find-more-information-about-the-special-catalyst-shipment",
@@ -2446,7 +3054,11 @@
           "items_to_obtain": [
             "Transport log with notes"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--learn-more-about-terragroup-s-activities",
+            "the-unheard--learn-more-about-the-fuel-mentioned-in-the-note"
+          ]
         },
         {
           "id": "the-unheard--locate-rzhevsky-s-service-vehicle-and-obtain-his-personal-be",
@@ -2461,7 +3073,10 @@
           "items_to_obtain": [
             "Hard drive from Rzhevsky's car"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--find-more-information-about-the-special-catalyst-shipment"
+          ]
         },
         {
           "id": "the-unheard--retrieve-the-data-from-the-hard-drive-in-rzhevsky-s-car",
@@ -2474,7 +3089,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--locate-rzhevsky-s-service-vehicle-and-obtain-his-personal-be"
+          ]
         },
         {
           "id": "the-unheard--read-the-transcript-of-rzhevsky-s-conversation",
@@ -2487,7 +3105,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--locate-rzhevsky-s-service-vehicle-and-obtain-his-personal-be"
+          ]
         },
         {
           "id": "the-unheard--locate-and-obtain-the-documents-on-the-blue-ice-fuel-catalys",
@@ -2505,7 +3126,12 @@
             "Fuel catalyst test report",
             "Burnt document"
           ],
-          "notes": "TerraGroup storage room. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9)."
+          "notes": "TerraGroup storage room. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9).",
+          "requires": [
+            "the-unheard--retrieve-the-data-from-the-hard-drive-in-rzhevsky-s-car",
+            "the-unheard--read-the-transcript-of-rzhevsky-s-conversation"
+          ],
+          "major_evidence": true
         },
         {
           "id": "the-unheard--find-as-much-information-as-possible-about-the-plans-of-the-",
@@ -2518,7 +3144,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--retrieve-the-data-from-the-hard-drive-in-rzhevsky-s-car",
+            "the-unheard--read-the-transcript-of-rzhevsky-s-conversation"
+          ]
         },
         {
           "id": "the-unheard--learn-more-about-a-p-s-activities",
@@ -2534,7 +3164,11 @@
             "A.P. meeting audio tape Part 1",
             "A.P. meeting audio tape Part 2"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--locate-and-obtain-the-documents-on-the-blue-ice-fuel-catalys",
+            "the-unheard--find-as-much-information-as-possible-about-the-plans-of-the-"
+          ]
         },
         {
           "id": "the-unheard--learn-more-about-a-p-s-role",
@@ -2547,7 +3181,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--locate-and-obtain-the-documents-on-the-blue-ice-fuel-catalys",
+            "the-unheard--find-as-much-information-as-possible-about-the-plans-of-the-"
+          ]
         },
         {
           "id": "the-unheard--search-for-any-mention-of-a-p-in-the-lab",
@@ -2560,7 +3198,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--locate-and-obtain-the-documents-on-the-blue-ice-fuel-catalys",
+            "the-unheard--find-as-much-information-as-possible-about-the-plans-of-the-"
+          ]
         },
         {
           "id": "the-unheard--locate-a-p-s-room-in-the-health-resort",
@@ -2573,7 +3215,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--learn-more-about-a-p-s-activities",
+            "the-unheard--learn-more-about-a-p-s-role",
+            "the-unheard--search-for-any-mention-of-a-p-in-the-lab"
+          ]
         },
         {
           "id": "the-unheard--optional-find-out-which-room-a-p-was-assigned-to",
@@ -2586,7 +3233,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--learn-more-about-a-p-s-activities",
+            "the-unheard--learn-more-about-a-p-s-role",
+            "the-unheard--search-for-any-mention-of-a-p-in-the-lab"
+          ]
         },
         {
           "id": "the-unheard--obtain-a-p-s-personal-belongings",
@@ -2604,7 +3256,12 @@
             "Guard post note",
             "Fragment of an unknown document"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--learn-more-about-a-p-s-activities",
+            "the-unheard--learn-more-about-a-p-s-role",
+            "the-unheard--search-for-any-mention-of-a-p-in-the-lab"
+          ]
         },
         {
           "id": "the-unheard--obtain-a-p-s-data-storage-device",
@@ -2617,7 +3274,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--learn-more-about-a-p-s-activities",
+            "the-unheard--learn-more-about-a-p-s-role",
+            "the-unheard--search-for-any-mention-of-a-p-in-the-lab"
+          ]
         },
         {
           "id": "the-unheard--decrypt-the-flash-drive-from-a-p-s-room",
@@ -2632,7 +3294,12 @@
           "items_to_obtain": [
             "Decrypted Sliderkey flash drive marked with A.P."
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--locate-a-p-s-room-in-the-health-resort",
+            "the-unheard--obtain-a-p-s-personal-belongings",
+            "the-unheard--obtain-a-p-s-data-storage-device"
+          ]
         },
         {
           "id": "the-unheard--ask-mechanic-for-help",
@@ -2645,7 +3312,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--locate-a-p-s-room-in-the-health-resort",
+            "the-unheard--obtain-a-p-s-personal-belongings",
+            "the-unheard--obtain-a-p-s-data-storage-device"
+          ]
         },
         {
           "id": "the-unheard--hand-over-5-000-000-roubles-to-mechanic",
@@ -2660,7 +3332,11 @@
             "5,000,000 Roubles"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--decrypt-the-flash-drive-from-a-p-s-room",
+            "the-unheard--ask-mechanic-for-help"
+          ]
         },
         {
           "id": "the-unheard--hand-over-the-a-p-flash-drive-to-mechanic",
@@ -2673,7 +3349,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--hand-over-5-000-000-roubles-to-mechanic"
+          ]
         },
         {
           "id": "the-unheard--wait-for-the-news-from-elektronik",
@@ -2686,7 +3365,10 @@
           "time_gate": "6-12 h",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "About 1.5 h if you already met Kerman."
+          "notes": "About 1.5 h if you already met Kerman.",
+          "requires": [
+            "the-unheard--hand-over-the-a-p-flash-drive-to-mechanic"
+          ]
         },
         {
           "id": "the-unheard--integrate-the-tech-files-from-a-p-s-flash-drive-into-a-terra",
@@ -2701,7 +3383,10 @@
           "items_to_obtain": [
             "Reprogrammed keycard for A.P.'s apartment lock (Green)"
           ],
-          "notes": "Craft the Reprogrammed keycard (Green). Blue and Red are decoys."
+          "notes": "Craft the Reprogrammed keycard (Green). Blue and Red are decoys.",
+          "requires": [
+            "the-unheard--wait-for-the-news-from-elektronik"
+          ]
         },
         {
           "id": "the-unheard--access-a-p-s-corporate-apartment",
@@ -2717,7 +3402,10 @@
             "Reprogrammed keycard for A.P.'s apartment lock (Green)"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--integrate-the-tech-files-from-a-p-s-flash-drive-into-a-terra"
+          ]
         },
         {
           "id": "the-unheard--investigate-a-p-s-apartment",
@@ -2730,7 +3418,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--integrate-the-tech-files-from-a-p-s-flash-drive-into-a-terra"
+          ]
         },
         {
           "id": "the-unheard--access-the-hidden-room-in-a-p-s-apartment",
@@ -2743,7 +3434,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--integrate-the-tech-files-from-a-p-s-flash-drive-into-a-terra"
+          ]
         },
         {
           "id": "the-unheard--study-the-terragroup-documentation-in-a-p-s-office",
@@ -2758,7 +3452,11 @@
           "items_to_obtain": [
             "Document mentioning the Warden"
           ],
-          "notes": "Hidden room, Cardinal apartment 1. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9)."
+          "notes": "Hidden room, Cardinal apartment 1. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9).",
+          "requires": [
+            "the-unheard--integrate-the-tech-files-from-a-p-s-flash-drive-into-a-terra"
+          ],
+          "major_evidence": true
         },
         {
           "id": "the-unheard--study-the-role-of-the-blue-ice-catalyst-in-the-unheard-s-pro",
@@ -2773,7 +3471,10 @@
           "items_to_obtain": [
             "Copy of report for TG Worldwide"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--integrate-the-tech-files-from-a-p-s-flash-drive-into-a-terra"
+          ]
         },
         {
           "id": "the-unheard--learn-more-about-the-unheard-s-protocol",
@@ -2788,7 +3489,10 @@
           "items_to_obtain": [
             "Document mentioning a protocol"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--integrate-the-tech-files-from-a-p-s-flash-drive-into-a-terra"
+          ]
         },
         {
           "id": "the-unheard--figure-out-how-the-unheard-are-connected-to-tarkov",
@@ -2803,7 +3507,10 @@
           "items_to_obtain": [
             "Document mentioning the Warden"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-unheard--integrate-the-tech-files-from-a-p-s-flash-drive-into-a-terra"
+          ]
         }
       ]
     },
@@ -2830,7 +3537,8 @@
           "items_to_obtain": [
             "Cult victim audio tape #2"
           ],
-          "notes": "Start: Note about the Eye of the World (Customs 314, Reserve marked rooms, Woods marked circle, or Shoreline island house)."
+          "notes": "Start: Note about the Eye of the World (Customs 314, Reserve marked rooms, Woods marked circle, or Shoreline island house).",
+          "requires": []
         },
         {
           "id": "they-are-already-here--learn-more-about-the-cultist-s-victim-from-the-torture-room",
@@ -2843,7 +3551,8 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": []
         },
         {
           "id": "they-are-already-here--locate-the-cult-victim-s-apartment",
@@ -2856,7 +3565,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--locate-a-place-connected-to-the-eye-of-the-world",
+            "they-are-already-here--learn-more-about-the-cultist-s-victim-from-the-torture-room"
+          ]
         },
         {
           "id": "they-are-already-here--optional-obtain-the-key-to-the-apartment",
@@ -2871,7 +3584,11 @@
           "items_to_obtain": [
             "Cult victim's apartment key"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--locate-a-place-connected-to-the-eye-of-the-world",
+            "they-are-already-here--learn-more-about-the-cultist-s-victim-from-the-torture-room"
+          ]
         },
         {
           "id": "they-are-already-here--investigate-the-victim-s-apartment",
@@ -2887,7 +3604,11 @@
             "Book of the Arrival",
             "Note on preparations for the Arrival"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--locate-a-place-connected-to-the-eye-of-the-world",
+            "they-are-already-here--learn-more-about-the-cultist-s-victim-from-the-torture-room"
+          ]
         },
         {
           "id": "they-are-already-here--obtain-the-victim-s-first-audio-tape",
@@ -2902,7 +3623,11 @@
           "items_to_obtain": [
             "Cult victim audio tape #1"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--locate-a-place-connected-to-the-eye-of-the-world",
+            "they-are-already-here--learn-more-about-the-cultist-s-victim-from-the-torture-room"
+          ]
         },
         {
           "id": "they-are-already-here--ask-mechanic-about-the-eye-of-the-world",
@@ -2915,7 +3640,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--locate-the-cult-victim-s-apartment",
+            "they-are-already-here--investigate-the-victim-s-apartment",
+            "they-are-already-here--obtain-the-victim-s-first-audio-tape"
+          ]
         },
         {
           "id": "they-are-already-here--optional-gain-access-to-mechanic",
@@ -2928,7 +3658,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--locate-the-cult-victim-s-apartment",
+            "they-are-already-here--investigate-the-victim-s-apartment",
+            "they-are-already-here--obtain-the-victim-s-first-audio-tape"
+          ]
         },
         {
           "id": "they-are-already-here--locate-and-neutralize-1-cultist-priest",
@@ -2941,7 +3676,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Reduced from 2 to 1 in patch 1.0.4.0."
+          "notes": "Reduced from 2 to 1 in patch 1.0.4.0.",
+          "requires": [
+            "they-are-already-here--ask-mechanic-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--obtain-more-information-about-the-eye-of-the-world",
@@ -2956,7 +3694,10 @@
           "items_to_obtain": [
             "Cultist preist's note"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--locate-and-neutralize-1-cultist-priest"
+          ]
         },
         {
           "id": "they-are-already-here--locate-the-place-marked-with-the-eye-of-the-world-on-lightho",
@@ -2971,7 +3712,10 @@
           "items_to_obtain": [
             "Victim's note"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--obtain-more-information-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--investigate-the-ransacked-cultist-room-in-the-chalet",
@@ -2986,7 +3730,10 @@
           "items_to_obtain": [
             "Station 14-4 KORD Arshavin K. pass (Damaged)"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--obtain-more-information-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--optional-locate-the-victim-s-belongings",
@@ -2999,7 +3746,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--obtain-more-information-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--locate-and-obtain-the-key-mentioned-in-the-victim-s-note",
@@ -3012,7 +3762,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--obtain-more-information-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--locate-the-place-marked-with-the-eye-of-the-world-on-woods",
@@ -3027,7 +3780,10 @@
           "items_to_obtain": [
             "Newspaper clipping from the cultists' house"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--obtain-more-information-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--investigate-the-cultists-house-marked-with-the-eye-of-the-wo",
@@ -3042,7 +3798,10 @@
           "items_to_obtain": [
             "Programmer's note"
           ],
-          "notes": "Dilapidated village."
+          "notes": "Dilapidated village.",
+          "requires": [
+            "they-are-already-here--obtain-more-information-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--locate-the-place-marked-with-the-eye-of-the-world-on-shoreli",
@@ -3055,7 +3814,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--obtain-more-information-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--investigate-the-area-around-the-sordi-communications-tower",
@@ -3068,7 +3830,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--obtain-more-information-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--repair-the-sordi-tower",
@@ -3083,7 +3848,10 @@
             "Toolset (consumed)"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--obtain-more-information-about-the-eye-of-the-world"
+          ]
         },
         {
           "id": "they-are-already-here--restore-arshavin-s-keycard",
@@ -3098,7 +3866,17 @@
           "items_to_obtain": [
             "Station 14-4 KORD Arshavin K. pass (Restored)"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--locate-the-place-marked-with-the-eye-of-the-world-on-lightho",
+            "they-are-already-here--investigate-the-ransacked-cultist-room-in-the-chalet",
+            "they-are-already-here--locate-and-obtain-the-key-mentioned-in-the-victim-s-note",
+            "they-are-already-here--locate-the-place-marked-with-the-eye-of-the-world-on-woods",
+            "they-are-already-here--investigate-the-cultists-house-marked-with-the-eye-of-the-wo",
+            "they-are-already-here--locate-the-place-marked-with-the-eye-of-the-world-on-shoreli",
+            "they-are-already-here--investigate-the-area-around-the-sordi-communications-tower",
+            "they-are-already-here--repair-the-sordi-tower"
+          ]
         },
         {
           "id": "they-are-already-here--gain-access-to-ngo-cobalt-s-secret-facility",
@@ -3113,7 +3891,10 @@
             "Station 14-4 KORD Arshavin K. pass (Restored)"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--restore-arshavin-s-keycard"
+          ]
         },
         {
           "id": "they-are-already-here--restore-power-at-the-station",
@@ -3126,7 +3907,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--restore-arshavin-s-keycard"
+          ]
         },
         {
           "id": "they-are-already-here--turn-on-the-cooling-system-in-the-server-room",
@@ -3139,7 +3923,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--restore-arshavin-s-keycard"
+          ]
         },
         {
           "id": "they-are-already-here--install-a-flash-drive-to-download-the-data",
@@ -3154,7 +3941,10 @@
             "Secure Flash drive"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--restore-arshavin-s-keycard"
+          ]
         },
         {
           "id": "they-are-already-here--investigate-arrs-station-14-4-kord-thoroughly",
@@ -3169,7 +3959,13 @@
           "items_to_obtain": [
             "Mysterious audio tape"
           ],
-          "notes": "Bring audio recorder to listen to the tape"
+          "notes": "Bring audio recorder to listen to the tape",
+          "requires": [
+            "they-are-already-here--gain-access-to-ngo-cobalt-s-secret-facility",
+            "they-are-already-here--restore-power-at-the-station",
+            "they-are-already-here--turn-on-the-cooling-system-in-the-server-room",
+            "they-are-already-here--install-a-flash-drive-to-download-the-data"
+          ]
         },
         {
           "id": "they-are-already-here--survive-and-extract-from-interchange",
@@ -3182,7 +3978,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Survive and extract"
+          "notes": "Survive and extract",
+          "requires": [
+            "they-are-already-here--investigate-arrs-station-14-4-kord-thoroughly"
+          ]
         },
         {
           "id": "they-are-already-here--find-a-way-to-disconnect-the-station-from-external-agents",
@@ -3197,7 +3996,10 @@
           "items_to_obtain": [
             "ARRS station mechanic's notes"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--survive-and-extract-from-interchange"
+          ]
         },
         {
           "id": "they-are-already-here--restore-the-arrs-station-to-backup-settings",
@@ -3210,7 +4012,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "WARNING: do this BEFORE you collect the flash drive, or you lose the ARRS major evidence. Button under the table. Only 1 player per raid."
+          "notes": "WARNING: do this BEFORE you collect the flash drive, or you lose the ARRS major evidence. Button under the table. Only 1 player per raid.",
+          "requires": [
+            "they-are-already-here--survive-and-extract-from-interchange"
+          ]
         },
         {
           "id": "they-are-already-here--optional-check-that-the-station-power-is-turned-on",
@@ -3223,7 +4028,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--survive-and-extract-from-interchange"
+          ]
         },
         {
           "id": "they-are-already-here--collect-the-flash-drive-from-the-arrs-station",
@@ -3238,7 +4046,11 @@
           "items_to_obtain": [
             "Flash drive for ARRS station"
           ],
-          "notes": "Only AFTER the backup-settings restore."
+          "notes": "Only AFTER the backup-settings restore.",
+          "requires": [
+            "they-are-already-here--find-a-way-to-disconnect-the-station-from-external-agents",
+            "they-are-already-here--restore-the-arrs-station-to-backup-settings"
+          ]
         },
         {
           "id": "they-are-already-here--survive-and-extract-from-interchange-2",
@@ -3251,7 +4063,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Survive and extract"
+          "notes": "Survive and extract",
+          "requires": [
+            "they-are-already-here--find-a-way-to-disconnect-the-station-from-external-agents",
+            "they-are-already-here--restore-the-arrs-station-to-backup-settings"
+          ]
         },
         {
           "id": "they-are-already-here--hand-over-the-flash-drive-with-data-to-mechanic",
@@ -3264,7 +4080,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "they-are-already-here--collect-the-flash-drive-from-the-arrs-station",
+            "they-are-already-here--survive-and-extract-from-interchange-2"
+          ]
         },
         {
           "id": "they-are-already-here--read-the-arrs-station-specifications",
@@ -3279,7 +4099,11 @@
           "items_to_obtain": [
             "ARRS system specifications"
           ],
-          "notes": "Arrives by mail; read in the Handbook. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9)."
+          "notes": "Arrives by mail; read in the Handbook. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9).",
+          "requires": [
+            "they-are-already-here--hand-over-the-flash-drive-with-data-to-mechanic"
+          ],
+          "major_evidence": true
         }
       ]
     },
@@ -3304,7 +4128,8 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": []
         },
         {
           "id": "the-labyrinth--optional-ask-therapist-how-to-access-the-underground-facilit",
@@ -3317,7 +4142,8 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": []
         },
         {
           "id": "the-labyrinth--wait-for-jaeger-to-gather-the-keycards",
@@ -3330,7 +4156,10 @@
           "time_gate": "12-24 h",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Jaeger mails 2 Labrys access keycards; more by barter."
+          "notes": "Jaeger mails 2 Labrys access keycards; more by barter.",
+          "requires": [
+            "the-labyrinth--ask-the-traders-about-the-underground-facility"
+          ]
         },
         {
           "id": "the-labyrinth--figure-out-what-happened-to-the-bear-squad",
@@ -3346,7 +4175,10 @@
             "Labrys access keycard"
           ],
           "items_to_obtain": [],
-          "notes": "Transit is in the Shoreline resort west wing basement."
+          "notes": "Transit is in the Shoreline resort west wing basement.",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--optional-locate-the-entrance-to-the-underground-facility-ben",
@@ -3359,7 +4191,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--optional-access-the-facility",
@@ -3372,7 +4207,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--optional-locate-the-traces-of-the-bear-squad-in-the-labyrint",
@@ -3387,7 +4225,10 @@
           "items_to_obtain": [
             "Leshy's orders"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--optional-investigate-the-bear-squad-regroup-spot-at-item-115",
@@ -3400,7 +4241,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--optional-locate-the-squad-leader",
@@ -3413,7 +4257,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--optional-gather-more-information-about-the-squad",
@@ -3428,7 +4275,10 @@
           "items_to_obtain": [
             "Leshy's diary"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--optional-investigate-the-5-lab-staff-bodies",
@@ -3449,7 +4299,10 @@
             "#12",
             "TG-Vi-24 test subjects (5 notes total)"
           ],
-          "notes": "Observation room key is In the hand of one of five lab technicians. Guaranteed spawn every raid."
+          "notes": "Observation room key is In the hand of one of five lab technicians. Guaranteed spawn every raid.",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--optional-access-the-locked-office",
@@ -3462,7 +4315,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--listen-to-the-audio-tape-from-the-office",
@@ -3477,7 +4333,10 @@
           "items_to_obtain": [
             "Deceased scientist's audio tape"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--hand-over-the-audio-tape-to-jaeger",
@@ -3490,7 +4349,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Reward 500k RUB and an AXMC."
+          "notes": "Reward 500k RUB and an AXMC.",
+          "requires": [
+            "the-labyrinth--wait-for-jaeger-to-gather-the-keycards"
+          ]
         },
         {
           "id": "the-labyrinth--read-the-labyrinth-facility-research-report",
@@ -3505,7 +4367,13 @@
           "items_to_obtain": [
             "Labyrinth facility research report"
           ],
-          "notes": "Shoreline pier drain pipe. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9)."
+          "notes": "Shoreline pier drain pipe. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9).",
+          "requires": [
+            "the-labyrinth--figure-out-what-happened-to-the-bear-squad",
+            "the-labyrinth--listen-to-the-audio-tape-from-the-office",
+            "the-labyrinth--hand-over-the-audio-tape-to-jaeger"
+          ],
+          "major_evidence": true
         },
         {
           "id": "the-labyrinth--optional-locate-and-obtain-the-labyrinth-facility-research-r",
@@ -3518,7 +4386,12 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-labyrinth--figure-out-what-happened-to-the-bear-squad",
+            "the-labyrinth--listen-to-the-audio-tape-from-the-office",
+            "the-labyrinth--hand-over-the-audio-tape-to-jaeger"
+          ]
         }
       ]
     },
@@ -3543,7 +4416,15 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [],
+          "requires_min": {
+            "min": 1,
+            "step_ids": [
+              "falling-skies--keep-the-armored-case",
+              "falling-skies--give-the-armored-case-to-prapor"
+            ]
+          }
         },
         {
           "id": "the-ticket--talk-to-mr-kerman",
@@ -3556,7 +4437,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--obtain-intelligence-center-level-1"
+          ]
         },
         {
           "id": "the-ticket--wait-for-mr-kerman-to-reach-out",
@@ -3569,7 +4453,10 @@
           "time_gate": "2-6 h",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--talk-to-mr-kerman"
+          ]
         },
         {
           "id": "the-ticket--talk-to-prapor",
@@ -3582,7 +4469,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--wait-for-mr-kerman-to-reach-out"
+          ]
         },
         {
           "id": "the-ticket--talk-to-mr-kerman-2",
@@ -3595,11 +4485,94 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--talk-to-prapor"
+          ]
+        },
+        {
+          "id": "the-ticket--if-you-gave-the-case-to-prapor-find-prapor-s-camp-and-get-th",
+          "sort_order": 6,
+          "title": "If you gave the case to Prapor: find Prapor's camp and get the Note from Prapor's men",
+          "details": "If you gave the case to Prapor: find Prapor's camp and get the Note from Prapor's men",
+          "step_type": "raid",
+          "map": "Lighthouse",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "Prapor's camp moved in the 1.1.5.0 Lighthouse rework.",
+          "requires": [
+            "the-ticket--talk-to-mr-kerman-2"
+          ],
+          "only_if_done": [
+            "falling-skies--give-the-armored-case-to-prapor"
+          ]
+        },
+        {
+          "id": "the-ticket--if-you-gave-the-case-to-prapor-bring-3-terragroup-blue-folde",
+          "sort_order": 7,
+          "title": "If you gave the case to Prapor: bring 3 TerraGroup Blue Folders to Lightkeeper",
+          "details": "If you gave the case to Prapor: bring 3 TerraGroup Blue Folders to Lightkeeper",
+          "step_type": "handover",
+          "map": "Lightkeeper",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "3 TerraGroup 'Blue Folders' materials"
+          ],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--talk-to-mr-kerman-2"
+          ],
+          "only_if_done": [
+            "falling-skies--give-the-armored-case-to-prapor"
+          ]
+        },
+        {
+          "id": "the-ticket--if-you-gave-the-case-to-prapor-fire-a-yellow-flare-at-the-ul",
+          "sort_order": 8,
+          "title": "If you gave the case to Prapor: fire a yellow flare at the ULTRA main entrance",
+          "details": "If you gave the case to Prapor: fire a yellow flare at the ULTRA main entrance",
+          "step_type": "raid",
+          "map": "Interchange",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Yellow signal flare"
+          ],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--talk-to-mr-kerman-2"
+          ],
+          "only_if_done": [
+            "falling-skies--give-the-armored-case-to-prapor"
+          ]
+        },
+        {
+          "id": "the-ticket--if-you-gave-the-case-to-prapor-eliminate-15-targets-on-inter",
+          "sort_order": 9,
+          "title": "If you gave the case to Prapor: eliminate 15 targets on Interchange in one raid",
+          "details": "If you gave the case to Prapor: eliminate 15 targets on Interchange in one raid",
+          "step_type": "raid",
+          "map": "Interchange",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "Lightkeeper then returns the case. You need an empty special slot.",
+          "requires": [
+            "the-ticket--talk-to-mr-kerman-2"
+          ],
+          "only_if_done": [
+            "falling-skies--give-the-armored-case-to-prapor"
+          ]
         },
         {
           "id": "the-ticket--unlock-the-armored-case",
-          "sort_order": 6,
+          "sort_order": 10,
           "title": "Unlock the armored case",
           "details": "Unlock the armored case",
           "step_type": "hideout",
@@ -3608,63 +4581,14 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
-        },
-        {
-          "id": "the-ticket--optional-if-you-gave-the-case-to-prapor-find-prapor-s-camp-a",
-          "sort_order": 7,
-          "title": "(Optional) If you gave the case to Prapor: find Prapor's camp and get the Note from Prapor's men",
-          "details": "(Optional) If you gave the case to Prapor: find Prapor's camp and get the Note from Prapor's men",
-          "step_type": "raid",
-          "map": "Lighthouse",
-          "is_required": false,
-          "time_gate": "",
-          "required_items": [],
-          "items_to_obtain": [],
-          "notes": "Prapor's camp moved in the 1.1.5.0 Lighthouse rework."
-        },
-        {
-          "id": "the-ticket--optional-if-you-gave-the-case-to-prapor-bring-3-terragroup-b",
-          "sort_order": 8,
-          "title": "(Optional) If you gave the case to Prapor: bring 3 TerraGroup Blue Folders to Lightkeeper",
-          "details": "(Optional) If you gave the case to Prapor: bring 3 TerraGroup Blue Folders to Lightkeeper",
-          "step_type": "handover",
-          "map": "Lightkeeper",
-          "is_required": false,
-          "time_gate": "",
-          "required_items": [
-            "3 TerraGroup 'Blue Folders' materials"
-          ],
-          "items_to_obtain": [],
-          "notes": ""
-        },
-        {
-          "id": "the-ticket--optional-if-you-gave-the-case-to-prapor-fire-a-yellow-flare-",
-          "sort_order": 9,
-          "title": "(Optional) If you gave the case to Prapor: fire a yellow flare at the ULTRA main entrance",
-          "details": "(Optional) If you gave the case to Prapor: fire a yellow flare at the ULTRA main entrance",
-          "step_type": "raid",
-          "map": "Interchange",
-          "is_required": false,
-          "time_gate": "",
-          "required_items": [
-            "Yellow signal flare"
-          ],
-          "items_to_obtain": [],
-          "notes": ""
-        },
-        {
-          "id": "the-ticket--optional-if-you-gave-the-case-to-prapor-eliminate-15-targets",
-          "sort_order": 10,
-          "title": "(Optional) If you gave the case to Prapor: eliminate 15 targets on Interchange in one raid",
-          "details": "(Optional) If you gave the case to Prapor: eliminate 15 targets on Interchange in one raid",
-          "step_type": "raid",
-          "map": "Interchange",
-          "is_required": false,
-          "time_gate": "",
-          "required_items": [],
-          "items_to_obtain": [],
-          "notes": "Lightkeeper then returns the case. You need an empty special slot."
+          "notes": "",
+          "requires": [
+            "the-ticket--if-you-gave-the-case-to-prapor-find-prapor-s-camp-and-get-th",
+            "the-ticket--if-you-gave-the-case-to-prapor-bring-3-terragroup-blue-folde",
+            "the-ticket--if-you-gave-the-case-to-prapor-fire-a-yellow-flare-at-the-ul",
+            "the-ticket--if-you-gave-the-case-to-prapor-eliminate-15-targets-on-inter",
+            "the-ticket--talk-to-mr-kerman-2"
+          ]
         },
         {
           "id": "the-ticket--obtain-the-ticket",
@@ -3677,7 +4601,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--unlock-the-armored-case"
+          ]
         },
         {
           "id": "the-ticket--ask-mechanic-for-help",
@@ -3690,7 +4617,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--obtain-the-ticket"
+          ]
         },
         {
           "id": "the-ticket--obtain-the-experimental-signal-jammer",
@@ -3707,7 +4637,10 @@
           "items_to_obtain": [
             "Experimental signal jammer"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--ask-mechanic-for-help"
+          ]
         },
         {
           "id": "the-ticket--optional-gain-access-to-the-lab",
@@ -3720,7 +4653,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--ask-mechanic-for-help"
+          ]
         },
         {
           "id": "the-ticket--optional-obtain-the-terragroup-labs-access-keycard",
@@ -3733,7 +4669,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--ask-mechanic-for-help"
+          ]
         },
         {
           "id": "the-ticket--use-the-experimental-signal-jammer-to-unlock-the-case",
@@ -3749,7 +4688,10 @@
             "Armored case"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--obtain-the-experimental-signal-jammer"
+          ]
         },
         {
           "id": "the-ticket--read-the-instructions-from-the-armored-case",
@@ -3765,7 +4707,10 @@
             "Kruglov's RFID keycard",
             "RFID card manual"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--use-the-experimental-signal-jammer-to-unlock-the-case"
+          ]
         },
         {
           "id": "the-ticket--contact-mr-kerman",
@@ -3778,7 +4723,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--read-the-instructions-from-the-armored-case"
+          ]
         },
         {
           "id": "the-ticket--accept-mr-kerman-s-offer",
@@ -3791,7 +4739,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "POINT OF NO RETURN. Refusing sends you to the Survivor ending."
+          "notes": "POINT OF NO RETURN. Refusing sends you to the Survivor ending.",
+          "requires": [
+            "the-ticket--contact-mr-kerman"
+          ]
         },
         {
           "id": "the-ticket--obtain-the-laboratory-master-pass",
@@ -3809,7 +4760,10 @@
           "items_to_obtain": [
             "TerraGroup Labs master keycard"
           ],
-          "notes": "Safe in Kruglov's office R22. Black keycard needs 2+ uses. Must be found in raid; move it to the quest inventory."
+          "notes": "Safe in Kruglov's office R22. Black keycard needs 2+ uses. Must be found in raid; move it to the quest inventory.",
+          "requires": [
+            "the-ticket--accept-mr-kerman-s-offer"
+          ]
         },
         {
           "id": "the-ticket--optional-gain-access-to-the-lab-2",
@@ -3822,7 +4776,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--accept-mr-kerman-s-offer"
+          ]
         },
         {
           "id": "the-ticket--obtain-an-rfid-card-encryption-device",
@@ -3835,7 +4792,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Designed to fail. Spend 30+ min total in The Lab, then Kerman contacts you."
+          "notes": "Designed to fail. Spend 30+ min total in The Lab, then Kerman contacts you.",
+          "requires": [
+            "the-ticket--accept-mr-kerman-s-offer"
+          ]
         },
         {
           "id": "the-ticket--talk-to-mr-kerman-3",
@@ -3848,7 +4808,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--obtain-the-laboratory-master-pass",
+            "the-ticket--obtain-an-rfid-card-encryption-device"
+          ]
         },
         {
           "id": "the-ticket--talk-to-mechanic",
@@ -3861,7 +4825,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--talk-to-mr-kerman-3"
+          ]
         },
         {
           "id": "the-ticket--wait-for-a-response-from-mechanic",
@@ -3874,7 +4841,10 @@
           "time_gate": "6-12 h",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--talk-to-mechanic"
+          ]
         },
         {
           "id": "the-ticket--hand-over-40-physical-bitcoins-to-mechanic",
@@ -3891,7 +4861,10 @@
           "items_to_obtain": [
             "Elektronik's key"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--wait-for-a-response-from-mechanic"
+          ]
         },
         {
           "id": "the-ticket--optional-obtain-bitcoin-farm-level-1",
@@ -3904,7 +4877,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--wait-for-a-response-from-mechanic"
+          ]
         },
         {
           "id": "the-ticket--optional-obtain-40-physical-bitcoins-to-pay-for-elektronik-s",
@@ -3917,7 +4893,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--wait-for-a-response-from-mechanic"
+          ]
         },
         {
           "id": "the-ticket--collect-the-rfid-card-encryption-device-to-activate-kruglov-",
@@ -3932,7 +4911,10 @@
           "items_to_obtain": [
             "RFID keycard encryption device"
           ],
-          "notes": "Elektronik's apartment, under the living room coffee table. Must be found in raid."
+          "notes": "Elektronik's apartment, under the living room coffee table. Must be found in raid.",
+          "requires": [
+            "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ]
         },
         {
           "id": "the-ticket--optional-gain-access-to-streets-of-tarkov",
@@ -3945,7 +4927,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ]
         },
         {
           "id": "the-ticket--optional-access-kruglov-s-apartment-on-streets-of-tarkov",
@@ -3958,7 +4943,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ]
         },
         {
           "id": "the-ticket--use-the-laboratory-master-pass-to-activate-kruglov-s-keycard",
@@ -3971,7 +4959,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ]
         },
         {
           "id": "the-ticket--activate-the-rfid-card-from-the-case",
@@ -3984,7 +4975,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Craft at Intelligence Center level 1. In game this stays open until you have the encryption device and the master pass."
+          "notes": "Craft at Intelligence Center level 1. In game this stays open until you have the encryption device and the master pass.",
+          "requires": [
+            "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ]
         },
         {
           "id": "the-ticket--optional-obtain-solar-power-level-1",
@@ -3997,7 +4991,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ]
         },
         {
           "id": "the-ticket--optional-obtain-a-blank-rfid-keycard",
@@ -4010,7 +5007,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ]
         },
         {
           "id": "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal",
@@ -4025,7 +5025,12 @@
             "Activated Kruglov's RFID keycard"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--collect-the-rfid-card-encryption-device-to-activate-kruglov-",
+            "the-ticket--use-the-laboratory-master-pass-to-activate-kruglov-s-keycard",
+            "the-ticket--activate-the-rfid-card-from-the-case"
+          ]
         },
         {
           "id": "the-ticket--swipe-the-keycard-at-the-intercom-reader",
@@ -4038,7 +5043,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Intercom at the south-east watchtower."
+          "notes": "Intercom at the south-east watchtower.",
+          "requires": [
+            "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal"
+          ]
         },
         {
           "id": "the-ticket--talk-to-mr-kerman-4",
@@ -4051,7 +5059,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "You MUST say yes to helping Mr. Kerman"
+          "notes": "You MUST say yes to helping Mr. Kerman",
+          "requires": [
+            "the-ticket--swipe-the-keycard-at-the-intercom-reader"
+          ]
         },
         {
           "id": "the-ticket--agree-to-find-dirt-on-terragroup-for-mr-kerman",
@@ -4064,7 +5075,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "POINT OF NO RETURN. Refusing sends you to the Fallen ending."
+          "notes": "POINT OF NO RETURN. Refusing sends you to the Fallen ending.",
+          "requires": [
+            "the-ticket--talk-to-mr-kerman-4"
+          ]
         },
         {
           "id": "the-ticket--obtain-intelligence-center-level-3",
@@ -4077,7 +5091,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--agree-to-find-dirt-on-terragroup-for-mr-kerman"
+          ]
         },
         {
           "id": "the-ticket--optional-obtain-folder-with-intelligence-on-norvinsk-region-",
@@ -4093,7 +5110,10 @@
             "TerraGroup Labs keycard (Black)"
           ],
           "items_to_obtain": [],
-          "notes": "NOT VERIFIED: this step is not in the current wiki text for The Ticket (checked 2026-12-07)."
+          "notes": "NOT VERIFIED: this step is not in the current wiki text for The Ticket (checked 2026-12-07).",
+          "requires": [
+            "the-ticket--agree-to-find-dirt-on-terragroup-for-mr-kerman"
+          ]
         },
         {
           "id": "the-ticket--obtain-transcript-of-conversation-with-ms-a",
@@ -4102,13 +5122,17 @@
           "details": "Obtain Transcript of conversation with Ms. A.",
           "step_type": "raid",
           "map": "Streets of Tarkov",
-          "is_required": true,
+          "is_required": false,
           "time_gate": "",
           "required_items": [
             "TerraGroup Labs keycard (Black)"
           ],
           "items_to_obtain": [],
-          "notes": "Cardinal apartment bedroom safe. Black keycard use is not consumed. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9)."
+          "notes": "Cardinal apartment bedroom safe. Black keycard use is not consumed. Counts toward the 8 of 9 major evidence. Not required on its own.",
+          "requires": [
+            "the-ticket--agree-to-find-dirt-on-terragroup-for-mr-kerman"
+          ],
+          "major_evidence": true
         },
         {
           "id": "the-ticket--deliver-8-of-the-9-major-terragroup-evidence-to-mr-kerman",
@@ -4123,7 +5147,24 @@
             "Intelligence Center level 3"
           ],
           "items_to_obtain": [],
-          "notes": "Handing in 2 or fewer leads to the Debtor ending. Missed the ARRS evidence? The Ticket adds a 'second chance from Mr. Kerman' step (wiki has no detail)."
+          "notes": "Handing in 2 or fewer leads to the Debtor ending. Missed the ARRS evidence? The Ticket adds a 'second chance from Mr. Kerman' step (wiki has no detail).",
+          "requires": [
+            "the-ticket--obtain-intelligence-center-level-3"
+          ],
+          "requires_min": {
+            "min": 8,
+            "step_ids": [
+              "accidental-witness--locate-and-obtain-kozlov-s-evidence",
+              "batya--wait-for-lightkeeper-to-prepare-the-documents-on-the-unheard",
+              "blue-fire--obtain-the-item-1156-specification",
+              "boreas--ask-mechanic-to-decode-the-hard-drives",
+              "the-labyrinth--read-the-labyrinth-facility-research-report",
+              "the-unheard--study-the-terragroup-documentation-in-a-p-s-office",
+              "the-unheard--locate-and-obtain-the-documents-on-the-blue-ice-fuel-catalys",
+              "they-are-already-here--read-the-arrs-station-specifications",
+              "the-ticket--obtain-transcript-of-conversation-with-ms-a"
+            ]
+          }
         },
         {
           "id": "the-ticket--optional-deliver-the-36-minor-terragroup-evidence-to-mr-kerm",
@@ -4136,7 +5177,11 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Deliver minor evidence BEFORE you confirm the major evidence. It cannot be handed in after."
+          "notes": "Deliver minor evidence BEFORE you confirm the major evidence. It cannot be handed in after.",
+          "requires": [
+            "the-ticket--obtain-intelligence-center-level-3",
+            "the-ticket--obtain-transcript-of-conversation-with-ms-a"
+          ]
         },
         {
           "id": "the-ticket--negotiate-with-mr-kerman",
@@ -4149,7 +5194,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--deliver-8-of-the-9-major-terragroup-evidence-to-mr-kerman"
+          ]
         },
         {
           "id": "the-ticket--confirm-with-mr-kerman-that-all-the-evidence-has-been-delive",
@@ -4164,7 +5212,10 @@
           "items_to_obtain": [
             "Secure container Alpha-1 with TerraGroup evidence"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--negotiate-with-mr-kerman"
+          ]
         },
         {
           "id": "the-ticket--wait-for-mr-kerman-s-trusted-contact-to-get-in-touch",
@@ -4177,7 +5228,10 @@
           "time_gate": "12-24 h",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--confirm-with-mr-kerman-that-all-the-evidence-has-been-delive"
+          ]
         },
         {
           "id": "the-ticket--talk-to-fence",
@@ -4190,7 +5244,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--wait-for-mr-kerman-s-trusted-contact-to-get-in-touch"
+          ]
         },
         {
           "id": "the-ticket--complete-fence-s-assignments",
@@ -4203,7 +5260,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--talk-to-fence"
+          ]
         },
         {
           "id": "the-ticket--keep-the-standing-with-fence-above-4-0",
@@ -4216,7 +5276,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Do not kill Scavs or the Goons during Fence's assignments."
+          "notes": "Do not kill Scavs or the Goons during Fence's assignments.",
+          "requires": [
+            "the-ticket--talk-to-fence"
+          ]
         },
         {
           "id": "the-ticket--extract-through-the-friendship-bridge-co-op-on-woods",
@@ -4229,7 +5292,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "PvP only."
+          "notes": "PvP only.",
+          "requires": [
+            "the-ticket--talk-to-fence"
+          ]
         },
         {
           "id": "the-ticket--extract-through-the-scav-lands-co-op-on-reserve",
@@ -4242,7 +5308,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "PvP only."
+          "notes": "PvP only.",
+          "requires": [
+            "the-ticket--talk-to-fence"
+          ]
         },
         {
           "id": "the-ticket--optional-pve-eliminate-5-pmcs-on-interchange-in-one-raid-wit",
@@ -4255,7 +5324,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "PvE replacement for the Woods co-op extract."
+          "notes": "PvE replacement for the Woods co-op extract.",
+          "requires": [
+            "the-ticket--talk-to-fence"
+          ]
         },
         {
           "id": "the-ticket--optional-pve-eliminate-5-pmcs-on-shoreline-in-one-raid-witho",
@@ -4268,7 +5340,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "PvE replacement for the Reserve co-op extract."
+          "notes": "PvE replacement for the Reserve co-op extract.",
+          "requires": [
+            "the-ticket--talk-to-fence"
+          ]
         },
         {
           "id": "the-ticket--reach-0-4-standing-with-btr-driver",
@@ -4281,7 +5356,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Complete 'The Price of Independence'. Completing 'Choose Your Friends Wisely' ENDS the Savior route."
+          "notes": "Complete 'The Price of Independence'. Completing 'Choose Your Friends Wisely' ENDS the Savior route.",
+          "requires": [
+            "the-ticket--talk-to-fence"
+          ]
         },
         {
           "id": "the-ticket--tell-fence-the-assignment-is-complete",
@@ -4296,7 +5374,14 @@
           "items_to_obtain": [
             "Flash drive with Mr. Kerman's hash codes"
           ],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--complete-fence-s-assignments",
+            "the-ticket--keep-the-standing-with-fence-above-4-0",
+            "the-ticket--extract-through-the-friendship-bridge-co-op-on-woods",
+            "the-ticket--extract-through-the-scav-lands-co-op-on-reserve",
+            "the-ticket--reach-0-4-standing-with-btr-driver"
+          ]
         },
         {
           "id": "the-ticket--obtain-solar-power-level-1",
@@ -4309,7 +5394,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--tell-fence-the-assignment-is-complete"
+          ]
         },
         {
           "id": "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co",
@@ -4325,7 +5413,10 @@
             "Solar Power level 1"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--obtain-solar-power-level-1"
+          ]
         },
         {
           "id": "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal-2",
@@ -4338,7 +5429,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co"
+          ]
         },
         {
           "id": "the-ticket--optional-bring-the-reprogrammed-rfid-keycard-with-mr-kerman-",
@@ -4351,7 +5445,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co"
+          ]
         },
         {
           "id": "the-ticket--swipe-the-keycard-at-the-intercom-reader-2",
@@ -4367,7 +5464,10 @@
             "Secure container Alpha-1 (task inventory)"
           ],
           "items_to_obtain": [],
-          "notes": "Between 21:00 and 06:00. Take the left road; do not draw a weapon or leave the road."
+          "notes": "Between 21:00 and 06:00. Take the left road; do not draw a weapon or leave the road.",
+          "requires": [
+            "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal-2"
+          ]
         },
         {
           "id": "the-ticket--access-the-port-terminal",
@@ -4380,7 +5480,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--swipe-the-keycard-at-the-intercom-reader-2"
+          ]
         },
         {
           "id": "the-ticket--optional-bring-the-secure-container-alpha-1-with-terragroup-",
@@ -4393,7 +5496,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--swipe-the-keycard-at-the-intercom-reader-2"
+          ]
         },
         {
           "id": "the-ticket--pass-the-security-check",
@@ -4406,7 +5512,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--access-the-port-terminal"
+          ]
         },
         {
           "id": "the-ticket--escape-from-tarkov",
@@ -4419,7 +5528,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "Dying on Terminal reverts you to before Terminal; Kerman mails a new Alpha-1."
+          "notes": "Dying on Terminal reverts you to before Terminal; Kerman mails a new Alpha-1.",
+          "requires": [
+            "the-ticket--pass-the-security-check"
+          ]
         },
         {
           "id": "the-ticket--optional-locate-the-armory-with-the-confiscated-equipment",
@@ -4434,7 +5546,10 @@
             "Armory key"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-retrieve-the-secure-container-alpha-1",
@@ -4447,7 +5562,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-obtain-the-keycard-to-unlock-the-service-passage",
@@ -4460,7 +5578,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-locate-the-exit-leading-to-the-terminal-loading-zon",
@@ -4473,7 +5594,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-unlock-the-service-passage-inside-the-seaport-build",
@@ -4486,7 +5610,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-access-the-terminal-loading-zone",
@@ -4501,7 +5628,10 @@
             "Black Division keycard"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-locate-the-way-into-the-fuel-depot",
@@ -4516,7 +5646,10 @@
             "SZ-1 explosive charge"
           ],
           "items_to_obtain": [],
-          "notes": "Only need the SZ-1 explosive charge if you are alone and your strength isn't at elite level"
+          "notes": "Only need the SZ-1 explosive charge if you are alone and your strength isn't at elite level",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-figure-out-how-to-restore-power-to-the-pumping-stat",
@@ -4529,7 +5662,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-obtain-the-diagram-of-the-electrical-panels",
@@ -4542,7 +5678,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-drain-the-water-in-the-pumping-station",
@@ -4557,7 +5696,10 @@
             "Toolset"
           ],
           "items_to_obtain": [],
-          "notes": "Repair the electrical panels first; a Toolset gives a guaranteed repair (3 spawn on the map)."
+          "notes": "Repair the electrical panels first; a Toolset gives a guaranteed repair (3 spawn on the map).",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-obtain-the-key-to-the-gate-blocking-the-road-to-the",
@@ -4572,7 +5714,10 @@
             "Pier door key"
           ],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-locate-the-exit-leading-to-the-pier",
@@ -4585,7 +5730,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": ""
+          "notes": "",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         },
         {
           "id": "the-ticket--optional-reach-the-evacuation-area-at-the-pier",
@@ -4598,7 +5746,10 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "3 minutes from opening the pier door to the Zubr Boat extract."
+          "notes": "3 minutes from opening the pier door to the Zubr Boat extract.",
+          "requires": [
+            "the-ticket--escape-from-tarkov"
+          ]
         }
       ]
     }

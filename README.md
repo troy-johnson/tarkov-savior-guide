@@ -14,7 +14,7 @@ A dashboard that tracks progress through the Escape from Tarkov story chapters t
 
 1. Install dependencies with `npm install`.
 2. Start the dev server with `npm run dev`.
-3. Run the type check with `npm run check`.
+3. Run the type check with `npm run check` and the data tests with `npm test` (Node 24 or later).
 
 ## Updating quest data
 
@@ -23,6 +23,14 @@ A dashboard that tracks progress through the Escape from Tarkov story chapters t
 - Give each new step a new, unique ID in the form `<quest-id>--<short-slug>`.
 - `sort_order` sets the step order within a chapter.
 - Steps whose title starts with `(Optional)` should have `is_required: false`.
+- Dependency links (see `src/types.ts` and `src/lib/dependencies.ts`):
+  - `requires`: step IDs that must be done first. A step that does not apply counts as done.
+  - `requires_min`: at least `min` of `step_ids` must be done (used for 8 of 9 major evidence).
+  - `skip_if_done` and `only_if_done`: branch choices (used for the Falling Skies armored case).
+  - `linked_step_ids`: steps that the game completes together (the Lab hacking device in Blue Fire and Boreas).
+  - `major_evidence`: the step gives a major evidence item for The Ticket.
+- Steps in one game sub-task share the same `requires`, so you can do them in any order.
+- Run `npm test` after a data change. It checks that every link points to a real step and that no required step is stuck.
 - Sources and the research behind the current data are in `docs/quest-research-2026-12.md`.
 
 ## Deploy

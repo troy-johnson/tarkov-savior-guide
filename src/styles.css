@@ -1293,3 +1293,13 @@ textarea {
     display: grid;
   }
 }
+
+.quest-step-row__waiting {
+  margin-top: 0.3rem;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+.quest-step-row.is-not-applicable {
+  opacity: 0.45;
+}

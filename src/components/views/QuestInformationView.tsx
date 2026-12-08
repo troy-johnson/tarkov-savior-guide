@@ -146,7 +146,7 @@ export function QuestInformationView({ setStatus, storyQuests, updateStep }: Que
 
             <div className="quest-step-list">
               {selectedQuest.steps.map((step) => (
-                <div key={step.id} className={`quest-step-row${step.isActive ? ' is-active' : ''}`}>
+                <div key={step.id} className={`quest-step-row${step.isAvailable ? ' is-active' : ''}${step.isApplicable ? '' : ' is-not-applicable'}`}>
                   <div className="quest-step-row__title">
                     <button
                       type="button"
@@ -158,7 +158,14 @@ export function QuestInformationView({ setStatus, storyQuests, updateStep }: Que
                     </button>
                     <div>
                       <strong>{step.sort_order}. {step.title}</strong>
-                      <p>{step.map} · {stepTypeLabel[step.step_type]}{step.isActive ? ' · Active now' : ''}</p>
+                      <p>
+                        {step.map} · {stepTypeLabel[step.step_type]}
+                        {step.major_evidence ? ' · Major evidence' : ''}
+                        {!step.isApplicable ? ' · Does not apply (branch choice)' : step.isAvailable ? ' · Available now' : ''}
+                      </p>
+                      {step.isApplicable && !step.isComplete && step.waitingFor.length > 0 ? (
+                        <p className="quest-step-row__waiting">Waiting for: {step.waitingFor.join(' · ')}</p>
+                      ) : null}
                     </div>
                   </div>
                   <p>{step.details}</p>

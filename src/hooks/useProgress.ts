@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getRaidMapsForLabel, normalizeRaidMapLabel, seedBossIntelByMap, seedMapTelemetry } from '../components/dashboard/dashboardData';
 import { seedQuestSteps, seedStoryQuests } from '../data/tasks';
+import { evaluateSteps, linkedStepIds } from '../lib/dependencies';
 import type {
   QuestStepDefinition,
   RunRecord,
@@ -81,11 +82,6 @@ const normalizeQuestStep = (step: QuestStepDefinition): QuestStepDefinition => (
 
 const getStepRaidMaps = (step: Pick<QuestStepDefinition, 'map'>) => getRaidMapsForLabel(step.map);
 
-function getQuestActiveSortOrder(steps: StepView[]) {
-  const nextRequired = steps.find((step) => step.is_required && step.progress.status !== 'done');
-  return nextRequired?.sort_order;
-}
-
 function getStepVerb(step: Pick<QuestStepDefinition, 'title' | 'details'>) {
   const text = `${step.title} ${step.details}`.trim().toLowerCase();
   const match = text.match(/\b(locate|search|find|obtain|retrieve|collect|check|read|study|investigate|inspect|take|visit|activate|stash|plant|enter|use)\b/);
@@ -141,15 +137,24 @@ function hydrateQuestViews(
 ): { storyQuests: StoryQuestView[]; allSteps: StepView[] } {
   const questById = Object.fromEntries(quests.map((quest) => [quest.id, quest]));
 
+  const progressFor = (stepId: string) => progressByStep[stepId] ?? createDefaultProgress(runId, stepId);
+  const states = evaluateSteps(steps, (stepId) => progressFor(stepId).status === 'done');
+
   const stepsWithQuest = [...steps]
     .sort((left, right) => left.sort_order - right.sort_order)
-    .map((step) => ({
-      ...step,
-      quest: questById[step.quest_id],
-      progress: progressByStep[step.id] ?? createDefaultProgress(runId, step.id),
-      isActive: false,
-      isComplete: (progressByStep[step.id] ?? createDefaultProgress(runId, step.id)).status === 'done',
-    } satisfies StepView));
+    .map((step) => {
+      const state = states.get(step.id)!;
+      return {
+        ...step,
+        quest: questById[step.quest_id],
+        progress: progressFor(step.id),
+        isActive: state.isAvailable && step.is_required,
+        isAvailable: state.isAvailable,
+        isApplicable: state.isApplicable,
+        isComplete: state.isDone,
+        waitingFor: state.waitingFor,
+      } satisfies StepView;
+    });
 
   const stepsByQuest = stepsWithQuest.reduce<Record<string, StepView[]>>((acc, step) => {
     acc[step.quest_id] ??= [];
@@ -160,17 +165,14 @@ function hydrateQuestViews(
   const storyQuests = quests
     .map((quest) => {
       const questSteps = (stepsByQuest[quest.id] ?? []).sort((left, right) => left.sort_order - right.sort_order);
-      const activeSortOrder = getQuestActiveSortOrder(questSteps);
-      const activeSteps = questSteps.filter((step) => step.progress.status !== 'done' && step.sort_order === activeSortOrder);
-      activeSteps.forEach((step) => {
-        step.isActive = true;
-      });
-      const requiredSteps = questSteps.filter((step) => step.is_required).length;
-      const completedSteps = questSteps.filter((step) => step.is_required && step.progress.status === 'done').length;
+      const counted = questSteps.filter((step) => step.is_required && step.isApplicable);
+      const requiredSteps = counted.length;
+      const completedSteps = counted.filter((step) => step.isComplete).length;
       return {
         ...quest,
         steps: questSteps,
-        activeSteps,
+        activeSteps: questSteps.filter((step) => step.isActive),
+        availableSteps: questSteps.filter((step) => step.isAvailable),
         completedSteps,
         requiredSteps,
         isComplete: requiredSteps > 0 && completedSteps === requiredSteps,
@@ -199,9 +201,17 @@ export function useProgress() {
 
   const updateStep = useCallback(
     async (stepId: string, changes: Partial<Pick<StepProgressRecord, 'status' | 'current_note'>>) => {
+      const now = new Date().toISOString();
       const current = progressByStepRef.current[stepId] ?? createDefaultProgress(run.id, stepId);
-      const next = { ...current, ...changes, updated_at: new Date().toISOString() };
+      const next = { ...current, ...changes, updated_at: now };
       const nextProgressByStep = { ...progressByStepRef.current, [stepId]: next };
+      // The game completes linked steps together, so copy a status change to them.
+      if (changes.status) {
+        for (const linkedId of linkedStepIds(steps, stepId)) {
+          const linked = nextProgressByStep[linkedId] ?? createDefaultProgress(run.id, linkedId);
+          nextProgressByStep[linkedId] = { ...linked, status: changes.status, updated_at: now };
+        }
+      }
 
       progressByStepRef.current = nextProgressByStep;
       setProgressByStep(nextProgressByStep);
@@ -377,63 +387,50 @@ export function useProgress() {
     };
 
     for (const quest of storyQuests) {
-      const pendingRequiredSteps = quest.steps
-        .filter((step) => step.is_required && step.progress.status !== 'done')
-        .sort((left, right) => left.sort_order - right.sort_order);
-
-      if (pendingRequiredSteps.length === 0) {
+      const pending = quest.steps.filter((step) => step.is_required && step.isApplicable && !step.isComplete);
+      if (pending.length === 0) {
         continue;
       }
 
-      const lookaheadSteps = pendingRequiredSteps.slice(0, LOOKAHEAD_LIMIT);
-      const firstRaidIndex = lookaheadSteps.findIndex((step) => getStepRaidMaps(step).length > 0);
-
-      if (firstRaidIndex === -1) {
-        continue;
-      }
-
-      const setupPrefix = lookaheadSteps.slice(0, firstRaidIndex);
-      const initialRaidStep = lookaheadSteps[firstRaidIndex];
-      const initialRaidMaps = getStepRaidMaps(initialRaidStep);
-
-      for (const map of initialRaidMaps) {
-        const category: ForecastCategory = firstRaidIndex === 0 && initialRaidStep.isActive ? 'current' : 'next';
-        addStepToPlan(map, category, initialRaidStep, setupPrefix, category === 'current' ? 8 : 5);
-      }
-
-      let previousRaidStep = initialRaidStep;
-
-      for (let index = firstRaidIndex + 1; index < lookaheadSteps.length; index += 1) {
-        const step = lookaheadSteps[index];
-        const raidMaps = getStepRaidMaps(step);
-
-        if (raidMaps.length === 0) {
-          continue;
+      // Steps you can do now. Raid steps are "current"; the others are setup for the next raid.
+      const activeRaidSteps = pending.filter((step) => step.isActive && getStepRaidMaps(step).length > 0);
+      const activeSetupSteps = pending.filter((step) => step.isActive && getStepRaidMaps(step).length === 0);
+      for (const step of activeRaidSteps) {
+        for (const map of getStepRaidMaps(step)) {
+          addStepToPlan(map, 'current', step, [], 8);
         }
+      }
 
-        const setupSteps = lookaheadSteps.slice(0, index).filter((candidate) => getStepRaidMaps(candidate).length === 0);
-
-        const sharesInitialMap = raidMaps.some((map) => initialRaidMaps.includes(map));
-        const sameRaidLikely = canChainSameRaid(previousRaidStep, step);
-        const chainDepth = index - firstRaidIndex;
-        const shortChain = chainDepth <= MAX_SETUP_DEPTH;
-
-        if (sharesInitialMap && sameRaidLikely && shortChain) {
-          for (const map of raidMaps.filter((raidMap) => initialRaidMaps.includes(raidMap))) {
-            addStepToPlan(map, 'follow_on', step, setupPrefix, 2);
-          }
-        } else if (shortChain) {
+      // Steps that unlock soon. Count how many pending steps come before each one in this chapter.
+      const upcoming = pending.filter((step) => !step.isActive).slice(0, LOOKAHEAD_LIMIT);
+      let firstUpcomingRaid = true;
+      upcoming.forEach((step, index) => {
+        const raidMaps = getStepRaidMaps(step);
+        if (raidMaps.length === 0) {
+          return;
+        }
+        const depth = index + 1;
+        if (activeRaidSteps.length === 0 && firstUpcomingRaid) {
+          // Nothing to raid for in this chapter yet: the first raid step after the setup steps is "next".
           for (const map of raidMaps) {
-            addStepToPlan(map, 'other_map', step, setupSteps.slice(0, MAX_SETUP_DEPTH), 1);
+            addStepToPlan(map, 'next', step, activeSetupSteps, 5);
+          }
+        } else if (depth <= MAX_SETUP_DEPTH) {
+          const chainsFrom = activeRaidSteps.find((active) => canChainSameRaid(active, step));
+          for (const map of raidMaps) {
+            if (chainsFrom && getStepRaidMaps(chainsFrom).includes(map)) {
+              addStepToPlan(map, 'follow_on', step, activeSetupSteps, 2);
+            } else {
+              addStepToPlan(map, 'other_map', step, activeSetupSteps.slice(0, MAX_SETUP_DEPTH), 1);
+            }
           }
         } else {
           for (const map of raidMaps) {
             addStepToPlan(map, 'excluded', step, [], 0);
           }
         }
-
-        previousRaidStep = step;
-      }
+        firstUpcomingRaid = false;
+      });
     }
 
     return [...planByMap.values()]
@@ -486,7 +483,7 @@ export function useProgress() {
   const bossIntel = seedBossIntelByMap[priorityMap] ?? seedBossIntelByMap[DEFAULT_MAP] ?? bossIntelSeedRows[0];
 
   const completion = useMemo(() => {
-    const requiredSteps = allSteps.filter((step) => step.is_required);
+    const requiredSteps = allSteps.filter((step) => step.is_required && step.isApplicable);
     if (requiredSteps.length === 0) {
       return 0;
     }

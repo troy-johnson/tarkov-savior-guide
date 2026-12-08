@@ -86,6 +86,8 @@ function App() {
 
   const activeTabMeta = useMemo(() => tabMeta[activeTab], [activeTab]);
   const requiredSteps = storyQuests.reduce((sum, quest) => sum + quest.requiredSteps, 0);
+  const evidenceSteps = storyQuests.flatMap((quest) => quest.steps).filter((step) => step.major_evidence);
+  const evidenceDone = evidenceSteps.filter((step) => step.isComplete).length;
   const selectedPlan = useMemo(
     () => mapPriorityPlans.find((plan) => plan.map === selectedPriorityMap) ?? mapPriorityPlans[0],
     [mapPriorityPlans, selectedPriorityMap],
@@ -160,6 +162,10 @@ function App() {
           <div>
             <span className="meta-label">PRIORITY MAP</span>
             <strong>{displayedPriorityMap}</strong>
+          </div>
+          <div>
+            <span className="meta-label">MAJOR EVIDENCE</span>
+            <strong>{evidenceDone} / {evidenceSteps.length} (need 8)</strong>
           </div>
           <div>
             <span className="meta-label">TRACKED STEPS</span>
