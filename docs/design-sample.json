@@ -1,0 +1,563 @@
+{
+ "summary": {
+  "required_done_pct": 69,
+  "chapters_complete": 5,
+  "chapters_total": 10,
+  "major_evidence": "4 of 9 (need 8)",
+  "available_now": 21
+ },
+ "chapters": [
+  {
+   "title": "Tour",
+   "done": 27,
+   "required": 27
+  },
+  {
+   "title": "Falling Skies",
+   "done": 18,
+   "required": 18
+  },
+  {
+   "title": "Accidental Witness",
+   "done": 20,
+   "required": 20
+  },
+  {
+   "title": "Batya",
+   "done": 35,
+   "required": 38
+  },
+  {
+   "title": "Blue Fire",
+   "done": 11,
+   "required": 11
+  },
+  {
+   "title": "Boreas",
+   "done": 2,
+   "required": 22
+  },
+  {
+   "title": "The Unheard",
+   "done": 21,
+   "required": 27
+  },
+  {
+   "title": "They Are Already Here",
+   "done": 8,
+   "required": 29
+  },
+  {
+   "title": "The Labyrinth",
+   "done": 6,
+   "required": 6
+  },
+  {
+   "title": "The Ticket",
+   "done": 19,
+   "required": 45
+  }
+ ],
+ "available_now": [
+  {
+   "chapter": "Batya",
+   "title": "Figure out how the cultists are connected to the General",
+   "map": "Shoreline, Woods, Customs, or Reserve",
+   "status": "in_progress",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "Voevoda's photo with a cultist mark",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c8/Voevoda%27s_photo_with_a_cultist_mark_icon.png/revision/latest?cb=20260228234455"
+    },
+    {
+     "label": "Note mentioning General",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d0/Note_mentioning_General_icon.png/revision/latest?cb=20260228234848"
+    }
+   ],
+   "notes": "Photo: Shoreline island house. Note: Prapor's men left orders in the cultist circles (Customs, Reserve, Woods).",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "Not all spawn locations for the quest item require this key. It is not entirely needed to complete the objective.\nTo fulfill this objective, you have to pick up and read 2 notes from Shoreline and either Woods or Customs.",
+   "images": []
+  },
+  {
+   "chapter": "Boreas",
+   "title": "Locate the equipment under the cellular tower on Woods",
+   "map": "Woods",
+   "status": "in_progress",
+   "bring": [],
+   "pick_up": [],
+   "notes": "North-west part of Woods, near the Scav bunker.",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Woods",
+    "floor": -1,
+    "x": 224.55,
+    "z": -703.76
+   },
+   "guide_text": "Find and repair the equipment at the Scav bunker on Woods with a Toolset.",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/28/ThirstyDeliveryWoodsMap.png/revision/latest/scale-to-width-down/480?cb=20240710151841",
+     "caption": "Scav bunker location marked on map"
+    },
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d3/Boreas_Equipment.png/revision/latest/scale-to-width-down/480?cb=20261011220316",
+     "caption": "The equipment"
+    }
+   ]
+  },
+  {
+   "chapter": "Boreas",
+   "title": "Repair the equipment under the cellular tower on Woods",
+   "map": "Woods",
+   "status": "not_started",
+   "bring": [
+    {
+     "label": "Toolset (consumed)",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3a/Toolsicon.png/revision/latest?cb=20210805173459"
+    }
+   ],
+   "pick_up": [],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Woods",
+    "floor": -1,
+    "x": 224.6,
+    "z": -703.76
+   },
+   "guide_text": "Find and repair the equipment at the Scav bunker on Woods with a Toolset.",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/28/ThirstyDeliveryWoodsMap.png/revision/latest/scale-to-width-down/480?cb=20240710151841",
+     "caption": "Scav bunker location marked on map"
+    },
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d3/Boreas_Equipment.png/revision/latest/scale-to-width-down/480?cb=20261011220316",
+     "caption": "The equipment"
+    }
+   ]
+  },
+  {
+   "chapter": "Boreas",
+   "title": "Report to Mechanic",
+   "map": "Mechanic",
+   "status": "not_started",
+   "bring": [],
+   "pick_up": [],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "Visit Mechanic in the menu through the trader screen.",
+   "images": []
+  },
+  {
+   "chapter": "The Unheard",
+   "title": "Access A.P.'s corporate apartment",
+   "map": "Streets of Tarkov",
+   "status": "in_progress",
+   "bring": [
+    {
+     "label": "TerraGroup corporate apartment key",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/4a/TerraGroup_corporate_apartment_key_icon.png/revision/latest?cb=20251123010522"
+    },
+    {
+     "label": "Reprogrammed keycard for A.P.'s apartment lock (Green)",
+     "icon": null
+    }
+   ],
+   "pick_up": [],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Streets of Tarkov",
+    "floor": 1,
+    "x": 133.79,
+    "z": -15.36
+   },
+   "guide_text": "",
+   "images": []
+  },
+  {
+   "chapter": "The Unheard",
+   "title": "Access the hidden room in A.P.'s apartment",
+   "map": "Streets of Tarkov",
+   "status": "in_progress",
+   "bring": [],
+   "pick_up": [],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "",
+   "images": []
+  },
+  {
+   "chapter": "The Unheard",
+   "title": "Study the TerraGroup documentation in A.P.'s office",
+   "map": "Streets of Tarkov",
+   "status": "not_started",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "Document mentioning the Warden",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/84/Document_mentioning_the_Warden_icon.png/revision/latest?cb=20260103020246"
+    }
+   ],
+   "notes": "Hidden room, Cardinal apartment 1. MAJOR EVIDENCE for The Ticket (Savior needs 8 of 9).",
+   "wait": "",
+   "major_evidence": true,
+   "pin": null,
+   "guide_text": "",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f7/Order_from_TerraGroup_Worldwide_headquarters_spawn.png/revision/latest/scale-to-width-down/480?cb=20260215024028",
+     "caption": "On the floor next to the packages"
+    }
+   ]
+  },
+  {
+   "chapter": "The Unheard",
+   "title": "Study the role of the Blue Ice catalyst in The Unheard's protocol",
+   "map": "Streets of Tarkov",
+   "status": "not_started",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "Copy of report for TG Worldwide",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b9/Copy_of_report_for_TG_Worldwide_icon.png/revision/latest?cb=20260118234108"
+    }
+   ],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f3/Copy_of_report_for_TG_Worldwide_spawn.png/revision/latest/scale-to-width-down/480?cb=20260213195651",
+     "caption": "On the left end of the desk"
+    }
+   ]
+  },
+  {
+   "chapter": "The Unheard",
+   "title": "Learn more about The Unheard's protocol",
+   "map": "Streets of Tarkov",
+   "status": "not_started",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "Document mentioning a protocol",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/0b/Document_mentioning_a_protocol_icon.png/revision/latest?cb=20260118233718"
+    }
+   ],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Streets of Tarkov",
+    "floor": -1,
+    "x": 69.68,
+    "z": -77.98
+   },
+   "guide_text": "",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/46/Document_mentioning_a_protocol_spawn.png/revision/latest/scale-to-width-down/480?cb=20260213195517",
+     "caption": "On the pile of documents"
+    }
+   ]
+  },
+  {
+   "chapter": "The Unheard",
+   "title": "Figure out how The Unheard are connected to Tarkov",
+   "map": "Streets of Tarkov",
+   "status": "not_started",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "Document mentioning the Warden",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/84/Document_mentioning_the_Warden_icon.png/revision/latest?cb=20260103020246"
+    }
+   ],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/94/Document_mentioning_the_Warden_spawn.png/revision/latest/scale-to-width-down/480?cb=20260213195448",
+     "caption": "On the right end of the desk"
+    }
+   ]
+  },
+  {
+   "chapter": "They Are Already Here",
+   "title": "Locate the place marked with the Eye of the World on Lighthouse",
+   "map": "Lighthouse",
+   "status": "in_progress",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "Victim's note",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8d/Victim%27s_note_icon.png/revision/latest?cb=20260217140221"
+    }
+   ],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Lighthouse",
+    "floor": -1,
+    "x": -71.37,
+    "z": -97.93
+   },
+   "guide_text": "The wanted place is the small southern bedroom on the second floor of the northern blue chalet on Lighthouse. The Victim's note to pick up and read can be found on the adjacent balcony.\nThe Station 14-4 KORD Arshavin K. pass (Damaged) is located on an ATV in front of the garage opposite the chalet.",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/18/BlueChaletMapKTT.png/revision/latest/scale-to-width-down/480?cb=20230115032329",
+     "caption": "Chalet marked on map"
+    },
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/54/Victim%27s_Note_Spawn.png/revision/latest/scale-to-width-down/480?cb=20260217134201",
+     "caption": "Note on the balcony"
+    }
+   ]
+  },
+  {
+   "chapter": "They Are Already Here",
+   "title": "Investigate the ransacked cultist room in the chalet",
+   "map": "Lighthouse",
+   "status": "not_started",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "Station 14-4 KORD Arshavin K. pass (Damaged)",
+     "icon": null
+    }
+   ],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "The wanted place is the small southern bedroom on the second floor of the northern blue chalet on Lighthouse. The Victim's note to pick up and read can be found on the adjacent balcony.\nThe Station 14-4 KORD Arshavin K. pass (Damaged) is located on an ATV in front of the garage opposite the chalet.",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/18/BlueChaletMapKTT.png/revision/latest/scale-to-width-down/480?cb=20230115032329",
+     "caption": "Chalet marked on map"
+    },
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/54/Victim%27s_Note_Spawn.png/revision/latest/scale-to-width-down/480?cb=20260217134201",
+     "caption": "Note on the balcony"
+    }
+   ]
+  },
+  {
+   "chapter": "They Are Already Here",
+   "title": "Locate and obtain the key mentioned in the victim's note",
+   "map": "Lighthouse",
+   "status": "not_started",
+   "bring": [],
+   "pick_up": [],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Lighthouse",
+    "floor": -1,
+    "x": -93.56,
+    "z": -10.54
+   },
+   "guide_text": "",
+   "images": []
+  },
+  {
+   "chapter": "They Are Already Here",
+   "title": "Locate the place marked with the Eye of the World on Woods",
+   "map": "Woods",
+   "status": "in_progress",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "Newspaper clipping from the cultists' house",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/24/Newspaper_clipping_from_the_cultists%27_house_icon.png/revision/latest?cb=20260217153636"
+    }
+   ],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Woods",
+    "floor": -1,
+    "x": -129.78,
+    "z": -688.43
+   },
+   "guide_text": "The wanted place is a house in the dilapidated village in the north of Woods. The Newspaper clipping from the cultists' house to pick up and read can be found on a whiteboard next to the desk.",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/15/EFT_TAAH_Woods_House_Map.png/revision/latest/scale-to-width-down/480?cb=20260217151051",
+     "caption": "House location marked on map"
+    },
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/52/EFT_TAAH_Woods_House.png/revision/latest/scale-to-width-down/480?cb=20260217150816",
+     "caption": "The wanted house"
+    }
+   ]
+  },
+  {
+   "chapter": "They Are Already Here",
+   "title": "Investigate the cultists' house marked with the Eye of the World",
+   "map": "Woods",
+   "status": "not_started",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "Programmer's note",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/1e/Programmer%27s_note_icon.png/revision/latest?cb=20260217170208"
+    }
+   ],
+   "notes": "Dilapidated village.",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "",
+   "images": []
+  },
+  {
+   "chapter": "They Are Already Here",
+   "title": "Locate the place marked with the Eye of the World on Shoreline",
+   "map": "Shoreline",
+   "status": "in_progress",
+   "bring": [],
+   "pick_up": [],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Shoreline",
+    "floor": -1,
+    "x": -706.93,
+    "z": 98.59
+   },
+   "guide_text": "The wanted place is a red metal shack at the radio tower near the \"Road to Customs\" extraction on Shoreline. The Programmer's note to pick up and read can be found on a dead body next to the tower. To repair the tower, a Toolset has to be used inside the shack.",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/9f/Shoreline_Eye_of_World_Map.jpg/revision/latest/scale-to-width-down/480?cb=20260217170735",
+     "caption": "Radio tower location marked on map"
+    },
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b0/Signal3.png/revision/latest/scale-to-width-down/480?cb=20260217224001",
+     "caption": "The radio tower"
+    }
+   ]
+  },
+  {
+   "chapter": "They Are Already Here",
+   "title": "Investigate the area around the Sordi communications tower",
+   "map": "Shoreline",
+   "status": "not_started",
+   "bring": [],
+   "pick_up": [],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Shoreline",
+    "floor": -1,
+    "x": -709.42,
+    "z": 103.66
+   },
+   "guide_text": "",
+   "images": []
+  },
+  {
+   "chapter": "They Are Already Here",
+   "title": "Repair the Sordi tower",
+   "map": "Shoreline",
+   "status": "not_started",
+   "bring": [
+    {
+     "label": "Toolset (consumed)",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3a/Toolsicon.png/revision/latest?cb=20210805173459"
+    }
+   ],
+   "pick_up": [],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": {
+    "map": "Shoreline",
+    "floor": -1,
+    "x": -708.64,
+    "z": 99.22
+   },
+   "guide_text": "The wanted place is a red metal shack at the radio tower near the \"Road to Customs\" extraction on Shoreline. The Programmer's note to pick up and read can be found on a dead body next to the tower. To repair the tower, a Toolset has to be used inside the shack.",
+   "images": [
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/9f/Shoreline_Eye_of_World_Map.jpg/revision/latest/scale-to-width-down/480?cb=20260217170735",
+     "caption": "Radio tower location marked on map"
+    },
+    {
+     "thumb": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b0/Signal3.png/revision/latest/scale-to-width-down/480?cb=20260217224001",
+     "caption": "The radio tower"
+    }
+   ]
+  },
+  {
+   "chapter": "The Ticket",
+   "title": "Collect the RFID card encryption device to activate Kruglov's keycard",
+   "map": "Streets of Tarkov",
+   "status": "in_progress",
+   "bring": [],
+   "pick_up": [
+    {
+     "label": "RFID keycard encryption device",
+     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/36/RFID_keycard_encryption_device_icon.png/revision/latest?cb=20260215020204"
+    }
+   ],
+   "notes": "Elektronik's apartment, under the living room coffee table. Must be found in raid.",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "",
+   "images": []
+  },
+  {
+   "chapter": "The Ticket",
+   "title": "Use the Laboratory master pass to activate Kruglov's keycard",
+   "map": "Intelligence Center",
+   "status": "in_progress",
+   "bring": [],
+   "pick_up": [],
+   "notes": "",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "",
+   "images": []
+  },
+  {
+   "chapter": "The Ticket",
+   "title": "Activate the RFID card from the case",
+   "map": "Intelligence Center",
+   "status": "in_progress",
+   "bring": [],
+   "pick_up": [],
+   "notes": "Craft at Intelligence Center level 1. In game this stays open until you have the encryption device and the master pass.",
+   "wait": "",
+   "major_evidence": false,
+   "pin": null,
+   "guide_text": "",
+   "images": []
+  }
+ ]
+}
