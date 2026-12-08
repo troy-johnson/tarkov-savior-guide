@@ -1,0 +1,41 @@
+# Session handoff (2026-12-08)
+
+Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
+
+## Live now
+
+- Site: https://troy-johnson.github.io/tarkov-savior-guide/ (GitHub Pages, deploys on push to `main`).
+- Squad sync Worker: https://tarkov-savior-sync.troyjohnson.workers.dev (`worker/`, deploy with `cd worker && npx wrangler deploy`).
+- Nightly data refresh: `.github/workflows/refresh-data.yml`, 10:00 UTC. First manual run passed (no data changes).
+- Owner's progress file (story, 2026-12-08): `~/Downloads/tarkov-savior-progress-2026-12-08.json` on the Mac, and
+  `C:\Users\troyj\Downloads\` on the PC. Import it from the profile menu, or create a squad with "upload my progress".
+
+## How the data is made
+
+- `src/data/quests.json`: built once by `scripts/legacy/build_quests.py` (from the March 2026 data in
+  `scripts/legacy/tarkov_savior_quests.2026-03.json`), then `scripts/legacy/add_requires.py` added the dependency links
+  using `scripts/legacy/step-groups.json` (from `match_groups.py`). These scripts are kept for reference. Edit
+  `quests.json` directly from now on, and run `npm test`.
+- `src/data/field-data.json`: `python3 -I scripts/build_field_data.py` (pins, wiki guide text, photos, item icons).
+- `src/data/map-intel.json`: `python3 -I scripts/build_map_intel.py` (floors, callouts, bosses, extracts, spawns).
+- Design source (Claude Design canvas export): `docs/design/`. Brief: `docs/design-brief.md`.
+
+## Open work, in order
+
+1. **Community survey.** A research agent was surveying Tarkov tool sites (features, data licences, anti-cheat risk)
+   and ranking additions. Its report was going to a temporary scratchpad and may be lost. Re-run it if needed: same
+   scope as below.
+2. **Full trader quest log grouped by map** from `https://json.tarkov.dev/regular/tasks` (+ `tasks_en` for text).
+   506 tasks with XP, trader, level gates, and objective zones with height (exact floor).
+3. **Season levelling planner:** player level, unlocked traders, "next best raid" by XP and quests stacked per map.
+4. FIR item checklist, keys needed, spawn-to-extract route (shortest order, avoid high-chance boss zones).
+5. Planned move to a private repo: GitHub Free cannot serve Pages from a private repo. Move hosting to Cloudflare
+   Pages, then add the new site origin to `ALLOWED_ORIGINS` in `worker/src/index.ts`.
+
+## Things to know
+
+- The owner asked to use Orca tab `web-terminal-d956ec8c-6085-4fa0-a170-b1d22b9e5a6e` for UX changes. It was not in
+  `orca terminal list` at handoff. Check what runs in it before sending anything.
+- Do not read game memory or intercept game traffic (BSG licence 4.3.4; ban risk). Logs hold no story progress.
+- Story pins have no height; quest-zone data from json.tarkov.dev does.
+- Throwaway test squads exist on the Worker from testing. They hold only test data.

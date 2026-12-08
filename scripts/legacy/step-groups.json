@@ -1,0 +1,1607 @@
+{
+ "tour--escape-ground-zero": {
+  "group": "6895bbb0e7dac53c7c08797b",
+  "score": 1.0,
+  "ext": "Escape Ground Zero"
+ },
+ "tour--talk-to-therapist": {
+  "group": "6895bed8e7dac53c7c08797d",
+  "score": 1.0,
+  "ext": "Talk to Therapist"
+ },
+ "tour--hand-over-the-cash-to-therapist": {
+  "group": "6895bed8e7dac53c7c08797d",
+  "score": 1.0,
+  "ext": "Hand over the cash to Therapist"
+ },
+ "tour--optional-collect-the-required-250-000-roubles": {
+  "group": "6895bed8e7dac53c7c08797d",
+  "score": 0.74,
+  "ext": "Collect the required amount in RUB"
+ },
+ "tour--talk-to-ragman": {
+  "group": "6895bf0872e2151e9e0a59fa",
+  "score": 1.0,
+  "ext": "Talk to Ragman"
+ },
+ "tour--survive-and-extract-from-interchange-or-visit-it-3-times": {
+  "group": "6895bf0872e2151e9e0a59fa",
+  "score": 0.93,
+  "ext": "Survive and extract from Interchange or visit Interchange 3 times"
+ },
+ "tour--tell-ragman-what-you-found-during-the-recon": {
+  "group": "6895bf0872e2151e9e0a59fa",
+  "score": 1.0,
+  "ext": "Tell Ragman what you found during the recon"
+ },
+ "tour--talk-to-skier": {
+  "group": "6895bf1ecfb48128340d5a89",
+  "score": 1.0,
+  "ext": "Talk to Skier"
+ },
+ "tour--survive-and-extract-from-customs-or-visit-it-3-times": {
+  "group": "6895bf1ecfb48128340d5a89",
+  "score": 0.94,
+  "ext": "Survive and extract from Customs or visit Customs 3 times"
+ },
+ "tour--hand-over-any-5-found-in-raid-building-materials-items-to-sk": {
+  "group": "6895bf1ecfb48128340d5a89",
+  "score": 0.85,
+  "ext": "Hand over any Building materials items to Skier"
+ },
+ "tour--optional-find-any-5-items-in-raid-from-the-building-material": {
+  "group": "6895bf1ecfb48128340d5a89",
+  "score": 0.97,
+  "ext": "Find any item in raid from the Building materials category"
+ },
+ "tour--talk-to-mechanic": {
+  "group": "6895bf42a3de8e8f1d0426a8",
+  "score": 1.0,
+  "ext": "Talk to Mechanic"
+ },
+ "tour--survive-and-extract-from-factory-or-visit-it-3-times": {
+  "group": "6895bf42a3de8e8f1d0426a8",
+  "score": 0.94,
+  "ext": "Survive and extract from Factory or visit Factory 3 times"
+ },
+ "tour--hand-over-any-2-found-in-raid-weapons-to-mechanic": {
+  "group": "6895bf42a3de8e8f1d0426a8",
+  "score": 0.79,
+  "ext": "Hand over any weapon to Mechanic"
+ },
+ "tour--optional-find-any-2-weapons-in-raid": {
+  "group": "6895bf42a3de8e8f1d0426a8",
+  "score": 0.94,
+  "ext": "Find any weapon in raid"
+ },
+ "tour--talk-to-skier-2": {
+  "group": "6895bf915bcf5c38e90b83d8",
+  "score": 1.0,
+  "ext": "Talk to Skier"
+ },
+ "tour--eliminate-any-3-targets-on-woods": {
+  "group": "6895bf915bcf5c38e90b83d8",
+  "score": 0.95,
+  "ext": "Eliminate any target on Woods"
+ },
+ "tour--survive-and-extract-from-woods-or-visit-it-3-times": {
+  "group": "6895bf915bcf5c38e90b83d8",
+  "score": 0.93,
+  "ext": "Survive and extract from Woods or visit Woods 3 times"
+ },
+ "tour--locate-the-entrance-to-the-port-terminal": {
+  "group": "68c6a4ece3e3d7f69d0a5bd9",
+  "score": 1.0,
+  "ext": "Locate the entrance to the port Terminal"
+ },
+ "tour--find-a-way-to-contact-the-soldiers-at-the-terminal": {
+  "group": "68c6a4ece3e3d7f69d0a5bd9",
+  "score": 1.0,
+  "ext": "Find a way to contact the soldiers at the Terminal"
+ },
+ "tour--use-the-intercom-to-contact-the-port-garrison": {
+  "group": "68c6a4ece3e3d7f69d0a5bd9",
+  "score": 1.0,
+  "ext": "Use the intercom to contact the port garrison"
+ },
+ "tour--learn-how-to-escape-tarkov": {
+  "group": "69029e0aede95b6cf90c04f7",
+  "score": 1.0,
+  "ext": "Learn how to escape Tarkov"
+ },
+ "tour--survive-and-extract-from-shoreline-or-visit-it-3-times": {
+  "group": "6895bfd30cb3a157480db00a",
+  "score": 0.92,
+  "ext": "Survive and extract from Shoreline or visit Shoreline 3 times"
+ },
+ "tour--hand-over-5-pmc-dogtags-to-prapor": {
+  "group": null,
+  "score": 0.6,
+  "ext": "Hand over the cash to Mechanic"
+ },
+ "tour--optional-find-5-pmc-dogtags-in-raid": {
+  "group": null,
+  "score": 0.55,
+  "ext": "Find the item in raid: PMC dogtag"
+ },
+ "tour--hand-over-8-000-usd-to-mechanic": {
+  "group": "6895bfa355ad4ab76001a1c9",
+  "score": 0.78,
+  "ext": "Hand over the cash to Mechanic"
+ },
+ "tour--optional-collect-the-required-8-000-usd": {
+  "group": "6895bfa355ad4ab76001a1c9",
+  "score": 0.81,
+  "ext": "Collect the required amount in USD"
+ },
+ "tour--ensure-access-to-the-lab": {
+  "group": "68c6a8551dfbf3fb78018562",
+  "score": 1.0,
+  "ext": "Ensure access to The Lab"
+ },
+ "tour--access-the-secret-terragroup-facility": {
+  "group": "68c6aa0e2f0a1d31380ad618",
+  "score": 1.0,
+  "ext": "Access the secret TerraGroup facility"
+ },
+ "tour--optional-obtain-a-keycard-or-access-codes-to-enter-the-facil": {
+  "group": "68c6aa0e2f0a1d31380ad618",
+  "score": 1.0,
+  "ext": "Obtain a keycard or access codes to enter the facility"
+ },
+ "tour--optional-locate-the-entrance-to-the-facility-on-factory": {
+  "group": "68c6aa0e2f0a1d31380ad618",
+  "score": 1.0,
+  "ext": "Locate the entrance to the facility on Factory"
+ },
+ "tour--optional-locate-the-entrance-to-the-facility-on-streets-of-t": {
+  "group": "68c6aa0e2f0a1d31380ad618",
+  "score": 1.0,
+  "ext": "Locate the entrance to the facility on Streets of Tarkov"
+ },
+ "tour--search-the-top-management-offices-in-the-lab": {
+  "group": "68c6aa0e2f0a1d31380ad618",
+  "score": 1.0,
+  "ext": "Search the top management offices in The Lab"
+ },
+ "tour--search-the-server-room-in-the-lab": {
+  "group": "68c6aa0e2f0a1d31380ad618",
+  "score": 1.0,
+  "ext": "Search the server room in The Lab"
+ },
+ "tour--locate-the-escape-path-through-the-drainage-system-in-the-la": {
+  "group": "68c6aa0e2f0a1d31380ad618",
+  "score": 1.0,
+  "ext": "Locate the escape path through the drainage system in The Lab"
+ },
+ "falling-skies--locate-the-fallen-plane": {
+  "group": null,
+  "score": 0.71,
+  "ext": "Ask Prapor about the fallen plane"
+ },
+ "falling-skies--reach-loyalty-level-2-with-prapor": {
+  "group": "68f3de9e6ca382c0d101a5ea",
+  "score": 1.0,
+  "ext": "Reach Loyalty Level 2 with Prapor"
+ },
+ "falling-skies--ask-the-traders-about-the-fallen-plane": {
+  "group": "678f6bd1e8d46e40ff021605",
+  "score": 1.0,
+  "ext": "Ask the traders about the fallen plane"
+ },
+ "falling-skies--optional-hand-over-2-000-usd-to-therapist-to-learn-details-a": {
+  "group": null,
+  "score": 0.53,
+  "ext": "Hand over the cash to Therapist"
+ },
+ "falling-skies--retrieve-the-flash-drive-from-one-of-the-g-wagon-suvs": {
+  "group": "678f6bd1e8d46e40ff021605",
+  "score": 0.99,
+  "ext": "Retrieve the flash drive from one of the G-Wagon SUVs"
+ },
+ "falling-skies--hand-over-the-flash-drive-to-prapor": {
+  "group": "678f6bd1e8d46e40ff021605",
+  "score": 1.0,
+  "ext": "Hand over the flash drive to Prapor"
+ },
+ "falling-skies--wait-for-information-from-prapor": {
+  "group": "68bdb25ad9e4342bb10c3449",
+  "score": 1.0,
+  "ext": "Wait for information from Prapor"
+ },
+ "falling-skies--retrieve-the-plane-s-flight-recorder": {
+  "group": "678f9df57252f8f0ae02f2d6",
+  "score": 1.0,
+  "ext": "Retrieve the plane's flight recorder"
+ },
+ "falling-skies--leave-the-flight-recorder-in-the-specified-spot": {
+  "group": "678f9df57252f8f0ae02f2d6",
+  "score": 1.0,
+  "ext": "Leave the flight recorder in the specified spot"
+ },
+ "falling-skies--visit-prapor": {
+  "group": "68d5be85d12284307b08175e",
+  "score": 1.0,
+  "ext": "Visit Prapor"
+ },
+ "falling-skies--hand-over-3-found-in-raid-rechargeable-batteries": {
+  "group": "678fa2fe2e048957490ce617",
+  "score": 0.73,
+  "ext": "Find the item in raid: Rechargeable battery"
+ },
+ "falling-skies--hand-over-5-found-in-raid-printed-circuit-boards": {
+  "group": "678fa2fe2e048957490ce617",
+  "score": 0.77,
+  "ext": "Find the item in raid: Printed circuit board"
+ },
+ "falling-skies--hand-over-2-found-in-raid-toolsets": {
+  "group": null,
+  "score": 0.66,
+  "ext": "Find the item in raid: Toolset"
+ },
+ "falling-skies--wait-for-information-from-prapor-2": {
+  "group": "68bdb3b00deb8afba70216bd",
+  "score": 0.94,
+  "ext": "Wait for the information from Prapor"
+ },
+ "falling-skies--hand-over-the-flight-crew-s-transcript-to-prapor": {
+  "group": "679cdd71af268e67ff086be8",
+  "score": 1.0,
+  "ext": "Hand over the flight crew's transcript to Prapor"
+ },
+ "falling-skies--hand-over-elektronik-s-secure-flash-drive-to-prapor": {
+  "group": "679cdd71af268e67ff086be8",
+  "score": 1.0,
+  "ext": "Hand over Elektronik's secure flash drive to Prapor"
+ },
+ "falling-skies--wait-for-information-from-prapor-3": {
+  "group": "68cc07e96a6359b02109da18",
+  "score": 0.94,
+  "ext": "Wait for the information from Prapor"
+ },
+ "falling-skies--retrieve-the-armored-case": {
+  "group": "679cdee4ce3a208fee0ad657",
+  "score": 1.0,
+  "ext": "Retrieve the armored case"
+ },
+ "falling-skies--optional-find-any-additional-clues": {
+  "group": "679cdee4ce3a208fee0ad657",
+  "score": 1.0,
+  "ext": "Find any additional clues"
+ },
+ "falling-skies--keep-the-armored-case": {
+  "group": "68cd7d6d9510d63fdb05a76a",
+  "score": 0.76,
+  "ext": "Keep the armored case for yourself"
+ },
+ "accidental-witness--figure-out-where-kozlov-lived": {
+  "group": "68f0f54bdae477041501acfc",
+  "score": 1.0,
+  "ext": "Figure out where Kozlov lived"
+ },
+ "accidental-witness--read-the-note-on-kozlov-s-door": {
+  "group": "68f0f54bdae477041501acfc",
+  "score": 1.0,
+  "ext": "Read the note on Kozlov's door"
+ },
+ "accidental-witness--find-out-what-kozlov-was-involved-in": {
+  "group": "68f0f54d0a378517c900226e",
+  "score": 1.0,
+  "ext": "Find out what Kozlov was involved in"
+ },
+ "accidental-witness--optional-access-kozlov-s-room": {
+  "group": "68f0f54d0a378517c900226e",
+  "score": 1.0,
+  "ext": "Access Kozlov's room"
+ },
+ "accidental-witness--optional-figure-out-where-to-get-kozlov-s-key": {
+  "group": "68f0f54d0a378517c900226e",
+  "score": 1.0,
+  "ext": "Figure out where to get Kozlov's key"
+ },
+ "accidental-witness--optional-investigate-kozlov-s-room": {
+  "group": "68f0f54d0a378517c900226e",
+  "score": 1.0,
+  "ext": "Investigate Kozlov's room"
+ },
+ "accidental-witness--ask-the-traders-about-anastasia": {
+  "group": "68f0f54ffdd0d2e55404aff6",
+  "score": 1.0,
+  "ext": "Ask the traders about Anastasia"
+ },
+ "accidental-witness--access-skier-s-accomplice-s-apartment": {
+  "group": "68f0f5516871d33422038cd2",
+  "score": 1.0,
+  "ext": "Access Skier's accomplice's apartment"
+ },
+ "accidental-witness--optional-find-the-key-to-the-apartment": {
+  "group": "68f0f5516871d33422038cd2",
+  "score": 1.0,
+  "ext": "Find the key to the apartment"
+ },
+ "accidental-witness--learn-more-about-skier-s-accomplice": {
+  "group": "68f0f5516871d33422038cd2",
+  "score": 1.0,
+  "ext": "Learn more about Skier's accomplice"
+ },
+ "accidental-witness--optional-investigate-the-apartment": {
+  "group": "68f0f5516871d33422038cd2",
+  "score": 1.0,
+  "ext": "Investigate the apartment"
+ },
+ "accidental-witness--read-the-documents-in-skier-s-accomplice-s-apartment": {
+  "group": "68f0f5516871d33422038cd2",
+  "score": 1.0,
+  "ext": "Read the documents in Skier's accomplice's apartment"
+ },
+ "accidental-witness--survive-and-extract-from-streets-of-tarkov": {
+  "group": "68f0f5516871d33422038cd2",
+  "score": 1.0,
+  "ext": "Survive and extract from Streets of Tarkov"
+ },
+ "accidental-witness--report-to-skier": {
+  "group": "68f0f55328dbd5787907a2b9",
+  "score": 1.0,
+  "ext": "Report to Skier"
+ },
+ "accidental-witness--talk-to-ragman": {
+  "group": "68f0f556dae477041501acfe",
+  "score": 1.0,
+  "ext": "Talk to Ragman"
+ },
+ "accidental-witness--locate-anastasia-s-apartment": {
+  "group": "68f0f556dae477041501acfe",
+  "score": 1.0,
+  "ext": "Locate Anastasia's apartment"
+ },
+ "accidental-witness--learn-more-about-anastasia": {
+  "group": "68f0f556dae477041501acfe",
+  "score": 1.0,
+  "ext": "Learn more about Anastasia"
+ },
+ "accidental-witness--investigate-the-entrance-of-anastasia-s-building": {
+  "group": "68f0f556dae477041501acfe",
+  "score": 0.98,
+  "ext": "Investigate the entrance to Anastasia's building"
+ },
+ "accidental-witness--locate-courier-pasha": {
+  "group": "68f0f557ac6ab778470752ad",
+  "score": 1.0,
+  "ext": "Locate courier Pasha"
+ },
+ "accidental-witness--search-the-ambush-spot": {
+  "group": "68f0f557ac6ab778470752ad",
+  "score": 1.0,
+  "ext": "Search the ambush spot"
+ },
+ "accidental-witness--talk-to-skier": {
+  "group": "68f0f55917a7f61dc70e7353",
+  "score": 1.0,
+  "ext": "Talk to Skier"
+ },
+ "accidental-witness--locate-reshala-s-stash": {
+  "group": "68f0f55b6310272fc402e2dc",
+  "score": 1.0,
+  "ext": "Locate Reshala's stash"
+ },
+ "accidental-witness--optional-locate-and-neutralize-reshala": {
+  "group": "68f0f55b6310272fc402e2dc",
+  "score": 1.0,
+  "ext": "Locate and neutralize Reshala"
+ },
+ "accidental-witness--optional-obtain-the-key-to-reshala-s-stash": {
+  "group": "68f0f55b6310272fc402e2dc",
+  "score": 1.0,
+  "ext": "Obtain the key to Reshala's stash"
+ },
+ "accidental-witness--investigate-reshala-s-bunkhouse": {
+  "group": "68f0f55b6310272fc402e2dc",
+  "score": 1.0,
+  "ext": "Investigate Reshala's bunkhouse"
+ },
+ "accidental-witness--optional-obtain-reshalas-s-work-notes": {
+  "group": "68f0f55b6310272fc402e2dc",
+  "score": 0.98,
+  "ext": "Obtain Reshala's work notes"
+ },
+ "accidental-witness--optional-obtain-courier-pasha-s-belongings": {
+  "group": "68f0f55b6310272fc402e2dc",
+  "score": 1.0,
+  "ext": "Obtain courier Pasha's belongings"
+ },
+ "accidental-witness--locate-kozlov-s-hideout": {
+  "group": "68f0f55ea607c91a6006cebb",
+  "score": 1.0,
+  "ext": "Locate Kozlov's hideout"
+ },
+ "accidental-witness--locate-and-obtain-kozlov-s-evidence": {
+  "group": "68f0f55ea607c91a6006cebb",
+  "score": 1.0,
+  "ext": "Locate and obtain Kozlov's evidence"
+ },
+ "batya--locate-the-traces-of-the-bear-special-squad": {
+  "group": "68d6894a05ab6c954c01f65e",
+  "score": 1.0,
+  "ext": "Locate the traces of the BEAR special squad"
+ },
+ "batya--optional-locate-and-obtain-the-bogatyr-squad-patch": {
+  "group": "68caba2ae86db94cdc051418",
+  "score": 1.0,
+  "ext": "Locate and obtain the Bogatyr squad patch"
+ },
+ "batya--learn-more-about-the-bogatyr-squad-from-the-traders": {
+  "group": "68caba2738519597bf0abeb4",
+  "score": 1.0,
+  "ext": "Learn more about the Bogatyr squad from the traders"
+ },
+ "batya--locate-the-ryabina-outpost": {
+  "group": "68caba33f193c0b4fb01cc2d",
+  "score": 1.0,
+  "ext": "Locate the Ryabina outpost"
+ },
+ "batya--find-more-information-about-the-bogatyr-squad": {
+  "group": "68caba33f193c0b4fb01cc2d",
+  "score": 1.0,
+  "ext": "Find more information about the Bogatyr squad"
+ },
+ "batya--optional-locate-and-obtain-a-keepsake-of-one-of-the-bogatyrs": {
+  "group": "68caba2ae86db94cdc051418",
+  "score": 1.0,
+  "ext": "Locate and obtain a keepsake of one of the Bogatyrs"
+ },
+ "batya--locate-the-carousel-outpost": {
+  "group": "68caba33f193c0b4fb01cc2d",
+  "score": 1.0,
+  "ext": "Locate the Carousel outpost"
+ },
+ "batya--find-the-bogatyr-squad-s-personal-notes": {
+  "group": "68f9eed31dbc7a9f81001a3a",
+  "score": 1.0,
+  "ext": "Find the Bogatyr squad's personal notes"
+ },
+ "batya--learn-more-about-strelets": {
+  "group": "68f9ef8a1dbc7a9f81001a87",
+  "score": 1.0,
+  "ext": "Learn more about Strelets"
+ },
+ "batya--learn-more-about-taran": {
+  "group": "68f9ef8a1dbc7a9f81001a87",
+  "score": 1.0,
+  "ext": "Learn more about Taran"
+ },
+ "batya--optional-locate-and-obtain-a-personal-item-of-one-of-the-bog": {
+  "group": "68caba2ae86db94cdc051418",
+  "score": 1.0,
+  "ext": "Locate and obtain a personal item of one of the Bogatyrs"
+ },
+ "batya--learn-more-about-voevoda": {
+  "group": "68f9eed31dbc7a9f81001a3a",
+  "score": 1.0,
+  "ext": "Learn more about Voevoda"
+ },
+ "batya--find-voevoda-s-personal-belongings": {
+  "group": "68f9ef8a1dbc7a9f81001a87",
+  "score": 1.0,
+  "ext": "Find Voevoda's personal belongings"
+ },
+ "batya--optional-locate-and-obtain-the-squad-commander-s-recorder": {
+  "group": "68caba2ae86db94cdc051418",
+  "score": 1.0,
+  "ext": "Locate and obtain the squad commander's recorder"
+ },
+ "batya--locate-the-gnezdo-outpost": {
+  "group": "68caba2cc567ca20cc01c775",
+  "score": 1.0,
+  "ext": "Locate the Gnezdo outpost"
+ },
+ "batya--search-the-gnezdo-outpost": {
+  "group": "6915bb41efc107ce960110d9",
+  "score": 1.0,
+  "ext": "Search the Gnezdo outpost"
+ },
+ "batya--figure-out-what-happened-to-the-bogatyr-squad": {
+  "group": "6915bb41efc107ce960110d9",
+  "score": 1.0,
+  "ext": "Figure out what happened to the Bogatyr squad"
+ },
+ "batya--figure-out-where-the-bogatyr-squad-got-ambushed": {
+  "group": "6915bb41efc107ce960110d9",
+  "score": 1.0,
+  "ext": "Figure out where the Bogatyr squad got ambushed"
+ },
+ "batya--learn-more-about-the-bogatyr-squad-s-activities": {
+  "group": "6915bb52dff93d50490eaf54",
+  "score": 1.0,
+  "ext": "Learn more about the Bogatyr squad's activities"
+ },
+ "batya--learn-more-about-the-bogatyr-squad-s-members": {
+  "group": "6915bb52dff93d50490eaf54",
+  "score": 1.0,
+  "ext": "Learn more about the Bogatyr squad's members"
+ },
+ "batya--locate-the-ambush-spot": {
+  "group": "68caba2d7d1e2d4df2032efe",
+  "score": 1.0,
+  "ext": "Locate the ambush spot"
+ },
+ "batya--obtain-more-information-about-the-bogatyr-squad": {
+  "group": "68caba2d7d1e2d4df2032efe",
+  "score": 1.0,
+  "ext": "Obtain more information about the Bogatyr squad"
+ },
+ "batya--inspect-moreman-s-body": {
+  "group": "68caba2d7d1e2d4df2032efe",
+  "score": 1.0,
+  "ext": "Inspect Moreman's body"
+ },
+ "batya--optional-locate-and-obtain-moreman-s-phone": {
+  "group": "68caba2f28ffeb58ad030255",
+  "score": 1.0,
+  "ext": "Locate and obtain Moreman's phone"
+ },
+ "batya--optional-locate-and-obtain-a-dogtag-of-one-of-the-bogatyrs": {
+  "group": "68caba2ae86db94cdc051418",
+  "score": 1.0,
+  "ext": "Locate and obtain a dogtag of one of the Bogatyrs"
+ },
+ "batya--retrieve-more-information-about-the-ambush-from-moreman-s-ph": {
+  "group": "68caba2f28ffeb58ad030255",
+  "score": 1.0,
+  "ext": "Retrieve more information about the ambush from Moreman\u2019s phone"
+ },
+ "batya--obtain-intelligence-center-level-3": {
+  "group": null,
+  "score": 0.64,
+  "ext": "Upgrade the Intelligence Center to Level 3 in the Hideout"
+ },
+ "batya--contact-the-bogatyr-squad": {
+  "group": "68caba3606c31ae60602980f",
+  "score": 1.0,
+  "ext": "Contact the Bogatyr squad"
+ },
+ "batya--gain-access-to-lightkeeper": {
+  "group": "68fab1c73754850d130f5c61",
+  "score": 1.0,
+  "ext": "Gain access to Lightkeeper"
+ },
+ "batya--stay-on-good-terms-with-lightkeeper": {
+  "group": "68fab1c73754850d130f5c61",
+  "score": 1.0,
+  "ext": "Stay on good terms with Lightkeeper"
+ },
+ "batya--bring-all-the-bogatyr-squad-s-items-to-lightkeeper": {
+  "group": "68fab1c73754850d130f5c61",
+  "score": 1.0,
+  "ext": "Bring all the Bogatyr squad's items to Lightkeeper"
+ },
+ "batya--wait-for-voevoda-to-reach-out": {
+  "group": "68dbf867ff23e2cbe2014c02",
+  "score": 0.99,
+  "ext": "Wait for Voevoda to reach out"
+ },
+ "batya--reach-the-light-machine-guns-skill-level-5": {
+  "group": "68caba3b09dc3189010e49cc",
+  "score": 1.0,
+  "ext": "Reach the Light Machine Guns skill level 5"
+ },
+ "batya--reach-the-assault-rifles-skill-level-10": {
+  "group": "68caba3b09dc3189010e49cc",
+  "score": 1.0,
+  "ext": "Reach the Assault Rifles skill level 10"
+ },
+ "batya--reach-the-stress-resistance-skill-level-10": {
+  "group": "68caba3b09dc3189010e49cc",
+  "score": 1.0,
+  "ext": "Reach the Stress Resistance skill level 10"
+ },
+ "batya--reach-the-strength-skill-level-15": {
+  "group": "68caba3b09dc3189010e49cc",
+  "score": 1.0,
+  "ext": "Reach the Strength skill level 15"
+ },
+ "batya--eliminate-any-15-targets-without-dying": {
+  "group": "68d9b97ef19ccd1e51002c80",
+  "score": 0.94,
+  "ext": "Eliminate any target without dying"
+ },
+ "batya--eliminate-4-pmc-operatives-without-dying": {
+  "group": "68d9b97c42007d9a0a0f901c",
+  "score": 0.97,
+  "ext": "Eliminate PMC operatives without dying"
+ },
+ "batya--contact-voevoda": {
+  "group": "68d9b9bb6f5ed3885f00e9e0",
+  "score": 1.0,
+  "ext": "Contact Voevoda"
+ },
+ "batya--locate-the-traces-of-the-traitors": {
+  "group": "68caba3da331c68e8209b55a",
+  "score": 1.0,
+  "ext": "Locate the traces of the traitors"
+ },
+ "batya--interrogate-prapor": {
+  "group": "68caba3da331c68e8209b55a",
+  "score": 0.99,
+  "ext": "Interrogate Prapor"
+ },
+ "batya--figure-out-how-the-cultists-are-connected-to-the-general": {
+  "group": "68caba3fcc16a93b26096721",
+  "score": 1.0,
+  "ext": "Figure out how the cultists are connected to the General"
+ },
+ "batya--optional-investigate-the-cultist-circle-on-customs": {
+  "group": "68caba3fcc16a93b26096721",
+  "score": 0.99,
+  "ext": "Investigate the cultist circle on Customs"
+ },
+ "batya--optional-investigate-the-cultist-circle-on-reserve": {
+  "group": "68caba3fcc16a93b26096721",
+  "score": 1.0,
+  "ext": "Investigate the cultist circle on Reserve"
+ },
+ "batya--optional-investigate-the-cultist-circle-on-woods": {
+  "group": "68caba3fcc16a93b26096721",
+  "score": 1.0,
+  "ext": "Investigate the cultist circle on Woods"
+ },
+ "batya--talk-to-lightkeeper": {
+  "group": "68faaab4615a04b8ee0be7ff",
+  "score": 1.0,
+  "ext": "Talk to Lightkeeper"
+ },
+ "batya--wait-for-lightkeeper-to-prepare-the-documents-on-the-unheard": {
+  "group": "69125a2fec72e1b67a0ace56",
+  "score": 1.0,
+  "ext": "Wait for Lightkeeper to prepare the documents on The Unheard"
+ },
+ "blue-fire--read-the-emercom-leaflet-or-the-note-by-item-1156": {
+  "group": null,
+  "score": 0.51,
+  "ext": "Obtain the blueprint for Item 1156"
+ },
+ "blue-fire--talk-to-mechanic-about-the-emp-blast": {
+  "group": "67b892b338076c36e50abfb5",
+  "score": 1.0,
+  "ext": "Talk to Mechanic about the EMP blast"
+ },
+ "blue-fire--optional-gain-access-to-mechanic": {
+  "group": "67b892b338076c36e50abfb5",
+  "score": 1.0,
+  "ext": "Gain access to Mechanic"
+ },
+ "blue-fire--locate-and-obtain-the-unknown-device-fragment": {
+  "group": "67b892b4884d39aaea04ef26",
+  "score": 0.9,
+  "ext": "Locate and obtain the device fragment"
+ },
+ "blue-fire--hand-over-the-device-fragment-to-mechanic": {
+  "group": "67b892b4884d39aaea04ef26",
+  "score": 1.0,
+  "ext": "Hand over the device fragment to Mechanic"
+ },
+ "blue-fire--stash-the-local-network-hacking-device-in-the-server-room-in": {
+  "group": "67b892b6b4c09aae5309c275",
+  "score": 0.82,
+  "ext": "Plant the hacking device in the server room in The Lab"
+ },
+ "blue-fire--talk-to-mechanic": {
+  "group": null,
+  "score": 0.44,
+  "ext": "Hand over the fragment of Item 1156 to Mechanic"
+ },
+ "blue-fire--keep-the-fragment-of-item-1156-or-hand-it-to-mechanic": {
+  "group": "67b892b832f50fb7ec084426",
+  "score": 0.78,
+  "ext": "Hand over the fragment of Item 1156 to Mechanic"
+ },
+ "blue-fire--find-a-lead-on-item-1156": {
+  "group": "67b892bb1c013f0fcb058246",
+  "score": 1.0,
+  "ext": "Find a lead on Item 1156"
+ },
+ "blue-fire--investigate-the-rus-post-office": {
+  "group": "67b892bd55eaf7b06d011436",
+  "score": 1.0,
+  "ext": "Investigate the Rus Post office"
+ },
+ "blue-fire--locate-the-rus-post-car": {
+  "group": "67b892bd55eaf7b06d011436",
+  "score": 1.0,
+  "ext": "Locate the Rus Post car"
+ },
+ "blue-fire--obtain-the-item-1156-specification": {
+  "group": null,
+  "score": 0.59,
+  "ext": "Obtain the blueprint for Item 1156"
+ },
+ "boreas--find-the-paradigm-shipping-poster-or-check-the-distress-sign": {
+  "group": null,
+  "score": 0.48,
+  "ext": "Locate and obtain the Paradigm Shipping documentation"
+ },
+ "boreas--ask-mechanic-about-the-distress-signal": {
+  "group": null,
+  "score": 0.62,
+  "ext": "Ask Mechanic about explosives"
+ },
+ "boreas--locate-the-equipment-under-the-cellular-tower-on-woods": {
+  "group": "69a9bc08babf5c053607fef7",
+  "score": 1.0,
+  "ext": "Locate the equipment under the cellular tower on Woods"
+ },
+ "boreas--repair-the-equipment-under-the-cellular-tower-on-woods": {
+  "group": "69a9bc08babf5c053607fef7",
+  "score": 1.0,
+  "ext": "Repair the equipment under the cellular tower on Woods"
+ },
+ "boreas--report-to-mechanic": {
+  "group": "69a9bc08babf5c053607fef7",
+  "score": 0.88,
+  "ext": "Report back to Mechanic"
+ },
+ "boreas--read-the-paradigm-shipping-directive": {
+  "group": null,
+  "score": 0.67,
+  "ext": "Locate and obtain the Paradigm Shipping documentation"
+ },
+ "boreas--tell-mechanic-about-the-directive": {
+  "group": "69aaecdf174ff467ef0acc38",
+  "score": 0.74,
+  "ext": "Tell Mechanic about \"Boreas\""
+ },
+ "boreas--arrange-transport-with-prapor": {
+  "group": "69aafbfa47e01d12cc087d0f",
+  "score": 0.73,
+  "ext": "Arrange a transport to the icebreaker"
+ },
+ "boreas--optional-arrange-transport-with-the-btr-driver-instead": {
+  "group": null,
+  "score": 0.6,
+  "ext": "Return to the BTR driver"
+ },
+ "boreas--board-the-icebreaker": {
+  "group": "69ba8cd91c440c14bb09a955",
+  "score": 0.74,
+  "ext": "Arrive at the icebreaker"
+ },
+ "boreas--talk-to-the-scientist-and-obtain-the-engine-room-keycard": {
+  "group": "69ba8cd91c440c14bb09a955",
+  "score": 0.75,
+  "ext": "Locate and obtain the engine room keycard"
+ },
+ "boreas--break-the-chain-on-the-engine-room-roof-door": {
+  "group": null,
+  "score": 0.65,
+  "ext": "Reach the engine room"
+ },
+ "boreas--enter-the-superstructure-and-fight-wedge-s-squad-in-the-crew": {
+  "group": null,
+  "score": 0.49,
+  "ext": "Enter the icebreaker superstructure from the roof of the engine room"
+ },
+ "boreas--ask-mechanic-for-help-with-the-door-code": {
+  "group": null,
+  "score": 0.55,
+  "ext": "Ask Mechanic about explosives"
+ },
+ "boreas--stash-the-local-network-hacking-device-in-the-lab-server-roo": {
+  "group": null,
+  "score": 0.65,
+  "ext": "Plant the hacking device in the server room in The Lab"
+ },
+ "boreas--open-compartment-c-1": {
+  "group": "69bbfae89ce356593c0e2f35",
+  "score": 0.8,
+  "ext": "Locate compartment C-1"
+ },
+ "boreas--thaw-the-bridge-hatch": {
+  "group": null,
+  "score": 0.52,
+  "ext": "Locate the entrance to the bridge"
+ },
+ "boreas--obtain-the-3-hard-drives-from-compartment-c-1": {
+  "group": null,
+  "score": 0.69,
+  "ext": "Locate and obtain the keycard with access to compartment C-1"
+ },
+ "boreas--rescue-the-icebreaker-captain": {
+  "group": "69c14feae2c5125aa504e9d7",
+  "score": 0.99,
+  "ext": "Rescue the icebreaker captain"
+ },
+ "boreas--ask-mechanic-to-decode-the-hard-drives": {
+  "group": null,
+  "score": 0.68,
+  "ext": "Ask Mechanic for help decoding the hard drives from the icebreaker"
+ },
+ "boreas--complete-hangover-and-eliminate-20-targets-on-icebreaker": {
+  "group": null,
+  "score": 0.54,
+  "ext": "Eliminate any target on the icebreaker"
+ },
+ "boreas--hand-over-evacuation-supplies-to-the-btr-driver": {
+  "group": null,
+  "score": 0.65,
+  "ext": "Hand over the Kirasa-N body armor to the BTR driver"
+ },
+ "boreas--talk-to-the-scientist-and-the-btr-driver-to-evacuate-the-sci": {
+  "group": null,
+  "score": 0.56,
+  "ext": "Ask the BTR driver if he can help evacuate the scientist from the icebreaker"
+ },
+ "the-unheard--learn-more-about-terragroup-s-activities": {
+  "group": "67ced00eceefc356a10fd405",
+  "score": 1.0,
+  "ext": "Learn more about TerraGroup's activities"
+ },
+ "the-unheard--learn-more-about-the-fuel-mentioned-in-the-note": {
+  "group": "67ced00eceefc356a10fd405",
+  "score": 1.0,
+  "ext": "Learn more about the \"fuel\" mentioned in the note"
+ },
+ "the-unheard--find-more-information-about-the-special-catalyst-shipment": {
+  "group": "67ced00fd47d32692302aca6",
+  "score": 1.0,
+  "ext": "Find more information about the special catalyst shipment"
+ },
+ "the-unheard--locate-rzhevsky-s-service-vehicle-and-obtain-his-personal-be": {
+  "group": null,
+  "score": 0.65,
+  "ext": "Locate Rzhevsky's service vehicle"
+ },
+ "the-unheard--retrieve-the-data-from-the-hard-drive-in-rzhevsky-s-car": {
+  "group": "68ec64b49012da9779025825",
+  "score": 1.0,
+  "ext": "Retrieve the data from the hard drive in Rzhevsky's car"
+ },
+ "the-unheard--read-the-transcript-of-rzhevsky-s-conversation": {
+  "group": "68ec64b49012da9779025825",
+  "score": 1.0,
+  "ext": "Read the transcript of Rzhevsky's conversation"
+ },
+ "the-unheard--locate-and-obtain-the-documents-on-the-blue-ice-fuel-catalys": {
+  "group": "67ced014c43709665f0fbe46",
+  "score": 1.0,
+  "ext": "Locate and obtain the documents on the Blue Ice fuel catalyst research"
+ },
+ "the-unheard--find-as-much-information-as-possible-about-the-plans-of-the-": {
+  "group": "67ced014c43709665f0fbe46",
+  "score": 1.0,
+  "ext": "Find as much information as possible about the plans of The Unheard"
+ },
+ "the-unheard--learn-more-about-a-p-s-activities": {
+  "group": "67ced0157844ea90d80fd6a5",
+  "score": 1.0,
+  "ext": "Learn more about A.P.'s activities"
+ },
+ "the-unheard--learn-more-about-a-p-s-role": {
+  "group": "67ced0157844ea90d80fd6a5",
+  "score": 1.0,
+  "ext": "Learn more about A.P.'s role"
+ },
+ "the-unheard--search-for-any-mention-of-a-p-in-the-lab": {
+  "group": "67ced0157844ea90d80fd6a5",
+  "score": 1.0,
+  "ext": "Search for any mention of A.P. in The Lab"
+ },
+ "the-unheard--locate-a-p-s-room-in-the-health-resort": {
+  "group": "67ced017029b9dbe190f3c77",
+  "score": 1.0,
+  "ext": "Locate A.P.'s room in the Health Resort"
+ },
+ "the-unheard--optional-find-out-which-room-a-p-was-assigned-to": {
+  "group": "67ced017029b9dbe190f3c77",
+  "score": 1.0,
+  "ext": "Find out which room A.P. was assigned to"
+ },
+ "the-unheard--obtain-a-p-s-personal-belongings": {
+  "group": "67ced017029b9dbe190f3c77",
+  "score": 1.0,
+  "ext": "Obtain A.P.'s personal belongings"
+ },
+ "the-unheard--obtain-a-p-s-data-storage-device": {
+  "group": "67ced017029b9dbe190f3c77",
+  "score": 1.0,
+  "ext": "Obtain A.P.'s data storage device"
+ },
+ "the-unheard--decrypt-the-flash-drive-from-a-p-s-room": {
+  "group": "67ced018d1e611aa410235e5",
+  "score": 1.0,
+  "ext": "Decrypt the flash drive from A.P.'s room"
+ },
+ "the-unheard--ask-mechanic-for-help": {
+  "group": "67ced018d1e611aa410235e5",
+  "score": 1.0,
+  "ext": "Ask Mechanic for help"
+ },
+ "the-unheard--hand-over-5-000-000-roubles-to-mechanic": {
+  "group": null,
+  "score": 0.7,
+  "ext": "Hand over the cash to Mechanic"
+ },
+ "the-unheard--hand-over-the-a-p-flash-drive-to-mechanic": {
+  "group": "67ced018d1e611aa410235e5",
+  "score": 1.0,
+  "ext": "Hand over the A.P. flash drive to Mechanic"
+ },
+ "the-unheard--wait-for-the-news-from-elektronik": {
+  "group": "68ee523e54da3fa9aa01af75",
+  "score": 1.0,
+  "ext": "Wait for the news from Elektronik"
+ },
+ "the-unheard--integrate-the-tech-files-from-a-p-s-flash-drive-into-a-terra": {
+  "group": "67ced01a39a6a1807f093ec5",
+  "score": 1.0,
+  "ext": "Integrate the tech files from A.P.'s flash drive into a TerraGroup keycard"
+ },
+ "the-unheard--access-a-p-s-corporate-apartment": {
+  "group": "67ced01bc23108bd9e031725",
+  "score": 1.0,
+  "ext": "Access A.P.'s corporate apartment"
+ },
+ "the-unheard--investigate-a-p-s-apartment": {
+  "group": "67ced01bc23108bd9e031725",
+  "score": 1.0,
+  "ext": "Investigate A.P.'s apartment"
+ },
+ "the-unheard--access-the-hidden-room-in-a-p-s-apartment": {
+  "group": "67ced01df816f16d9a00d586",
+  "score": 1.0,
+  "ext": "Access the hidden room in A.P.'s apartment"
+ },
+ "the-unheard--study-the-terragroup-documentation-in-a-p-s-office": {
+  "group": "67ced01df816f16d9a00d586",
+  "score": 1.0,
+  "ext": "Study the TerraGroup documentation in A.P.'s office"
+ },
+ "the-unheard--study-the-role-of-the-blue-ice-catalyst-in-the-unheard-s-pro": {
+  "group": "67ced01df816f16d9a00d586",
+  "score": 1.0,
+  "ext": "Study the role of the Blue Ice catalyst in The Unheard's protocol"
+ },
+ "the-unheard--learn-more-about-the-unheard-s-protocol": {
+  "group": "67ced01df816f16d9a00d586",
+  "score": 1.0,
+  "ext": "Learn more about The Unheard's protocol"
+ },
+ "the-unheard--figure-out-how-the-unheard-are-connected-to-tarkov": {
+  "group": "67ced01df816f16d9a00d586",
+  "score": 1.0,
+  "ext": "Figure out how The Unheard are connected to Tarkov"
+ },
+ "they-are-already-here--locate-a-place-connected-to-the-eye-of-the-world": {
+  "group": "68588ec88b0cb7b6f80f9339",
+  "score": 1.0,
+  "ext": "Locate a place connected to the Eye of the World"
+ },
+ "they-are-already-here--learn-more-about-the-cultist-s-victim-from-the-torture-room": {
+  "group": "68588ec88b0cb7b6f80f9339",
+  "score": 0.99,
+  "ext": "Learn more about the cultists' victim from the torture room"
+ },
+ "they-are-already-here--locate-the-cult-victim-s-apartment": {
+  "group": "68588eca1d2ea426e9085c29",
+  "score": 1.0,
+  "ext": "Locate the cult victim's apartment"
+ },
+ "they-are-already-here--optional-obtain-the-key-to-the-apartment": {
+  "group": "68588eca1d2ea426e9085c29",
+  "score": 1.0,
+  "ext": "Obtain the key to the apartment"
+ },
+ "they-are-already-here--investigate-the-victim-s-apartment": {
+  "group": "68588eca1d2ea426e9085c29",
+  "score": 1.0,
+  "ext": "Investigate the victim's apartment"
+ },
+ "they-are-already-here--obtain-the-victim-s-first-audio-tape": {
+  "group": "68588eca1d2ea426e9085c29",
+  "score": 1.0,
+  "ext": "Obtain the victim's first audio tape"
+ },
+ "they-are-already-here--ask-mechanic-about-the-eye-of-the-world": {
+  "group": "68588ecc10ea119db4095de7",
+  "score": 1.0,
+  "ext": "Ask Mechanic about the Eye of the World"
+ },
+ "they-are-already-here--optional-gain-access-to-mechanic": {
+  "group": "68588ecc10ea119db4095de7",
+  "score": 1.0,
+  "ext": "Gain access to Mechanic"
+ },
+ "they-are-already-here--locate-and-neutralize-1-cultist-priest": {
+  "group": "68588ed156fb54c7e00e4318",
+  "score": 0.97,
+  "ext": "Locate and neutralize Cultist Priest"
+ },
+ "they-are-already-here--obtain-more-information-about-the-eye-of-the-world": {
+  "group": "68588ed2b2a45312020df028",
+  "score": 0.95,
+  "ext": "Obtain more information on the Eye of the World"
+ },
+ "they-are-already-here--locate-the-place-marked-with-the-eye-of-the-world-on-lightho": {
+  "group": "68588ed5c7a9b3b530005ec8",
+  "score": 1.0,
+  "ext": "Locate the place marked with the Eye of the World on Lighthouse"
+ },
+ "they-are-already-here--investigate-the-ransacked-cultist-room-in-the-chalet": {
+  "group": "68588ed5c7a9b3b530005ec8",
+  "score": 1.0,
+  "ext": "Investigate the ransacked cultist room in the chalet"
+ },
+ "they-are-already-here--optional-locate-the-victim-s-belongings": {
+  "group": "68588ed5c7a9b3b530005ec8",
+  "score": 1.0,
+  "ext": "Locate the victim's belongings"
+ },
+ "they-are-already-here--locate-and-obtain-the-key-mentioned-in-the-victim-s-note": {
+  "group": "68588ed5c7a9b3b530005ec8",
+  "score": 1.0,
+  "ext": "Locate and obtain the key mentioned in the victim's note"
+ },
+ "they-are-already-here--locate-the-place-marked-with-the-eye-of-the-world-on-woods": {
+  "group": "68588ed4257202ddee073e07",
+  "score": 1.0,
+  "ext": "Locate the place marked with the Eye of the World on Woods"
+ },
+ "they-are-already-here--investigate-the-cultists-house-marked-with-the-eye-of-the-wo": {
+  "group": "68588ed4257202ddee073e07",
+  "score": 1.0,
+  "ext": "Investigate the cultists' house marked with the Eye of the World"
+ },
+ "they-are-already-here--locate-the-place-marked-with-the-eye-of-the-world-on-shoreli": {
+  "group": "68588ed4257202ddee073e07",
+  "score": 1.0,
+  "ext": "Locate the place marked with the Eye of the World on Shoreline"
+ },
+ "they-are-already-here--investigate-the-area-around-the-sordi-communications-tower": {
+  "group": "68588ed4257202ddee073e07",
+  "score": 1.0,
+  "ext": "Investigate the area around the Sordi communications tower"
+ },
+ "they-are-already-here--repair-the-sordi-tower": {
+  "group": "68588ed4257202ddee073e07",
+  "score": 1.0,
+  "ext": "Repair the Sordi tower"
+ },
+ "they-are-already-here--restore-arshavin-s-keycard": {
+  "group": "690413d50750895a590a3bbd",
+  "score": 1.0,
+  "ext": "Restore Arshavin's keycard"
+ },
+ "they-are-already-here--gain-access-to-ngo-cobalt-s-secret-facility": {
+  "group": "68588edb1dbd9790be0f5ee9",
+  "score": 1.0,
+  "ext": "Gain access to NGO Cobalt's secret facility"
+ },
+ "they-are-already-here--restore-power-at-the-station": {
+  "group": "68588edb1dbd9790be0f5ee9",
+  "score": 1.0,
+  "ext": "Restore power at the station"
+ },
+ "they-are-already-here--turn-on-the-cooling-system-in-the-server-room": {
+  "group": "68588edb1dbd9790be0f5ee9",
+  "score": 1.0,
+  "ext": "Turn on the cooling system in the server room"
+ },
+ "they-are-already-here--install-a-flash-drive-to-download-the-data": {
+  "group": "68588edb1dbd9790be0f5ee9",
+  "score": 1.0,
+  "ext": "Install a flash drive to download the data"
+ },
+ "they-are-already-here--investigate-arrs-station-14-4-kord-thoroughly": {
+  "group": "68588ede90466842410d7bb8",
+  "score": 1.0,
+  "ext": "Investigate ARRS Station 14-4 KORD thoroughly"
+ },
+ "they-are-already-here--survive-and-extract-from-interchange": {
+  "group": "68588edb1dbd9790be0f5ee9",
+  "score": 1.0,
+  "ext": "Survive and extract from Interchange"
+ },
+ "they-are-already-here--find-a-way-to-disconnect-the-station-from-external-agents": {
+  "group": "68588edf975681ee130def28",
+  "score": 1.0,
+  "ext": "Find a way to disconnect the station from external agents"
+ },
+ "they-are-already-here--restore-the-arrs-station-to-backup-settings": {
+  "group": "68588edf975681ee130def28",
+  "score": 1.0,
+  "ext": "Restore the ARRS station to backup settings"
+ },
+ "they-are-already-here--optional-check-that-the-station-power-is-turned-on": {
+  "group": "68588edf975681ee130def28",
+  "score": 1.0,
+  "ext": "Check that the station power is turned on"
+ },
+ "they-are-already-here--collect-the-flash-drive-from-the-arrs-station": {
+  "group": "6914d59b1bd36f988e0d95bc",
+  "score": 1.0,
+  "ext": "Collect the flash drive from the ARRS station"
+ },
+ "they-are-already-here--survive-and-extract-from-interchange-2": {
+  "group": "6914d59b1bd36f988e0d95bc",
+  "score": 1.0,
+  "ext": "Survive and extract from Interchange"
+ },
+ "they-are-already-here--hand-over-the-flash-drive-with-data-to-mechanic": {
+  "group": "68588edc157cc3165608f2b7",
+  "score": 1.0,
+  "ext": "Hand over the flash drive with data to Mechanic"
+ },
+ "they-are-already-here--read-the-arrs-station-specifications": {
+  "group": "68588ee109509e9fa1045b38",
+  "score": 1.0,
+  "ext": "Read the ARRS station specifications"
+ },
+ "the-labyrinth--ask-the-traders-about-the-underground-facility": {
+  "group": "68e3a3bc02661eb2d30ce389",
+  "score": 1.0,
+  "ext": "Ask the traders about the underground facility"
+ },
+ "the-labyrinth--optional-ask-therapist-how-to-access-the-underground-facilit": {
+  "group": "68e3a3bc02661eb2d30ce389",
+  "score": 1.0,
+  "ext": "Ask Therapist how to access the underground facility"
+ },
+ "the-labyrinth--wait-for-jaeger-to-gather-the-keycards": {
+  "group": "68e4cf5136a9240a3704e777",
+  "score": 1.0,
+  "ext": "Wait for Jaeger to gather the keycards"
+ },
+ "the-labyrinth--figure-out-what-happened-to-the-bear-squad": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Figure out what happened to the BEAR squad"
+ },
+ "the-labyrinth--optional-locate-the-entrance-to-the-underground-facility-ben": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Locate the entrance to the underground facility beneath the Health Resort"
+ },
+ "the-labyrinth--optional-access-the-facility": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Access the facility"
+ },
+ "the-labyrinth--optional-locate-the-traces-of-the-bear-squad-in-the-labyrint": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Locate the traces of the BEAR squad in The Labyrinth"
+ },
+ "the-labyrinth--optional-investigate-the-bear-squad-regroup-spot-at-item-115": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Investigate the BEAR squad regroup spot at Item 1156"
+ },
+ "the-labyrinth--optional-locate-the-squad-leader": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Locate the squad leader"
+ },
+ "the-labyrinth--optional-gather-more-information-about-the-squad": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Gather more information about the squad"
+ },
+ "the-labyrinth--optional-investigate-the-5-lab-staff-bodies": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 0.97,
+  "ext": "Investigate the lab staff bodies"
+ },
+ "the-labyrinth--optional-access-the-locked-office": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Access the locked office"
+ },
+ "the-labyrinth--listen-to-the-audio-tape-from-the-office": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Listen to the audio tape from the office"
+ },
+ "the-labyrinth--hand-over-the-audio-tape-to-jaeger": {
+  "group": "68e3a3d2ff05916c250a898b",
+  "score": 1.0,
+  "ext": "Hand over the audio tape to Jaeger"
+ },
+ "the-labyrinth--read-the-labyrinth-facility-research-report": {
+  "group": "68e3a3e51edf1ca810009a99",
+  "score": 1.0,
+  "ext": "Read the Labyrinth facility research report"
+ },
+ "the-labyrinth--optional-locate-and-obtain-the-labyrinth-facility-research-r": {
+  "group": "68e3a3e51edf1ca810009a99",
+  "score": 1.0,
+  "ext": "Locate and obtain the Labyrinth facility research report"
+ },
+ "the-ticket--obtain-intelligence-center-level-1": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--talk-to-mr-kerman": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--wait-for-mr-kerman-to-reach-out": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--talk-to-prapor": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--talk-to-mr-kerman-2": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--unlock-the-armored-case": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-if-you-gave-the-case-to-prapor-find-prapor-s-camp-a": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-if-you-gave-the-case-to-prapor-bring-3-terragroup-b": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-if-you-gave-the-case-to-prapor-fire-a-yellow-flare-": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-if-you-gave-the-case-to-prapor-eliminate-15-targets": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--obtain-the-ticket": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--ask-mechanic-for-help": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--obtain-the-experimental-signal-jammer": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-gain-access-to-the-lab": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-obtain-the-terragroup-labs-access-keycard": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--use-the-experimental-signal-jammer-to-unlock-the-case": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--read-the-instructions-from-the-armored-case": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--contact-mr-kerman": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--accept-mr-kerman-s-offer": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--obtain-the-laboratory-master-pass": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-gain-access-to-the-lab-2": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--obtain-an-rfid-card-encryption-device": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--talk-to-mr-kerman-3": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--talk-to-mechanic": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--wait-for-a-response-from-mechanic": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--hand-over-40-physical-bitcoins-to-mechanic": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-obtain-bitcoin-farm-level-1": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-obtain-40-physical-bitcoins-to-pay-for-elektronik-s": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--collect-the-rfid-card-encryption-device-to-activate-kruglov-": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-gain-access-to-streets-of-tarkov": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-access-kruglov-s-apartment-on-streets-of-tarkov": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--use-the-laboratory-master-pass-to-activate-kruglov-s-keycard": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--activate-the-rfid-card-from-the-case": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-obtain-solar-power-level-1": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-obtain-a-blank-rfid-keycard": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--swipe-the-keycard-at-the-intercom-reader": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--talk-to-mr-kerman-4": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--agree-to-find-dirt-on-terragroup-for-mr-kerman": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--obtain-intelligence-center-level-3": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-obtain-folder-with-intelligence-on-norvinsk-region-": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--obtain-transcript-of-conversation-with-ms-a": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--deliver-8-of-the-9-major-terragroup-evidence-to-mr-kerman": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-deliver-the-36-minor-terragroup-evidence-to-mr-kerm": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--negotiate-with-mr-kerman": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--confirm-with-mr-kerman-that-all-the-evidence-has-been-delive": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--wait-for-mr-kerman-s-trusted-contact-to-get-in-touch": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--talk-to-fence": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--complete-fence-s-assignments": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--keep-the-standing-with-fence-above-4-0": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--extract-through-the-friendship-bridge-co-op-on-woods": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--extract-through-the-scav-lands-co-op-on-reserve": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-pve-eliminate-5-pmcs-on-interchange-in-one-raid-wit": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-pve-eliminate-5-pmcs-on-shoreline-in-one-raid-witho": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--reach-0-4-standing-with-btr-driver": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--tell-fence-the-assignment-is-complete": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--obtain-solar-power-level-1": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal-2": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-bring-the-reprogrammed-rfid-keycard-with-mr-kerman-": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--swipe-the-keycard-at-the-intercom-reader-2": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--access-the-port-terminal": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-bring-the-secure-container-alpha-1-with-terragroup-": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--pass-the-security-check": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--escape-from-tarkov": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-locate-the-armory-with-the-confiscated-equipment": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-retrieve-the-secure-container-alpha-1": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-obtain-the-keycard-to-unlock-the-service-passage": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-locate-the-exit-leading-to-the-terminal-loading-zon": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-unlock-the-service-passage-inside-the-seaport-build": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-access-the-terminal-loading-zone": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-locate-the-way-into-the-fuel-depot": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-figure-out-how-to-restore-power-to-the-pumping-stat": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-obtain-the-diagram-of-the-electrical-panels": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-drain-the-water-in-the-pumping-station": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-obtain-the-key-to-the-gate-blocking-the-road-to-the": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-locate-the-exit-leading-to-the-pier": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ },
+ "the-ticket--optional-reach-the-evacuation-area-at-the-pier": {
+  "group": null,
+  "score": 0.0,
+  "ext": null
+ }
+}
