@@ -3,6 +3,15 @@
 Sources (fetched at build time), all tarkov.dev data files (json.tarkov.dev):
 - regular/tasks and tasks_en: tasks and their English text (names and objective text are locale keys).
 - regular/maps: map IDs to map names. regular/traders_en: trader names. regular/items_en: key names.
+- szepiz/tarkov-quest-data api/firstparty/quests.json (CC0): the loyalty tab each quest card sits on in game,
+  read from screenshots (game 1.1.0, matched to tarkov.dev IDs by szepiz).
+
+Loyalty tabs and gates. Each trader screen lists quests on loyalty tabs LL1 to LL4. 168 quests have a
+"globalVariable" requirement: a counter that must reach N. Each counter belongs to one trader, and the gated quests
+of one counter all sit on one tab, so the counter is that tab (the wiki shows it as "LL<n> quests completed: N").
+This script gives each counter its tab: the most common in-game tab of its quests, or the one tab of that trader
+that no other counter uses. The app counts a player's done quests of that trader on that tab. This rule is inferred
+from the data (tests/trader-tasks.test.ts checks that every gate can be reached); it is not confirmed in game.
 
 The quest log groups tasks by raid map. A task is on a map when the task or any of its objectives names that map.
 Tasks with no map are in the "Any map" group in the app.
@@ -16,6 +25,7 @@ import urllib.request
 UA = {"User-Agent": "tarkov-savior-guide-build/1.0"}
 JSON_API = "https://json.tarkov.dev/regular"
 OUT = "src/data/trader-tasks.json"
+SZEPIZ_TABS = "https://raw.githubusercontent.com/szepiz/tarkov-quest-data/main/api/firstparty/quests.json"
 
 # Game map normalizedName -> raid map name used in the app (src/lib/maps.ts). Variants join their base map.
 MAP_NAMES = {
@@ -52,6 +62,41 @@ def main():
     traders_en = get_json(f"{JSON_API}/traders_en")["data"]
     items_en = get_json(f"{JSON_API}/items_en")["data"]
     traders = get_json(f"{JSON_API}/traders")["data"]
+    seen_tab = {r["questId"]: r["availableAtLoyalty"] for r in get_json(SZEPIZ_TABS)["quests"]
+                if r.get("questId") and isinstance(r.get("availableAtLoyalty"), int)}
+
+    # Counter ID -> loyalty tab.
+    counters = {}
+    for t in raw.values():
+        for o in t.get("otherRequirements") or []:
+            if o.get("type") == "globalVariable":
+                counters.setdefault(o["variableId"], {"trader": t["trader"], "tabs": []})["tabs"].append(seen_tab.get(t["id"]))
+    counter_tab = {}
+    for vid, c in counters.items():
+        known = [x for x in c["tabs"] if x is not None]
+        if known:
+            counter_tab[vid] = max(set(known), key=known.count)
+    for vid, c in counters.items():
+        if vid in counter_tab:
+            continue
+        used = {counter_tab[v] for v, o in counters.items() if v in counter_tab and o["trader"] == c["trader"]}
+        free = {1, 2, 3, 4} - used
+        if len(free) == 1:
+            counter_tab[vid] = free.pop()
+    gate_of = {}
+    for t in raw.values():
+        for o in t.get("otherRequirements") or []:
+            if o.get("type") == "globalVariable" and o["variableId"] in counter_tab:
+                gate_of[t["id"]] = counter_tab[o["variableId"]]
+
+    def loyalty_tab(t):
+        # In-game tab when known, then the tab of the quest's own gate, then its own trader's loyalty requirement.
+        if t["id"] in seen_tab:
+            return seen_tab[t["id"]]
+        if t["id"] in gate_of:
+            return gate_of[t["id"]]
+        own = [r["value"] for r in t.get("traderRequirements") or [] if r.get("trader") == t["trader"] and r.get("requirementType") == "level"]
+        return max(own) if own else 1
 
     norm = {mid: m["normalizedName"] for mid, m in maps.items()}
     unknown_maps = sorted({n for n in norm.values() if n not in MAP_NAMES})
@@ -115,6 +160,7 @@ def main():
             "name": text(t["name"]) or t.get("normalizedName") or t["id"],
             "trader": t["trader"],
             "minLevel": t.get("minPlayerLevel") or 0,
+            "tab": loyalty_tab(t),
             "xp": t.get("experience") or 0,
             "maps": sorted(task_maps),
             "objectives": objectives,
@@ -127,13 +173,13 @@ def main():
             rec["traderLevels"] = lv
         if keys:
             rec["keys"] = keys
-        # Gates the app cannot track. "loyaltyTab": the quest opens after N quests on one loyalty tab of its trader
-        # are done (the wiki shows this as "LL<n> quests completed"; the feed has only a counter ID).
+        # "loyaltyTab": the quest opens after N quests of its trader on that loyalty tab are done ("tab" is null when
+        # the counter could not be matched to a tab; the app then asks the player to check in game).
         # "dialogue": the quest opens after a talk with a trader.
         gates = []
         for o in t.get("otherRequirements") or []:
             if o.get("type") == "globalVariable":
-                gates.append({"kind": "loyaltyTab", "counter": o.get("variableId"), "min": o.get("value")})
+                gates.append({"kind": "loyaltyTab", "counter": o.get("variableId"), "tab": counter_tab.get(o.get("variableId")), "min": o.get("value")})
             elif o.get("type") == "dialogue":
                 gates.append({"kind": "dialogue", "traders": o.get("traders") or []})
         if gates:
@@ -159,7 +205,7 @@ def main():
     out = {
         "built_at": time.strftime("%Y-%m-%d", time.gmtime()),
         "mode": "regular",
-        "attribution": "Trader quests: tarkov.dev (json.tarkov.dev).",
+        "attribution": "Trader quests: tarkov.dev (json.tarkov.dev). Loyalty tabs: szepiz/tarkov-quest-data (CC0).",
         "traders": trader_out,
         "tasks": tasks,
     }
@@ -167,6 +213,9 @@ def main():
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
     print(f"Wrote {OUT}: {len(tasks)} tasks, {sum(1 for t in tasks if not t['maps'])} with no map.")
+    unresolved = [v for v in counters if v not in counter_tab]
+    if unresolved:
+        print(f"Loyalty counters with no tab ({len(unresolved)}); their quests show 'Check in game':", ", ".join(unresolved))
     if unknown_maps:
         print("Maps not grouped (add them to MAP_NAMES if they are raid maps):", ", ".join(unknown_maps))
 

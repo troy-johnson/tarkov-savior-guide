@@ -51,10 +51,10 @@ test('a new profile has quests to take at the start', () => {
 
 test('requirement states: complete, active, and failed', () => {
   const tasks: TraderTask[] = [
-    { id: 'a', name: 'A', trader: 't', minLevel: 1, xp: 0, maps: [], objectives: [], wiki: '' },
-    { id: 'b', name: 'B', trader: 't', minLevel: 1, xp: 0, maps: [], objectives: [], wiki: '', requires: [{ task: 'a', status: ['complete'] }] },
-    { id: 'c', name: 'C', trader: 't', minLevel: 1, xp: 0, maps: [], objectives: [], wiki: '', requires: [{ task: 'a', status: ['active'] }] },
-    { id: 'd', name: 'D', trader: 't', minLevel: 1, xp: 0, maps: [], objectives: [], wiki: '', requires: [{ task: 'a', status: ['failed'] }] },
+    { id: 'a', name: 'A', trader: 't', minLevel: 1, tab: 1, xp: 0, maps: [], objectives: [], wiki: '' },
+    { id: 'b', name: 'B', trader: 't', minLevel: 1, tab: 1, xp: 0, maps: [], objectives: [], wiki: '', requires: [{ task: 'a', status: ['complete'] }] },
+    { id: 'c', name: 'C', trader: 't', minLevel: 1, tab: 1, xp: 0, maps: [], objectives: [], wiki: '', requires: [{ task: 'a', status: ['active'] }] },
+    { id: 'd', name: 'D', trader: 't', minLevel: 1, tab: 1, xp: 0, maps: [], objectives: [], wiki: '', requires: [{ task: 'a', status: ['failed'] }] },
   ];
   const run = (a: TaskStatus) => evaluateTasks(tasks, (id) => (id === 'a' ? a : 'not_started'));
   let s = run('not_started');
@@ -68,23 +68,48 @@ test('requirement states: complete, active, and failed', () => {
   assert.deepEqual([s.get('a')!.isFailed, s.get('b')!.isAvailable, s.get('d')!.isAvailable], [true, false, true]);
 });
 
-test('a quest with an untracked gate needs a check in game until it is marked active', () => {
-  const tasks: TraderTask[] = [
-    { id: 'g', name: 'G', trader: 't', minLevel: 1, xp: 0, maps: [], objectives: [], wiki: '', gates: [{ kind: 'loyaltyTab', counter: 'c', min: 1 }] },
-    { id: 'h', name: 'H', trader: 't', minLevel: 1, xp: 0, maps: [], objectives: [], wiki: '', requires: [{ task: 'g', status: ['complete'] }], gates: [{ kind: 'dialogue', traders: ['t'] }] },
+test('loyalty-tab gates count done quests of the trader on that tab; marking a quest active overrides', () => {
+  const q = (id: string, extra: Partial<TraderTask> = {}): TraderTask => ({ id, name: id.toUpperCase(), trader: 't', minLevel: 1, tab: 2, xp: 0, maps: [], objectives: [], wiki: '', ...extra });
+  const tasks = [
+    q('a'), q('b'), q('other-tab', { tab: 1 }), q('other-trader', { trader: 'u' }),
+    q('g', { gates: [{ kind: 'loyaltyTab', counter: 'c', tab: 2, min: 2 }] }),
+    q('x', { gates: [{ kind: 'loyaltyTab', counter: 'c2', tab: null, min: 1 }] }),
+    q('d', { gates: [{ kind: 'dialogue', traders: ['t'] }] }),
   ];
-  let s = evaluateTasks(tasks, () => 'not_started');
-  assert.deepEqual([s.get('g')!.isAvailable, s.get('g')!.isGated], [false, true]);
-  // A gated quest whose tracked prerequisites are not met is locked, not "check in game".
-  assert.deepEqual([s.get('h')!.isAvailable, s.get('h')!.isGated], [false, false]);
-  s = evaluateTasks(tasks, (id) => (id === 'g' ? 'in_progress' : 'not_started'));
-  assert.deepEqual([s.get('g')!.isAvailable, s.get('g')!.isGated], [true, false]);
-  s = evaluateTasks(tasks, (id) => (id === 'g' ? 'done' : 'not_started'));
-  assert.deepEqual([s.get('g')!.isAvailable, s.get('h')!.isGated], [false, true]);
+  const run = (done: string[], active: string[] = []) =>
+    evaluateTasks(tasks, (id) => (done.includes(id) ? 'done' : active.includes(id) ? 'in_progress' : 'not_started'), () => 'Prapor');
+  let s = run(['a', 'other-tab', 'other-trader']);
+  assert.equal(s.get('g')!.isAvailable, false);
+  assert.deepEqual(s.get('g')!.waitingFor, ['2 Prapor LL2 quests done (1 done)']);
+  s = run(['a', 'b']);
+  assert.equal(s.get('g')!.isAvailable, true);
+  // A gate with no known tab asks for a check in game; a dialogue gate does not block.
+  assert.deepEqual([s.get('x')!.isAvailable, s.get('x')!.isGated, s.get('d')!.isAvailable], [false, true, true]);
+  s = run([], ['g', 'x']);
+  assert.deepEqual([s.get('g')!.isAvailable, s.get('g')!.waitingFor, s.get('x')!.isAvailable, s.get('x')!.isGated], [true, [], true, false]);
 });
 
-test('loyalty-tab gates are read from the feed', () => {
-  const gated = data.tasks.filter((t) => t.gates?.some((g) => g.kind === 'loyaltyTab'));
-  assert.ok(gated.length > 50, `only ${gated.length} quests with a loyalty-tab gate`);
-  for (const t of gated) for (const g of t.gates!) if (g.kind === 'loyaltyTab') assert.ok(g.counter && g.min >= 1, `bad gate on ${t.name}`);
+test('every loyalty-tab gate is matched to a tab', () => {
+  const gates = data.tasks.flatMap((t) => (t.gates ?? []).filter((g) => g.kind === 'loyaltyTab').map((g) => ({ t, g })));
+  assert.ok(gates.length > 100, `only ${gates.length} loyalty-tab gates`);
+  assert.deepEqual(gates.filter(({ g }) => g.kind === 'loyaltyTab' && g.tab == null).map(({ t }) => t.name), []);
+});
+
+test('from an empty profile, every quest opens except ones that need a failed quest or a choice', () => {
+  // Do every available quest, again and again, until nothing new opens.
+  const status = new Map<string, TaskStatus>();
+  for (;;) {
+    const states = evaluateTasks(data.tasks, (id) => status.get(id) ?? 'not_started');
+    const open = data.tasks.filter((t) => !status.has(t.id) && states.get(t.id)!.isAvailable);
+    if (!open.length) break;
+    for (const t of open) status.set(t.id, 'done');
+  }
+  const needsFail = (t: TraderTask, seen = new Set<string>()): boolean => {
+    if (seen.has(t.id)) return false;
+    seen.add(t.id);
+    return (t.requires ?? []).some((r) => !r.status.includes('complete') && !r.status.includes('active')
+      || needsFail(data.tasks.find((x) => x.id === r.task)!, seen));
+  };
+  const stuck = data.tasks.filter((t) => !status.has(t.id) && !needsFail(t)).map((t) => t.name);
+  assert.deepEqual(stuck, []);
 });

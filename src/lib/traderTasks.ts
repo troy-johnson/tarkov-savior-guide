@@ -18,6 +18,8 @@ export type TraderTask = {
   name: string;
   trader: string;
   minLevel: number;
+  // The trader's loyalty tab that lists the quest (1 to 4).
+  tab: number;
   xp: number;
   maps: string[];
   objectives: TaskObjective[];
@@ -32,8 +34,8 @@ export type TraderTask = {
   restartable?: boolean;
   canFail?: boolean;
   delayHours?: [number, number];
-  // Gates the app cannot track (see scripts/build_trader_tasks.py).
-  gates?: Array<{ kind: 'loyaltyTab'; counter: string; min: number } | { kind: 'dialogue'; traders: string[] }>;
+  // See scripts/build_trader_tasks.py. A loyalty-tab gate with tab null could not be matched to a tab.
+  gates?: Array<{ kind: 'loyaltyTab'; counter: string; tab: number | null; min: number } | { kind: 'dialogue'; traders: string[] }>;
 };
 export type TraderTaskFile = {
   built_at: string;
@@ -58,18 +60,24 @@ export type TaskState = {
   status: TaskStatus;
   isDone: boolean;
   isFailed: boolean;
-  // Not done, not failed, and every prerequisite quest is in the state it needs.
-  // A quest with an untracked gate is available only after the player marks it active (taken in game).
+  // Active, or not done, not failed, and every prerequisite and loyalty-tab gate is met.
+  // A quest marked active is always available: the player has it in game, whatever the app works out.
   isAvailable: boolean;
-  // Every tracked prerequisite is met, but an untracked gate may still hide the quest. Check the trader in game.
+  // Every other prerequisite is met, but a gate the app cannot work out may still hide the quest. Check in game.
   isGated: boolean;
   // Names of the prerequisites that are not met, with the state they need.
   waitingFor: string[];
 };
 
 // One player's state for every quest. `statusOf` reads that player's saved status for a task ID.
-export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) => TaskStatus): Map<string, TaskState> {
+// `traderName` turns a trader ID into a name for the "waiting for" text.
+export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) => TaskStatus, traderName: (id: string) => string = (id) => id): Map<string, TaskState> {
   const byId = new Map(tasks.map((t) => [t.id, t]));
+  // Done quests per trader loyalty tab: the counters behind the loyalty-tab gates.
+  const doneOnTab = new Map<string, number>();
+  for (const t of tasks) {
+    if (statusOf(t.id) === 'done') doneOnTab.set(`${t.trader}:${t.tab}`, (doneOnTab.get(`${t.trader}:${t.tab}`) ?? 0) + 1);
+  }
   const met = (req: { task: string; status: TaskRequirementStatus[] }) => {
     const s = statusOf(req.task);
     return (req.status.includes('complete') && s === 'done')
@@ -87,9 +95,17 @@ export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) =>
     const isDone = status === 'done';
     const isFailed = status === 'blocked';
     const waitingFor = (t.requires ?? []).filter((r) => !met(r)).map(label);
+    let unknownGate = false;
+    for (const g of t.gates ?? []) {
+      if (g.kind !== 'loyaltyTab') continue;
+      if (g.tab == null) { unknownGate = true; continue; }
+      const n = doneOnTab.get(`${t.trader}:${g.tab}`) ?? 0;
+      if (n < g.min) waitingFor.push(`${g.min} ${traderName(t.trader)} LL${g.tab} quests done (${n} done)`);
+    }
     const open = !isDone && !isFailed && waitingFor.length === 0;
-    const isGated = open && Boolean(t.gates?.length) && status === 'not_started';
-    out.set(t.id, { status, isDone, isFailed, isAvailable: open && !isGated, isGated, waitingFor });
+    const isActive = status === 'in_progress';
+    const isGated = open && unknownGate && !isActive;
+    out.set(t.id, { status, isDone, isFailed, isAvailable: isActive || (open && !isGated), isGated, waitingFor: isActive ? [] : waitingFor });
   }
   return out;
 }

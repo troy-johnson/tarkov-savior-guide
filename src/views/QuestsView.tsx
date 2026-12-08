@@ -121,7 +121,7 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
         <button type="button" className="jstep__title" aria-expanded={open} onClick={() => onOpen(!open)}>
           <span className="t">{row.name}</span>
           <span className="task__sub small muted">
-            {traders[row.trader]?.name ?? 'Unknown trader'} · Level {row.minLevel || 1}
+            {traders[row.trader]?.name ?? 'Unknown trader'} LL{row.tab} · Level {row.minLevel || 1}
             {!row.isAvailable && !row.isDone && row.waitingFor[0] ? ` · Waiting for: ${row.waitingFor[0]}${row.waitingFor.length > 1 ? ` +${row.waitingFor.length - 1}` : ''}` : ''}
           </span>
         </button>
@@ -130,6 +130,7 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
           {mine.status === 'in_progress' && !mine.isDone ? <Chip kind="prog">Active</Chip> : null}
           {mine.status === 'blocked' ? <Chip kind="na">Failed</Chip> : null}
           {row.isGated && !mine.isDone ? <Chip kind="wait">Check in game</Chip> : null}
+          {row.gates?.some((g) => g.kind === 'dialogue') && !mine.isDone && mine.status !== 'in_progress' ? <Chip kind="wait">Talk first</Chip> : null}
           {row.kappa ? <Chip kind="ev">Kappa</Chip> : null}
           {row.lightkeeper ? <Chip>Lightkeeper</Chip> : null}
           {row.faction ? <Chip kind="wait">{row.faction} only</Chip> : null}
@@ -164,13 +165,14 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
                 {row.minLevel > 1 ? <li>Player level {row.minLevel}</li> : null}
                 {(row.gates ?? []).map((g, i) => (
                   <li key={`g${i}`}>
-                    {g.kind === 'loyaltyTab'
-                      ? `${g.min} ${traders[row.trader]?.name ?? 'trader'} quest${g.min === 1 ? '' : 's'} done on one loyalty tab`
-                      : `A talk with ${g.traders.map((id) => traders[id]?.name ?? 'a trader').join(' or ')}`}
-                    <span className="s"> · not tracked: if the trader offers it in game, mark it Active</span>
+                    {g.kind === 'dialogue'
+                      ? <>Talk to {g.traders.map((id) => traders[id]?.name ?? 'the trader').join(' or ')} in game first <span className="s">· not tracked</span></>
+                      : g.tab == null
+                        ? <>{g.min} {traders[row.trader]?.name ?? 'trader'} quest{g.min === 1 ? '' : 's'} done on one loyalty tab <span className="s">· the app cannot tell which tab: if the trader offers it, mark it Active</span></>
+                        : <>{g.min} {traders[row.trader]?.name ?? 'trader'} LL{g.tab} quest{g.min === 1 ? '' : 's'} done <span className="s">· worked out from the quest data, not confirmed in game</span></>}
                   </li>
                 ))}
-                {row.waitingFor.length ? row.waitingFor.map((w) => <li key={w}>{w} <span className="s">· not done yet</span></li>) : row.requires?.length ? <li className="s">All prerequisite quests are done.</li> : null}
+                {row.waitingFor.length ? row.waitingFor.map((w) => <li key={w}>Waiting for: {w}</li>) : row.requires?.length || row.gates?.some((g) => g.kind === 'loyaltyTab') ? <li className="s">Met.</li> : null}
               </ul>
             </div>
           ) : null}
@@ -206,7 +208,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
     const list = players.length ? players : [{ id: me, name: 'Me' }];
     const per = list.map((p) => {
       const prog = progressByPlayer[p.id] ?? {};
-      return { player: p, states: evaluateTasks(data.tasks, (id) => (prog[taskKey(id)]?.status ?? 'not_started') as TaskStatus) };
+      return { player: p, states: evaluateTasks(data.tasks, (id) => (prog[taskKey(id)]?.status ?? 'not_started') as TaskStatus, (id) => data.traders[id]?.name ?? 'Trader') };
     });
     return data.tasks.map((t) => {
       const squad: Mark[] = per.map(({ player, states }) => {
@@ -327,7 +329,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
         <h2 className="h1">{map}</h2>
         <span className="chip avail">{available.length} quest{available.length === 1 ? '' : 's'} now · {xpText(available.reduce((n, r) => n + r.xp, 0))} XP</span>
         <span className="spacer" />
-        <Toggle on={filters.showGated} label={`Check in game (${gated.length})`} onChange={(v) => setFilter('showGated', v)} />
+        {gated.length ? <Toggle on={filters.showGated} label={`Check in game (${gated.length})`} onChange={(v) => setFilter('showGated', v)} /> : null}
         <Toggle on={filters.showLocked} label={`Show locked (${locked.length})`} onChange={(v) => setFilter('showLocked', v)} />
         <Toggle on={filters.showDone} label={`Show done (${done.length})`} onChange={(v) => setFilter('showDone', v)} />
       </div>
@@ -339,7 +341,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       {filters.showGated && gated.length ? (
         <section className="jsection quests__more">
           <h3 className="h3">Check in game</h3>
-          <p className="small muted">Every prerequisite that the app tracks is met, but the game also counts quests done on each loyalty tab, or needs a talk with a trader. The quest feed does not say which quests count. If the trader offers the quest, mark it Active.</p>
+          <p className="small muted">Every other prerequisite is met, but these quests have a loyalty gate that the app cannot match to a tab. If the trader offers the quest, mark it Active.</p>
           <div className="jlist">{gated.map(card)}</div>
         </section>
       ) : null}
@@ -357,7 +359,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       ) : null}
 
       <p className="small muted quests__note">
-        PvP quest data from tarkov.dev, as of {data.built_at}. Trader loyalty levels are not tracked, so a quest can show as available before the trader offers it.
+        PvP quest data from tarkov.dev, as of {data.built_at}; loyalty tabs from szepiz/tarkov-quest-data (CC0). Trader loyalty levels are not tracked, so a quest can show as available before the trader offers it. If the game offers a quest that shows here as locked, mark it Active.
         {filters.level == null ? ' Enter your level to hide quests that need a higher level.' : ''}
       </p>
     </main>

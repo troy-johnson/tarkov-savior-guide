@@ -37,7 +37,8 @@ The UI follows the Claude Design canvas in `docs/design/` (redesign of 2026-12-0
 
 ## Known gaps
 
-- Trader quests: 168 quests open after N quests on one loyalty tab of their trader are done (the wiki shows "LL<n> quests completed"), and 12 open after a talk with a trader. The tarkov.dev feed gives only a counter ID, not the quests that count, so the app shows these quests under "Check in game". Mark one Active when the trader offers it.
+- Trader quests: 168 quests open after N quests on one loyalty tab of their trader are done (the wiki shows "LL<n> quests completed: N"). The feed gives only a counter ID. The build matches each counter to a tab from szepiz's in-game tab readings (CC0, game 1.1.0), and the app counts your done quests of that trader on that tab. This rule is inferred from the data, not confirmed in game. If the game offers a quest that the app shows as locked, mark it Active: an active quest is always available. A counter that cannot be matched shows its quests under "Check in game".
+- Trader quests: 12 quests need a talk with a trader first. They show as available with a "Talk first" chip.
 - Trader quests: trader loyalty levels are not tracked. Your level gates only your own marks, because the app does not know the other players' levels.
 - Trader quests: the data is PvP only. PvE has about 50 different quests. Quest zones are not drawn on the map yet.
 
