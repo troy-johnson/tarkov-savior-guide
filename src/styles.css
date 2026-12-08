@@ -388,3 +388,10 @@ html, body, #root { min-height: 100%; }
 }
 
 .btn.center { justify-content: center; margin-bottom: 8px; }
+
+/* Confirm dialog */
+.confirm-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(26,29,26,.45); display: grid; place-items: center; padding: 16px; }
+.confirm { width: min(480px, 100%); padding: 20px 24px; display: grid; gap: 8px; }
+.confirm p { margin: 0 0 8px; }
+.confirm__actions { display: flex; justify-content: flex-end; gap: 10px; }
+.btn.danger { background: var(--critical); border-color: var(--critical); color: #fff; }
