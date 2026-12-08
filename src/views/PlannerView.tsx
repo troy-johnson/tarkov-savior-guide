@@ -102,8 +102,6 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const nextMapWithSteps = summaries.find((s) => s.available.length && s.map !== map);
-
   return (
     <main className="page planner">
       <section className="pick">
@@ -138,16 +136,6 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           </div>
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} />
-            {summary.available.length === 0 && !showLocked && !showDone ? (
-              <div className="emptymap">
-                <div className="hovercard">
-                  <h3 className="h2">Nothing to do on {map} yet</h3>
-                  <p className="small">0 steps available. {summary.locked.length} step{summary.locked.length === 1 ? '' : 's'} on {map} open later.</p>
-                  {nextMapWithSteps ? <a className="btn primary" href={`#/planner/${mapSlug(nextMapWithSteps.map)}`}>Go to {nextMapWithSteps.map} ({nextMapWithSteps.available.length} now)</a> : null}
-                  {summary.locked.length ? <button type="button" className="btn" onClick={() => setShowLocked(true)}>Show locked</button> : null}
-                </div>
-              </div>
-            ) : null}
           </div>
           {availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
         </section>

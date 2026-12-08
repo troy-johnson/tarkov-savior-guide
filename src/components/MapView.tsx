@@ -95,11 +95,15 @@ function SvgMap({ url, layers, groundLayer, floor }: { url: string; layers: Laye
     }
     if (groundLayer) {
       const g = root.querySelector<SVGGElement>(`#${CSS.escape(groundLayer)}`);
-      if (g) g.style.opacity = active ? '0.35' : '1';
+      // Dim the ground floor behind the selected floor, but keep it readable.
+      if (g) g.style.opacity = active ? '0.6' : '1';
     }
   }, [svg, floor, layers, groundLayer]);
+  // Keep the same object between renders. React 19 rewrites innerHTML whenever this prop object changes, which
+  // reloaded the SVG on every zoom or pan and lost the floor settings above.
+  const html = useMemo(() => ({ __html: svg ?? '' }), [svg]);
   if (failed) return <img className="map-img" src={url} alt="" draggable={false} />;
-  return svg ? <div ref={ref} className="map-img map-svg" dangerouslySetInnerHTML={{ __html: svg }} /> : <div className="map-img map-loading small muted">Loading map…</div>;
+  return svg ? <div ref={ref} className="map-img map-svg" dangerouslySetInnerHTML={html} /> : <div className="map-img map-loading small muted">Loading map…</div>;
 }
 
 function Tiles({ info, path }: { info: MapInfo; path: string }) {
