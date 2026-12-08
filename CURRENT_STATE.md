@@ -1,5 +1,7 @@
 # Current State
 
+New session? Read `docs/HANDOFF.md` first.
+
 Last updated: 2026-12-08.
 
 ## Data
