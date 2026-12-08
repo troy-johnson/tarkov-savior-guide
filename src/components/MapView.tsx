@@ -1,19 +1,29 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fieldData, stepField, type StepPin } from '../data/fieldData';
-import { imageBox, tileGrid, toImageFraction } from '../lib/mapProjection';
+import { buildingsAt, layerAt, mapIntel, type GameMode, type Layer } from '../data/mapIntel';
+import { imageBox, tileGrid, toImageFraction, type MapInfo } from '../lib/mapProjection';
 import type { StepView } from '../types';
 import { Chip, ItemIcon } from './ui';
 
 export type PinItem = { step: StepView; pin: StepPin; number?: number };
 type Cluster = { key: string; fx: number; fy: number; items: PinItem[] };
+export type Overlays = { callouts: boolean; moreCallouts: boolean; bosses: boolean; extracts: boolean; spawns: boolean };
+export const defaultOverlays: Overlays = { callouts: true, moreCallouts: false, bosses: true, extracts: false, spawns: false };
+
+const svgCache = new Map<string, Promise<string>>();
+const loadSvg = (url: string) => {
+  if (!svgCache.has(url)) svgCache.set(url, fetch(url).then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`)))));
+  return svgCache.get(url)!;
+};
 
 const pinState = (items: PinItem[]) =>
   items.some((i) => i.step.isAvailable) ? (items.some((i) => i.step.progress.status === 'in_progress' && i.step.isAvailable) ? 'prog' : 'avail')
     : items.some((i) => !i.step.isComplete) ? 'locked' : 'done';
 
-function PinCard({ cluster }: { cluster: Cluster }) {
+function PinCard({ cluster, map }: { cluster: Cluster; map: string }) {
   const single = cluster.items.length === 1 ? cluster.items[0] : null;
   const photo = stepField(cluster.items[0].step.id).guide?.images[0];
+  const inside = buildingsAt(mapIntel(map), cluster.items[0].pin.x, cluster.items[0].pin.z);
   return (
     <div className="hovercard pincard" role="tooltip">
       <div className="pincard__photo">
@@ -21,15 +31,17 @@ function PinCard({ cluster }: { cluster: Cluster }) {
       </div>
       {photo?.caption ? <div className="small muted pincard__cap">{photo.caption}</div> : null}
       <div className="pincard__body">
+        {inside.length ? (
+          <div className="pincard__inside small">⧉ Inside <b>{inside.map((b) => b.name).join(', ')}</b>: has {[...new Set(inside.flatMap((b) => b.floors))].join(', ')}. Use the floor buttons; the guide text says which floor.</div>
+        ) : null}
         {single ? null : <div className="label">{cluster.items.length} steps at this spot · {[...new Set(cluster.items.map((i) => i.step.quest.title))].join(', ')}</div>}
-        {cluster.items.map(({ step, pin, number }) => {
+        {cluster.items.map(({ step, number }) => {
           const items = [...step.required_items.map((l) => ['Bring', l]), ...step.items_to_obtain.map((l) => ['Pick up', l])];
           return (
             <div key={step.id} className="pincard__step">
               <div className="pincard__meta">
                 {number ? <span className="numb">{number}</span> : null}
                 <span className="small" style={{ fontWeight: 600 }}>{step.quest.title}</span>
-                {pin.floor != null && pin.floor !== -1 ? <Chip>Floor {pin.floor}</Chip> : null}
                 {step.progress.status === 'in_progress' ? <Chip kind="prog">In progress</Chip> : null}
                 {step.isComplete ? <Chip kind="done">Done</Chip> : !step.isAvailable ? <Chip kind="locked">Locked</Chip> : null}
               </div>
@@ -58,28 +70,77 @@ function PinCard({ cluster }: { cluster: Cluster }) {
   );
 }
 
-export function MapView({ map, pins, selectedId, onSelect }: { map: string; pins: PinItem[]; selectedId: string | null; onSelect: (id: string) => void }) {
+// The SVG map, inlined so floor groups can be switched on and off.
+function SvgMap({ url, layers, groundLayer, floor }: { url: string; layers: Layer[]; groundLayer?: string | null; floor: string | null }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [svg, setSvg] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setSvg(null); setFailed(false);
+    loadSvg(url).then((t) => live && setSvg(t)).catch(() => live && setFailed(true));
+    return () => { live = false; };
+  }, [url]);
+  useLayoutEffect(() => {
+    const root = ref.current?.querySelector('svg');
+    if (!root) return;
+    root.setAttribute('preserveAspectRatio', 'none');
+    root.style.width = '100%';
+    root.style.height = '100%';
+    const active = layers.find((l) => l.name === floor);
+    for (const l of layers) {
+      if (!l.svgLayer) continue;
+      const g = root.querySelector<SVGGElement>(`#${CSS.escape(l.svgLayer)}`);
+      if (g) g.style.display = active?.svgLayer === l.svgLayer ? '' : 'none';
+    }
+    if (groundLayer) {
+      const g = root.querySelector<SVGGElement>(`#${CSS.escape(groundLayer)}`);
+      if (g) g.style.opacity = active ? '0.35' : '1';
+    }
+  }, [svg, floor, layers, groundLayer]);
+  if (failed) return <img className="map-img" src={url} alt="" draggable={false} />;
+  return svg ? <div ref={ref} className="map-img map-svg" dangerouslySetInnerHTML={{ __html: svg }} /> : <div className="map-img map-loading small muted">Loading map…</div>;
+}
+
+function Tiles({ info, path }: { info: MapInfo; path: string }) {
+  const box = imageBox(info);
+  const zoom = Math.max(info.minZoom ?? 0, Math.min(info.maxZoom ?? 5, Math.round(Math.log2(1600 / (box.maxX - box.minX)))));
+  const grid = tileGrid({ ...info, tiles: path }, zoom);
+  return (
+    <>
+      {grid.tiles.map((t) => (
+        <img key={t.url} className="map-tile" src={t.url} alt="" draggable={false}
+          style={{ left: `${t.left}%`, top: `${t.top}%`, width: `${t.size}%`, height: `${grid.tileHeightPct}%` }}
+          onError={(e) => { (e.target as HTMLImageElement).style.visibility = 'hidden'; }} />
+      ))}
+    </>
+  );
+}
+
+export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor }: {
+  map: string; pins: PinItem[]; selectedId: string | null; onSelect: (id: string) => void;
+  mode: GameMode; overlays: Overlays; floor: string | null; onFloor: (f: string | null) => void;
+}) {
   const info = fieldData.maps[map];
+  const intel = mapIntel(map);
   const frameRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState({ w: 900, h: 640 });
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
   const [hover, setHover] = useState<string | null>(null);
-  const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
+  const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
 
   const box = info ? imageBox(info) : null;
-  const tiles = useMemo(() => {
-    if (!info || info.svg || !info.tiles || !box) return null;
-    const zoom = Math.max(info.minZoom ?? 0, Math.min(info.maxZoom ?? 5, Math.round(Math.log2(1600 / (box.maxX - box.minX)))));
-    return tileGrid(info, zoom);
-  }, [info, box]);
-  const aspect = tiles ? tiles.aspect : box ? (box.maxX - box.minX) / (box.maxY - box.minY) : 1;
+  const baseTiles = info && !info.svg && info.tiles ? info.tiles : null;
+  const aspect = useMemo(() => {
+    if (!info || !box) return 1;
+    if (baseTiles) return tileGrid(info, 0).aspect;
+    return (box.maxX - box.minX) / (box.maxY - box.minY);
+  }, [info, box, baseTiles]);
 
-  // Base size: the map fills the frame width; tall maps fit the frame height.
   const base = useMemo(() => {
     const w = Math.min(frame.w, frame.h * aspect);
     return { w, h: w / aspect };
   }, [frame, aspect]);
-
   const fit = useCallback(() => setView({ scale: 1, x: (frame.w - base.w) / 2, y: (frame.h - base.h) / 2 }), [frame, base]);
 
   useLayoutEffect(() => {
@@ -94,7 +155,7 @@ export function MapView({ map, pins, selectedId, onSelect }: { map: string; pins
 
   const zoomAt = (factor: number, cx = frame.w / 2, cy = frame.h / 2) =>
     setView((v) => {
-      const scale = Math.min(8, Math.max(1, v.scale * factor));
+      const scale = Math.min(10, Math.max(1, v.scale * factor));
       const k = scale / v.scale;
       return { scale, x: cx - (cx - v.x) * k, y: cy - (cy - v.y) * k };
     });
@@ -111,53 +172,124 @@ export function MapView({ map, pins, selectedId, onSelect }: { map: string; pins
     return () => el.removeEventListener('wheel', onWheel);
   });
 
+  const frac = useCallback((x: number, z: number) => (info ? toImageFraction(info, x, z) : { fx: 0, fy: 0 }), [info]);
+  const inMap = (f: { fx: number; fy: number }) => f.fx > -0.02 && f.fx < 1.02 && f.fy > -0.02 && f.fy < 1.02;
+
   const clusters = useMemo<Cluster[]>(() => {
-    if (!info) return [];
     const out: Cluster[] = [];
     for (const item of pins) {
-      const { fx, fy } = toImageFraction(info, item.pin.x, item.pin.z);
-      if (fx < -0.02 || fx > 1.02 || fy < -0.02 || fy > 1.02) continue;
-      const near = out.find((c) => Math.hypot(c.fx - fx, (c.fy - fy) / aspect) < 0.012);
-      if (near) {
-        if (!near.items.some((i) => i.step.id === item.step.id)) near.items.push(item);
-      } else out.push({ key: `${item.step.id}:${item.pin.x}:${item.pin.z}`, fx, fy, items: [item] });
+      const f = frac(item.pin.x, item.pin.z);
+      if (!inMap(f)) continue;
+      const near = out.find((c) => Math.hypot(c.fx - f.fx, (c.fy - f.fy) / aspect) < 0.012);
+      if (near) { if (!near.items.some((i) => i.step.id === item.step.id)) near.items.push(item); }
+      else out.push({ key: `${item.step.id}:${item.pin.x}:${item.pin.z}`, fx: f.fx, fy: f.fy, items: [item] });
     }
     return out;
-  }, [info, pins, aspect]);
+  }, [pins, aspect, frac]);
+
+  const activeLayer = intel?.layers.find((l) => l.name === floor) ?? null;
+  // Building outlines: the selected floor's buildings, or every multi-level building on the ground view.
+  const outlines = useMemo(() => {
+    if (!intel) return [];
+    const layers = activeLayer ? [activeLayer] : intel.layers;
+    const seen = new Set<string>();
+    const out: Array<{ key: string; points: string; name: string; layer: string; cx: number; cy: number }> = [];
+    for (const layer of layers) {
+      for (const ext of layer.extents) {
+        for (const b of ext.bounds) {
+          const key = `${b.name}:${b.x1}:${b.z1}:${b.x2}:${b.z2}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const corners = [frac(b.x1, b.z1), frac(b.x2, b.z1), frac(b.x2, b.z2), frac(b.x1, b.z2)];
+          out.push({ key, name: b.name, layer: layer.name, points: corners.map((c) => `${c.fx * 1000},${c.fy * 1000}`).join(' '),
+            cx: corners.reduce((s, c) => s + c.fx, 0) / 4, cy: Math.min(...corners.map((c) => c.fy)) });
+        }
+      }
+    }
+    return out;
+  }, [intel, activeLayer, frac]);
 
   if (!info) {
     return <div className="map map--missing"><p className="muted">No map image for {map}. Use the step list.</p></div>;
   }
 
+  const labels = (intel?.labels ?? []).filter((l) => overlays.callouts && (l.src === 'tarkov.dev' || overlays.moreCallouts));
+  const bosses = overlays.bosses ? (intel?.bosses[mode] ?? []).filter((b) => b.isBoss || (b.chance ?? 0) >= 0.2) : [];
+  const layerTiles = activeLayer && !activeLayer.svgLayer && activeLayer.tilePath ? activeLayer.tilePath : null;
+
   return (
     <div className="map" ref={frameRef}
       onPointerDown={(e) => {
-        if ((e.target as HTMLElement).closest('.pin, .hovercard, .map-controls')) return;
-        drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+        if ((e.target as HTMLElement).closest('.pin, .hovercard, .map-controls, .floorbar, .mk, .outline-hit')) return;
+        drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
         const d = drag.current;
         if (!d) return;
-        const dx = e.clientX - d.x;
-        const dy = e.clientY - d.y;
-        if (Math.abs(dx) + Math.abs(dy) > 3) d.moved = true;
-        setView((v) => ({ ...v, x: d.vx + dx, y: d.vy + dy }));
+        setView((v) => ({ ...v, x: d.vx + e.clientX - d.x, y: d.vy + e.clientY - d.y }));
       }}
       onPointerUp={() => { drag.current = null; }}
       onPointerCancel={() => { drag.current = null; }}
     >
       <div className="map-layer" style={{ width: base.w, height: base.h, transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, ['--inv' as string]: 1 / view.scale }}>
-        {info.svg ? <img className="map-img" src={info.svg} alt={`${map} map`} draggable={false} /> : null}
-        {tiles?.tiles.map((t) => (
-          <img key={t.url} className="map-tile" src={t.url} alt="" draggable={false}
-            style={{ left: `${t.left}%`, top: `${t.top}%`, width: `${t.size}%`, height: `${tiles.tileHeightPct}%` }}
-            onError={(e) => { (e.target as HTMLImageElement).style.visibility = 'hidden'; }} />
-        ))}
+        {info.svg ? <SvgMap url={info.svg} layers={intel?.layers ?? []} groundLayer={intel?.groundLayer} floor={floor} /> : null}
+        {baseTiles ? <div className={`layer-tiles${layerTiles ? ' dim' : ''}`}><Tiles info={info} path={baseTiles} /></div> : null}
+        {layerTiles ? <div className="layer-tiles"><Tiles info={info} path={layerTiles} /></div> : null}
+
+        {outlines.length ? (
+          <svg className="map-outlines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden={!activeLayer}>
+            {outlines.map((o) => (
+              <polygon key={o.key} points={o.points} className={`outline${activeLayer ? ' active' : ''}`}
+                onClick={() => !activeLayer && onFloor(o.layer)}>
+                <title>{o.name || 'Building'}: {activeLayer ? activeLayer.name : 'has upper or lower floors. Click to see them.'}</title>
+              </polygon>
+            ))}
+          </svg>
+        ) : null}
+        {activeLayer ? outlines.filter((o) => o.name).map((o) => (
+          <span key={`n-${o.key}`} className="mk outline-name" style={{ left: `${o.cx * 100}%`, top: `${o.cy * 100}%` }}>{o.name}</span>
+        )) : null}
+
+        {labels.map((l, i) => {
+          const f = frac(l.x, l.z);
+          if (!inMap(f)) return null;
+          return <span key={`l${i}`} className={`mk callout${l.src === 'szepiz' ? ' minor' : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}>{l.text}</span>;
+        })}
+
+        {overlays.extracts ? [...(intel?.extracts ?? []).map((x) => ({ ...x, kind: x.faction ?? 'shared' })), ...(intel?.transits ?? []).map((x) => ({ ...x, kind: 'transit' }))].map((x, i) => {
+          const f = frac(x.x, x.z);
+          if (!inMap(f)) return null;
+          const floorName = layerAt(intel, x.x, x.y, x.z);
+          return (
+            <span key={`x${i}`} className={`mk extract ${x.kind}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} title={`${x.kind === 'transit' ? 'Transit' : `Extract (${x.kind})`}: ${x.name}${floorName ? ` · ${floorName}` : ''}`}>
+              {x.kind === 'transit' ? '⇄' : '⇱'} <em>{x.name}</em>
+            </span>
+          );
+        }) : null}
+
+        {overlays.spawns ? (intel?.pmcSpawns ?? []).map((s, i) => {
+          const f = frac(s.x, s.z);
+          return inMap(f) ? <span key={`s${i}`} className="mk spawn" style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} title={`PMC spawn · ${s.zone}`} /> : null;
+        }) : null}
+
+        {bosses.flatMap((b) => b.locations.flatMap((loc) => loc.positions.slice(0, 3).map((p, i) => {
+          const f = frac(p.x, p.z);
+          if (!inMap(f)) return null;
+          const floorName = layerAt(intel, p.x, p.y, p.z);
+          return (
+            <span key={`b${b.mob}${loc.name}${i}`} className={`mk boss${b.isBoss ? '' : ' minor'}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
+              title={`${b.name}: ${Math.round((b.chance ?? 0) * 100)}% to spawn${loc.chance != null && b.locations.length > 1 ? `, ${Math.round(loc.chance * 100)}% at ${loc.name}` : ` at ${loc.name}`}${floorName ? ` · ${floorName}` : ''}`}>
+              ☠ <em>{b.name} {Math.round((b.chance ?? 0) * 100)}%</em>
+            </span>
+          );
+        }))) }
+
         {clusters.map((c) => {
           const state = pinState(c.items);
           const label = c.items.find((i) => i.number)?.number ?? (state === 'done' ? '✓' : '•');
           const selected = c.items.some((i) => i.step.id === selectedId);
+          const multi = buildingsAt(intel, c.items[0].pin.x, c.items[0].pin.z).length > 0;
           return (
             <div key={c.key} className={`pin-anchor${hover === c.key ? ' is-hover' : ''}`} style={{ left: `${c.fx * 100}%`, top: `${c.fy * 100}%` }}
               onMouseEnter={() => setHover(c.key)} onMouseLeave={() => setHover((h) => (h === c.key ? null : h))}>
@@ -168,10 +300,11 @@ export function MapView({ map, pins, selectedId, onSelect }: { map: string; pins
                 <span className="head" />
                 <span className="lab">{state === 'done' ? '✓' : label}</span>
                 {c.items.length > 1 ? <span className="count">{c.items.length}</span> : null}
+                {multi ? <span className="floors" title="Inside a multi-level building">⧉</span> : null}
               </button>
               {hover === c.key ? (
                 <div className={`pincard-wrap${c.fx > 0.55 ? ' left' : ''}${c.fy > 0.55 ? ' up' : ''}`}>
-                  <PinCard cluster={c} />
+                  <PinCard cluster={c} map={map} />
                 </div>
               ) : null}
             </div>
@@ -179,6 +312,14 @@ export function MapView({ map, pins, selectedId, onSelect }: { map: string; pins
         })}
       </div>
 
+      {intel?.layers.length ? (
+        <div className="floorbar" role="group" aria-label="Floor">
+          <button type="button" className={floor ? '' : 'on'} onClick={() => onFloor(null)}>Ground</button>
+          {intel.layers.map((l) => (
+            <button key={l.name} type="button" className={floor === l.name ? 'on' : ''} onClick={() => onFloor(l.name)}>{l.name}</button>
+          ))}
+        </div>
+      ) : null}
       <div className="map-controls">
         <button type="button" className="btn icon" onClick={() => zoomAt(1.4)} aria-label="Zoom in">+</button>
         <button type="button" className="btn icon" onClick={() => zoomAt(1 / 1.4)} aria-label="Zoom out">−</button>
@@ -186,9 +327,10 @@ export function MapView({ map, pins, selectedId, onSelect }: { map: string; pins
       </div>
       <div className="map-legend">
         <span><i className="dot avail" /> Available</span>
-        <span><i className="dot prog" /> In progress</span>
         <span><i className="dot locked" /> Locked</span>
         <span><i className="dot done" /> Done</span>
+        {intel?.layers.length ? <span>⧉ Multi-level building</span> : null}
+        {overlays.bosses ? <span>☠ Boss spawn</span> : null}
       </div>
       <div className="map-credit">Map: tarkov.dev (CC BY-NC-SA 4.0) · Pins: szepiz/tarkov-quest-data (CC0)</div>
     </div>

@@ -42,9 +42,17 @@ Rebuild it after a change to `src/data/quests.json`:
 python3 -I scripts/build_field_data.py
 ```
 
+`src/data/map-intel.json` holds floor layers, callouts, bosses (PvP and PvE), extracts, transits, and PMC spawns. Rebuild it after a game patch:
+
+```bash
+python3 -I scripts/build_map_intel.py
+```
+
 Sources and licences:
 
 - Map images and projections: [tarkov.dev](https://github.com/the-hideout/tarkov-dev) (map images CC BY-NC-SA 4.0, code MIT). The app loads the map images from `assets.tarkov.dev`.
+- Bosses, extracts, transits, and spawns: [json.tarkov.dev](https://json.tarkov.dev) (tarkov.dev's data files; the same data [eftboss.com](https://eftboss.com) shows).
+- Floor layers and callouts: tarkov.dev `maps.json` (MIT) and szepiz/tarkov-quest-data (CC0).
 - Story pin positions: [szepiz/tarkov-quest-data](https://github.com/szepiz/tarkov-quest-data) (CC0).
 - Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-SA 3.0. The app loads the images from the wiki.
 - The in-game journal text (dialog) is not available from any of these sources, so the journal shows guide text instead.
