@@ -41,6 +41,12 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 - The owner asked to use Orca tab `web-terminal-d956ec8c-6085-4fa0-a170-b1d22b9e5a6e` for UX changes. It was not in
   `orca terminal list` at handoff. Check what runs in it before sending anything.
 - Do not read game memory or intercept game traffic (BSG licence 4.3.4; ban risk). Logs hold no story progress.
+- Log import was checked and skipped on 2026-12-08 (reconsider when Season 2 starts). Findings from the PC
+  (`C:\Battlestate Games\Escape from Tarkov\Logs`, read-only): `*notifications*.log` has "Got notification |
+  ChatMessageReceived" entries with `message.type` 10/11/12 (quest started/failed/finished) and `templateId`
+  "<task id> …"; the `text` field is wrong ("quest started" on finished quests). "GroupMatchRaidReady" holds
+  `extendedProfile.Info.Level`. `application` logs have "Session mode: Regular|PvpSeason". Only 9 log folders since
+  2026-08-05 and 6 quest events in total, so the logs are not a progress history. No trader loyalty data.
 - Story pins have no height; quest-zone data from json.tarkov.dev does.
 - Wiki content is CC BY-NC-SA (checked with the wiki API): keep attribution and do not use it commercially.
 - Throwaway test squads exist on the Worker from testing. They hold only test data.
