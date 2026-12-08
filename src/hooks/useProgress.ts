@@ -66,7 +66,9 @@ function readLocalProgress(runId: string): Record<string, StepProgressRecord> {
 
 function writeLocalProgress(runId: string, progressByStep: Record<string, StepProgressRecord>) {
   // Store only rows that differ from the default.
-  const rows = Object.values(progressByStep).filter((row) => row.status !== 'not_started' || row.current_note !== '');
+  const rows = Object.values(progressByStep).filter(
+    (row) => row.status !== 'not_started' || row.current_note !== '' || Object.values(row.substeps ?? {}).some(Boolean),
+  );
   window.localStorage.setItem(getLocalProgressKey(runId), JSON.stringify(rows));
 }
 
@@ -231,11 +233,24 @@ export function useProgress() {
     await updateStep(stepId, { status });
   }, [updateStep]);
 
+  const setSubstep = useCallback(
+    (stepId: string, key: string, checked: boolean) => {
+      const current = progressByStepRef.current[stepId] ?? createDefaultProgress(run.id, stepId);
+      const next = { ...current, substeps: { ...(current.substeps ?? {}), [key]: checked }, updated_at: new Date().toISOString() };
+      const nextProgressByStep = { ...progressByStepRef.current, [stepId]: next };
+      progressByStepRef.current = nextProgressByStep;
+      setProgressByStep(nextProgressByStep);
+      writeLocalProgress(run.id, nextProgressByStep);
+      setLastSavedAt(next.updated_at);
+    },
+    [run.id],
+  );
+
   // Export format: { run_id, exported_at, progress: [{ step_id, status, current_note, updated_at }] }.
   const exportProgress = useCallback(() => {
     const progress = Object.values(progressByStepRef.current)
-      .filter((row) => row.status !== 'not_started' || row.current_note !== '')
-      .map(({ step_id, status, current_note, updated_at }) => ({ step_id, status, current_note, updated_at }));
+      .filter((row) => row.status !== 'not_started' || row.current_note !== '' || Object.values(row.substeps ?? {}).some(Boolean))
+      .map(({ step_id, status, current_note, updated_at, substeps }) => ({ step_id, status, current_note, updated_at, substeps }));
     return JSON.stringify({ run_id: run.id, exported_at: new Date().toISOString(), progress }, null, 2);
   }, [run.id]);
 
@@ -264,6 +279,7 @@ export function useProgress() {
           status: row.status && validStatuses.has(row.status) ? row.status : 'not_started',
           current_note: typeof row.current_note === 'string' ? row.current_note : '',
           updated_at: typeof row.updated_at === 'string' ? row.updated_at : new Date().toISOString(),
+          substeps: row.substeps && typeof row.substeps === 'object' ? row.substeps : undefined,
         };
       }
 
@@ -512,6 +528,7 @@ export function useProgress() {
     run,
     selectRun,
     setStatus,
+    setSubstep,
     storyQuests,
     updateStep,
   };

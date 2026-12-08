@@ -49,6 +49,8 @@ export interface StepProgressRecord {
   status: StepStatus;
   current_note: string;
   updated_at: string;
+  // Sub-step checkboxes, such as items to bring ("bring:<label>") and items to pick up ("get:<label>").
+  substeps?: Record<string, boolean>;
 }
 
 export interface MapTelemetryRecord {

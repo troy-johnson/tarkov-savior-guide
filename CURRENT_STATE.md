@@ -21,6 +21,9 @@ Last updated: 2026-12-08.
 
 ## Views
 
+- `FIELD_MAP` (default): a map for each raid map with pins for the story steps, tooltips with location images and items, a step list with checkboxes, a special-equipment list from the steps, and a baseline loadout suggestion. You can switch to any map; the best raid has a star.
+- `JOURNAL` (`#/quest-information`): each chapter as the game shows it: earlier entries, current objectives, and later locked steps. Each step and each item to bring or pick up has a checkbox.
+
 - `PRIORITY_DEPLOYMENT`: next raid plan by map, with setup steps, required gear, and editable task cards.
 - `STORYLINE_PROGRESS`: progress by chapter and by map, with dependency chains.
 - `QUEST_INFORMATION`: per-step detail with requirements, items, time gates, notes, and status controls.
@@ -29,7 +32,10 @@ Last updated: 2026-12-08.
 ## Known gaps
 
 - The game does not write story progress to its log files. To update progress from the game, take screenshots of the story chapter screens and map them to steps by hand.
-- The map panel is a CSS placeholder, not a real map.
+- The map panel on PRIORITY_DEPLOYMENT is still a CSS placeholder. The FIELD_MAP view has the real maps.
+- 84 of 321 steps have a map pin. The other steps show "no map pin" in the list.
+- Pins are drawn on the ground-floor map. The tooltip shows the floor when it is not the ground floor.
+- Icebreaker, The Lab, and The Labyrinth use map tiles. Their map bounds include empty space.
 - Wait times in the data are approximate. The wiki and the patch notes disagree on some values.
 - Requirements outside the story chapters are notes only, not links: Intelligence Center level 3, Solar Power, Lightkeeper access, Fence 4.0, and the BTR Driver quest "The Price of Independence".
 - The order between game sub-tasks is assumed to be sequential unless an in-game screen showed otherwise. Some later steps may open earlier in the game.

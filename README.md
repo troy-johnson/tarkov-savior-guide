@@ -33,6 +33,22 @@ A dashboard that tracks progress through the Escape from Tarkov story chapters t
 - Run `npm test` after a data change. It checks that every link points to a real step and that no required step is stuck.
 - Sources and the research behind the current data are in `docs/quest-research-2026-12.md`.
 
+## Field map and journal data
+
+`src/data/field-data.json` holds map projections, story pins, guide text, location images, and item icons.
+Rebuild it after a change to `src/data/quests.json`:
+
+```bash
+python3 -I scripts/build_field_data.py
+```
+
+Sources and licences:
+
+- Map images and projections: [tarkov.dev](https://github.com/the-hideout/tarkov-dev) (map images CC BY-NC-SA 4.0, code MIT). The app loads the map images from `assets.tarkov.dev`.
+- Story pin positions: [szepiz/tarkov-quest-data](https://github.com/szepiz/tarkov-quest-data) (CC0).
+- Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-SA 3.0. The app loads the images from the wiki.
+- The in-game journal text (dialog) is not available from any of these sources, so the journal shows guide text instead.
+
 ## Deploy
 
 A push to `main` builds the site and deploys it to GitHub Pages (`.github/workflows/deploy-pages.yml`). The build needs no secrets.

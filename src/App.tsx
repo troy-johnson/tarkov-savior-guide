@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { getTabFromHash, tabs, tabMeta } from './components/dashboard/dashboardData';
+import { FieldMapView } from './components/views/FieldMapView';
 import { PriorityDeploymentView } from './components/views/PriorityDeploymentView';
 import { QuestInformationView } from './components/views/QuestInformationView';
 import { StorylineProgressView } from './components/views/StorylineProgressView';
@@ -26,6 +27,7 @@ function App() {
     run,
     selectRun,
     setStatus,
+    setSubstep,
     storyQuests,
     updateStep,
   } = useProgress();
@@ -160,8 +162,8 @@ function App() {
             <strong>{completion}%</strong>
           </div>
           <div>
-            <span className="meta-label">PRIORITY MAP</span>
-            <strong>{displayedPriorityMap}</strong>
+            <span className="meta-label">BEST RAID</span>
+            <strong>{priorityMap}</strong>
           </div>
           <div>
             <span className="meta-label">MAJOR EVIDENCE</span>
@@ -196,9 +198,13 @@ function App() {
         />
       ) : null}
 
+      {activeTab === 'FIELD_MAP' ? (
+        <FieldMapView storyQuests={storyQuests} actions={{ setStatus, updateStep, setSubstep }} bestMap={priorityMap} />
+      ) : null}
+
       {activeTab === 'STORYLINE_PROGRESS' ? <StorylineProgressView storyQuests={storyQuests} /> : null}
       {activeTab === 'QUEST_INFORMATION' ? (
-        <QuestInformationView storyQuests={storyQuests} setStatus={setStatus} updateStep={updateStep} />
+        <QuestInformationView storyQuests={storyQuests} actions={{ setStatus, updateStep, setSubstep }} />
       ) : null}
 
       <footer className="footer-bar">

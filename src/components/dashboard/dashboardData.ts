@@ -1,9 +1,14 @@
 import type { BossIntelRecord, MapTelemetryRecord, StepStatus, StepType, StepView, StoryQuestView } from '../../types';
 
-export const tabs = ['PRIORITY_DEPLOYMENT', 'STORYLINE_PROGRESS', 'QUEST_INFORMATION'] as const;
+export const tabs = ['FIELD_MAP', 'QUEST_INFORMATION', 'PRIORITY_DEPLOYMENT', 'STORYLINE_PROGRESS'] as const;
 export type TabKey = (typeof tabs)[number];
 
 export const tabMeta: Record<TabKey, { hash: string; label: string; description: string }> = {
+  FIELD_MAP: {
+    hash: '#/field-map',
+    label: 'FIELD MAP',
+    description: 'Where each step is, what to bring, and what to pick up, map by map.',
+  },
   PRIORITY_DEPLOYMENT: {
     hash: '#/priority-deployment',
     label: 'PRIORITY DEPLOYMENT',
@@ -16,14 +21,14 @@ export const tabMeta: Record<TabKey, { hash: string; label: string; description:
   },
   QUEST_INFORMATION: {
     hash: '#/quest-information',
-    label: 'QUEST INFORMATION',
-    description: 'Step-by-step quest intelligence with map, trader, and hideout directives.',
+    label: 'JOURNAL',
+    description: 'Each chapter as the game shows it: earlier entries, current objectives, and what comes later.',
   },
 };
 
 export function getTabFromHash(hash: string): TabKey {
   const matchedTab = tabs.find((tab) => tabMeta[tab].hash === hash);
-  return matchedTab ?? 'PRIORITY_DEPLOYMENT';
+  return matchedTab ?? 'FIELD_MAP';
 }
 
 export const statusLabel: Record<StepStatus, string> = {
