@@ -4,7 +4,7 @@ Sources (fetched at build time):
 - Map projections and image paths: tarkov.dev src/data/maps.json (MIT), https://github.com/the-hideout/tarkov-dev
 - Story objective pins: szepiz/tarkov-quest-data mapdata/story.json (pins are CC0),
   https://github.com/szepiz/tarkov-quest-data
-- Guide text, location images, item icons: Escape from Tarkov Wiki (CC BY-SA 3.0),
+- Guide text, location images, item icons: Escape from Tarkov Wiki (CC BY-NC-SA),
   https://escapefromtarkov.fandom.com
 
 Run from the repo root:  python3 -I scripts/build_field_data.py
@@ -256,7 +256,7 @@ def main():
         "attribution": {
             "maps": "Map images and projections: tarkov.dev (map images CC BY-NC-SA 4.0, code MIT).",
             "pins": "Story pin positions: szepiz/tarkov-quest-data (CC0).",
-            "wiki": "Guide text, location images, and item icons: Escape from Tarkov Wiki contributors, CC BY-SA 3.0.",
+            "wiki": "Guide text, location images, and item icons: Escape from Tarkov Wiki contributors, CC BY-NC-SA (fandom.com/licensing).",
         },
         "maps": maps,
         "steps": out_steps,
