@@ -3,7 +3,8 @@ import { getTabFromHash, tabs, tabMeta } from './components/dashboard/dashboardD
 import { PriorityDeploymentView } from './components/views/PriorityDeploymentView';
 import { QuestInformationView } from './components/views/QuestInformationView';
 import { StorylineProgressView } from './components/views/StorylineProgressView';
-import { useSharedProgress } from './hooks/useSharedProgress';
+import { questDataGamePatch, questDataVerifiedOn } from './data/tasks';
+import { useProgress } from './hooks/useProgress';
 
 function App() {
   const {
@@ -12,8 +13,7 @@ function App() {
     bossIntelByMap,
     completion,
     error,
-    lastSyncedAt,
-    loading,
+    lastSavedAt,
     mapTelemetryByMap,
     mapPriorityPlans,
     mapTelemetry,
@@ -21,16 +21,12 @@ function App() {
     priorityMap,
     prioritySetupSteps,
     prioritySteps,
-    refresh,
-    refreshing,
     run,
-    remoteHealth,
     selectRun,
     setStatus,
     storyQuests,
-    syncMode,
     updateStep,
-  } = useSharedProgress();
+  } = useProgress();
   const [runInput, setRunInput] = useState(run.id);
   const [activeTab, setActiveTab] = useState(() => getTabFromHash(window.location.hash));
   const [selectedPriorityMap, setSelectedPriorityMap] = useState(priorityMap);
@@ -61,7 +57,6 @@ function App() {
 
   const activeTabMeta = useMemo(() => tabMeta[activeTab], [activeTab]);
   const requiredSteps = storyQuests.reduce((sum, quest) => sum + quest.requiredSteps, 0);
-  const isSyncBusy = loading || refreshing;
   const selectedPlan = useMemo(
     () => mapPriorityPlans.find((plan) => plan.map === selectedPriorityMap) ?? mapPriorityPlans[0],
     [mapPriorityPlans, selectedPriorityMap],
@@ -71,13 +66,6 @@ function App() {
   const displayedPrioritySetupSteps = selectedPlan?.setupSteps ?? prioritySetupSteps;
   const selectedMapTelemetry = mapTelemetryByMap[displayedPriorityMap] ?? mapTelemetry;
   const selectedBossIntel = bossIntelByMap[displayedPriorityMap] ?? bossIntel;
-  const syncBannerText = error
-    ? `Database unavailable, using local fallback: ${error}`
-    : remoteHealth === 'connected'
-      ? 'Database connected, syncing normally.'
-      : remoteHealth === 'degraded'
-        ? 'Database unavailable, using local fallback.'
-        : 'Database unavailable, using local fallback.';
 
   return (
     <main className="dashboard-shell">
@@ -99,39 +87,28 @@ function App() {
             </button>
           ))}
         </nav>
-        <button type="button" className="refresh-button" disabled={isSyncBusy} onClick={() => void refresh()}>
-          {isSyncBusy ? 'SYNCING…' : 'REFRESH SYNC'}
-        </button>
       </header>
 
-      <section className={`status-banner${error || remoteHealth !== 'connected' ? ' status-banner--error' : ''}`}>
-          <div className="status-banner__content">
-            <span>{isSyncBusy ? (refreshing ? 'Refreshing shared progress…' : 'Loading shared progress…') : syncBannerText}</span>
-            {isSyncBusy ? (
-              <div className="status-banner__progress" aria-label="Shared progress is loading" aria-live="polite">
-                <div className="status-banner__progress-track" aria-hidden="true">
-                  <span className="status-banner__progress-fill" />
-                </div>
-                <small>{refreshing ? 'Pulling the latest run, quest, and progress rows from sync…' : 'Seeding the current run and syncing remote quest progress…'}</small>
-              </div>
-            ) : null}
-          </div>
-          <span>{remoteHealth === 'connected' ? 'SYNC OK' : 'LOCAL FALLBACK'}</span>
-        </section>
+      <section className={`status-banner${error ? ' status-banner--error' : ''}`}>
+        <div className="status-banner__content">
+          <span>
+            {error
+              ? `Progress could not be saved: ${error}`
+              : `Progress is saved in this browser only. Quest data verified ${questDataVerifiedOn} (patch ${questDataGamePatch}).`}
+          </span>
+        </div>
+        <span>{error ? 'SAVE FAILED' : 'LOCAL'}</span>
+      </section>
 
       <section className="control-strip">
         <label className="control-card">
-          <span className="meta-label">SHARED RUN LINK / INVITE CODE</span>
+          <span className="meta-label">RUN PROFILE</span>
           <div className="control-card__inline">
             <input value={runInput} onChange={(event) => setRunInput(event.target.value)} placeholder="shared-savior-run" />
-            <button type="button" disabled={isSyncBusy} onClick={() => void selectRun(runInput)}>JOIN RUN</button>
+            <button type="button" onClick={() => void selectRun(runInput)}>LOAD RUN</button>
           </div>
         </label>
         <div className="control-card control-card--stats">
-          <div>
-            <span className="meta-label">SYNC MODE</span>
-            <strong>{syncMode.toUpperCase()}</strong>
-          </div>
           <div>
             <span className="meta-label">STEP COMPLETION</span>
             <strong>{completion}%</strong>
@@ -145,8 +122,8 @@ function App() {
             <strong>{requiredSteps}</strong>
           </div>
           <div>
-            <span className="meta-label">LAST SYNC</span>
-            <strong>{lastSyncedAt ? new Date(lastSyncedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : 'PENDING'}</strong>
+            <span className="meta-label">LAST SAVE</span>
+            <strong>{lastSavedAt ? new Date(lastSavedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—'}</strong>
           </div>
         </div>
       </section>
@@ -156,31 +133,27 @@ function App() {
           activeMapBreakdown={activeMapBreakdown}
           bossIntel={selectedBossIntel}
           completion={completion}
-          loading={isSyncBusy}
           mapTelemetry={selectedMapTelemetry}
           nextNonRaidSteps={nextNonRaidSteps}
           priorityMap={displayedPriorityMap}
           prioritySetupSteps={displayedPrioritySetupSteps}
           prioritySteps={displayedPrioritySteps}
-          refresh={refresh}
           run={run}
           selectedPriorityMap={displayedPriorityMap}
           setStatus={setStatus}
           setSelectedPriorityMap={setSelectedPriorityMap}
-          syncMode={syncMode}
           updateStep={updateStep}
         />
       ) : null}
 
       {activeTab === 'STORYLINE_PROGRESS' ? <StorylineProgressView storyQuests={storyQuests} /> : null}
       {activeTab === 'QUEST_INFORMATION' ? (
-        <QuestInformationView loading={isSyncBusy} storyQuests={storyQuests} setStatus={setStatus} updateStep={updateStep} />
+        <QuestInformationView storyQuests={storyQuests} setStatus={setStatus} updateStep={updateStep} />
       ) : null}
 
       <footer className="footer-bar">
-        <span>◼ CONNECTION: SECURE</span>
-        <span>LATENCY: 24MS</span>
-        <span>VER: 0.14.9.SAVIOR</span>
+        <span>◼ STORAGE: LOCAL</span>
+        <span>GAME PATCH: {questDataGamePatch}</span>
         <span>VIEW: {activeTabMeta.label}</span>
         <span>CURRENT TIME: {new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</span>
       </footer>

@@ -1,40 +1,29 @@
 # Tarkov Savior Guide
 
-A shared-run dashboard that syncs Tarkov Savior quest progress across a squad with optional Supabase persistence.
+A dashboard that tracks progress through the Escape from Tarkov story chapters toward the Savior ending.
 
 ## What the app does
 
-- Loads seeded task definitions immediately so the UI works during local setup.
-- Connects to Supabase when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are configured.
-- Stores run identity/metadata in the `runs` table.
-- Stores canonical checked-off step state in `step_progress` with one row per `(run_id, step_id)` containing `status`, `current_note`, and `updated_at`.
-- Reads optional quest-step logistics metadata from `quest_steps.time_gate`, `quest_steps.required_items`, `quest_steps.items_to_obtain`, and `quest_steps.notes`.
-- Uses localStorage only as a client-side fallback/cache when Supabase is unavailable or a write fails.
-- Subscribes to Supabase Realtime updates for shared progress changes.
+- Loads the quest data from `src/data/quests.json`. This file is the only source of quest data.
+- Saves step status and notes in the browser's localStorage. Progress is not shared between browsers or devices.
+- Keeps a separate progress profile for each run ID that you enter in the RUN PROFILE field.
+- Plans the next raid: it ranks maps by the number of active story steps on each map.
 
 ## Setup
 
 1. Install dependencies with `npm install`.
-2. Create a `.env` file with:
-   ```bash
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-anon-key
-   ```
-3. Start the Vite dev server:
-   ```bash
-   npm run dev
-   ```
+2. Start the dev server with `npm run dev`.
+3. Run the type check with `npm run check`.
 
-## Suggested Supabase schema
+## Updating quest data
 
-The app also renders this schema in the UI for quick copy/paste:
+- Edit `src/data/quests.json`. Update `verified_on` and `game_patch` at the top of the file.
+- Do not change an existing step `id`. Saved progress uses the step ID as its key. If you change an ID, the saved progress for that step is lost.
+- Give each new step a new, unique ID in the form `<quest-id>--<short-slug>`.
+- `sort_order` sets the step order within a chapter.
+- Steps whose title starts with `(Optional)` should have `is_required: false`.
+- Sources and the research behind the current data are in `docs/quest-research-2026-12.md`.
 
-- `runs` (run identity/metadata only)
-- `story_quests`
-- `quest_steps`
-- `quest_steps` should also include optional logistics columns for `time_gate`, `required_items`, `items_to_obtain`, and `notes`
-- `step_progress` (canonical checklist state)
-- `map_telemetry`
-- `boss_intel`
+## Deploy
 
-These tables should match the types defined in `src/types.ts` and the SQL in `src/lib/supabase.ts`.
+A push to `main` builds the site and deploys it to GitHub Pages (`.github/workflows/deploy-pages.yml`). The build needs no secrets.

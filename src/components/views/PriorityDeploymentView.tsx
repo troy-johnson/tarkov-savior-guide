@@ -14,31 +14,26 @@ interface PriorityDeploymentViewProps {
   }>;
   bossIntel: BossIntelRecord;
   completion: number;
-  loading: boolean;
   mapTelemetry: MapTelemetryRecord;
   nextNonRaidSteps: StepView[];
   priorityMap: string;
   prioritySetupSteps: StepView[];
   prioritySteps: StepView[];
-  refresh: () => Promise<void>;
   run: RunRecord;
   selectedPriorityMap: string;
   setStatus: (stepId: string, status: StepStatus) => Promise<void>;
   setSelectedPriorityMap: (map: string) => void;
-  syncMode: 'supabase' | 'local-seed';
   updateStep: (stepId: string, changes: Partial<Pick<StepView['progress'], 'status' | 'current_note'>>) => Promise<void>;
 }
 
 export function PriorityDeploymentView({
   activeMapBreakdown,
   bossIntel,
-  loading,
   mapTelemetry,
   nextNonRaidSteps,
   priorityMap,
   prioritySetupSteps,
   prioritySteps,
-  refresh,
   run,
   selectedPriorityMap,
   setStatus,
@@ -99,7 +94,6 @@ export function PriorityDeploymentView({
                     <button
                       type="button"
                       className={`objective-checkbox status-${step.progress.status}`}
-                      disabled={loading}
                       onClick={() => void setStatus(step.id, checked ? 'not_started' : 'done')}
                       aria-label={`Mark ${step.title} ${checked ? 'not complete' : 'complete'}`}
                     >
@@ -177,7 +171,6 @@ export function PriorityDeploymentView({
               <strong>{run.id}</strong>
             </div>
           </div>
-          <button type="button" className="secondary-button" onClick={() => void refresh()}>ACCESS INTEL FEED</button>
         </article>
 
         <article className="panel panel--gear">
@@ -253,7 +246,6 @@ export function PriorityDeploymentView({
           {prioritySteps.map((step) => (
             <TaskCard
               key={step.id}
-              disabled={loading}
               step={step}
               onStatusChange={(stepId, status) => void setStatus(stepId, status)}
               onNoteChange={(stepId, note) => void updateStep(stepId, { current_note: note, status: 'in_progress' })}

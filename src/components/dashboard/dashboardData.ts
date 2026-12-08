@@ -46,6 +46,7 @@ export const realRaidMaps = new Set([
   'Ground Zero',
   'Customs',
   'Factory',
+  'Icebreaker',
   'Interchange',
   'Labs',
   'Lighthouse',
@@ -71,6 +72,7 @@ const raidMapAliases: Array<[string, string]> = [
   ['Customs', 'Customs'],
   ['Factory', 'Factory'],
   ['Woods', 'Woods'],
+  ['Icebreaker', 'Icebreaker'],
 ];
 
 export function normalizeRaidMapLabel(mapLabel: string) {
@@ -111,6 +113,7 @@ export const seedMapTelemetry: Record<string, MapTelemetryRecord> = {
   'Streets of Tarkov': { map: 'Streets of Tarkov', coordinates: '59.9343° N, 30.3351° E', sector: 'URBAN_CONTACT_GRID // ST-07', area_label: 'AREA_IDENTIFIED: STREETS', signal_status: 'SIGNAL LATCHED', updated_at: defaultTime },
   Terminal: { map: 'Terminal', coordinates: '59.9181° N, 30.2465° E', sector: 'PORT_ENTRY_VECTOR // TM-08', area_label: 'AREA_IDENTIFIED: TERMINAL', signal_status: 'SIGNAL LATCHED', updated_at: defaultTime },
   'The Labyrinth': { map: 'The Labyrinth', coordinates: '59.8472° N, 30.1903° E', sector: 'SUBTERRANEAN_NODE // LB-09', area_label: 'AREA_IDENTIFIED: THE_LABYRINTH', signal_status: 'SIGNAL LATCHED', updated_at: defaultTime },
+  Icebreaker: { map: 'Icebreaker', coordinates: '59.8400° N, 30.1500° E', sector: 'ARCTIC_HULL // IB-11', area_label: 'AREA_IDENTIFIED: ICEBREAKER', signal_status: 'SIGNAL LATCHED', updated_at: defaultTime },
   Woods: { map: 'Woods', coordinates: '60.0137° N, 30.2532° E', sector: 'RITUAL_CLEARING // WD-10', area_label: 'AREA_IDENTIFIED: WOODS', signal_status: 'SIGNAL LATCHED', updated_at: defaultTime },
 };
 
@@ -125,6 +128,7 @@ export const seedBossIntelByMap: Record<string, BossIntelRecord> = {
   'Streets of Tarkov': { map: 'Streets of Tarkov', name: 'KABAN', secondary: 'Apartment and convoy routes active', threat: 'SEVERE', spawn: '62% sweep', activity: 'Urban patrol net tightening', priority: 'HIGH', updated_at: defaultTime },
   Terminal: { map: 'Terminal', name: 'UNKNOWN CELL', secondary: 'Port approach not verified', threat: 'HIGH', spawn: 'Unknown', activity: 'Final route still dark', priority: 'HIGH', updated_at: defaultTime },
   'The Labyrinth': { map: 'The Labyrinth', name: 'LAB SECURITY', secondary: 'Sublevel contact residual', threat: 'EXTREME', spawn: 'Persistent', activity: 'Underground patrols in motion', priority: 'HIGH', updated_at: defaultTime },
+  Icebreaker: { map: 'Icebreaker', name: 'WEDGE SQUAD', secondary: 'Black Division presence aboard', threat: 'EXTREME', spawn: 'Persistent', activity: 'Crew quarters contested', priority: 'HIGH', updated_at: defaultTime },
   Woods: { map: 'Woods', name: 'CULTIST SIGNS', secondary: 'Ritual route confirmed', threat: 'HIGH', spawn: 'Night weighted', activity: 'Silent movement around clearings', priority: 'HIGH', updated_at: defaultTime },
 };
 
