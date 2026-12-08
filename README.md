@@ -74,6 +74,17 @@ cd worker && npm install && npx wrangler deploy
 
 It is deployed at `https://tarkov-savior-sync.troyjohnson.workers.dev` (set in `src/lib/squad.ts`). Allowed browser origins are listed in `worker/src/index.ts`.
 
+## Nightly data refresh
+
+`.github/workflows/refresh-data.yml` runs daily at 10:00 UTC (and on demand from the Actions tab). It rebuilds
+`src/data/map-intel.json` and `src/data/field-data.json`. If the data changed (ignoring the build date), it runs the
+tests and the build, commits the data to `main`, and starts the Pages deploy.
+
+- Cost: free while the repo is public (standard GitHub-hosted runners). In a private repo it uses the account's
+  included Actions minutes (about 1 to 2 minutes per run).
+- GitHub turns off scheduled workflows in a public repo after 60 days without repo activity. Re-enable it in the
+  Actions tab if that happens.
+
 ## Deploy
 
 A push to `main` builds the site and deploys it to GitHub Pages (`.github/workflows/deploy-pages.yml`). The build needs no secrets.

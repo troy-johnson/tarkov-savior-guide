@@ -1,0 +1,78 @@
+name: Refresh game data
+
+# Nightly: rebuild boss chances, floors, callouts, and wiki field data. If anything changed, check it,
+# commit it, and start the Pages deploy (a push made with GITHUB_TOKEN does not start other workflows,
+# but workflow_dispatch does).
+on:
+  schedule:
+    - cron: '0 10 * * *' # 10:00 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: refresh-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Rebuild data
+        run: |
+          python3 -I scripts/build_map_intel.py
+          python3 -I scripts/build_field_data.py
+
+      - name: Check for changes
+        id: diff
+        run: |
+          # The build date changes every day; only real data changes count.
+          python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, subprocess, sys
+          changed = []
+          for path in ("src/data/map-intel.json", "src/data/field-data.json"):
+              old = json.loads(subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True).stdout or "{}")
+              new = json.load(open(path))
+              old.pop("built_at", None); new.pop("built_at", None)
+              if old != new:
+                  changed.append(path)
+          print(f"changed={'true' if changed else 'false'}")
+          print("Changed: " + (", ".join(changed) or "nothing"), file=sys.stderr)
+          PY
+          if grep -q "changed=false" "$GITHUB_OUTPUT"; then git checkout -- src/data; fi
+
+      - name: Test and build
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Commit and deploy
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data
+          git commit -m "Refresh game data ($(date -u +%Y-%m-%d))"
+          git push
+          gh workflow run deploy-pages.yml --ref "${GITHUB_REF_NAME}"
