@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import type { SyncStatus } from '../hooks/useProgress';
+import { SyncDot } from './SquadPanel';
 import type { Route } from '../hooks/useRoute';
 import { WarnIcon } from './ui';
 
@@ -23,8 +25,11 @@ export function EvidenceDots({ done, total, need }: { done: number; total: numbe
   );
 }
 
-function ProfileMenu({ runId, onLoadRun, onExport, onImport, message }: {
+function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel, sync, isSquad }: {
   runId: string;
+  squadPanel: ReactNode;
+  sync: SyncStatus;
+  isSquad: boolean;
   onLoadRun: (id: string) => void;
   onExport: () => void;
   onImport: (file: File) => void;
@@ -52,27 +57,36 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message }: {
       <button type="button" className="btn dark" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
         <span className="profile__name">{runId}</span>
+        <SyncDot sync={sync} />
       </button>
       {open ? (
         <div className="hovercard profile__menu">
-          <label className="label" htmlFor="run-name">Run profile name</label>
-          <div className="profile__row">
-            <input id="run-name" className="field" value={name} onChange={(e) => setName(e.target.value)} />
-            <button type="button" className="btn" onClick={() => onLoadRun(name)}>Load</button>
-          </div>
+          {squadPanel}
+          {!isSquad ? (
+            <>
+              <label className="label" htmlFor="run-name">Run profile name (this browser)</label>
+              <div className="profile__row">
+                <input id="run-name" className="field" value={name} onChange={(e) => setName(e.target.value)} />
+                <button type="button" className="btn" onClick={() => onLoadRun(name)}>Load</button>
+              </div>
+            </>
+          ) : null}
           <button type="button" className="btn wide" onClick={onExport}>⤓ Export progress</button>
           <button type="button" className="btn wide" onClick={() => fileRef.current?.click()}>⤒ Import progress</button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = ''; }} />
           {message ? <p className="small" role="status">{message}</p> : null}
-          <p className="small muted">ⓘ Progress is saved in this browser only. Export it to move it to another device.</p>
+          <p className="small muted">ⓘ {isSquad ? 'Export and import act on your own progress in the squad.' : 'Progress is saved in this browser only. Export it, or create a squad, to use it elsewhere.'}</p>
         </div>
       ) : null}
     </div>
   );
 }
 
-export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImport, importMessage }: {
+export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImport, importMessage, squadPanel, sync, isSquad }: {
+  squadPanel: ReactNode;
+  sync: SyncStatus;
+  isSquad: boolean;
   route: Route;
   go: (r: Route) => void;
   stats: RunStats;
@@ -102,7 +116,7 @@ export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImpo
         {stats.warningsAhead ? (
           <a className="noreturn" href="#/overview"><WarnIcon /> {stats.warningsAhead} point{stats.warningsAhead === 1 ? '' : 's'} of no return ahead</a>
         ) : null}
-        <ProfileMenu runId={runId} onLoadRun={onLoadRun} onExport={onExport} onImport={onImport} message={importMessage} />
+        <ProfileMenu runId={runId} onLoadRun={onLoadRun} onExport={onExport} onImport={onImport} message={importMessage} squadPanel={squadPanel} sync={sync} isSquad={isSquad} />
       </div>
     </header>
   );

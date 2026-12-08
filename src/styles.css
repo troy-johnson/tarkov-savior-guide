@@ -395,3 +395,33 @@ html, body, #root { min-height: 100%; }
 .confirm p { margin: 0 0 8px; }
 .confirm__actions { display: flex; justify-content: flex-end; gap: 10px; }
 .btn.danger { background: var(--critical); border-color: var(--critical); color: #fff; }
+
+/* Squad sync */
+.syncdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #8A8F86; vertical-align: middle; }
+.syncdot.live { background: #4CC36B; box-shadow: 0 0 0 3px rgba(76,195,107,.25); }
+.syncdot.connecting, .syncdot.offline { background: #E0A43A; }
+.syncdot.not_found { background: var(--critical); }
+.squadpanel { display: grid; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--rule); }
+.players { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.players .toggle { min-height: 32px; }
+.squadticks { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.sq { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 3px; height: 24px; padding: 0 7px 0 3px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1.5px solid var(--rule-strong); background: var(--card); color: var(--ink-2); }
+.sq__i { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--paper-2); font-size: 11px; }
+.sq.me { border-width: 2px; border-color: var(--ink-2); }
+.sq.done { background: var(--done-soft); border-color: var(--done); color: var(--done); }
+.sq.done .sq__i { background: var(--done); color: #fff; }
+.sq.avail { background: var(--avail-soft); border-color: var(--avail); color: #13399E; }
+.sq.avail .sq__i { background: var(--avail); color: #fff; }
+.sq.locked { border-style: dashed; color: var(--ink-3); }
+.sq.na { opacity: .5; cursor: default; text-decoration: line-through; }
+.sq:focus-visible { outline: 3px solid var(--focus); }
+.squadline { display: flex; align-items: center; gap: 10px; }
+.pincard__squad { display: flex; gap: 6px; flex-wrap: wrap; }
+.sqtag { padding: 1px 8px; border-radius: 999px; background: var(--paper-2); font-weight: 600; }
+.sqtag.avail { background: var(--avail-soft); color: #13399E; }
+.sqtag.done { background: var(--done-soft); color: var(--done); }
+.joinpage { display: grid; place-items: start center; }
+.join { width: min(520px, 100%); display: grid; gap: 12px; margin-top: 24px; }
+.join__players { display: flex; flex-wrap: wrap; gap: 8px; }
+.profile__menu { max-height: calc(100vh - 100px); overflow: auto; }
+.profile > .btn { gap: 10px; }

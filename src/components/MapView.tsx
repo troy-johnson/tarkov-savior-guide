@@ -34,6 +34,11 @@ function PinCard({ cluster }: { cluster: Cluster }) {
                 {step.isComplete ? <Chip kind="done">Done</Chip> : !step.isAvailable ? <Chip kind="locked">Locked</Chip> : null}
               </div>
               <div className="h3 pincard__title">{step.title}</div>
+              {step.squad.length > 1 ? (
+                <div className="pincard__squad small">
+                  {step.squad.map((m) => <span key={m.playerId} className={`sqtag ${m.isComplete ? 'done' : m.isAvailable ? 'avail' : 'locked'}`}>{m.name}: {m.isComplete ? 'done' : m.isAvailable ? 'needs it' : 'locked'}</span>)}
+                </div>
+              ) : null}
               {items.length ? (
                 <div className="pincard__items">
                   {items.slice(0, 5).map(([kind, label]) => (

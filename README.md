@@ -49,6 +49,23 @@ Sources and licences:
 - Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-SA 3.0. The app loads the images from the wiki.
 - The in-game journal text (dialog) is not available from any of these sources, so the journal shows guide text instead.
 
+## Squad sync (Cloudflare)
+
+Two or more players can share one plan, live:
+
+- Profile menu → **Create a squad** → **Copy invite link** → send it to your buddy. They open it and pick **Join**.
+- Each step has a tick for each player. Anyone in the squad can tick for anyone.
+- The planner, map, and kit count a step when **any** player still needs it. A step is complete when **every** player has done it. The header stats are for your own player.
+- The invite link is the only key: anyone with it can see and edit the squad.
+
+The server is a Cloudflare Worker with one Durable Object per squad, in `worker/`:
+
+```bash
+cd worker && npm install && npx wrangler deploy
+```
+
+It is deployed at `https://tarkov-savior-sync.troyjohnson.workers.dev` (set in `src/lib/squad.ts`). Allowed browser origins are listed in `worker/src/index.ts`.
+
 ## Deploy
 
 A push to `main` builds the site and deploys it to GitHub Pages (`.github/workflows/deploy-pages.yml`). The build needs no secrets.

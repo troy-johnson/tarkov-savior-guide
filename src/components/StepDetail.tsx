@@ -1,9 +1,9 @@
 import { stepField } from '../data/fieldData';
 import type { StepStatus, StepView } from '../types';
-import { Caution, Checkbox, Chip, CriticalWarning, ItemChecklist, PhotoGrid, StatusSegmented, noteLevel, stepCheckState } from './ui';
+import { Caution, Checkbox, Chip, CriticalWarning, ItemChecklist, PhotoGrid, SquadTicks, StatusSegmented, noteLevel, stepCheckState } from './ui';
 
 export type StepActions = {
-  setStatus: (step: StepView, status: StepStatus) => void;
+  setStatus: (step: StepView, status: StepStatus, playerId?: string) => void;
   setSubstep: (stepId: string, key: string, checked: boolean) => void;
   setNote: (stepId: string, note: string) => void;
 };
@@ -26,7 +26,7 @@ export function StepChips({ step, showChapter }: { step: StepView; showChapter?:
       {showChapter ? <Chip>{step.quest.title}</Chip> : null}
       {step.major_evidence ? <Chip kind="ev">Major evidence</Chip> : null}
       {step.time_gate ? <Chip kind="wait">Wait {step.time_gate}</Chip> : null}
-      {!step.isApplicable ? <Chip kind="na">Does not apply (branch choice)</Chip> : null}
+      {!step.me.isApplicable ? <Chip kind="na">Does not apply (branch choice)</Chip> : null}
       {step.isApplicable && step.progress.status === 'in_progress' ? <Chip kind="prog">In progress</Chip> : null}
       {step.isComplete ? <Chip kind="done">Done</Chip> : null}
       {step.isApplicable && !step.isComplete && !step.isAvailable ? <Chip kind="locked">Locked</Chip> : null}
@@ -113,6 +113,7 @@ export function StepDetail({ step, questSteps, allSteps, actions }: { step: Step
         <Checkbox state={stepCheckState(step)} label={`Mark done: ${step.title}`} onChange={(c) => actions.setStatus(step, c ? 'done' : 'not_started')} />
         <h2 className="h2">{step.title}</h2>
       </div>
+      {step.squad.length > 1 ? <div className="squadline"><span className="label">Squad</span><SquadTicks step={step} onToggle={(p, d) => actions.setStatus(step, d ? 'done' : 'not_started', p)} /></div> : null}
       <StepChips step={step} showChapter />
       <StepBody step={step} questSteps={questSteps} allSteps={allSteps} actions={actions} />
     </article>

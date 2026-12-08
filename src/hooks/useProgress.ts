@@ -1,527 +1,330 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { mapsForLabel } from '../lib/maps';
 import { seedQuestSteps, seedStoryQuests } from '../data/tasks';
 import { evaluateSteps, linkedStepIds } from '../lib/dependencies';
-import type {
-  QuestStepDefinition,
-  RunRecord,
-  StepProgressRecord,
-  StepStatus,
-  StepView,
-  StoryQuestDefinition,
-  StoryQuestView,
-} from '../types';
+import { connectSquad, createSquad, readSession, writeSession, type Connection, type Player, type ServerMessage, type Session } from '../lib/squad';
+import type { QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
 
-// Progress is local-only. Each run ID is a separate progress profile in this browser's localStorage.
+// Two modes:
+// - solo: progress for one player, saved in this browser's localStorage (per run profile).
+// - squad: progress for every player in a squad, saved in a Cloudflare Durable Object and pushed live to every browser.
+// The views merge all players: a step is "available" when any player can do it, and "complete" when every player has.
+
 const STORAGE_KEY = 'tarkov-savior-guide-run';
 const STORAGE_PROGRESS_PREFIX = 'tarkov-savior-guide-progress:';
+const SQUAD_CACHE_PREFIX = 'tarkov-savior-guide-squad-cache:';
 const DEFAULT_RUN_ID = 'shared-savior-run';
-const DEFAULT_RUN_NAME = 'Savior Run';
-const DEFAULT_MAP = 'Woods';
+const SOLO_PLAYER = 'local';
 
-type ForecastCategory = 'current' | 'next' | 'follow_on' | 'other_map' | 'excluded';
-type MapPriorityPlan = {
-  map: string;
-  weightedScore: number;
-  currentCount: number;
-  immediateCount: number;
-  followOnCount: number;
-  otherMapCount: number;
-  excludedCount: number;
-  setupCount: number;
-  currentSteps: StepView[];
-  setupSteps: StepView[];
-  immediateSteps: StepView[];
-  followOnSteps: StepView[];
-  otherMapSteps: StepView[];
-  excludedSteps: StepView[];
-};
+export type SyncStatus = 'local' | 'connecting' | 'live' | 'offline' | 'not_found';
+type ProgressMap = Record<string, StepProgressRecord>;
 
 const createDefaultProgress = (runId: string, stepId: string): StepProgressRecord => ({
-  run_id: runId,
-  step_id: stepId,
-  status: 'not_started',
-  current_note: '',
-  updated_at: new Date().toISOString(),
+  run_id: runId, step_id: stepId, status: 'not_started', current_note: '', updated_at: new Date().toISOString(),
 });
+const hasContent = (row: StepProgressRecord) => row.status !== 'not_started' || row.current_note !== '' || Object.values(row.substeps ?? {}).some(Boolean);
 
 const readLocalRunId = () => window.localStorage.getItem(STORAGE_KEY) ?? DEFAULT_RUN_ID;
 const writeLocalRunId = (runId: string) => window.localStorage.setItem(STORAGE_KEY, runId);
-const getLocalProgressKey = (runId: string) => `${STORAGE_PROGRESS_PREFIX}${runId}`;
 
-function readLocalProgress(runId: string): Record<string, StepProgressRecord> {
-  const raw = window.localStorage.getItem(getLocalProgressKey(runId));
-  if (!raw) {
-    return {};
-  }
-
+function rowsToMap(rows: unknown, runId: string): ProgressMap {
+  if (!Array.isArray(rows)) return {};
+  return Object.fromEntries(rows.filter((r) => typeof r?.step_id === 'string').map((r) => [r.step_id, { ...r, run_id: runId }]));
+}
+function readLocalProgress(runId: string): ProgressMap {
   try {
-    const parsed: unknown = JSON.parse(raw);
-    const rows = Array.isArray(parsed) ? (parsed as StepProgressRecord[]) : [];
-    return Object.fromEntries(rows.filter((row) => typeof row?.step_id === 'string').map((row) => [row.step_id, row]));
+    return rowsToMap(JSON.parse(window.localStorage.getItem(`${STORAGE_PROGRESS_PREFIX}${runId}`) ?? '[]'), runId);
   } catch {
     return {};
   }
 }
-
-function writeLocalProgress(runId: string, progressByStep: Record<string, StepProgressRecord>) {
-  // Store only rows that differ from the default.
-  const rows = Object.values(progressByStep).filter(
-    (row) => row.status !== 'not_started' || row.current_note !== '' || Object.values(row.substeps ?? {}).some(Boolean),
-  );
-  window.localStorage.setItem(getLocalProgressKey(runId), JSON.stringify(rows));
+function writeLocalProgress(runId: string, map: ProgressMap) {
+  window.localStorage.setItem(`${STORAGE_PROGRESS_PREFIX}${runId}`, JSON.stringify(Object.values(map).filter(hasContent)));
 }
 
 const normalizeQuestStep = (step: QuestStepDefinition): QuestStepDefinition => ({
   ...step,
   time_gate: step.time_gate ?? '',
-  required_items: Array.isArray(step.required_items) ? step.required_items.filter((item): item is string => typeof item === 'string') : [],
-  items_to_obtain: Array.isArray(step.items_to_obtain) ? step.items_to_obtain.filter((item): item is string => typeof item === 'string') : [],
+  required_items: Array.isArray(step.required_items) ? step.required_items.filter((i): i is string => typeof i === 'string') : [],
+  items_to_obtain: Array.isArray(step.items_to_obtain) ? step.items_to_obtain.filter((i): i is string => typeof i === 'string') : [],
   notes: step.notes ?? '',
 });
 
-const getStepRaidMaps = (step: Pick<QuestStepDefinition, 'map'>) => mapsForLabel(step.map);
-
-function getStepVerb(step: Pick<QuestStepDefinition, 'title' | 'details'>) {
-  const text = `${step.title} ${step.details}`.trim().toLowerCase();
-  const match = text.match(/\b(locate|search|find|obtain|retrieve|collect|check|read|study|investigate|inspect|take|visit|activate|stash|plant|enter|use)\b/);
-  return match?.[1] ?? 'unknown';
-}
-
-function canChainSameRaid(previousStep: StepView, nextStep: StepView) {
-  const previousMaps = new Set(getStepRaidMaps(previousStep));
-  const sharedMaps = getStepRaidMaps(nextStep).filter((map) => previousMaps.has(map));
-  if (sharedMaps.length === 0) {
-    return false;
-  }
-
-  const previousVerb = getStepVerb(previousStep);
-  const nextVerb = getStepVerb(nextStep);
-  const sequentialPairs = new Set([
-    'locate:search',
-    'locate:find',
-    'locate:check',
-    'locate:read',
-    'find:read',
-    'find:check',
-    'find:collect',
-    'search:find',
-    'search:collect',
-    'search:obtain',
-    'search:read',
-    'check:find',
-    'check:collect',
-    'retrieve:read',
-    'retrieve:obtain',
-    'investigate:find',
-    'investigate:search',
-    'enter:find',
-    'enter:search',
-  ]);
-
-  if (sequentialPairs.has(`${previousVerb}:${nextVerb}`)) {
-    return true;
-  }
-
-  const previousText = `${previousStep.title} ${previousStep.details}`.toLowerCase();
-  const nextText = `${nextStep.title} ${nextStep.details}`.toLowerCase();
-  const sharedSubjects = ['apartment', 'camp', 'room', 'hideout', 'car', 'office', 'document', 'mailbox', 'note'];
-  return sharedSubjects.some((subject) => previousText.includes(subject) && nextText.includes(subject));
-}
-
-function hydrateQuestViews(
-  quests: StoryQuestDefinition[],
-  steps: QuestStepDefinition[],
-  progressByStep: Record<string, StepProgressRecord>,
-  runId: string,
-): { storyQuests: StoryQuestView[]; allSteps: StepView[] } {
-  const questById = Object.fromEntries(quests.map((quest) => [quest.id, quest]));
-
-  const progressFor = (stepId: string) => progressByStep[stepId] ?? createDefaultProgress(runId, stepId);
-  const states = evaluateSteps(steps, (stepId) => progressFor(stepId).status === 'done');
-
-  const stepsWithQuest = [...steps]
-    .sort((left, right) => left.sort_order - right.sort_order)
-    .map((step) => {
-      const state = states.get(step.id)!;
-      return {
-        ...step,
-        quest: questById[step.quest_id],
-        progress: progressFor(step.id),
-        isActive: state.isAvailable && step.is_required,
-        isAvailable: state.isAvailable,
-        isApplicable: state.isApplicable,
-        isComplete: state.isDone,
-        waitingFor: state.waitingFor,
-      } satisfies StepView;
-    });
-
-  const stepsByQuest = stepsWithQuest.reduce<Record<string, StepView[]>>((acc, step) => {
-    acc[step.quest_id] ??= [];
-    acc[step.quest_id].push(step);
-    return acc;
-  }, {});
-
-  const storyQuests = quests
-    .map((quest) => {
-      const questSteps = (stepsByQuest[quest.id] ?? []).sort((left, right) => left.sort_order - right.sort_order);
-      const counted = questSteps.filter((step) => step.is_required && step.isApplicable);
-      const requiredSteps = counted.length;
-      const completedSteps = counted.filter((step) => step.isComplete).length;
-      return {
-        ...quest,
-        steps: questSteps,
-        activeSteps: questSteps.filter((step) => step.isActive),
-        availableSteps: questSteps.filter((step) => step.isAvailable),
-        completedSteps,
-        requiredSteps,
-        isComplete: requiredSteps > 0 && completedSteps === requiredSteps,
-      } satisfies StoryQuestView;
-    })
-    .sort((left, right) => left.sort_order - right.sort_order);
-
-  return { storyQuests, allSteps: storyQuests.flatMap((quest) => quest.steps) };
-}
-
 const quests: StoryQuestDefinition[] = seedStoryQuests;
 const steps: QuestStepDefinition[] = seedQuestSteps.map(normalizeQuestStep);
+const knownIds = new Set(steps.map((s) => s.id));
+const VALID_STATUSES = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
+
+// One player's view of every step.
+function playerViews(progress: ProgressMap, runId: string) {
+  const progressFor = (id: string) => progress[id] ?? createDefaultProgress(runId, id);
+  const states = evaluateSteps(steps, (id) => progressFor(id).status === 'done');
+  return new Map(steps.map((step) => {
+    const st = states.get(step.id)!;
+    return [step.id, { progress: progressFor(step.id), isAvailable: st.isAvailable, isApplicable: st.isApplicable, isComplete: st.isDone, waitingFor: st.waitingFor }];
+  }));
+}
+
+function buildViews(players: Player[], progressByPlayer: Record<string, ProgressMap>, me: string, runId: string) {
+  const questById = Object.fromEntries(quests.map((q) => [q.id, q]));
+  const per = players.map((p) => ({ player: p, views: playerViews(progressByPlayer[p.id] ?? {}, runId) }));
+  const mine = per.find((p) => p.player.id === me) ?? per[0];
+
+  const allSteps: StepView[] = [...steps].sort((a, b) => a.sort_order - b.sort_order).map((step) => {
+    const m = mine.views.get(step.id)!;
+    const squad: SquadMark[] = per.map(({ player, views }) => {
+      const v = views.get(step.id)!;
+      return { playerId: player.id, name: player.name, isMe: player.id === mine.player.id, status: v.progress.status, isComplete: v.isComplete, isAvailable: v.isAvailable, isApplicable: v.isApplicable };
+    });
+    const applicable = squad.filter((s) => s.isApplicable);
+    const isAvailable = squad.some((s) => s.isAvailable);
+    return {
+      ...step,
+      quest: questById[step.quest_id],
+      progress: m.progress,
+      me: { isComplete: m.isComplete, isAvailable: m.isAvailable, isApplicable: m.isApplicable },
+      squad,
+      isApplicable: applicable.length > 0,
+      isComplete: applicable.length > 0 ? applicable.every((s) => s.isComplete) : m.isComplete,
+      isAvailable,
+      isActive: isAvailable && step.is_required,
+      // Show why it is locked only when nobody can do it yet.
+      waitingFor: isAvailable ? [] : m.waitingFor.length ? m.waitingFor : per.find((p) => p.views.get(step.id)!.waitingFor.length)?.views.get(step.id)!.waitingFor ?? [],
+    } satisfies StepView;
+  });
+
+  const byQuest = new Map<string, StepView[]>();
+  for (const s of allSteps) byQuest.set(s.quest_id, [...(byQuest.get(s.quest_id) ?? []), s]);
+  const storyQuests: StoryQuestView[] = quests.map((q) => {
+    const qs = byQuest.get(q.id) ?? [];
+    const counted = qs.filter((s) => s.is_required && s.isApplicable);
+    const completedSteps = counted.filter((s) => s.isComplete).length;
+    return {
+      ...q, steps: qs, activeSteps: qs.filter((s) => s.isActive), availableSteps: qs.filter((s) => s.isAvailable),
+      completedSteps, requiredSteps: counted.length, isComplete: counted.length > 0 && completedSteps === counted.length,
+    };
+  }).sort((a, b) => a.sort_order - b.sort_order);
+  return { storyQuests, allSteps: storyQuests.flatMap((q) => q.steps) };
+}
+
+const toSync = (r: StepProgressRecord) => ({ status: r.status, current_note: r.current_note, updated_at: r.updated_at, substeps: r.substeps ?? {} });
 
 export function useProgress() {
-  const [run, setRun] = useState<RunRecord>(() => ({ id: readLocalRunId(), name: DEFAULT_RUN_NAME, created_at: new Date().toISOString() }));
-  const [progressByStep, setProgressByStep] = useState<Record<string, StepProgressRecord>>(() => readLocalProgress(readLocalRunId()));
-  const progressByStepRef = useRef(progressByStep);
+  const [runId, setRunId] = useState(readLocalRunId);
+  const [session, setSession] = useState<Session | null>(readSession);
+  const [players, setPlayers] = useState<Player[]>(() => (session ? readCache(session.squad)?.players ?? [] : [{ id: SOLO_PLAYER, name: 'Me' }]));
+  const [progressByPlayer, setProgressByPlayer] = useState<Record<string, ProgressMap>>(() =>
+    session ? readCache(session.squad)?.progress ?? {} : { [SOLO_PLAYER]: readLocalProgress(readLocalRunId()) });
+  const [sync, setSync] = useState<SyncStatus>(session ? 'connecting' : 'local');
   const [error, setError] = useState<string | null>(null);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const ref = useRef(progressByPlayer);
+  ref.current = progressByPlayer;
+  const conn = useRef<Connection | null>(null);
+  const pendingJoin = useRef<((p: Player) => void) | null>(null);
 
+  const me = session ? session.me ?? '' : SOLO_PLAYER;
+
+  // Solo: load from localStorage when the run profile changes.
   useEffect(() => {
-    const loaded = readLocalProgress(run.id);
-    progressByStepRef.current = loaded;
-    setProgressByStep(loaded);
-  }, [run.id]);
+    if (session) return;
+    setPlayers([{ id: SOLO_PLAYER, name: 'Me' }]);
+    setProgressByPlayer({ [SOLO_PLAYER]: readLocalProgress(runId) });
+    setSync('local');
+  }, [runId, session]);
 
-  const updateStep = useCallback(
-    async (stepId: string, changes: Partial<Pick<StepProgressRecord, 'status' | 'current_note'>>) => {
-      const now = new Date().toISOString();
-      const current = progressByStepRef.current[stepId] ?? createDefaultProgress(run.id, stepId);
-      const next = { ...current, ...changes, updated_at: now };
-      const nextProgressByStep = { ...progressByStepRef.current, [stepId]: next };
-      // The game completes linked steps together, so copy a status change to them.
-      if (changes.status) {
-        for (const linkedId of linkedStepIds(steps, stepId)) {
-          const linked = nextProgressByStep[linkedId] ?? createDefaultProgress(run.id, linkedId);
-          nextProgressByStep[linkedId] = { ...linked, status: changes.status, updated_at: now };
+  // Squad: keep a live connection (one per squad; changing who "me" is does not reconnect).
+  const squadId = session?.squad ?? null;
+  useEffect(() => {
+    if (!squadId) return;
+    const squad = squadId;
+    const c = connectSquad(squad, {
+      onStatus: setSync,
+      onMessage: (m: ServerMessage) => {
+        if (m.t === 'state') {
+          const progress: Record<string, ProgressMap> = {};
+          for (const [pid, recs] of Object.entries(m.progress)) {
+            progress[pid] = Object.fromEntries(Object.entries(recs).map(([sid, r]) => [sid, { ...r, run_id: squad, step_id: sid }]));
+          }
+          setPlayers(m.players);
+          setProgressByPlayer(progress);
+          writeCache(squad, { players: m.players, progress });
+        } else if (m.t === 'players') {
+          setPlayers(m.players);
+        } else if (m.t === 'set') {
+          setProgressByPlayer((prev) => {
+            const next = { ...prev, [m.player]: { ...(prev[m.player] ?? {}) } };
+            for (const [sid, r] of Object.entries(m.records)) next[m.player][sid] = { ...r, run_id: squad, step_id: sid };
+            return next;
+          });
+        } else if (m.t === 'joined') {
+          pendingJoin.current?.(m.player);
+          pendingJoin.current = null;
+        } else if (m.t === 'error') {
+          setError(m.error);
         }
-      }
+      },
+    });
+    conn.current = c;
+    return () => { c.close(); conn.current = null; };
+  }, [squadId]);
 
-      progressByStepRef.current = nextProgressByStep;
-      setProgressByStep(nextProgressByStep);
+  // Cache squad state so a reload shows it at once (and offline).
+  useEffect(() => {
+    if (session) writeCache(session.squad, { players, progress: progressByPlayer });
+  }, [session, players, progressByPlayer]);
 
+  // Apply new records for one player, save, and send.
+  const commit = useCallback((player: string, records: ProgressMap) => {
+    const next = { ...ref.current, [player]: { ...(ref.current[player] ?? {}), ...records } };
+    ref.current = next;
+    setProgressByPlayer(next);
+    const now = new Date().toISOString();
+    if (!session) {
       try {
-        writeLocalProgress(run.id, nextProgressByStep);
+        writeLocalProgress(runId, next[player]);
         setError(null);
-        setLastSavedAt(next.updated_at);
-      } catch (saveError) {
-        setError(saveError instanceof Error ? saveError.message : 'Unable to save progress in this browser');
+        setLastSavedAt(now);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Unable to save progress in this browser');
       }
-    },
-    [run.id],
-  );
+      return;
+    }
+    const sent = conn.current?.send({ t: 'set', player, records: Object.fromEntries(Object.entries(records).map(([k, r]) => [k, toSync(r)])) });
+    if (sent) { setError(null); setLastSavedAt(now); }
+    else setError('Not connected to the squad. This change is not saved yet; it will be lost if you reload.');
+  }, [runId, session]);
 
-  const setStatus = useCallback(async (stepId: string, status: StepStatus) => {
-    await updateStep(stepId, { status });
-  }, [updateStep]);
+  const updateStep = useCallback((stepId: string, changes: Partial<Pick<StepProgressRecord, 'status' | 'current_note'>>, player = me) => {
+    const now = new Date().toISOString();
+    const current = ref.current[player] ?? {};
+    const rec = (id: string) => current[id] ?? createDefaultProgress(runId, id);
+    const records: ProgressMap = { [stepId]: { ...rec(stepId), ...changes, updated_at: now } };
+    if (changes.status) {
+      // The game completes linked steps together.
+      for (const id of linkedStepIds(steps, stepId)) records[id] = { ...rec(id), status: changes.status, updated_at: now };
+    }
+    commit(player, records);
+  }, [commit, me, runId]);
 
-  const setSubstep = useCallback(
-    (stepId: string, key: string, checked: boolean) => {
-      const current = progressByStepRef.current[stepId] ?? createDefaultProgress(run.id, stepId);
-      const next = { ...current, substeps: { ...(current.substeps ?? {}), [key]: checked }, updated_at: new Date().toISOString() };
-      const nextProgressByStep = { ...progressByStepRef.current, [stepId]: next };
-      progressByStepRef.current = nextProgressByStep;
-      setProgressByStep(nextProgressByStep);
-      writeLocalProgress(run.id, nextProgressByStep);
-      setLastSavedAt(next.updated_at);
-    },
-    [run.id],
-  );
+  const setStatus = useCallback((stepId: string, status: StepStatus, player = me) => updateStep(stepId, { status }, player), [me, updateStep]);
 
-  // Export format: { run_id, exported_at, progress: [{ step_id, status, current_note, updated_at }] }.
+  const setSubstep = useCallback((stepId: string, key: string, checked: boolean) => {
+    const current = ref.current[me]?.[stepId] ?? createDefaultProgress(runId, stepId);
+    commit(me, { [stepId]: { ...current, substeps: { ...(current.substeps ?? {}), [key]: checked }, updated_at: new Date().toISOString() } });
+  }, [commit, me, runId]);
+
   const exportProgress = useCallback(() => {
-    const progress = Object.values(progressByStepRef.current)
-      .filter((row) => row.status !== 'not_started' || row.current_note !== '' || Object.values(row.substeps ?? {}).some(Boolean))
+    const progress = Object.values(ref.current[me] ?? {}).filter(hasContent)
       .map(({ step_id, status, current_note, updated_at, substeps }) => ({ step_id, status, current_note, updated_at, substeps }));
-    return JSON.stringify({ run_id: run.id, exported_at: new Date().toISOString(), progress }, null, 2);
-  }, [run.id]);
+    return JSON.stringify({ run_id: runId, exported_at: new Date().toISOString(), progress }, null, 2);
+  }, [me, runId]);
 
-  // Replaces all progress for the current run. Returns the number of rows loaded and the unknown step IDs.
-  const importProgress = useCallback(
-    (json: string) => {
-      const parsed: unknown = JSON.parse(json);
-      const rows = (parsed as { progress?: unknown })?.progress;
-      if (!Array.isArray(rows)) {
-        throw new Error('The file has no "progress" list.');
-      }
+  // Replaces all of my progress. Returns the number of rows loaded and the unknown step IDs.
+  const importProgress = useCallback((json: string) => {
+    const rows = (JSON.parse(json) as { progress?: unknown })?.progress;
+    if (!Array.isArray(rows)) throw new Error('The file has no "progress" list.');
+    const next: ProgressMap = {};
+    const unknown: string[] = [];
+    for (const row of rows as Array<Partial<StepProgressRecord>>) {
+      if (typeof row?.step_id !== 'string' || !knownIds.has(row.step_id)) { unknown.push(String(row?.step_id)); continue; }
+      next[row.step_id] = {
+        run_id: runId, step_id: row.step_id,
+        status: row.status && VALID_STATUSES.has(row.status) ? row.status : 'not_started',
+        current_note: typeof row.current_note === 'string' ? row.current_note : '',
+        updated_at: typeof row.updated_at === 'string' ? row.updated_at : new Date().toISOString(),
+        substeps: row.substeps && typeof row.substeps === 'object' ? row.substeps : undefined,
+      };
+    }
+    replaceMine(next);
+    return { loaded: Object.keys(next).length, unknown };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me, runId, session]);
 
-      const knownIds = new Set(steps.map((step) => step.id));
-      const validStatuses = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
-      const next: Record<string, StepProgressRecord> = {};
-      const unknown: string[] = [];
+  function replaceMine(next: ProgressMap) {
+    const all = { ...ref.current, [me]: next };
+    ref.current = all;
+    setProgressByPlayer(all);
+    if (!session) {
+      writeLocalProgress(runId, next);
+    } else if (!conn.current?.send({ t: 'replace', player: me, records: Object.fromEntries(Object.entries(next).map(([k, r]) => [k, toSync(r)])) })) {
+      throw new Error('Not connected to the squad. Try again when the status shows Live.');
+    }
+    setLastSavedAt(new Date().toISOString());
+    setError(null);
+  }
 
-      for (const row of rows as Array<Partial<StepProgressRecord>>) {
-        if (typeof row?.step_id !== 'string' || !knownIds.has(row.step_id)) {
-          unknown.push(String(row?.step_id));
-          continue;
-        }
-        next[row.step_id] = {
-          run_id: run.id,
-          step_id: row.step_id,
-          status: row.status && validStatuses.has(row.status) ? row.status : 'not_started',
-          current_note: typeof row.current_note === 'string' ? row.current_note : '',
-          updated_at: typeof row.updated_at === 'string' ? row.updated_at : new Date().toISOString(),
-          substeps: row.substeps && typeof row.substeps === 'object' ? row.substeps : undefined,
-        };
-      }
-
-      progressByStepRef.current = next;
-      setProgressByStep(next);
-      writeLocalProgress(run.id, next);
-      setLastSavedAt(new Date().toISOString());
-      setError(null);
-      return { loaded: Object.keys(next).length, unknown };
-    },
-    [run.id],
-  );
-
-  const selectRun = useCallback(async (runId: string, runName?: string) => {
-    const trimmed = runId.trim() || DEFAULT_RUN_ID;
+  const selectRun = useCallback((id: string) => {
+    const trimmed = id.trim() || DEFAULT_RUN_ID;
     writeLocalRunId(trimmed);
-    setRun({ id: trimmed, name: runName?.trim() || DEFAULT_RUN_NAME, created_at: new Date().toISOString() });
+    setRunId(trimmed);
   }, []);
 
-  const { storyQuests, allSteps } = useMemo(() => hydrateQuestViews(quests, steps, progressByStep, run.id), [progressByStep, run.id]);
-
-  const activeSteps = useMemo(() => storyQuests.flatMap((quest) => quest.activeSteps), [storyQuests]);
-
-  const mapPriorityPlans = useMemo<MapPriorityPlan[]>(() => {
-    const LOOKAHEAD_LIMIT = 5;
-    const MAX_SETUP_DEPTH = 2;
-    const planByMap = new Map<string, {
-      map: string;
-      weightedScore: number;
-      currentStepIds: Set<string>;
-      immediateStepIds: Set<string>;
-      followOnStepIds: Set<string>;
-      otherMapStepIds: Set<string>;
-      excludedStepIds: Set<string>;
-      setupStepIds: Set<string>;
-      currentSteps: StepView[];
-      setupSteps: StepView[];
-      immediateSteps: StepView[];
-      followOnSteps: StepView[];
-      otherMapSteps: StepView[];
-      excludedSteps: StepView[];
-    }>();
-
-    const getPlan = (map: string) => {
-      const canonicalMap = map;
-      let plan = planByMap.get(canonicalMap);
-      if (!plan) {
-        plan = {
-          map: canonicalMap,
-          weightedScore: 0,
-          currentStepIds: new Set<string>(),
-          immediateStepIds: new Set<string>(),
-          followOnStepIds: new Set<string>(),
-          otherMapStepIds: new Set<string>(),
-          excludedStepIds: new Set<string>(),
-          setupStepIds: new Set<string>(),
-          currentSteps: [],
-          setupSteps: [],
-          immediateSteps: [],
-          followOnSteps: [],
-          otherMapSteps: [],
-          excludedSteps: [],
-        };
-        planByMap.set(canonicalMap, plan);
-      }
-      return plan;
-    };
-
-    const addStepToPlan = (
-      map: string,
-      category: ForecastCategory,
-      step: StepView,
-      setupSteps: StepView[],
-      score: number,
-    ) => {
-      const plan = getPlan(map);
-      let added = false;
-
-      if (category === 'current') {
-        if (!plan.currentStepIds.has(step.id)) {
-          plan.currentStepIds.add(step.id);
-          plan.currentSteps.push(step);
-          added = true;
-        }
-        if (!plan.immediateStepIds.has(step.id)) {
-          plan.immediateStepIds.add(step.id);
-          plan.immediateSteps.push(step);
-          added = true;
-        }
-      } else if (category === 'next') {
-        if (!plan.immediateStepIds.has(step.id)) {
-          plan.immediateStepIds.add(step.id);
-          plan.immediateSteps.push(step);
-          added = true;
-        }
-      } else if (category === 'follow_on') {
-        if (!plan.followOnStepIds.has(step.id)) {
-          plan.followOnStepIds.add(step.id);
-          plan.followOnSteps.push(step);
-          added = true;
-        }
-      } else if (category === 'other_map' && !plan.otherMapStepIds.has(step.id)) {
-        plan.otherMapStepIds.add(step.id);
-        plan.otherMapSteps.push(step);
-        added = true;
-      } else if (category === 'excluded' && !plan.excludedStepIds.has(step.id)) {
-        plan.excludedStepIds.add(step.id);
-        plan.excludedSteps.push(step);
-      }
-
-      if (added && category !== 'excluded') {
-        plan.weightedScore += score;
-      }
-
-      for (const setupStep of setupSteps) {
-        if (!plan.setupStepIds.has(setupStep.id)) {
-          plan.setupStepIds.add(setupStep.id);
-          plan.setupSteps.push(setupStep);
-        }
-      }
-    };
-
-    for (const quest of storyQuests) {
-      const pending = quest.steps.filter((step) => step.is_required && step.isApplicable && !step.isComplete);
-      if (pending.length === 0) {
-        continue;
-      }
-
-      // Steps you can do now. Raid steps are "current"; the others are setup for the next raid.
-      const activeRaidSteps = pending.filter((step) => step.isActive && getStepRaidMaps(step).length > 0);
-      const activeSetupSteps = pending.filter((step) => step.isActive && getStepRaidMaps(step).length === 0);
-      for (const step of activeRaidSteps) {
-        for (const map of getStepRaidMaps(step)) {
-          addStepToPlan(map, 'current', step, [], 8);
-        }
-      }
-
-      // Steps that unlock soon. Count how many pending steps come before each one in this chapter.
-      const upcoming = pending.filter((step) => !step.isActive).slice(0, LOOKAHEAD_LIMIT);
-      let firstUpcomingRaid = true;
-      upcoming.forEach((step, index) => {
-        const raidMaps = getStepRaidMaps(step);
-        if (raidMaps.length === 0) {
-          return;
-        }
-        const depth = index + 1;
-        if (activeRaidSteps.length === 0 && firstUpcomingRaid) {
-          // Nothing to raid for in this chapter yet: the first raid step after the setup steps is "next".
-          for (const map of raidMaps) {
-            addStepToPlan(map, 'next', step, activeSetupSteps, 5);
-          }
-        } else if (depth <= MAX_SETUP_DEPTH) {
-          const chainsFrom = activeRaidSteps.find((active) => canChainSameRaid(active, step));
-          for (const map of raidMaps) {
-            if (chainsFrom && getStepRaidMaps(chainsFrom).includes(map)) {
-              addStepToPlan(map, 'follow_on', step, activeSetupSteps, 2);
-            } else {
-              addStepToPlan(map, 'other_map', step, activeSetupSteps.slice(0, MAX_SETUP_DEPTH), 1);
-            }
-          }
-        } else {
-          for (const map of raidMaps) {
-            addStepToPlan(map, 'excluded', step, [], 0);
-          }
-        }
-        firstUpcomingRaid = false;
-      });
+  // ---- Squad actions ----
+  const startSquad = useCallback(async (name: string, uploadLocal: boolean) => {
+    const local = readLocalProgress(runId);
+    const { squad, player } = await createSquad(name);
+    const s = { squad, me: player.id };
+    writeSession(s);
+    setPlayers([player]);
+    setProgressByPlayer({ [player.id]: uploadLocal ? local : {} });
+    setSession(s);
+    if (uploadLocal && Object.keys(local).length) {
+      // Upload once the connection is live.
+      const started = Date.now();
+      const tryUpload = () => {
+        if (conn.current?.send({ t: 'replace', player: player.id, records: Object.fromEntries(Object.entries(local).map(([k, r]) => [k, toSync(r)])) })) return;
+        if (Date.now() - started < 15000) window.setTimeout(tryUpload, 500);
+        else setError('Could not upload your progress to the squad. Import it from the profile menu.');
+      };
+      window.setTimeout(tryUpload, 300);
     }
+    return squad;
+  }, [runId]);
 
-    return [...planByMap.values()]
-      .map((plan) => ({
-        map: plan.map,
-        weightedScore: plan.weightedScore,
-        currentCount: plan.currentStepIds.size,
-        immediateCount: plan.immediateStepIds.size,
-        followOnCount: plan.followOnStepIds.size,
-        otherMapCount: plan.otherMapStepIds.size,
-        excludedCount: plan.excludedStepIds.size,
-        setupCount: plan.setupStepIds.size,
-        currentSteps: plan.currentSteps.sort((left, right) => left.sort_order - right.sort_order),
-        setupSteps: plan.setupSteps.sort((left, right) => left.sort_order - right.sort_order),
-        immediateSteps: plan.immediateSteps.sort((left, right) => left.sort_order - right.sort_order),
-        followOnSteps: plan.followOnSteps.sort((left, right) => left.sort_order - right.sort_order),
-        otherMapSteps: plan.otherMapSteps.sort((left, right) => left.sort_order - right.sort_order),
-        excludedSteps: plan.excludedSteps.sort((left, right) => left.sort_order - right.sort_order),
-      }))
-      .sort(
-        (left, right) =>
-          right.weightedScore - left.weightedScore ||
-          right.immediateCount - left.immediateCount ||
-          right.followOnCount - left.followOnCount ||
-          right.currentCount - left.currentCount ||
-          left.setupCount - right.setupCount ||
-          left.map.localeCompare(right.map),
-      );
-  }, [storyQuests]);
+  const openSquad = useCallback((squad: string) => {
+    const existing = readSession();
+    const s = { squad, me: existing?.squad === squad ? existing.me : null };
+    writeSession(s);
+    setPlayers(readCache(squad)?.players ?? []);
+    setProgressByPlayer(readCache(squad)?.progress ?? {});
+    setSession(s);
+  }, []);
 
-  const activeMapBreakdown = useMemo(
-    () =>
-      mapPriorityPlans.map((plan) => ({
-        map: plan.map,
-        currentCount: plan.currentCount,
-        immediateCount: plan.immediateCount,
-        followOnCount: plan.followOnCount,
-        otherMapCount: plan.otherMapCount,
-        excludedCount: plan.excludedCount,
-        setupCount: plan.setupCount,
-      })),
-    [mapPriorityPlans],
-  );
+  const chooseMe = useCallback((playerId: string) => {
+    if (!session) return;
+    const s = { ...session, me: playerId };
+    writeSession(s);
+    setSession(s);
+  }, [session]);
 
-  const priorityMap = mapPriorityPlans[0]?.map ?? DEFAULT_MAP;
-  const prioritySteps = mapPriorityPlans[0]?.currentSteps ?? [];
-  const nextNonRaidSteps = activeSteps.filter((step) => getStepRaidMaps(step).length === 0);
-  const prioritySetupSteps = mapPriorityPlans[0]?.setupSteps ?? [];
+  const joinAs = useCallback((name: string) => new Promise<Player>((resolve, reject) => {
+    pendingJoin.current = (p) => { if (session) { const s = { ...session, me: p.id }; writeSession(s); setSession(s); } resolve(p); };
+    if (!conn.current?.send({ t: 'join', name })) { pendingJoin.current = null; reject(new Error('Not connected to the squad yet.')); }
+  }), [session]);
 
-  const completion = useMemo(() => {
-    const requiredSteps = allSteps.filter((step) => step.is_required && step.isApplicable);
-    if (requiredSteps.length === 0) {
-      return 0;
-    }
-    const completed = requiredSteps.filter((step) => step.progress.status === 'done').length;
-    return Math.round((completed / requiredSteps.length) * 100);
-  }, [allSteps]);
+  const leaveSquad = useCallback(() => {
+    writeSession(null);
+    setSession(null);
+  }, []);
+
+  const { storyQuests, allSteps } = useMemo(() => {
+    const list = players.length ? players : [{ id: me || SOLO_PLAYER, name: 'Me' }];
+    return buildViews(list, progressByPlayer, me, runId);
+  }, [players, progressByPlayer, me, runId]);
 
   return {
-    activeMapBreakdown,
-    activeSteps,
-    allSteps,
-    completion,
-    error,
-    exportProgress,
-    importProgress,
-    lastSavedAt,
-    mapPriorityPlans,
-    nextNonRaidSteps,
-    priorityMap,
-    prioritySetupSteps,
-    prioritySteps,
-    run,
-    selectRun,
-    setStatus,
-    setSubstep,
-    storyQuests,
-    updateStep,
+    allSteps, storyQuests, error, lastSavedAt, runId,
+    run: { id: session ? (players.find((p) => p.id === me)?.name ?? 'Squad') : runId },
+    session, players, me, sync,
+    setStatus, setSubstep, updateStep, exportProgress, importProgress, selectRun,
+    startSquad, openSquad, chooseMe, joinAs, leaveSquad,
   };
+}
+
+type Cache = { players: Player[]; progress: Record<string, ProgressMap> };
+function readCache(squad: string): Cache | null {
+  try { return JSON.parse(window.localStorage.getItem(SQUAD_CACHE_PREFIX + squad) ?? 'null'); } catch { return null; }
+}
+function writeCache(squad: string, cache: Cache) {
+  try { window.localStorage.setItem(SQUAD_CACHE_PREFIX + squad, JSON.stringify(cache)); } catch { /* quota: ignore */ }
 }

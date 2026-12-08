@@ -3,7 +3,7 @@ import { stepField } from '../data/fieldData';
 import { baselineKit, specialKit } from '../data/kit';
 import { MapView, type PinItem } from '../components/MapView';
 import { StepDetail, type StepActions } from '../components/StepDetail';
-import { Checkbox, Chip, ItemIcon, Toggle, stepCheckState } from '../components/ui';
+import { Checkbox, Chip, ItemIcon, SquadTicks, Toggle, stepCheckState } from '../components/ui';
 import { usePacked } from '../hooks/usePacked';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapFromSlug, mapSlug, mapsForLabel } from '../lib/maps';
@@ -33,6 +33,7 @@ function StepRow({ step, number, pinned, selected, actions, onOpen }: {
       {number ? <span className="numb">{number}</span> : step.isAvailable && !pinned ? <span className="numb nopin">no pin</span> : !step.isAvailable && !step.isComplete ? <span className="numb locked">🔒</span> : <span className="numb nopin">✓</span>}
       <button type="button" className="row__open" onClick={onOpen}>
         <span className="t">{step.title}</span>
+        {step.squad.length > 1 ? <span className="s"><SquadTicks step={step} onToggle={(p, d) => actions.setStatus(step, d ? 'done' : 'not_started', p)} /></span> : null}
         <span className="s">{meta}{step.major_evidence ? <> <Chip kind="ev">Major evidence</Chip></> : null}{!step.isAvailable && !step.isComplete && step.waitingFor[0] ? ` · Waiting for: ${step.waitingFor[0]}${step.waitingFor.length > 1 ? ` +${step.waitingFor.length - 1}` : ''}` : ''}</span>
       </button>
     </div>
@@ -178,6 +179,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
                   <Checkbox state={stepCheckState(s)} label={`Mark done: ${s.title}`} onChange={(c) => actions.setStatus(s, c ? 'done' : 'not_started')} />
                   <a className="row__open" href={`#/journal/${s.quest_id}/${s.id}`}>
                     <span className="t">{s.title}</span>
+                    {s.squad.length > 1 ? <span className="s"><SquadTicks step={s} onToggle={(p, d) => actions.setStatus(s, d ? 'done' : 'not_started', p)} /></span> : null}
                     <span className="s">{s.quest.title} · {s.map || 'Off-raid'}</span>
                   </a>
                 </div>

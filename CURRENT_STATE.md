@@ -15,7 +15,10 @@ Last updated: 2026-12-08.
 
 ## Storage
 
-- Progress is local-only, in localStorage. There is no backend.
+- **Solo** (default): progress is saved in this browser's localStorage, per run profile.
+- **Squad**: progress is saved in a Cloudflare Durable Object (`worker/`), per player, and pushed live to every open browser over a WebSocket. Each browser keeps a cached copy so a reload shows the last state at once.
+
+
 - The Supabase backend was removed in December 2026. The Supabase project no longer resolves in DNS.
 - Progress that was saved under the old step IDs (before December 2026) does not carry over, because all step IDs changed.
 

@@ -1,0 +1,12 @@
+{
+  // Squad sync API for the Savior Guide. Deploy: cd worker && wrangler deploy
+  "name": "tarkov-savior-sync",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "SQUAD", "class_name": "Squad" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Squad"] }],
+  "observability": { "enabled": true }
+}
