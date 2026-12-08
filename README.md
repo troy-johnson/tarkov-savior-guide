@@ -4,7 +4,8 @@ A dashboard that tracks progress through the Escape from Tarkov story chapters t
 
 ## What the app does
 
-- Loads the quest data from `src/data/quests.json`. This file is the only source of quest data.
+- Loads the story quest data from `src/data/quests.json`. This file is the only source of story quest data.
+- Lists every trader quest by raid map (Quests tab, `#/quests/<map>`), from `src/data/trader-tasks.json`.
 - Saves step status and notes in the browser's localStorage. Progress is not shared between browsers or devices.
 - Keeps a separate progress profile for each run ID that you enter in the RUN PROFILE field.
 - Plans the next raid: it ranks maps by the number of active story steps on each map.
@@ -48,11 +49,22 @@ python3 -I scripts/build_field_data.py
 python3 -I scripts/build_map_intel.py
 ```
 
+`src/data/trader-tasks.json` holds every PvP trader quest with its maps, XP, level, prerequisites, keys, gates, and
+objectives (with zone positions, which give the floor). Rebuild it after a game patch:
+
+```bash
+python3 -I scripts/build_trader_tasks.py
+```
+
+Trader quest progress is saved with the story progress, under the key `task-<game task ID>`. Status meaning for a
+trader quest: `not_started` = not taken, `in_progress` = active, `done` = complete, `blocked` = failed.
+
 Sources and licences:
 
 - Map images and projections: [tarkov.dev](https://github.com/the-hideout/tarkov-dev) (map images CC BY-NC-SA 4.0, code MIT). The app loads the map images from `assets.tarkov.dev`.
 - Bosses, extracts, transits, and spawns: [json.tarkov.dev](https://json.tarkov.dev) (tarkov.dev's data files; the same data [eftboss.com](https://eftboss.com) shows).
 - Floor layers and callouts: tarkov.dev `maps.json` (MIT) and szepiz/tarkov-quest-data (CC0).
+- Trader quests (Quests tab): [json.tarkov.dev](https://json.tarkov.dev) `tasks`, `tasks_en`, `maps`, `traders`, `items_en`.
 - Story pin positions: [szepiz/tarkov-quest-data](https://github.com/szepiz/tarkov-quest-data) (CC0).
 - Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-NC-SA (non-commercial use only). The app loads the images from the wiki.
 - The in-game journal text (dialog) is not available from any of these sources, so the journal shows guide text instead.
@@ -77,7 +89,7 @@ It is deployed at `https://tarkov-savior-sync.troyjohnson.workers.dev` (set in `
 ## Nightly data refresh
 
 `.github/workflows/refresh-data.yml` runs daily at 10:00 UTC (and on demand from the Actions tab). It rebuilds
-`src/data/map-intel.json` and `src/data/field-data.json`. If the data changed (ignoring the build date), it runs the
+`src/data/map-intel.json`, `src/data/trader-tasks.json`, and `src/data/field-data.json`. If the data changed (ignoring the build date), it runs the
 tests and the build, commits the data to `main`, and starts the Pages deploy.
 
 - Cost: free while the repo is public (standard GitHub-hosted runners). In a private repo it uses the account's

@@ -1,6 +1,6 @@
 name: Refresh game data
 
-# Nightly: rebuild boss chances, floors, callouts, and wiki field data. If anything changed, check it,
+# Nightly: rebuild boss chances, floors, callouts, trader quests, and wiki field data. If anything changed, check it,
 # commit it, and start the Pages deploy (a push made with GITHUB_TOKEN does not start other workflows,
 # but workflow_dispatch does).
 on:
@@ -38,6 +38,7 @@ jobs:
       - name: Rebuild data
         run: |
           python3 -I scripts/build_map_intel.py
+          python3 -I scripts/build_trader_tasks.py
           python3 -I scripts/build_field_data.py
 
       - name: Check for changes
@@ -47,7 +48,7 @@ jobs:
           python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
           import json, subprocess, sys
           changed = []
-          for path in ("src/data/map-intel.json", "src/data/field-data.json"):
+          for path in ("src/data/map-intel.json", "src/data/trader-tasks.json", "src/data/field-data.json"):
               old = json.loads(subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True).stdout or "{}")
               new = json.load(open(path))
               old.pop("built_at", None); new.pop("built_at", None)

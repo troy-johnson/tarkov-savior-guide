@@ -1,0 +1,365 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Checkbox, Chip, Toggle, type CheckState } from '../components/ui';
+import { buildingsAt, layerAt, mapIntel } from '../data/mapIntel';
+import type { Route } from '../hooks/useRoute';
+import { RAID_MAPS, mapSlug } from '../lib/maps';
+import type { Player } from '../lib/squad';
+import {
+  ANY_MAP, evaluateTasks, isArenaTask, taskGroups, taskKey,
+  type TaskObjective, type TaskStatus, type TraderTask, type TraderTaskFile,
+} from '../lib/traderTasks';
+import type { StepProgressRecord } from '../types';
+
+type Props = {
+  players: Player[];
+  me: string;
+  progressByPlayer: Record<string, Record<string, StepProgressRecord>>;
+  mapSlugParam?: string;
+  taskParam?: string;
+  go: (r: Route) => void;
+  setTaskStatus: (taskId: string, status: TaskStatus, playerId?: string) => void;
+};
+
+type Mark = { playerId: string; name: string; isMe: boolean; status: TaskStatus; isDone: boolean; isAvailable: boolean; isGated: boolean };
+type TaskRow = TraderTask & {
+  squad: Mark[];
+  mine: Mark;
+  // Merged over the squad: available if anyone can take it now, done when everyone has done it.
+  isAvailable: boolean;
+  // Nobody can take it for sure, but someone may: it has a gate the app does not track.
+  isGated: boolean;
+  isDone: boolean;
+  waitingFor: string[];
+};
+
+const GROUPS = [...RAID_MAPS, ANY_MAP];
+const FILTER_KEY = 'tarkov-savior-guide-quest-filters';
+type Side = 'any' | 'USEC' | 'BEAR';
+type Filters = { trader: string; side: Side; level: number | null; kappaOnly: boolean; showGated: boolean; showLocked: boolean; showDone: boolean; showExtra: boolean };
+const defaultFilters: Filters = { trader: '', side: 'any', level: null, kappaOnly: false, showGated: true, showLocked: false, showDone: false, showExtra: false };
+
+const STATUS_LABELS: Array<[TaskStatus, string]> = [['not_started', 'Not taken'], ['in_progress', 'Active'], ['done', 'Done'], ['blocked', 'Failed']];
+// 950, 3k, 28.5k, 902k, 1.78M
+function xpText(xp: number) {
+  const trim = (n: number, digits: number) => n.toFixed(digits).replace(/\.?0+$/, '');
+  if (xp >= 1e6) return `${trim(xp / 1e6, 2)}M`;
+  if (xp >= 1e3) return `${trim(xp / 1e3, xp >= 1e5 ? 0 : 1)}k`;
+  return String(xp);
+}
+
+let cache: TraderTaskFile | null = null;
+function useTaskData() {
+  const [data, setData] = useState<TraderTaskFile | null>(cache);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (cache) return;
+    import('../data/trader-tasks.json')
+      .then((m) => { cache = m.default as unknown as TraderTaskFile; setData(cache); })
+      .catch(() => setError('Could not load the quest data. Reload the page to try again.'));
+  }, []);
+  return { data, error };
+}
+
+function TaskTicks({ row, onToggle }: { row: TaskRow; onToggle: (playerId: string, done: boolean) => void }) {
+  if (row.squad.length < 2) return null;
+  return (
+    <span className="squadticks" aria-label="Squad progress">
+      {row.squad.map((m) => {
+        const state = m.isDone ? 'done' : m.isAvailable ? 'avail' : m.status === 'blocked' ? 'na' : m.isGated ? 'gated' : 'locked';
+        const label = `${m.name}${m.isMe ? ' (you)' : ''}: ${state === 'done' ? 'done' : state === 'na' ? 'failed' : state === 'avail' ? (m.status === 'in_progress' ? 'active' : 'available') : state === 'gated' ? 'check in game' : 'locked'}`;
+        return (
+          <button key={m.playerId} type="button" className={`sq ${state}${m.isMe ? ' me' : ''}`} title={`${label}. Click to ${m.isDone ? 'untick' : 'tick'}.`} aria-label={label}
+            onClick={(e) => { e.stopPropagation(); onToggle(m.playerId, !m.isDone); }}>
+            <span className="sq__i">{m.name.slice(0, 1).toUpperCase()}</span>{state === 'done' ? '✓' : state === 'locked' ? '🔒' : state === 'gated' ? '?' : ''}
+          </button>
+        );
+      })}
+    </span>
+  );
+}
+
+function ObjectiveLine({ o, map }: { o: TaskObjective; map: string }) {
+  const intel = map !== ANY_MAP ? mapIntel(map) : null;
+  const zonesHere = (o.zones ?? []).filter((z) => z.map === map);
+  const floors = [...new Set(zonesHere.map((z) => layerAt(intel, z.x, z.y, z.z)).filter((f): f is string => Boolean(f)))];
+  const buildings = [...new Set(zonesHere.flatMap((z) => buildingsAt(intel, z.x, z.z).map((b) => b.name)).filter(Boolean))];
+  const otherMaps = (o.maps ?? []).filter((m) => m !== map);
+  const notHere = map !== ANY_MAP && (o.maps ?? []).length > 0 && !(o.maps ?? []).includes(map);
+  const meta = [
+    o.count ? `×${o.count}` : null,
+    o.fir ? 'Found in raid' : null,
+    o.variant ? `${o.variant.join(' or ')} only` : null,
+    floors.length ? `Floor: ${floors.join(', ')}` : null,
+    buildings.length && floors.length ? `in ${buildings.join(', ')}` : null,
+    notHere ? `On ${(o.maps ?? []).join(', ')}` : otherMaps.length ? `Also on ${otherMaps.join(', ')}` : null,
+  ].filter(Boolean);
+  return (
+    <li className={`obj${o.optional ? ' optional' : ''}${notHere ? ' elsewhere' : ''}`}>
+      <span>{o.optional ? '(Optional) ' : ''}{o.text}</span>
+      {meta.length ? <span className="s"> · {meta.join(' · ')}</span> : null}
+    </li>
+  );
+}
+
+function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
+  row: TaskRow;
+  map: string;
+  open: boolean;
+  traders: TraderTaskFile['traders'];
+  onOpen: (open: boolean) => void;
+  setStatus: (status: TaskStatus, playerId?: string) => void;
+}) {
+  const { mine } = row;
+  const check: CheckState = mine.isDone ? 'done' : mine.status === 'in_progress' ? 'progress' : mine.status === 'blocked' ? 'na' : 'empty';
+  const cls = mine.isDone ? ' done' : row.isAvailable ? '' : row.isGated ? ' gated' : ' locked';
+  const fir = row.objectives.filter((o) => o.fir).length;
+  const keys = (row.keys ?? []).filter((k) => !k.map || k.map === map || map === ANY_MAP);
+  return (
+    <article className={`jstep task${cls}${open ? ' open' : ''}`} id={`task-${row.id}`}>
+      <div className="jstep__head">
+        <Checkbox state={check} label={`Mark done: ${row.name}`} onChange={(c) => setStatus(c ? 'done' : 'not_started')} />
+        <button type="button" className="jstep__title" aria-expanded={open} onClick={() => onOpen(!open)}>
+          <span className="t">{row.name}</span>
+          <span className="task__sub small muted">
+            {traders[row.trader]?.name ?? 'Unknown trader'} · Level {row.minLevel || 1}
+            {!row.isAvailable && !row.isDone && row.waitingFor[0] ? ` · Waiting for: ${row.waitingFor[0]}${row.waitingFor.length > 1 ? ` +${row.waitingFor.length - 1}` : ''}` : ''}
+          </span>
+        </button>
+        <span className="jstep__chips">
+          <TaskTicks row={row} onToggle={(p, d) => setStatus(d ? 'done' : 'not_started', p)} />
+          {mine.status === 'in_progress' && !mine.isDone ? <Chip kind="prog">Active</Chip> : null}
+          {mine.status === 'blocked' ? <Chip kind="na">Failed</Chip> : null}
+          {row.isGated && !mine.isDone ? <Chip kind="wait">Check in game</Chip> : null}
+          {row.kappa ? <Chip kind="ev">Kappa</Chip> : null}
+          {row.lightkeeper ? <Chip>Lightkeeper</Chip> : null}
+          {row.faction ? <Chip kind="wait">{row.faction} only</Chip> : null}
+          {keys.length ? <Chip kind="wait">Key</Chip> : null}
+          {fir ? <Chip>FIR</Chip> : null}
+          <span className="xp num">{xpText(row.xp)} XP</span>
+        </span>
+        <button type="button" className="chev" aria-label={open ? 'Collapse' : 'Expand'} onClick={() => onOpen(!open)}>{open ? '▴' : '▾'}</button>
+      </div>
+      {open ? (
+        <div className="jstep__body task__body">
+          <div className="status" role="radiogroup" aria-label="Quest status">
+            {STATUS_LABELS.map(([key, label]) => (
+              <button key={key} type="button" role="radio" aria-checked={mine.status === key} className={mine.status === key ? 'on' : ''} onClick={() => setStatus(key)}>{label}</button>
+            ))}
+          </div>
+          <div className="detail-block">
+            <div className="label">Objectives</div>
+            <ul className="objs">{row.objectives.map((o, i) => <ObjectiveLine key={i} o={o} map={map} />)}</ul>
+          </div>
+          {keys.length ? (
+            <div className="detail-block">
+              <div className="label">Keys</div>
+              <ul className="objs">{keys.map((k, i) => <li key={i}>{k.names.join(' or ')}{k.map && map === ANY_MAP ? <span className="s"> · {k.map}</span> : null}</li>)}</ul>
+            </div>
+          ) : null}
+          {row.requires?.length || row.traderLevels?.length || row.gates?.length ? (
+            <div className="detail-block">
+              <div className="label">Unlocks after</div>
+              <ul className="objs">
+                {(row.traderLevels ?? []).map((t) => <li key={t.trader}>{traders[t.trader]?.name ?? 'Trader'} loyalty level {t.level} <span className="s">(not tracked)</span></li>)}
+                {row.minLevel > 1 ? <li>Player level {row.minLevel}</li> : null}
+                {(row.gates ?? []).map((g, i) => (
+                  <li key={`g${i}`}>
+                    {g.kind === 'loyaltyTab'
+                      ? `${g.min} ${traders[row.trader]?.name ?? 'trader'} quest${g.min === 1 ? '' : 's'} done on one loyalty tab`
+                      : `A talk with ${g.traders.map((id) => traders[id]?.name ?? 'a trader').join(' or ')}`}
+                    <span className="s"> · not tracked: if the trader offers it in game, mark it Active</span>
+                  </li>
+                ))}
+                {row.waitingFor.length ? row.waitingFor.map((w) => <li key={w}>{w} <span className="s">· not done yet</span></li>) : row.requires?.length ? <li className="s">All prerequisite quests are done.</li> : null}
+              </ul>
+            </div>
+          ) : null}
+          <p className="small muted">
+            {[
+              row.canFail ? 'This quest can fail.' : null,
+              row.restartable ? 'You can restart it after a fail.' : null,
+              row.delayHours ? `Opens ${row.delayHours[0] === row.delayHours[1] ? row.delayHours[1] : `${row.delayHours[0]}–${row.delayHours[1]}`} h after the previous quest.` : null,
+            ].filter(Boolean).join(' ')}
+            {row.wiki ? <> <a href={row.wiki} target="_blank" rel="noreferrer">Wiki page</a></> : null}
+          </p>
+        </div>
+      ) : null}
+    </article>
+  );
+}
+
+export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskParam, go, setTaskStatus }: Props) {
+  const { data, error } = useTaskData();
+  const [filters, setFiltersState] = useState<Filters>(() => {
+    try { return { ...defaultFilters, ...JSON.parse(window.localStorage.getItem(FILTER_KEY) ?? '{}') }; } catch { return defaultFilters; }
+  });
+  const setFilter = <K extends keyof Filters>(k: K, v: Filters[K]) => setFiltersState((f) => {
+    const n = { ...f, [k]: v };
+    window.localStorage.setItem(FILTER_KEY, JSON.stringify(n));
+    return n;
+  });
+  const [search, setSearch] = useState('');
+
+  // Every player's state for every quest, merged into one row per quest.
+  const rows = useMemo<TaskRow[]>(() => {
+    if (!data) return [];
+    const list = players.length ? players : [{ id: me, name: 'Me' }];
+    const per = list.map((p) => {
+      const prog = progressByPlayer[p.id] ?? {};
+      return { player: p, states: evaluateTasks(data.tasks, (id) => (prog[taskKey(id)]?.status ?? 'not_started') as TaskStatus) };
+    });
+    return data.tasks.map((t) => {
+      const squad: Mark[] = per.map(({ player, states }) => {
+        const st = states.get(t.id)!;
+        const isMe = player.id === me;
+        // Your level gates only your own marks; the app does not know the other players' levels.
+        const levelOk = !isMe || filters.level == null || t.minLevel <= filters.level;
+        return { playerId: player.id, name: player.name, isMe, status: st.status, isDone: st.isDone, isAvailable: st.isAvailable && levelOk, isGated: st.isGated && levelOk };
+      });
+      const mine = squad.find((m) => m.isMe) ?? squad[0];
+      const myState = per.find((p) => p.player.id === mine.playerId)!.states.get(t.id)!;
+      const levelWait = filters.level != null && t.minLevel > filters.level ? [`Player level ${t.minLevel}`] : [];
+      const isAvailable = squad.some((m) => m.isAvailable);
+      return {
+        ...t, squad, mine, isAvailable,
+        isGated: !isAvailable && squad.some((m) => m.isGated),
+        isDone: squad.every((m) => m.isDone),
+        waitingFor: [...levelWait, ...myState.waitingFor],
+      };
+    });
+  }, [data, players, progressByPlayer, me, filters.level]);
+
+  const visible = (r: TaskRow) =>
+    (filters.showExtra || (!isArenaTask(r) && !r.prestige))
+    && (filters.side === 'any' || !r.faction || r.faction === filters.side)
+    && (!filters.kappaOnly || r.kappa)
+    && (!filters.trader || r.trader === filters.trader);
+
+  const summaries = useMemo(() => GROUPS.map((g) => {
+    const here = rows.filter((r) => visible(r) && taskGroups(r).includes(g));
+    const available = here.filter((r) => r.isAvailable);
+    return {
+      map: g, available, xp: available.reduce((n, r) => n + r.xp, 0),
+      gated: here.filter((r) => r.isGated && !r.isDone),
+      locked: here.filter((r) => !r.isAvailable && !r.isGated && !r.isDone),
+      done: here.filter((r) => r.isDone),
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [rows, filters]);
+
+  const raidSummaries = summaries.filter((s) => s.map !== ANY_MAP);
+  const best = [...raidSummaries].sort((a, b) => b.xp - a.xp)[0];
+  const map = GROUPS.find((g) => mapSlug(g) === mapSlugParam) ?? (best?.xp ? best.map : raidSummaries[0]?.map) ?? ANY_MAP;
+  const summary = summaries.find((s) => s.map === map)!;
+
+  const q = search.trim().toLowerCase();
+  const matches = (r: TaskRow) => !q || r.name.toLowerCase().includes(q) || r.objectives.some((o) => o.text.toLowerCase().includes(q));
+  const byXp = (a: TaskRow, b: TaskRow) => Number(b.mine.status === 'in_progress') - Number(a.mine.status === 'in_progress') || b.xp - a.xp || a.name.localeCompare(b.name);
+  const byLevel = (a: TaskRow, b: TaskRow) => a.minLevel - b.minLevel || a.name.localeCompare(b.name);
+  const available = summary ? summary.available.filter(matches).sort(byXp) : [];
+  const gated = summary ? summary.gated.filter(matches).sort(byXp) : [];
+  const locked = summary ? summary.locked.filter(matches).sort(byLevel) : [];
+  const done = summary ? summary.done.filter(matches).sort(byLevel) : [];
+
+  const open = (taskId: string | null) => go({ view: 'quests', map: mapSlug(map), task: taskId ?? undefined });
+  const traders = data?.traders ?? {};
+  const traderIds = useMemo(() => [...new Set((data?.tasks ?? []).map((t) => t.trader))].sort((a, b) => (traders[a]?.name ?? '').localeCompare(traders[b]?.name ?? '')),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [data]);
+
+  // Open a linked task: scroll it into view once the list is drawn.
+  useEffect(() => {
+    if (taskParam) document.getElementById(`task-${taskParam}`)?.scrollIntoView({ block: 'nearest' });
+  }, [taskParam, data]);
+
+  if (error) return <main className="page"><div className="crit" role="alert">{error}</div></main>;
+  if (!data) return <main className="page"><p className="muted">Loading quests…</p></main>;
+
+  const card = (r: TaskRow) => (
+    <TaskCard key={r.id} row={r} map={map} open={taskParam === r.id} traders={traders}
+      onOpen={(o) => open(o ? r.id : null)} setStatus={(s, p) => setTaskStatus(r.id, s, p)} />
+  );
+
+  return (
+    <main className="page quests">
+      <section className="pick">
+        <div className="sectionhead">
+          <h1 className="h2">Trader quests by map</h1>
+          <span className="small muted">Quests that {players.length > 1 ? 'anyone in the squad' : 'you'} can take now, and their XP. A quest with objectives on more than one map is listed on each map.</span>
+        </div>
+        <nav className="mapchips" aria-label="Maps">
+          {summaries.map((s) => (
+            <a key={s.map} href={`#/quests/${mapSlug(s.map)}`} className={`mapchip${s.available.length ? '' : ' zero'}`} aria-current={s.map === map ? 'true' : undefined}>
+              {best && s.map === best.map && best.xp ? <span className="best">★ Most XP</span> : null}
+              <span className="n">{s.map}</span>
+              <span className="c"><b>{s.available.length} now</b> · {xpText(s.xp)} XP{s.gated.length ? ` · ${s.gated.length} to check` : ''}</span>
+            </a>
+          ))}
+        </nav>
+      </section>
+
+      <section className="questfilters card pad" aria-label="Filters">
+        <label className="qf"><span className="label">Trader</span>
+          <select className="field" value={filters.trader} onChange={(e) => setFilter('trader', e.target.value)}>
+            <option value="">All traders</option>
+            {traderIds.map((id) => <option key={id} value={id}>{traders[id]?.name ?? id}</option>)}
+          </select>
+        </label>
+        <label className="qf"><span className="label">Your side</span>
+          <select className="field" value={filters.side} onChange={(e) => setFilter('side', e.target.value as Side)}>
+            <option value="any">Show both</option><option value="USEC">USEC</option><option value="BEAR">BEAR</option>
+          </select>
+        </label>
+        <label className="qf narrow"><span className="label">Your level</span>
+          <input className="field" type="number" min={1} max={79} inputMode="numeric" placeholder="Any" value={filters.level ?? ''}
+            onChange={(e) => { const n = parseInt(e.target.value, 10); setFilter('level', Number.isFinite(n) && n > 0 ? n : null); }} />
+        </label>
+        <label className="qf grow"><span className="label">Search</span>
+          <input className="field" type="search" placeholder="Quest name or objective" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </label>
+        <div className="qf toggles">
+          <Toggle on={filters.kappaOnly} label="Kappa only" onChange={(v) => setFilter('kappaOnly', v)} />
+          <Toggle on={filters.showExtra} label="Arena and prestige" onChange={(v) => setFilter('showExtra', v)} />
+        </div>
+      </section>
+
+      <div className="maphead">
+        <h2 className="h1">{map}</h2>
+        <span className="chip avail">{available.length} quest{available.length === 1 ? '' : 's'} now · {xpText(available.reduce((n, r) => n + r.xp, 0))} XP</span>
+        <span className="spacer" />
+        <Toggle on={filters.showGated} label={`Check in game (${gated.length})`} onChange={(v) => setFilter('showGated', v)} />
+        <Toggle on={filters.showLocked} label={`Show locked (${locked.length})`} onChange={(v) => setFilter('showLocked', v)} />
+        <Toggle on={filters.showDone} label={`Show done (${done.length})`} onChange={(v) => setFilter('showDone', v)} />
+      </div>
+
+      <div className="jlist">
+        {available.map(card)}
+        {available.length === 0 ? <p className="small muted">No quests to take on {map} now{q ? ' that match the search' : ''}.{locked.length && !filters.showLocked ? ` ${locked.length} open later.` : ''}</p> : null}
+      </div>
+      {filters.showGated && gated.length ? (
+        <section className="jsection quests__more">
+          <h3 className="h3">Check in game</h3>
+          <p className="small muted">Every prerequisite that the app tracks is met, but the game also counts quests done on each loyalty tab, or needs a talk with a trader. The quest feed does not say which quests count. If the trader offers the quest, mark it Active.</p>
+          <div className="jlist">{gated.map(card)}</div>
+        </section>
+      ) : null}
+      {filters.showLocked && locked.length ? (
+        <section className="jsection quests__more">
+          <h3 className="h3">Locked</h3>
+          <div className="jlist">{locked.map(card)}</div>
+        </section>
+      ) : null}
+      {filters.showDone && done.length ? (
+        <section className="jsection quests__more">
+          <h3 className="h3">Done</h3>
+          <div className="jlist">{done.map(card)}</div>
+        </section>
+      ) : null}
+
+      <p className="small muted quests__note">
+        PvP quest data from tarkov.dev, as of {data.built_at}. Trader loyalty levels are not tracked, so a quest can show as available before the trader offers it.
+        {filters.level == null ? ' Enter your level to hide quests that need a higher level.' : ''}
+      </p>
+    </main>
+  );
+}

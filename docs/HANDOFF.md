@@ -25,8 +25,12 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 1. **Community survey: done.** Report: `docs/community-survey-2026-12.md`. Top picks: squad raid bundle by map and
    XP, Season 2 mode and rules panel (Season 2 "UNTAR Control", late Dec 2026), levelling planner, squad FIR
    "don't sell" list, keys per bundle. Link out (do not build): flea prices, ammo charts, overlays, hideout/Kappa.
-2. **Full trader quest log grouped by map** from `https://json.tarkov.dev/regular/tasks` (+ `tasks_en` for text).
-   506 tasks with XP, trader, level gates, and objective zones with height (exact floor).
+2. **Trader quest log by map: first version done** (branch `trader-quest-log`). Quests tab, `scripts/build_trader_tasks.py`,
+   `src/lib/traderTasks.ts`, `src/views/QuestsView.tsx`, `tests/trader-tasks.test.ts`. Still open:
+   - Draw quest zones as pins on the raid planner map (zone positions are in the data).
+   - Loyalty-tab gates: szepiz `api/firstparty/quests.json` (CC0) records the in-game loyalty tab per quest
+     (`traderTab`), but from patch 1.1.0 and matched by name. Matching it in could resolve the gates; check it first.
+   - PvE quest list (`json.tarkov.dev/pve/tasks`) for the PvE mode toggle.
 3. **Season levelling planner:** player level, unlocked traders, "next best raid" by XP and quests stacked per map.
 4. FIR item checklist, keys needed, spawn-to-extract route (shortest order, avoid high-chance boss zones).
 5. Planned move to a private repo: GitHub Free cannot serve Pages from a private repo. Move hosting to Cloudflare

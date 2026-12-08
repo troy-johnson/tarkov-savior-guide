@@ -106,6 +106,7 @@ export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImpo
         <nav className="tabs" aria-label="Main">
           <a className="tab" href="#/planner" aria-current={route.view === 'planner' ? 'page' : undefined}>Raid planner</a>
           <a className="tab" href="#/journal" aria-current={route.view === 'journal' ? 'page' : undefined}>Journal</a>
+          <a className="tab" href="#/quests" aria-current={route.view === 'quests' ? 'page' : undefined}>Quests</a>
         </nav>
         <button type="button" className="runstats" onClick={() => go({ view: 'overview' })} aria-label="Open run overview">
           <span className="stat"><span className="v">{stats.requiredPct}%</span><span className="k">Required steps</span></span>

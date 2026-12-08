@@ -30,11 +30,16 @@ The UI follows the Claude Design canvas in `docs/design/` (redesign of 2026-12-0
 
 - **Raid planner** (`#/planner/<map>/<step>`): map switcher with the best raid marked, a pan-and-zoom tarkov.dev map with numbered pins, cluster pins, and hover cards, the step list for the map, the raid kit (special equipment with "packed" ticks, baseline loadout suggestion), and off-raid steps. Clicking a pin opens the step in a side sheet.
 - **Journal** (`#/journal/<chapter>/<step>`): chapter rail, chapter banner, earlier entries (collapsed), current objectives (expand a step for items, guide, photos, status, and note), and later locked stages with "Waiting for".
+- **Quests** (`#/quests/<map>/<task>`): every trader quest (506, PvP data from tarkov.dev) grouped by raid map, with an "Any map" group. Map chips show the quests available now, their XP, and the quests to check in game. Filters: trader, side (USEC or BEAR), your level, search, Kappa only, Arena and prestige quests. A card shows the objectives (with the floor when the zone is in a multi-level building), keys, prerequisites, loyalty gates, and a status (Not taken, Active, Done, Failed). Progress syncs with the squad.
 - **Run overview** (`#/overview`): required steps, chapters, major evidence (need 8 of 9), available steps, and the points of no return still ahead.
 - The header shows the run stats on every screen. The profile menu has the run name, export, and import.
 - Ticking a step with a point of no return asks for confirmation once.
 
 ## Known gaps
+
+- Trader quests: 168 quests open after N quests on one loyalty tab of their trader are done (the wiki shows "LL<n> quests completed"), and 12 open after a talk with a trader. The tarkov.dev feed gives only a counter ID, not the quests that count, so the app shows these quests under "Check in game". Mark one Active when the trader offers it.
+- Trader quests: trader loyalty levels are not tracked. Your level gates only your own marks, because the app does not know the other players' levels.
+- Trader quests: the data is PvP only. PvE has about 50 different quests. Quest zones are not drawn on the map yet.
 
 - The game does not write story progress to its log files. To update progress from the game, take screenshots of the story chapter screens and map them to steps by hand.
 - 84 of 321 steps have a map pin. The other steps show "no map pin" in the list.
