@@ -560,6 +560,16 @@ textarea {
   margin-top: 0.7rem;
 }
 
+.control-card__inline--actions {
+  grid-template-columns: 1fr 1fr;
+}
+
+.control-card__message {
+  display: block;
+  margin-top: 0.6rem;
+  opacity: 0.8;
+}
+
 .details-section {
   margin-top: 1.8rem;
 }

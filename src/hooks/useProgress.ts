@@ -221,6 +221,52 @@ export function useProgress() {
     await updateStep(stepId, { status });
   }, [updateStep]);
 
+  // Export format: { run_id, exported_at, progress: [{ step_id, status, current_note, updated_at }] }.
+  const exportProgress = useCallback(() => {
+    const progress = Object.values(progressByStepRef.current)
+      .filter((row) => row.status !== 'not_started' || row.current_note !== '')
+      .map(({ step_id, status, current_note, updated_at }) => ({ step_id, status, current_note, updated_at }));
+    return JSON.stringify({ run_id: run.id, exported_at: new Date().toISOString(), progress }, null, 2);
+  }, [run.id]);
+
+  // Replaces all progress for the current run. Returns the number of rows loaded and the unknown step IDs.
+  const importProgress = useCallback(
+    (json: string) => {
+      const parsed: unknown = JSON.parse(json);
+      const rows = (parsed as { progress?: unknown })?.progress;
+      if (!Array.isArray(rows)) {
+        throw new Error('The file has no "progress" list.');
+      }
+
+      const knownIds = new Set(steps.map((step) => step.id));
+      const validStatuses = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
+      const next: Record<string, StepProgressRecord> = {};
+      const unknown: string[] = [];
+
+      for (const row of rows as Array<Partial<StepProgressRecord>>) {
+        if (typeof row?.step_id !== 'string' || !knownIds.has(row.step_id)) {
+          unknown.push(String(row?.step_id));
+          continue;
+        }
+        next[row.step_id] = {
+          run_id: run.id,
+          step_id: row.step_id,
+          status: row.status && validStatuses.has(row.status) ? row.status : 'not_started',
+          current_note: typeof row.current_note === 'string' ? row.current_note : '',
+          updated_at: typeof row.updated_at === 'string' ? row.updated_at : new Date().toISOString(),
+        };
+      }
+
+      progressByStepRef.current = next;
+      setProgressByStep(next);
+      writeLocalProgress(run.id, next);
+      setLastSavedAt(new Date().toISOString());
+      setError(null);
+      return { loaded: Object.keys(next).length, unknown };
+    },
+    [run.id],
+  );
+
   const selectRun = useCallback(async (runId: string, runName?: string) => {
     const trimmed = runId.trim() || DEFAULT_RUN_ID;
     writeLocalRunId(trimmed);
@@ -456,6 +502,8 @@ export function useProgress() {
     bossIntelByMap: seedBossIntelByMap,
     completion,
     error,
+    exportProgress,
+    importProgress,
     lastSavedAt,
     mapPriorityPlans,
     mapTelemetry,

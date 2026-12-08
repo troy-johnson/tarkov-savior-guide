@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getTabFromHash, tabs, tabMeta } from './components/dashboard/dashboardData';
 import { PriorityDeploymentView } from './components/views/PriorityDeploymentView';
 import { QuestInformationView } from './components/views/QuestInformationView';
@@ -13,6 +13,8 @@ function App() {
     bossIntelByMap,
     completion,
     error,
+    exportProgress,
+    importProgress,
     lastSavedAt,
     mapTelemetryByMap,
     mapPriorityPlans,
@@ -28,6 +30,33 @@ function App() {
     updateStep,
   } = useProgress();
   const [runInput, setRunInput] = useState(run.id);
+  const [importMessage, setImportMessage] = useState<string | null>(null);
+  const importInputRef = useRef<HTMLInputElement>(null);
+
+  const handleExport = () => {
+    const blob = new Blob([exportProgress()], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tarkov-savior-progress-${run.id}.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImport = async (file: File | undefined) => {
+    if (!file) {
+      return;
+    }
+    if (!window.confirm(`Replace all progress in run "${run.id}" with the contents of ${file.name}?`)) {
+      return;
+    }
+    try {
+      const { loaded, unknown } = importProgress(await file.text());
+      setImportMessage(`Imported ${loaded} steps.${unknown.length ? ` Skipped ${unknown.length} unknown step IDs.` : ''}`);
+    } catch (importError) {
+      setImportMessage(`Import failed: ${importError instanceof Error ? importError.message : 'unknown error'}`);
+    }
+  };
   const [activeTab, setActiveTab] = useState(() => getTabFromHash(window.location.hash));
   const [selectedPriorityMap, setSelectedPriorityMap] = useState(priorityMap);
 
@@ -101,13 +130,28 @@ function App() {
       </section>
 
       <section className="control-strip">
-        <label className="control-card">
+        <div className="control-card">
           <span className="meta-label">RUN PROFILE</span>
           <div className="control-card__inline">
             <input value={runInput} onChange={(event) => setRunInput(event.target.value)} placeholder="shared-savior-run" />
             <button type="button" onClick={() => void selectRun(runInput)}>LOAD RUN</button>
           </div>
-        </label>
+          <div className="control-card__inline control-card__inline--actions">
+            <button type="button" onClick={handleExport}>EXPORT PROGRESS</button>
+            <button type="button" onClick={() => importInputRef.current?.click()}>IMPORT PROGRESS</button>
+            <input
+              ref={importInputRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(event) => {
+                void handleImport(event.target.files?.[0]);
+                event.target.value = '';
+              }}
+            />
+          </div>
+          {importMessage ? <small className="control-card__message">{importMessage}</small> : null}
+        </div>
         <div className="control-card control-card--stats">
           <div>
             <span className="meta-label">STEP COMPLETION</span>

@@ -1,5 +1,5 @@
 {
-  "verified_on": "2026-12-07",
+  "verified_on": "2026-12-08",
   "game_patch": "1.3.5.1",
   "quests": [
     {
@@ -1786,7 +1786,7 @@
           "title": "Figure out how the cultists are connected to the General",
           "details": "Figure out how the cultists are connected to the General",
           "step_type": "raid",
-          "map": "Shoreline, Woods, or Customs",
+          "map": "Shoreline, Woods, Customs, or Reserve",
           "is_required": true,
           "time_gate": "",
           "required_items": [],
@@ -1794,11 +1794,50 @@
             "Voevoda's photo with a cultist mark",
             "Note mentioning General"
           ],
-          "notes": "Photo: Shoreline island house. Note: Woods circle, or Customs room 314 (marked key)."
+          "notes": "Photo: Shoreline island house. Note: Prapor's men left orders in the cultist circles (Customs, Reserve, Woods)."
+        },
+        {
+          "id": "batya--optional-investigate-the-cultist-circle-on-customs",
+          "sort_order": 43,
+          "title": "(Optional) Investigate the cultist circle on Customs",
+          "details": "(Optional) Investigate the cultist circle on Customs",
+          "step_type": "raid",
+          "map": "Customs",
+          "is_required": false,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": ""
+        },
+        {
+          "id": "batya--optional-investigate-the-cultist-circle-on-reserve",
+          "sort_order": 44,
+          "title": "(Optional) Investigate the cultist circle on Reserve",
+          "details": "(Optional) Investigate the cultist circle on Reserve",
+          "step_type": "raid",
+          "map": "Reserve",
+          "is_required": false,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": ""
+        },
+        {
+          "id": "batya--optional-investigate-the-cultist-circle-on-woods",
+          "sort_order": 45,
+          "title": "(Optional) Investigate the cultist circle on Woods",
+          "details": "(Optional) Investigate the cultist circle on Woods",
+          "step_type": "raid",
+          "map": "Woods",
+          "is_required": false,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": ""
         },
         {
           "id": "batya--talk-to-lightkeeper",
-          "sort_order": 43,
+          "sort_order": 46,
           "title": "Talk to Lightkeeper",
           "details": "Talk to Lightkeeper",
           "step_type": "raid",
@@ -1813,7 +1852,7 @@
         },
         {
           "id": "batya--wait-for-lightkeeper-to-prepare-the-documents-on-the-unheard",
-          "sort_order": 44,
+          "sort_order": 47,
           "title": "Wait for Lightkeeper to prepare the documents on The Unheard",
           "details": "Wait for Lightkeeper to prepare the documents on The Unheard",
           "step_type": "wait",
@@ -2051,10 +2090,23 @@
           "notes": ""
         },
         {
-          "id": "boreas--repair-the-equipment-at-the-woods-cell-tower",
+          "id": "boreas--locate-the-equipment-under-the-cellular-tower-on-woods",
           "sort_order": 3,
-          "title": "Repair the equipment at the Woods cell tower",
-          "details": "Repair the equipment at the Woods cell tower",
+          "title": "Locate the equipment under the cellular tower on Woods",
+          "details": "Locate the equipment under the cellular tower on Woods",
+          "step_type": "raid",
+          "map": "Woods",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "North-west part of Woods, near the Scav bunker."
+        },
+        {
+          "id": "boreas--repair-the-equipment-under-the-cellular-tower-on-woods",
+          "sort_order": 4,
+          "title": "Repair the equipment under the cellular tower on Woods",
+          "details": "Repair the equipment under the cellular tower on Woods",
           "step_type": "raid",
           "map": "Woods",
           "is_required": true,
@@ -2067,7 +2119,7 @@
         },
         {
           "id": "boreas--report-to-mechanic",
-          "sort_order": 4,
+          "sort_order": 5,
           "title": "Report to Mechanic",
           "details": "Report to Mechanic",
           "step_type": "trader",
@@ -2080,7 +2132,7 @@
         },
         {
           "id": "boreas--read-the-paradigm-shipping-directive",
-          "sort_order": 5,
+          "sort_order": 6,
           "title": "Read the Paradigm Shipping directive",
           "details": "Read the Paradigm Shipping directive",
           "step_type": "raid",
@@ -2095,7 +2147,7 @@
         },
         {
           "id": "boreas--tell-mechanic-about-the-directive",
-          "sort_order": 6,
+          "sort_order": 7,
           "title": "Tell Mechanic about the directive",
           "details": "Tell Mechanic about the directive",
           "step_type": "trader",
@@ -2108,7 +2160,7 @@
         },
         {
           "id": "boreas--arrange-transport-with-prapor",
-          "sort_order": 7,
+          "sort_order": 8,
           "title": "Arrange transport with Prapor",
           "details": "Arrange transport with Prapor",
           "step_type": "handover",
@@ -2123,7 +2175,7 @@
         },
         {
           "id": "boreas--optional-arrange-transport-with-the-btr-driver-instead",
-          "sort_order": 8,
+          "sort_order": 9,
           "title": "(Optional) Arrange transport with the BTR Driver instead",
           "details": "(Optional) Arrange transport with the BTR Driver instead",
           "step_type": "trader",
@@ -2136,7 +2188,7 @@
         },
         {
           "id": "boreas--board-the-icebreaker",
-          "sort_order": 9,
+          "sort_order": 10,
           "title": "Board the Icebreaker",
           "details": "Board the Icebreaker",
           "step_type": "raid",
@@ -2151,7 +2203,7 @@
         },
         {
           "id": "boreas--talk-to-the-scientist-and-obtain-the-engine-room-keycard",
-          "sort_order": 10,
+          "sort_order": 11,
           "title": "Talk to the scientist and obtain the engine room keycard",
           "details": "Talk to the scientist and obtain the engine room keycard",
           "step_type": "raid",
@@ -2166,7 +2218,7 @@
         },
         {
           "id": "boreas--break-the-chain-on-the-engine-room-roof-door",
-          "sort_order": 11,
+          "sort_order": 12,
           "title": "Break the chain on the engine room roof door",
           "details": "Break the chain on the engine room roof door",
           "step_type": "raid",
@@ -2181,7 +2233,7 @@
         },
         {
           "id": "boreas--enter-the-superstructure-and-fight-wedge-s-squad-in-the-crew",
-          "sort_order": 12,
+          "sort_order": 13,
           "title": "Enter the superstructure and fight Wedge's squad in the crew quarters",
           "details": "Enter the superstructure and fight Wedge's squad in the crew quarters",
           "step_type": "raid",
@@ -2194,7 +2246,7 @@
         },
         {
           "id": "boreas--ask-mechanic-for-help-with-the-door-code",
-          "sort_order": 13,
+          "sort_order": 14,
           "title": "Ask Mechanic for help with the door code",
           "details": "Ask Mechanic for help with the door code",
           "step_type": "trader",
@@ -2207,7 +2259,7 @@
         },
         {
           "id": "boreas--stash-the-local-network-hacking-device-in-the-lab-server-roo",
-          "sort_order": 14,
+          "sort_order": 15,
           "title": "Stash the local network hacking device in The Lab server room",
           "details": "Stash the local network hacking device in The Lab server room",
           "step_type": "raid",
@@ -2222,7 +2274,7 @@
         },
         {
           "id": "boreas--open-compartment-c-1",
-          "sort_order": 15,
+          "sort_order": 16,
           "title": "Open compartment C-1",
           "details": "Open compartment C-1",
           "step_type": "raid",
@@ -2237,7 +2289,7 @@
         },
         {
           "id": "boreas--thaw-the-bridge-hatch",
-          "sort_order": 16,
+          "sort_order": 17,
           "title": "Thaw the bridge hatch",
           "details": "Thaw the bridge hatch",
           "step_type": "raid",
@@ -2252,7 +2304,7 @@
         },
         {
           "id": "boreas--obtain-the-3-hard-drives-from-compartment-c-1",
-          "sort_order": 17,
+          "sort_order": 18,
           "title": "Obtain the 3 hard drives from compartment C-1",
           "details": "Obtain the 3 hard drives from compartment C-1",
           "step_type": "raid",
@@ -2267,7 +2319,7 @@
         },
         {
           "id": "boreas--rescue-the-icebreaker-captain",
-          "sort_order": 18,
+          "sort_order": 19,
           "title": "Rescue the icebreaker captain",
           "details": "Rescue the icebreaker captain",
           "step_type": "raid",
@@ -2280,7 +2332,7 @@
         },
         {
           "id": "boreas--ask-mechanic-to-decode-the-hard-drives",
-          "sort_order": 19,
+          "sort_order": 20,
           "title": "Ask Mechanic to decode the hard drives",
           "details": "Ask Mechanic to decode the hard drives",
           "step_type": "handover",
@@ -2299,7 +2351,7 @@
         },
         {
           "id": "boreas--complete-hangover-and-eliminate-20-targets-on-icebreaker",
-          "sort_order": 20,
+          "sort_order": 21,
           "title": "Complete 'Hangover' and eliminate 20 targets on Icebreaker",
           "details": "Complete 'Hangover' and eliminate 20 targets on Icebreaker",
           "step_type": "raid",
@@ -2312,7 +2364,7 @@
         },
         {
           "id": "boreas--hand-over-evacuation-supplies-to-the-btr-driver",
-          "sort_order": 21,
+          "sort_order": 22,
           "title": "Hand over evacuation supplies to the BTR Driver",
           "details": "Hand over evacuation supplies to the BTR Driver",
           "step_type": "handover",
@@ -2329,7 +2381,7 @@
         },
         {
           "id": "boreas--talk-to-the-scientist-and-the-btr-driver-to-evacuate-the-sci",
-          "sort_order": 22,
+          "sort_order": 23,
           "title": "Talk to the scientist and the BTR Driver to evacuate the scientist",
           "details": "Talk to the scientist and the BTR Driver to evacuate the scientist",
           "step_type": "trader",

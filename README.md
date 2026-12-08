@@ -8,6 +8,7 @@ A dashboard that tracks progress through the Escape from Tarkov story chapters t
 - Saves step status and notes in the browser's localStorage. Progress is not shared between browsers or devices.
 - Keeps a separate progress profile for each run ID that you enter in the RUN PROFILE field.
 - Plans the next raid: it ranks maps by the number of active story steps on each map.
+- Exports and imports progress as a JSON file (EXPORT PROGRESS and IMPORT PROGRESS). Use this to move progress between browsers. An import replaces all progress in the current run profile.
 
 ## Setup
 
