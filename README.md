@@ -54,7 +54,7 @@ Sources and licences:
 - Bosses, extracts, transits, and spawns: [json.tarkov.dev](https://json.tarkov.dev) (tarkov.dev's data files; the same data [eftboss.com](https://eftboss.com) shows).
 - Floor layers and callouts: tarkov.dev `maps.json` (MIT) and szepiz/tarkov-quest-data (CC0).
 - Story pin positions: [szepiz/tarkov-quest-data](https://github.com/szepiz/tarkov-quest-data) (CC0).
-- Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-SA 3.0. The app loads the images from the wiki.
+- Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-NC-SA (non-commercial use only). The app loads the images from the wiki.
 - The in-game journal text (dialog) is not available from any of these sources, so the journal shows guide text instead.
 
 ## Squad sync (Cloudflare)

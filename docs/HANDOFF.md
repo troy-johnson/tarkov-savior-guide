@@ -22,9 +22,9 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 
 ## Open work, in order
 
-1. **Community survey.** A research agent was surveying Tarkov tool sites (features, data licences, anti-cheat risk)
-   and ranking additions. Its report was going to a temporary scratchpad and may be lost. Re-run it if needed: same
-   scope as below.
+1. **Community survey: done.** Report: `docs/community-survey-2026-12.md`. Top picks: squad raid bundle by map and
+   XP, Season 2 mode and rules panel (Season 2 "UNTAR Control", late Dec 2026), levelling planner, squad FIR
+   "don't sell" list, keys per bundle. Link out (do not build): flea prices, ammo charts, overlays, hideout/Kappa.
 2. **Full trader quest log grouped by map** from `https://json.tarkov.dev/regular/tasks` (+ `tasks_en` for text).
    506 tasks with XP, trader, level gates, and objective zones with height (exact floor).
 3. **Season levelling planner:** player level, unlocked traders, "next best raid" by XP and quests stacked per map.
@@ -38,4 +38,5 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
   `orca terminal list` at handoff. Check what runs in it before sending anything.
 - Do not read game memory or intercept game traffic (BSG licence 4.3.4; ban risk). Logs hold no story progress.
 - Story pins have no height; quest-zone data from json.tarkov.dev does.
+- Wiki content is CC BY-NC-SA (checked with the wiki API): keep attribution and do not use it commercially.
 - Throwaway test squads exist on the Worker from testing. They hold only test data.
