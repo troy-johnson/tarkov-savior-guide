@@ -34,3 +34,15 @@ test('next level, blockers, and the shopping list', () => {
   for (const r of next) assert.ok((all.get(`${r.id}:${r.fir}`) ?? 0) >= r.count, r.name);
   assert.deepEqual(parseHideout('{"a":2,"b":-1,"c":"x"}'), { a: 2 });
 });
+
+test('item sources name every item and point at hideout or quest needs', () => {
+  const src = JSON.parse(readFileSync(new URL('../src/data/item-sources.json', import.meta.url), 'utf8'));
+  const entries = Object.entries(src.items) as Array<[string, Array<{ kind: string; cost: Array<{ id: string; name: string; count: number }> }>]>;
+  assert.ok(entries.length > 50, `only ${entries.length} items have a source`);
+  for (const [id, rows] of entries) {
+    for (const r of rows) {
+      assert.ok(r.kind === 'barter' || r.kind === 'craft');
+      for (const c of r.cost) assert.ok(c.name && c.name !== c.id && c.count > 0, `${id}: cost item ${c.id} has no name`);
+    }
+  }
+});

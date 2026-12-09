@@ -182,6 +182,9 @@ def main():
                 obj["optional"] = True
             if (o.get("count") or 0) > 1:
                 obj["count"] = o["count"]
+            # Item IDs for "how to get" (scripts/build_sources.py), only when the objective names 3 items or fewer.
+            if o["type"] in ("giveItem", "findItem", "plantItem") and 0 < len(o.get("items") or []) <= 3:
+                obj["items"] = o["items"]
             if o.get("foundInRaid"):
                 obj["fir"] = True
             if omaps:
