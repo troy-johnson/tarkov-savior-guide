@@ -14,6 +14,8 @@ import { JournalView } from './views/JournalView';
 import { OverviewView } from './views/OverviewView';
 import { PlannerView } from './views/PlannerView';
 import { QuestsView } from './views/QuestsView';
+import { HideoutView } from './views/HideoutView';
+import { HIDEOUT_KEY } from './lib/hideout';
 import { LEVELS_KEY, taskKey } from './lib/traderTasks';
 
 function App() {
@@ -121,6 +123,10 @@ function App() {
           setTaskStatuses={(taskIds, status, playerId) => p.setStatusMany(taskIds.map(taskKey), status, playerId ?? me)}
           ask={ask}
           setLevels={(levels) => p.updateStep(LEVELS_KEY, { current_note: JSON.stringify(levels) })} />
+      ) : null}
+      {route.view === 'hideout' && !needsPick ? (
+        <HideoutView players={players} me={me} progressByPlayer={p.progressByPlayer}
+          setHideout={(levels) => p.updateStep(HIDEOUT_KEY, { current_note: JSON.stringify(levels) })} />
       ) : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
 

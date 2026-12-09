@@ -3,6 +3,7 @@ import { seedQuestSteps, seedStoryQuests } from '../data/tasks';
 import { evaluateSteps, linkedStepIds, openPrerequisites } from '../lib/dependencies';
 import { connectSquad, createSquad, readSession, writeSession, type Connection, type Player, type ServerMessage, type Session } from '../lib/squad';
 import { LEVELS_KEY, TASK_KEY } from '../lib/traderTasks';
+import { HIDEOUT_KEY } from '../lib/hideout';
 import type { QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
 
 // Two modes:
@@ -54,7 +55,7 @@ const quests: StoryQuestDefinition[] = seedStoryQuests;
 const steps: QuestStepDefinition[] = seedQuestSteps.map(normalizeQuestStep);
 const knownIds = new Set(steps.map((s) => s.id));
 // Story step IDs, plus trader quest keys ("task-<id>") and the player's levels from the quest log.
-const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY;
+const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY || id === HIDEOUT_KEY;
 const VALID_STATUSES = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
 
 // One player's view of every step.
