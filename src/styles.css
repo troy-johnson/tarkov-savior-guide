@@ -635,3 +635,8 @@ html, body, #root { min-height: 100%; }
 .rail__pp.full .bar > i { background: var(--done); }
 .banner__squad { display: grid; gap: 6px; }
 .banner__who { min-width: 110px; font-weight: 700; }
+/* Game mode switch in the header */
+.modeswitch { border-color: #6E6B62; }
+.modeswitch button { color: #CFCBBF; min-height: 36px; padding: 0 10px; }
+.modeswitch button.on { background: #F2EFE6; color: var(--ink); }
+@media (max-width: 720px) { .modeswitch { order: 3; } }

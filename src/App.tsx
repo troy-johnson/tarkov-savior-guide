@@ -17,7 +17,8 @@ import { QuestsView } from './views/QuestsView';
 import { HideoutView } from './views/HideoutView';
 import { ItemsView } from './views/ItemsView';
 import { HIDEOUT_KEY } from './lib/hideout';
-import { LEVELS_KEY, parseLevels, playModeLabel, taskKey } from './lib/traderTasks';
+import { LEVELS_KEY, parseLevels, taskKey } from './lib/traderTasks';
+import { PLAY_MODE_KEY, isPlayMode, playModeLabel, rawKey } from './lib/playMode';
 
 function App() {
   const p = useProgress();
@@ -93,7 +94,13 @@ function App() {
 
   const squadPanel = (
     <SquadPanel session={session} players={players} me={me} sync={sync}
-      describe={(id) => { const l = parseLevels(p.progressByPlayer[id]?.[LEVELS_KEY]?.current_note); return [playModeLabel(l.mode), l.side, l.level ? `level ${l.level}` : null].filter(Boolean).join(' · '); }}
+      describe={(id) => {
+        const raw = p.rawProgress[id] ?? {};
+        const m = raw[PLAY_MODE_KEY]?.current_note;
+        const pm = isPlayMode(m) ? m : 'regular';
+        const l = parseLevels(raw[rawKey(pm, LEVELS_KEY)]?.current_note);
+        return [isPlayMode(m) ? playModeLabel(m) : 'mode not shared yet', l.side, l.level ? `level ${l.level}` : null].filter(Boolean).join(' · ');
+      }}
       onStart={async (name, upload) => { await p.startSquad(name, upload); }}
       onChooseMe={p.chooseMe}
       onLeave={async () => {
@@ -106,7 +113,8 @@ function App() {
   return (
     <div className="app">
       <AppHeader route={route} go={go} stats={stats} runId={run.id} onLoadRun={p.selectRun} onExport={onExport}
-        onImport={(f) => void onImport(f)} importMessage={importMessage} squadPanel={squadPanel} sync={sync} isSquad={Boolean(session)} />
+        onImport={(f) => void onImport(f)} importMessage={importMessage} squadPanel={squadPanel} sync={sync} isSquad={Boolean(session)}
+        mode={p.mode} onMode={p.setMode} />
       {p.error ? <div className="crit savefail" role="alert">{p.error}</div> : null}
 
       {route.view === 'join' || needsPick ? (
@@ -115,7 +123,7 @@ function App() {
       ) : null}
       {route.view === 'planner' && !needsPick ? (
         <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap="" mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
-          players={players} me={me} progressByPlayer={p.progressByPlayer} />
+          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} />
       ) : null}
       {route.view === 'journal' && !needsPick ? (
         <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions} />
@@ -131,13 +139,13 @@ function App() {
         <HideoutView players={players} me={me} progressByPlayer={p.progressByPlayer}
           setHideout={(levels) => p.updateStep(HIDEOUT_KEY, { current_note: JSON.stringify(levels) })} />
       ) : null}
-      {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} /> : null}
+      {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
 
       {dialog}
       <footer className="credits small">
         <p>{Object.values(fieldData.attribution).join(' ')}</p>
-        <p>Quest data verified {questDataVerifiedOn} (patch {questDataGamePatch}). {session ? 'Squad progress is saved on Cloudflare and shared with everyone who has the invite link.' : 'Progress is saved in this browser only.'}</p>
+        <p>Showing {playModeLabel(p.mode)} progress (kept separately per game mode). Quest data verified {questDataVerifiedOn} (patch {questDataGamePatch}). {session ? 'Squad progress is saved on Cloudflare and shared with everyone who has the invite link.' : 'Progress is saved in this browser only.'}</p>
       </footer>
     </div>
   );

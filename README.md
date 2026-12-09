@@ -70,6 +70,12 @@ Sources and licences:
 - Guide text, location images, and item icons: [Escape from Tarkov Wiki](https://escapefromtarkov.fandom.com) contributors, CC BY-NC-SA (non-commercial use only). The app loads the images from the wiki.
 - The in-game journal text (dialog) is not available from any of these sources, so the journal shows guide text instead.
 
+## Game modes
+
+Progress is kept separately for PvP, PvE, and Seasonal (switch in the header). PvP records use plain keys
+(`tour--…`, `task-<id>`, `levels`, `hideout`), so progress saved before the switch existed is PvP. PvE and Seasonal
+records use the same keys with a `pve--` or `seasonal--` prefix. See `src/lib/playMode.ts`.
+
 ## Squad sync (Cloudflare)
 
 Two or more players can share one plan, live:
