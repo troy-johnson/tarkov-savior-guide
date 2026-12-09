@@ -836,3 +836,24 @@ button.routelist__t:disabled { cursor: default; }
 .s2tpl__btns { display: flex; gap: 8px; flex-wrap: wrap; }
 .profit__controls { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
 .profit__controls .bringfilter { margin: 0; align-items: center; }
+/* Price charts (Items and Profit) */
+.trend { margin-top: 8px; }
+.pchart { margin-top: 6px; display: grid; gap: 4px; }
+.pchart svg { width: 100%; height: auto; touch-action: pan-y; }
+.pchart__head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
+.pchart__head .bringfilter { margin: 0; }
+.pchart__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
+.pchart__key i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: 3px; background: currentColor; }
+.pchart__key b.up { color: var(--done); } .pchart__key b.down { color: var(--critical); }
+.pchart__grid { stroke: var(--rule); stroke-width: 1; }
+.pchart__zero { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.pchart__cursor { stroke: var(--ink-3); stroke-width: 1; }
+.pchart__axis { font-size: 11px; fill: var(--ink-3); }
+.pchart__line polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.pchart__line circle { fill: currentColor; }
+.pchart__line.price, .pchart__key.price, .pchart__line.profit, .pchart__key.profit { color: var(--avail); }
+.pchart__line.value, .pchart__key.value { color: var(--done); }
+.pchart__line.cost, .pchart__key.cost { color: var(--caution); }
+.pchart__tip { color: var(--ink-2); }
+.profit__trend { grid-column: 1 / -1; }
+.pchart__key { white-space: nowrap; }

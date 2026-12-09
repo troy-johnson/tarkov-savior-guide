@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { CraftTrend } from '../components/Trends';
 import { Toggle } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import { useCraftData } from '../hooks/useCraftData';
@@ -39,7 +40,8 @@ function Who({ row, data, squad }: { row: CraftProfit; data: CraftFile; squad: S
   );
 }
 
-function CraftRow({ row, data, squad, best, by }: { row: CraftProfit; data: CraftFile; squad: SquadRow[]; best?: boolean; by: ProfitSort }) {
+function CraftRow({ row, data, squad, best, by, mode, intel }: { row: CraftProfit; data: CraftFile; squad: SquadRow[]; best?: boolean; by: ProfitSort; mode: GameMode; intel: number }) {
+  const [trend, setTrend] = useState(false);
   const c = row.craft;
   const out = data.items[c.out[0]];
   const inputs = c.in.map(([id, n, tool]) => `${n !== 1 ? `${n}× ` : ''}${data.items[id]?.[0] ?? id}${tool ? ' (tool)' : ''}`).join(' + ');
@@ -63,6 +65,10 @@ function CraftRow({ row, data, squad, best, by }: { row: CraftProfit; data: Craf
           : <><b className={row.profit < 0 ? 'loss' : 'gain'}>{rub(row.perHour)}/h</b><span className="small muted">{rub(row.profit)} a craft</span></>}
       </div>
       <Who row={row} data={data} squad={squad} />
+      <div className="profit__trend">
+        <button type="button" className="linkish small" aria-expanded={trend} onClick={() => setTrend(!trend)}>{trend ? 'Hide the trend ▴' : 'Profit trend ▾'}</button>
+        {trend ? <CraftTrend craft={c} file={data} mode={mode} intel={intel} /> : null}
+      </div>
     </li>
   );
 }
@@ -117,7 +123,7 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
           {stations.filter((s) => s.rows[0]).map((s) => (
             <li key={s.station} className="profit__best">
               <a className="profit__station" href={`#/profit`} onClick={(e) => { e.preventDefault(); document.getElementById(`st-${s.station}`)?.scrollIntoView({ behavior: 'smooth' }); }}>{s.name}</a>
-              <CraftRow row={s.rows[0]} data={data} squad={squad} best by={by} />
+              <CraftRow row={s.rows[0]} data={data} squad={squad} best by={by} mode={mode} intel={intel} />
             </li>
           ))}
         </ol>
@@ -134,7 +140,7 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
               <span className="small muted">{squad.map((p) => `${squad.length > 1 ? p.name : 'You'}: level ${p.maker.levels[s.station] ?? 0}`).join(' · ')}</span>
             </div>
             <ol className="profit__list">
-              {(all ? s.rows : s.rows.slice(0, SHOW)).map((r, i) => <CraftRow key={i} row={r} data={data} squad={squad} best={i === 0} by={by} />)}
+              {(all ? s.rows : s.rows.slice(0, SHOW)).map((r, i) => <CraftRow key={i} row={r} data={data} squad={squad} best={i === 0} by={by} mode={mode} intel={intel} />)}
             </ol>
             {s.rows.length > SHOW ? (
               <button type="button" className="btn" onClick={() => setOpenAll((o) => ({ ...o, [s.station]: !all }))}>{all ? 'Show fewer' : `Show all ${s.rows.length} crafts`}</button>

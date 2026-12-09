@@ -49,6 +49,8 @@ jobs:
           python3 -I scripts/build_sources.py
           python3 -I scripts/build_crafts.py
           python3 -I scripts/build_items.py
+          # After build_items.py: adds today's flea prices to public/history (the price charts).
+          python3 -I scripts/build_price_history.py
           python3 -I scripts/build_field_data.py
 
       - name: Check for changes
@@ -59,7 +61,8 @@ jobs:
           import json, pathlib, subprocess, sys
           changed = []
           # Every built data file. quests.json is edited by hand.
-          for path in sorted(str(p) for p in pathlib.Path("src/data").glob("*.json") if p.name != "quests.json"):
+          paths = [p for p in pathlib.Path("src/data").glob("*.json") if p.name != "quests.json"] + list(pathlib.Path("public/history").glob("*/*.json"))
+          for path in sorted(str(p) for p in paths):
               old = json.loads(subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True).stdout or "{}")
               new = json.load(open(path))
               for d in (old, new):
@@ -69,7 +72,7 @@ jobs:
           print(f"changed={'true' if changed else 'false'}")
           print("Changed: " + (", ".join(changed) or "nothing"), file=sys.stderr)
           PY
-          if grep -q "changed=false" "$GITHUB_OUTPUT"; then git checkout -- src/data; fi
+          if grep -q "changed=false" "$GITHUB_OUTPUT"; then git checkout -- src/data public/history; git clean -fdq public/history; fi
 
       - name: Test and build
         if: steps.diff.outputs.changed == 'true'
@@ -85,7 +88,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data
+          git add src/data public/history
           git commit -m "Refresh game data ($(date -u +%Y-%m-%d))"
           git push
           gh workflow run deploy-pages.yml --ref "${GITHUB_REF_NAME}"
