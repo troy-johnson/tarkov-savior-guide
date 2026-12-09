@@ -142,3 +142,20 @@ export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) =>
 
 // The groups a quest is listed in: its raid maps, or "Any map" when it names no map.
 export const taskGroups = (t: TraderTask) => (t.maps.length ? t.maps : [ANY_MAP]);
+
+// Quests that must be complete before `taskId` and are not done yet, back through the chain. Only "complete"
+// requirements are followed: an "active" or "failed" requirement does not say the earlier quest was finished.
+export function openPrerequisiteTasks(tasks: TraderTask[], taskId: string, statusOf: (taskId: string) => TaskStatus): string[] {
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  const out = new Set<string>();
+  const visit = (id: string) => {
+    for (const r of byId.get(id)?.requires ?? []) {
+      if (!r.status.includes('complete') || r.status.includes('failed')) continue;
+      if (out.has(r.task) || !byId.has(r.task) || statusOf(r.task) === 'done') continue;
+      out.add(r.task);
+      visit(r.task);
+    }
+  };
+  visit(taskId);
+  return [...out];
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { seedQuestSteps, seedStoryQuests } from '../data/tasks';
-import { evaluateSteps, linkedStepIds } from '../lib/dependencies';
+import { evaluateSteps, linkedStepIds, openPrerequisites } from '../lib/dependencies';
 import { connectSquad, createSquad, readSession, writeSession, type Connection, type Player, type ServerMessage, type Session } from '../lib/squad';
 import { LEVELS_KEY, TASK_KEY } from '../lib/traderTasks';
 import type { QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
@@ -192,7 +192,12 @@ export function useProgress() {
       }
       return;
     }
-    const sent = conn.current?.send({ t: 'set', player, records: Object.fromEntries(Object.entries(records).map(([k, r]) => [k, toSync(r)])) });
+    // The Worker stores at most 20 records from one message, so send larger changes in parts.
+    const entries = Object.entries(records);
+    let sent = entries.length > 0;
+    for (let i = 0; i < entries.length; i += 20) {
+      sent = Boolean(conn.current?.send({ t: 'set', player, records: Object.fromEntries(entries.slice(i, i + 20).map(([k, r]) => [k, toSync(r)])) })) && sent;
+    }
     if (sent) { setError(null); setLastSavedAt(now); }
     else setError('Not connected to the squad. This change is not saved yet; it will be lost if you reload.');
   }, [runId, session]);
@@ -210,6 +215,21 @@ export function useProgress() {
   }, [commit, me, runId]);
 
   const setStatus = useCallback((stepId: string, status: StepStatus, player = me) => updateStep(stepId, { status }, player), [me, updateStep]);
+
+  // Sets one status on many records at once (story steps with their linked steps, or trader quest keys).
+  const setStatusMany = useCallback((ids: string[], status: StepStatus, player = me) => {
+    const now = new Date().toISOString();
+    const current = ref.current[player] ?? {};
+    const records: ProgressMap = {};
+    for (const id of ids) {
+      for (const k of [id, ...linkedStepIds(steps, id)]) records[k] = { ...(current[k] ?? createDefaultProgress(runId, k)), status, updated_at: now };
+    }
+    commit(player, records);
+  }, [commit, me, runId]);
+
+  // Story steps before `stepId` in its chain that this player has not done.
+  const openPrereqs = useCallback((stepId: string, player = me) =>
+    openPrerequisites(steps, stepId, (id) => ref.current[player]?.[id]?.status === 'done'), [me]);
 
   const setSubstep = useCallback((stepId: string, key: string, checked: boolean) => {
     const current = ref.current[me]?.[stepId] ?? createDefaultProgress(runId, stepId);
@@ -319,7 +339,7 @@ export function useProgress() {
     allSteps, storyQuests, error, lastSavedAt, runId, progressByPlayer,
     run: { id: session ? (players.find((p) => p.id === me)?.name ?? 'Squad') : runId },
     session, players, me, sync,
-    setStatus, setSubstep, updateStep, exportProgress, importProgress, selectRun,
+    setStatus, setStatusMany, openPrereqs, setSubstep, updateStep, exportProgress, importProgress, selectRun,
     startSquad, openSquad, chooseMe, joinAs, leaveSquad,
   };
 }
