@@ -175,14 +175,19 @@ export function MapLegend({ overlays, hasFloors, intel }: { overlays: Overlays; 
 
 // An objective zone of a trader quest that someone in the squad can do now.
 export type QuestZone = { taskId: string; quest: string; text: string; who: string; active: boolean; x: number; y: number; z: number };
+// A spawn-to-extract route: the line, and its numbered stops. Story step pins show their own number, so 'step' marks
+// show only when the step layer is off.
+export type RouteMark = { x: number; z: number; label: string; kind: 'spawn' | 'step' | 'quest' | 'extract'; title: string };
+export type MapRoute = { marks: RouteMark[] };
 
-export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor, wide, onWide, questZones = [], onQuest }: {
+export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor, wide, onWide, questZones = [], onQuest, route }: {
   map: string; pins: PinItem[]; selectedId: string | null; onSelect: (id: string) => void;
   mode: GameMode; overlays: Overlays; floor: string | null; onFloor: (f: string | null) => void;
   // Full-width layout: the map spans the page and the step cards move below it.
   // Leave onWide out on the raid screen: no full-width button, and no legend below the map.
   wide?: boolean; onWide?: (wide: boolean) => void;
   questZones?: QuestZone[]; onQuest?: (taskId: string) => void;
+  route?: MapRoute | null;
 }) {
   const info = fieldData.maps[map];
   const intel = mapIntel(map);
@@ -398,6 +403,16 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
             </span>
           );
         }))) }
+
+        {route?.marks.length ? (
+          <svg className="map-route" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+            <polyline points={poly(route.marks.map((m) => [m.x, m.z]))} />
+          </svg>
+        ) : null}
+        {(route?.marks ?? []).filter((m) => m.kind !== 'step' || !overlays.steps).map((m, i) => {
+          const f = frac(m.x, m.z);
+          return inMap(f) ? <span key={`r${i}`} tabIndex={0} className={`mk routemk r-${m.kind}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} aria-label={`Route ${m.label}: ${m.title}`}>{m.label}<em>{m.title}</em></span> : null;
+        })}
 
         {(overlays.steps ? clusters : []).map((c) => {
           const state = pinState(c.items);

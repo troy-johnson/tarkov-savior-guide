@@ -1,7 +1,9 @@
 import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { MapLegend, MapView, type PinItem } from '../components/MapView';
+import { DontSell } from '../components/DontSell';
 import { BringList, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
+import { RoutePanel, routeOnMap } from '../components/RoutePanel';
 import { StepDetail, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip } from '../components/ui';
 import { stepField } from '../data/fieldData';
@@ -10,6 +12,7 @@ import { useMapLoot } from '../data/mapLoot';
 import { useOverlays } from '../hooks/useOverlays';
 import { usePopOut } from '../hooks/usePopOut';
 import { useRaid, type ProgressByPlayer } from '../hooks/useRaid';
+import { routeStops, useRaidRoute } from '../hooks/useRaidRoute';
 import type { Route } from '../hooks/useRoute';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { questKeys } from '../lib/bring';
@@ -47,6 +50,8 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   const [overlays, setOverlays] = popOut.container ? small : full;
   const [layersOpen, setLayersOpen] = useState(false);
   const [bringOpen, setBringOpen] = useState(false);
+  const [routeOpen, setRouteOpenState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-raid-route') === '1');
+  const setRouteOpen = (o: boolean) => { window.localStorage.setItem('tarkov-savior-guide-raid-route', o ? '1' : '0'); setRouteOpenState(o); };
   const [showUntaken, setShowUntaken] = useState(false);
   const [openQuest, setOpenQuest] = useState<string | null>(null);
   const [floor, setFloor] = useState<string | null>(null);
@@ -63,7 +68,10 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   const onlyOthers = (s: StepView) => s.me.isComplete && !ticked.has(s.id);
   const steps = allSteps.filter((s) => availIds.has(s.id) || ticked.has(s.id))
     .sort((a, b) => Number(onlyOthers(a)) - Number(onlyOthers(b)) || Number(raid.hasPin(b)) - Number(raid.hasPin(a)));
-  const numbers = new Map(steps.filter(raid.hasPin).map((s, i) => [s.id, i + 1]));
+  // With the route open, step numbers follow the route order.
+  const routeState = useRaidRoute(map, dataMode, routeStops(map, steps.filter((s) => raid.hasPin(s) && !s.isComplete), raid.activeQuests), routeOpen);
+  const routed = routeOnMap(routeOpen ? routeState.plan : null);
+  const numbers = routed.route ? routed.numbers : new Map(steps.filter(raid.hasPin).map((s, i) => [s.id, i + 1]));
   const pins: PinItem[] = steps.flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
   const raidActions: StepActions = { ...actions, setStatus: (step, status, playerId) => { keep(step.id); actions.setStatus(step, status, playerId); } };
 
@@ -142,7 +150,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
       <div className="raidbody">
         <div className="raidmap">
           <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={openStep} mode={dataMode} overlays={overlays} floor={floor} onFloor={setFloor}
-            questZones={raid.zonesFor(showUntaken ? [...active, ...untaken] : active)} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} />
+            questZones={raid.zonesFor(showUntaken ? [...active, ...untaken] : active)} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} />
         </div>
         <aside className="raidlist" aria-label="Do this raid">
           {raid.bringCount ? (
@@ -151,7 +159,11 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
               {bringOpen ? <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} /> : null}
             </section>
           ) : null}
-          <h2 className="h2">Do this raid <span className="count">{raid.available.length + raid.activeQuests.length}</span>{dataMode === 'pve' ? <span className="small muted modenote"> · PvE quest list</span> : null}</h2>
+          <section>
+            <button type="button" className="raidlist__fold" aria-expanded={routeOpen} onClick={() => setRouteOpen(!routeOpen)}>Route: spawn to extract {routeState.plan ? <Chip>{routeState.plan.stops.length} stop{routeState.plan.stops.length === 1 ? '' : 's'}</Chip> : null} {routeOpen ? '▴' : '▾'}</button>
+            {routeOpen ? <RoutePanel r={routeState} map={map} onOpen={(st) => (st.kind === 'step' ? openStep(st.id) : setOpenQuest(st.id.split(':')[0]))} /> : null}
+          </section>
+                    <h2 className="h2">Do this raid <span className="count">{raid.available.length + raid.activeQuests.length}</span>{dataMode === 'pve' ? <span className="small muted modenote"> · PvE quest list</span> : null}</h2>
           <div className="rows">
             {active.map((t) => questRow(t, true))}
             {steps.map((s) => <StepRow key={s.id} step={s} number={numbers.get(s.id)} pinned={raid.hasPin(s)} selected={s.id === selected?.id} actions={raidActions} onOpen={() => openStep(s.id)} showKeys />)}
@@ -163,6 +175,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
               {showUntaken ? <div className="rows">{untaken.map((t) => questRow(t, false))}</div> : null}
             </section>
           ) : null}
+          <DontSell players={players} me={me} progressByPlayer={progressByPlayer} />
         </aside>
       </div>
       {selected && selectedChapter ? (

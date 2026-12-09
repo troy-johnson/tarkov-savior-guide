@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { stepField } from '../data/fieldData';
 import { MapView, type PinItem } from '../components/MapView';
 import { BringList, KeysCard, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
+import { RoutePanel, routeOnMap } from '../components/RoutePanel';
+import { routeStops, useRaidRoute } from '../hooks/useRaidRoute';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import { RaidClocks } from '../components/RaidTimers';
 import { useMapChipTip } from '../components/MapChipTip';
@@ -81,7 +83,12 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const hasPin = (s: StepView) => (stepField(s.id).pins ?? []).some((p) => p.map === map);
   const availPinned = summary.available.filter(hasPin);
   const availUnpinned = summary.available.filter((s) => !hasPin(s));
-  const numbers = new Map(availPinned.map((s, i) => [s.id, i + 1]));
+  const [routeOpen, setRouteOpenState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-planner-route') === '1');
+  const setRouteOpen = (o: boolean) => { window.localStorage.setItem('tarkov-savior-guide-planner-route', o ? '1' : '0'); setRouteOpenState(o); };
+  const routeState = useRaidRoute(map, mode, routeStops(map, availPinned, raid.activeQuests), routeOpen);
+  // With the route open, step numbers follow the route order.
+  const routed = routeOnMap(routeOpen ? routeState.plan : null);
+  const numbers = routed.route ? routed.numbers : new Map(availPinned.map((s, i) => [s.id, i + 1]));
   const doneHere = allSteps.filter((s) => s.is_required && s.isComplete && mapsForLabel(s.map).includes(map));
   const listed = [...availPinned, ...availUnpinned, ...(showLocked ? summary.locked : []), ...(showDone ? doneHere : [])];
   const pins: PinItem[] = listed.flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
@@ -134,7 +141,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide}
-              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} />
+              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} />
           </div>
           {availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
         </section>
@@ -149,6 +156,13 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           </div>
           {tab === 'todo' ? (
             <>
+          <section className="card pad">
+            <div className="sectionhead">
+              <button type="button" className="raidlist__fold routefold" aria-expanded={routeOpen} onClick={() => setRouteOpen(!routeOpen)}>Route: spawn to extract {routeOpen ? '▴' : '▾'}</button>
+              {routeOpen && routeState.plan ? <span className="count">{routeState.plan.stops.length}</span> : null}
+            </div>
+            {routeOpen ? <RoutePanel r={routeState} map={map} onOpen={(st) => (st.kind === 'step' ? open(st.id) : go({ view: 'quests', map: mapSlug(map), task: st.id.split(':')[0] }))} /> : <p className="small muted">The order to do this raid's story steps and active trader quests, from a spawn to an extract. Opens on the map.</p>}
+          </section>
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Steps on this map</h3><span className="count">{summary.available.length}</span></div>
             <div className="rows">
