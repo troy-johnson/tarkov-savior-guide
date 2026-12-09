@@ -25,8 +25,8 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 PRs #33, #34, #36, #37, #38, and #39 (which replaced #35) are on `main`: catch-up, map fixes, hazards and events,
 clock and restocks, locks and loot, the Hideout tab, and How to get.
 
-Deferred from `docs/feature-ideas-2026-12.md`: market prices (plan: nightly slim price file from json.tarkov.dev
-items first), goon last-seen panel (tarkov.dev GraphQL was down), Season 2 checklist (wait for BSG's confirmed rules),
+Market prices: done (Items tab, nightly price files). If a day is too old, move the price build to the Worker
+(hourly). Deferred from `docs/feature-ideas-2026-12.md`: goon last-seen panel (tarkov.dev GraphQL was down), Season 2 checklist (wait for BSG's confirmed rules),
 prestige and achievements.
 
 ## Open work, in order

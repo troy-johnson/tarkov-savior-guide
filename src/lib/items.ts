@@ -1,0 +1,53 @@
+// Items tab: types for items-index.json and prices-<mode>.json (scripts/build_items.py), search, what a player still
+// needs, and keep-or-sell advice. No runtime imports, so the tests can load it directly.
+
+// [name, short name, inventory slots, 1 if it can be sold on the flea market]
+export type IndexItem = [string, string, number, number];
+export type Need = { task?: string; station?: string; level?: number; name: string; count: number; fir: boolean };
+export type ItemsIndex = { built_at: string; items: Record<string, IndexItem>; needed: Record<string, Need[]> };
+// [flea 24 h average, flea last low, best trader price, index into traders (-1 if none)]
+export type PriceRow = [number, number, number, number];
+export type PriceFile = { built_at: string; updated_at: string; traders: string[]; prices: Record<string, PriceRow> };
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+// Items whose name or short name matches every word of the query. Exact short-name matches and name starts rank
+// first; items that quests or the hideout need rank before others.
+export function searchItems(index: ItemsIndex, query: string, limit = 30): string[] {
+  const words = norm(query).split(' ').filter(Boolean);
+  if (!words.length) return [];
+  const q = words.join(' ');
+  const hits: Array<[string, number]> = [];
+  for (const [id, [name, short]] of Object.entries(index.items)) {
+    const n = norm(name);
+    const sh = norm(short);
+    const hay = `${n} ${sh}`;
+    if (!words.every((w) => hay.includes(w))) continue;
+    const score = (sh === q ? 0 : n === q ? 1 : n.startsWith(q) || sh.startsWith(q) ? 2 : 3) * 2 + (index.needed[id] ? 0 : 1);
+    hits.push([id, score * 1000 + name.length]);
+  }
+  return hits.sort((a, b) => a[1] - b[1]).slice(0, limit).map(([id]) => id);
+}
+
+// The needs a player has not met yet: quests not done and hideout levels not built.
+export function openNeeds(needs: Need[], taskDone: (taskId: string) => boolean, stationLevel: (stationId: string) => number): Need[] {
+  return needs.filter((n) => (n.task ? !taskDone(n.task) : n.station ? stationLevel(n.station) < (n.level ?? 1) : true));
+}
+
+export type Advice = { verdict: 'keep' | 'sell-flea' | 'sell-trader' | 'no-price'; text: string; perSlot: number };
+
+// Keep it if an open need asks for it. Otherwise sell where it pays more. Found-in-raid matters only for keeping.
+export function advise(open: Need[], price: PriceRow | undefined, slots: number, fleaOk: boolean, traderName: (i: number) => string): Advice {
+  const flea = fleaOk && price ? price[0] || price[1] : 0;
+  const trader = price?.[2] ?? 0;
+  const best = Math.max(flea, trader);
+  const perSlot = best ? Math.round(best / Math.max(1, slots)) : 0;
+  if (open.length) {
+    const total = open.reduce((a, n) => a + n.count, 0);
+    const fir = open.some((n) => n.fir);
+    return { verdict: 'keep', text: `Keep ${total}${fir ? ' found in raid' : ''}: ${[...new Set(open.map((n) => n.name))].slice(0, 3).join(', ')}${open.length > 3 ? ' and more' : ''}.`, perSlot };
+  }
+  if (!best) return { verdict: 'no-price', text: 'Not needed. No price data.', perSlot };
+  if (flea > trader * 1.1) return { verdict: 'sell-flea', text: `Not needed. Sell on the flea market (about ${flea.toLocaleString()} ₽).`, perSlot };
+  return { verdict: 'sell-trader', text: `Not needed. Sell to ${traderName(price![3])} for ${trader.toLocaleString()} ₽.`, perSlot };
+}
