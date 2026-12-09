@@ -120,15 +120,25 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
   return (
     <main className="page journal">
       <nav className="rail" aria-label="Chapters">
-        <div className="label">Chapters · done / required</div>
+        <div className="label">Chapters · done / required{storyQuests[0]?.perPlayer.length > 1 ? ' per player' : ''}</div>
         {storyQuests.map((q) => {
           const p = q.requiredSteps ? q.completedSteps / q.requiredSteps : 1;
           return (
             <a key={q.id} href={`#/journal/${q.id}`} aria-current={q.id === quest.id ? 'page' : undefined} className={q.isComplete ? 'complete' : ''}>
               <span className={`ring${q.isComplete ? ' full' : p > 0 ? ' half' : ''}`} aria-hidden="true" />
               <span className="rail__name">{q.title}</span>
-              <span className="mono small">{q.completedSteps}/{q.requiredSteps}</span>
-              {!q.isComplete ? <span className="bar rail__bar"><i style={{ width: `${p * 100}%` }} /></span> : null}
+              {q.perPlayer.length > 1 ? null : <span className="mono small">{q.completedSteps}/{q.requiredSteps}</span>}
+              {q.perPlayer.length > 1 ? (
+                <span className="rail__squad">
+                  {q.perPlayer.map((pp) => (
+                    <span key={pp.playerId} className={`rail__pp${pp.done === pp.required && pp.required ? ' full' : ''}`}>
+                      <span className="rail__ppname">{pp.name}</span>
+                      <span className="bar"><i style={{ width: `${pp.required ? (100 * pp.done) / pp.required : 100}%` }} /></span>
+                      <span className="mono small">{pp.done}/{pp.required}</span>
+                    </span>
+                  ))}
+                </span>
+              ) : !q.isComplete ? <span className="bar rail__bar"><i style={{ width: `${p * 100}%` }} /></span> : null}
             </a>
           );
         })}
@@ -139,11 +149,27 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
           <div className="banner__meta"><span className={`chip ${quest.isComplete ? 'done' : 'avail'}`}>{quest.isComplete ? 'Complete' : 'Active'}</span><span className="small">Chapter {quest.sort_order} of {storyQuests.length}</span></div>
           <h1 className="display">{quest.title}</h1>
           <p>{quest.summary}</p>
-          <div className="banner__prog">
-            <span className="bar"><i style={{ width: `${pct}%` }} /></span>
-            <b>{quest.completedSteps} of {quest.requiredSteps} required done</b>
-            {quest.activeSteps.length ? <span className="avail-text">{quest.activeSteps.length} available now</span> : null}
-          </div>
+          {quest.perPlayer.length > 1 ? (
+            <div className="banner__squad">
+              {quest.perPlayer.map((pp) => (
+                <div key={pp.playerId} className="banner__prog">
+                  <span className="banner__who">{pp.name}{pp.isMe ? ' (you)' : ''}</span>
+                  <span className="bar"><i style={{ width: `${pp.required ? (100 * pp.done) / pp.required : 100}%` }} /></span>
+                  <b>{pp.done} of {pp.required} required done</b>
+                </div>
+              ))}
+              <div className="banner__prog small">
+                <span>Squad: {quest.completedSteps} of {quest.requiredSteps} done by everyone</span>
+                {quest.activeSteps.length ? <span className="avail-text">{quest.activeSteps.length} available now</span> : null}
+              </div>
+            </div>
+          ) : (
+            <div className="banner__prog">
+              <span className="bar"><i style={{ width: `${pct}%` }} /></span>
+              <b>{quest.completedSteps} of {quest.requiredSteps} required done</b>
+              {quest.activeSteps.length ? <span className="avail-text">{quest.activeSteps.length} available now</span> : null}
+            </div>
+          )}
         </header>
 
         {earlier.length ? (

@@ -57,8 +57,11 @@ export interface StoryQuestView extends StoryQuestDefinition {
   steps: StepView[];
   activeSteps: StepView[];
   availableSteps: StepView[];
+  // Merged over the squad: a step counts as done when every player who it applies to has done it.
   completedSteps: number;
   requiredSteps: number;
+  // Each squad member's own count (required steps that apply to that player).
+  perPlayer: Array<{ playerId: string; name: string; isMe: boolean; done: number; required: number }>;
   isComplete: boolean;
 }
 
