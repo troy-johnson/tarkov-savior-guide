@@ -1,7 +1,7 @@
 // What to carry into a raid: keys and special equipment for the story steps and the active trader quests on a map.
 // No runtime imports, so the tests can load it directly.
 // `from` lists each story step or trader quest that needs the item, so the list can be filtered by source.
-export type BringSource = 'story' | 'quest';
+export type BringSource = 'story' | 'quest' | 'extract';
 export type BringLine = { item: string; kind: 'key' | 'gear'; from: Array<{ src: BringSource; name: string; count?: number }> };
 type Step = { title: string; notes: string; required_items: string[] };
 type Quest = {
@@ -28,7 +28,9 @@ const onMap = (o: Quest['objectives'][number], map: string) => (o.maps?.length ?
 export const questKeys = (q: Quest, map: string) => (q.keys ?? []).filter((k) => !k.map || k.map === map).map((k) => k.names.join(' or '));
 export const stepKeys = (s: Step) => s.required_items.filter(isKeyItem);
 
-export function bringList(steps: Step[], quests: Quest[], map: string): BringLine[] {
+// `extracts`: what each extract on the map needs (optional; you pick one extract, so these lines come last).
+type ExtractNeed = { extract: string; bring: string[]; text: string };
+export function bringList(steps: Step[], quests: Quest[], map: string, extracts: ExtractNeed[] = []): BringLine[] {
   const lines = new Map<string, BringLine>();
   const add = (item: string, src: BringSource, name: string, count?: number) => {
     const id = item.toLowerCase();
@@ -46,7 +48,9 @@ export function bringList(steps: Step[], quests: Quest[], map: string): BringLin
     questKeys(q, map).forEach((k) => add(k, 'quest', q.name));
     for (const o of q.objectives) if (o.bring?.length && !o.optional && onMap(o, map)) add(o.bring.join(' or '), 'quest', q.name, o.count ?? 1);
   }
-  return [...lines.values()].sort((a, b) => Number(b.kind === 'key') - Number(a.kind === 'key'));
+  for (const e of extracts) e.bring.forEach((b) => add(b, 'extract', e.extract));
+  const onlyExtract = (l: BringLine) => l.from.every((f) => f.src === 'extract');
+  return [...lines.values()].sort((a, b) => Number(onlyExtract(a)) - Number(onlyExtract(b)) || Number(b.kind === 'key') - Number(a.kind === 'key'));
 }
 
 // The lines that the chosen sources need, with only those sources kept.

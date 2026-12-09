@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { stepField } from '../data/fieldData';
 import { MapView, type PinItem } from '../components/MapView';
-import { BringList, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
+import { BringList, KeysCard, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { currentEvents, eventsBuiltAt, eventsForMap, eventsSource, recentEvents } from '../data/events';
 import { intelBuiltAt, mapIntel, type GameMode } from '../data/mapIntel';
 import { RaidTimers } from '../components/RaidTimers';
@@ -60,10 +60,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-overlays');
   const intel = mapIntel(map);
   const raid = useRaid(map, allSteps, players, me, progressByPlayer);
-  const loot = useMapLoot(overlays.keys || overlays.loot, map);
-  const keyRows = keysOnMap(loot);
-  // Keys that available story steps on this map ask you to bring.
-  const storyKeys = new Set(summary.available.flatMap((s) => s.required_items).filter((i) => /key|keycard/i.test(i)).map((i) => i.toLowerCase()));
+  const loot = useMapLoot(overlays.keys || overlays.loot || tab === 'prepare', map);
+  const keyRows = keysOnMap(loot, new Set(raid.bring.filter((l) => l.kind === 'key' && l.from.some((f) => f.src !== 'extract')).map((l) => l.item.toLowerCase())));
   // Same-name spawns (for example many Raider groups) are merged into one row with a chance range.
   const bosses = Object.values((intel?.bosses[mode] ?? []).filter((b) => b.isBoss || (b.chance ?? 0) >= 0.2).reduce<Record<string, { mob: string; name: string; isBoss: boolean; lo: number; hi: number; groups: number; maxEscorts: number; locations: string[]; triggers: string[] }>>((acc, b) => {
     const c = b.chance ?? 0;
@@ -196,23 +194,10 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <>
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Bring</h3><span className="count">{raid.bring.length}</span></div>
-            <p className="small muted">Keys and special equipment for the story steps and active trader quests on {map}.</p>
+            <p className="small muted">Keys and special equipment for the story steps, active trader quests, and extracts on {map}.</p>
             <BringList lines={raid.bring} runId={runId} map={map} />
           </section>
-          {overlays.keys && keyRows.length ? (
-            <section className="card pad">
-              <div className="sectionhead"><h3 className="h2">Keys on {map}</h3><span className="count">{keyRows.length}</span></div>
-              <div className="rows">
-                {keyRows.map((k) => (
-                  <div key={k.key} className={`keyrow${k.quests.length || storyKeys.has(k.key.toLowerCase()) ? ' useful' : ''}`}>
-                    <div className="t">{k.key}{storyKeys.has(k.key.toLowerCase()) ? <> <Chip kind="avail">Story step</Chip></> : null}</div>
-                    <div className="s">{[k.doors ? `${k.doors} door${k.doors === 1 ? '' : 's'}` : null, k.trunks ? `${k.trunks} trunk${k.trunks === 1 ? '' : 's'}` : null].filter(Boolean).join(', ')}{k.quests.length ? ` · Quests: ${k.quests.join(', ')}` : ''}</div>
-                  </div>
-                ))}
-              </div>
-              <p className="small muted">Locks and keys from tarkov.dev. Hover a ⚿ on the map to see its key.</p>
-            </section>
-          ) : null}
+          {keyRows.length ? <KeysCard rows={keyRows} map={map} /> : null}
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Off-raid now</h3><span className="count">{offRaid.length}</span></div>
             <p className="small muted">Traders and Hideout. Do these between raids.</p>

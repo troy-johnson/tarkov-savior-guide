@@ -4,6 +4,7 @@ import { stepField } from '../data/fieldData';
 import { useTaskData } from '../data/traderTaskData';
 import { bringList } from '../lib/bring';
 import { mapsForLabel } from '../lib/maps';
+import { mapIntel } from '../data/mapIntel';
 import type { Player } from '../lib/squad';
 import { isArenaTask, squadAvailability, type TraderTask } from '../lib/traderTasks';
 import type { StepProgressRecord, StepView } from '../types';
@@ -38,7 +39,7 @@ export function useRaid(map: string, allSteps: StepView[], players: Player[], me
   const doneIds = new Set(allSteps.filter((s) => s.isComplete).map((s) => s.id));
   const raidSteps = [...available, ...locked.filter((s) => (s.requires ?? []).every((id) => availIds.has(id) || doneIds.has(id)))];
   // Only active quests count for the bring list: a quest you have not taken cannot progress in raid.
-  const bring = bringList(raidSteps, activeQuests, map);
+  const bring = bringList(raidSteps, activeQuests, map, mapIntel(map)?.extractNeeds ?? []);
 
   return { taskData, squad, available, locked, hasPin, quests, activeQuests, isActive, who, traderName, zonesFor, bring };
 }
