@@ -4,6 +4,7 @@ import { MapView, type PinItem } from '../components/MapView';
 import { BringList, KeysCard, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import { RaidClocks } from '../components/RaidTimers';
+import { useMapChipTip } from '../components/MapChipTip';
 import { BossRow, useMapIntelRows } from '../components/IntelCards';
 import { activeBosses, liveEventRow } from '../lib/intel';
 import { keysOnMap, useMapLoot } from '../data/mapLoot';
@@ -60,7 +61,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const setWide = (w: boolean) => { window.localStorage.setItem('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
   const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-overlays');
   const intel = mapIntel(map);
-  const raid = useRaid(map, allSteps, players, me, progressByPlayer);
+  const chipTip = useMapChipTip();
+  const raid = useRaid(map, allSteps, players, me, progressByPlayer, mode);
   const loot = useMapLoot(overlays.keys || overlays.loot || tab === 'prepare', map);
   const keyRows = keysOnMap(loot, new Set(raid.bring.filter((l) => l.kind === 'key' && l.from.some((f) => f.src !== 'extract')).map((l) => l.item.toLowerCase())));
   // Intel tab: only the bosses that can spawn now and the live events on this map. The Intel page has the rest.
@@ -103,7 +105,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
         <div className="sectionhead"><h1 className="h2">Pick a raid</h1><span className="small muted">Story steps and side quests available now on each map. The best raid is selected.</span><RaidClocks /></div>
         <nav className="mapchips" aria-label="Maps">
           {chips.map((c) => (
-            <a key={c.map} href={`#/planner/${mapSlug(c.map)}`} className={`mapchip${c.story + c.side ? '' : ' zero'}`} aria-current={c.map === map ? 'true' : undefined}
+            <a key={c.map} href={`#/planner/${mapSlug(c.map)}`} className={`mapchip${c.story + c.side ? '' : ' zero'}`} aria-current={c.map === map ? 'true' : undefined} {...chipTip.handlers(c.map)}
               aria-label={`${c.map}: ${c.story} story step${c.story === 1 ? '' : 's'}, ${c.side} side quest${c.side === 1 ? '' : 's'} available now${c.locked ? `, ${c.locked} story steps locked` : ''}`}>
               {c.map === best ? <span className="best">★ Best raid</span> : null}
               <span className="n">{c.map}</span>
@@ -112,6 +114,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             </a>
           ))}
         </nav>
+        {chipTip.card}
       </section>
 
       <div className={`planner-grid${wide ? ' wide' : ''}`}>
@@ -138,7 +141,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
 
         <aside className="planner-side">
           <div className="railtabs" role="tablist" aria-label="Raid information">
-            {([['todo', 'To do', raid.available.length + raid.activeQuests.length], ['prepare', 'Prepare', raid.bring.length], ['intel', 'Intel', active.length + liveHere.length]] as const).map(([k, label, n]) => (
+            {([['todo', 'To do', raid.available.length + raid.activeQuests.length], ['prepare', 'Prepare', raid.bringCount], ['intel', 'Intel', active.length + liveHere.length]] as const).map(([k, label, n]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
                 {label}{n ? <span className="railtabs__n">{n}</span> : null}{k === 'intel' && liveHere.length ? <span className="railtabs__live">Live event</span> : null}
               </button>
@@ -163,7 +166,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           {raid.quests.length ? (
             <section className="card pad">
               <div className="sectionhead"><h3 className="h2">Trader quests on {map}</h3><span className="count">{raid.quests.length}</span></div>
-              <p className="small muted">Quests {raid.squad.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP.{overlays.quests ? ' Q markers show their objective zones.' : ''}</p>
+              <p className="small muted">Quests {raid.squad.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP.{overlays.quests ? ' Q markers show their objective zones.' : ''}{mode === 'pve' ? ' PvE quest list.' : ''}</p>
               <div className="rows">
                 {raid.quests.slice(0, 8).map((t) => (
                   <a key={t.id} className="keyrow qrow" href={`#/quests/${mapSlug(map)}/${t.id}`}>
@@ -180,9 +183,9 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           {tab === 'prepare' ? (
             <>
           <section className="card pad">
-            <div className="sectionhead"><h3 className="h2">Bring</h3><span className="count">{raid.bring.length}</span></div>
+            <div className="sectionhead"><h3 className="h2">Bring</h3><span className="count">{raid.bringCount}</span></div>
             <p className="small muted">Keys and special equipment for the story steps, active trader quests, and extracts on {map}.</p>
-            <BringList lines={raid.bring} runId={runId} map={map} />
+            <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} />
           </section>
           {keyRows.length ? <KeysCard rows={keyRows} map={map} /> : null}
           <section className="card pad">

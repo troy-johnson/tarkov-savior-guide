@@ -19,6 +19,8 @@ import { HideoutView } from './views/HideoutView';
 import { ItemsView } from './views/ItemsView';
 import { ProfitView } from './views/ProfitView';
 import { IntelView } from './views/IntelView';
+import { SeasonView } from './views/SeasonView';
+import { PERKS_RAW_KEY } from './lib/season2';
 import { HIDEOUT_KEY } from './lib/hideout';
 import { LEVELS_KEY, parseLevels, taskKey } from './lib/traderTasks';
 import { PLAY_MODE_KEY, isPlayMode, playModeLabel, rawKey } from './lib/playMode';
@@ -143,7 +145,7 @@ function App() {
         <QuestsView players={players} me={me} progressByPlayer={p.progressByPlayer} mapSlugParam={route.map} taskParam={route.task} go={go}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
           setTaskStatuses={(taskIds, status, playerId) => p.setStatusMany(taskIds.map(taskKey), status, playerId ?? me)}
-          ask={ask}
+          ask={ask} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
           setLevels={(levels) => p.updateStep(LEVELS_KEY, { current_note: JSON.stringify(levels) })} />
       ) : null}
       {route.view === 'hideout' && !needsPick ? (
@@ -151,6 +153,10 @@ function App() {
           setHideout={(levels) => p.updateStep(HIDEOUT_KEY, { current_note: JSON.stringify(levels) })} />
       ) : null}
       {route.view === 'intel' && !needsPick ? <IntelView dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
+      {route.view === 'season' && !needsPick ? (
+        <SeasonView players={players} me={me} rawProgress={p.rawProgress} ask={ask}
+          setPerks={(ids) => p.updateRaw(PERKS_RAW_KEY, { current_note: JSON.stringify(ids) })} />
+      ) : null}
       {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}

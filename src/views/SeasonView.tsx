@@ -1,0 +1,160 @@
+import { useMemo, useState } from 'react';
+import raw from '../data/season2.json';
+import type { ConfirmOptions } from '../components/ConfirmDialog';
+import { WarnIcon } from '../components/ui';
+import { MAX_PICKS, MIN_NET_POINTS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, type Modifier, type Season2File } from '../lib/season2';
+import type { Player } from '../lib/squad';
+import type { StepProgressRecord } from '../types';
+
+const data = raw as Season2File;
+const mods = data.modifiers;
+const personal = mods.filter((m) => m.kind !== 'global');
+const known = new Set(personal.map((m) => m.id));
+const byId = new Map(mods.map((m) => [m.id, m]));
+
+type Filter = 'all' | 'positive' | 'negative' | 'picked';
+const FILTERS: Array<[Filter, string]> = [['all', 'All'], ['positive', 'Positive'], ['negative', 'Negative'], ['picked', 'My picks']];
+const pts = (n: number) => (n > 0 ? `+${n}` : String(n));
+
+type Props = {
+  players: Player[];
+  me: string;
+  rawProgress: Record<string, Record<string, StepProgressRecord>>;
+  setPerks: (ids: string[]) => void;
+  ask: (o: ConfirmOptions) => Promise<boolean>;
+};
+
+function Effect({ m }: { m: Modifier }) {
+  return (
+    <>
+      <div className="s">{m.effect.split('\n').map((l, i) => <span key={i} className="s2line">{l}</span>)}</div>
+      {m.note ? <details className="small muted"><summary>Wiki notes</summary>{m.note.split('\n').map((l, i) => <div key={i}>{l}</div>)}</details> : null}
+    </>
+  );
+}
+
+function Build({ name, isMe, picks, onClear }: { name: string; isMe: boolean; picks: string[]; onClear?: () => void }) {
+  const b = balance(picks, mods);
+  const list = picks.map((id) => byId.get(id)).filter((m): m is Modifier => Boolean(m)).sort((x, y) => x.points - y.points);
+  return (
+    <article className={`card pad s2build${b.over ? ' over' : ''}${isMe ? ' me' : ''}`}>
+      <div className="sectionhead">
+        <h3 className="h3">{name}{isMe ? ' (you)' : ''}</h3>
+        <span className={`s2net${b.over ? ' over' : b.net > 0 ? ' spare' : ''}`} aria-label={`Net points ${b.net}`}>{pts(b.net)}</span>
+      </div>
+      <div className="small muted">Cost {b.cost} · Gain {b.gain} · {b.picks} pick{b.picks === 1 ? '' : 's'}</div>
+      {b.over ? <div className="s2warn small" role="alert"><WarnIcon /> Over budget by {MIN_NET_POINTS - b.net}. Add negative modifiers or remove positive ones.</div> : null}
+      {b.tooMany ? <div className="s2warn small" role="alert"><WarnIcon /> More than {MAX_PICKS} picks.</div> : null}
+      {list.length ? (
+        <ul className="s2picks">
+          {list.map((m) => <li key={m.id}><span className={`s2pts ${m.kind}`}>{pts(m.points)}</span> {m.name}</li>)}
+        </ul>
+      ) : <p className="small muted">{isMe ? 'No picks yet. Pick modifiers below, or start from an example build.' : 'No picks yet.'}</p>}
+      {isMe && list.length && onClear ? <button type="button" className="btn" onClick={onClear}>Clear my picks</button> : null}
+    </article>
+  );
+}
+
+// The Season 2 page (#/season): global modifiers, and a perk planner where each squad player picks personal modifiers.
+export function SeasonView({ players, me, rawProgress, setPerks, ask }: Props) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const [search, setSearch] = useState('');
+  const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => ({
+    ...p, isMe: p.id === me, picks: parsePerks(rawProgress[p.id]?.[PERKS_RAW_KEY]?.current_note, known),
+  })), [players, me, rawProgress]);
+  const mine = squad.find((p) => p.isMe) ?? squad[0];
+  const others = squad.filter((p) => !p.isMe);
+  const mineBal = balance(mine.picks, mods);
+
+  const shown = personal
+    .filter((m) => (filter === 'picked' ? mine.picks.includes(m.id) : filter === 'all' || m.kind === filter))
+    .filter((m) => matchesSearch(m, search))
+    .sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'positive' ? -1 : 1) || Math.abs(a.points) - Math.abs(b.points) || a.name.localeCompare(b.name));
+
+  const applyTemplate = async (picks: string[], name: string) => {
+    if (mine.picks.length && !(await ask({ title: 'Replace your picks?', body: `Replace your ${mine.picks.length} picks with the "${name}" build?`, okLabel: 'Replace' }))) return;
+    setPerks(picks.filter((id) => known.has(id)));
+  };
+
+  return (
+    <main className="page season">
+      <div className="sectionhead">
+        <h1 className="h2">Season 2: UNTAR Control</h1>
+        <span className="small muted">Plan your seasonal PvP modifiers. Starts late December 2026. Picks sync with the squad; each player sets their own.</span>
+      </div>
+      <div className="s2caveat small" role="note">
+        <WarnIcon /> <span>BSG says the values can change before the season starts. BSG has not published a point cap or a pick limit. <b>This planner assumes that your net points must be {MIN_NET_POINTS} or more</b> (negative modifiers pay for positive ones).</span>
+      </div>
+
+      <div className="s2builds">
+        {[mine, ...others].map((p) => (
+          <Build key={p.id} name={p.name} isMe={p.isMe} picks={p.picks} onClear={p.isMe ? () => setPerks([]) : undefined} />
+        ))}
+      </div>
+
+      <div className="s2grid">
+        <section className="card pad" aria-label="Modifiers">
+          <div className="sectionhead">
+            <h3 className="h3">Personal modifiers</h3><span className="count">{shown.length}</span>
+            <span className="small muted">Your balance: <b className={mineBal.over ? 's2bad' : ''}>{pts(mineBal.net)}</b></span>
+          </div>
+          <div className="questfilters s2filters">
+            <span className="status small" role="radiogroup" aria-label="Show">
+              {FILTERS.map(([k, label]) => (
+                <button key={k} type="button" role="radio" aria-checked={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{label}</button>
+              ))}
+            </span>
+            <label className="qf grow"><span className="label">Search</span>
+              <input className="field" type="search" placeholder="Name or effect, for example stamina" value={search} onChange={(e) => setSearch(e.target.value)} />
+            </label>
+          </div>
+          {shown.length === 0 ? <p className="small muted">No modifiers match.</p> : null}
+          <ul className="s2list">
+            {shown.map((m) => {
+              const on = mine.picks.includes(m.id);
+              const also = others.filter((p) => p.picks.includes(m.id));
+              return (
+                <li key={m.id} className={`s2mod${on ? ' on' : ''}`}>
+                  <label className="s2mod__pick">
+                    <input type="checkbox" checked={on} onChange={() => setPerks(togglePick(mine.picks, m.id, mods))} />
+                    <span className={`s2pts ${m.kind}`}>{pts(m.points)}</span>
+                  </label>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="t">{m.name}{also.map((p) => <span key={p.id} className="chip na s2also">{p.name}</span>)}</div>
+                    <Effect m={m} />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <div className="s2side">
+          <section className="card pad" aria-label="Global modifiers">
+            <div className="sectionhead"><h3 className="h3">Global modifiers</h3><span className="small muted">For every seasonal player. No points.</span></div>
+            {mods.filter((m) => m.kind === 'global').map((m) => (
+              <div key={m.id} className="s2global"><div className="t">{m.name}</div><Effect m={m} /></div>
+            ))}
+          </section>
+          <section className="card pad" aria-label="Example builds">
+            <div className="sectionhead"><h3 className="h3">Example builds</h3><span className="small muted">Our ideas, not official.</span></div>
+            {TEMPLATES.map((t) => {
+              const b = balance(t.picks, mods);
+              return (
+                <div key={t.id} className="s2tpl">
+                  <div className="t">{t.name} <span className="small muted">net {pts(b.net)}</span></div>
+                  <div className="s">{t.why}</div>
+                  <div className="small muted">{t.picks.map((id) => byId.get(id)).filter(Boolean).map((m) => `${m!.name} ${pts(m!.points)}`).join(' · ')}</div>
+                  <button type="button" className="btn" onClick={() => void applyTemplate(t.picks, t.name)}>Use this build</button>
+                </div>
+              );
+            })}
+          </section>
+        </div>
+      </div>
+      <p className="small muted">
+        Modifier data from the <a href={data.source}>Escape from Tarkov Wiki</a> ({data.attribution} Changed: wiki spellings set to the official sheet), as of {data.built_at}. {data.official}
+      </p>
+    </main>
+  );
+}
