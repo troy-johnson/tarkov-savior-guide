@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { HowToGet } from '../components/HowToGet';
 import type { GameMode } from '../data/mapIntel';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
-import { advise, openNeeds, searchItems, type ItemsIndex, type Need, type PriceFile } from '../lib/items';
+import { advise, needsInMode, openNeeds, searchItems, type ItemsIndex, type Need, type PriceFile } from '../lib/items';
 import type { Player } from '../lib/squad';
 import { taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
@@ -57,10 +57,10 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
   const keepList = useMemo(() => {
     if (!index || query.trim()) return [];
     return Object.entries(index.needed)
-      .map(([id, needs]) => ({ id, per: squad.map((p) => ({ p, open: openNeeds(needs, p.taskDone, p.level) })) }))
+      .map(([id, needs]) => ({ id, per: squad.map((p) => ({ p, open: openNeeds(needsInMode(needs, mode), p.taskDone, p.level) })) }))
       .filter((r) => r.per.some((x) => x.open.length))
       .sort((a, b) => Number(b.per.some((x) => x.open.some((n) => n.fir))) - Number(a.per.some((x) => x.open.some((n) => n.fir))) || index.items[a.id][0].localeCompare(index.items[b.id][0]));
-  }, [index, query, squad]);
+  }, [index, query, squad, mode]);
 
   if (error) return <main className="page"><div className="crit" role="alert">Could not load the item data. Reload the page to try again.</div></main>;
   if (!index) return <main className="page"><p className="muted">Loading items…</p></main>;
@@ -68,7 +68,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
 
   const card = (id: string) => {
     const [name, short, slots, fleaOk] = index.items[id];
-    const needs = index.needed[id] ?? [];
+    const needs = needsInMode(index.needed[id] ?? [], mode);
     const per = squad.map((p) => ({ p, open: openNeeds(needs, p.taskDone, p.level) }));
     const mine = per.find((x) => x.p.isMe)?.open ?? [];
     const others = per.filter((x) => !x.p.isMe && x.open.length);
@@ -129,7 +129,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
       )}
       <p className="small muted">
         Prices from tarkov.dev ({mode === 'pve' ? 'PvE' : 'PvP'}), as of {prices?.updated_at.replace('T', ' ') ?? '…'} UTC; refreshed once a day, so check the flea market before you sell.
-        {' '}Needs count trader quests that name the item (not "any item of a kind" objectives) and hideout levels; story steps are not included.
+        {' '}Needs count {mode === 'pve' ? 'PvE' : 'PvP'} trader quests that name the item (not "any item of a kind" objectives) and hideout levels; story steps are not included.
       </p>
     </main>
   );

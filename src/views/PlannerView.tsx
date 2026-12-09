@@ -62,7 +62,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-overlays');
   const intel = mapIntel(map);
   const chipTip = useMapChipTip();
-  const raid = useRaid(map, allSteps, players, me, progressByPlayer);
+  const raid = useRaid(map, allSteps, players, me, progressByPlayer, mode);
   const loot = useMapLoot(overlays.keys || overlays.loot || tab === 'prepare', map);
   const keyRows = keysOnMap(loot, new Set(raid.bring.filter((l) => l.kind === 'key' && l.from.some((f) => f.src !== 'extract')).map((l) => l.item.toLowerCase())));
   // Intel tab: only the bosses that can spawn now and the live events on this map. The Intel page has the rest.
@@ -166,7 +166,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           {raid.quests.length ? (
             <section className="card pad">
               <div className="sectionhead"><h3 className="h2">Trader quests on {map}</h3><span className="count">{raid.quests.length}</span></div>
-              <p className="small muted">Quests {raid.squad.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP.{overlays.quests ? ' Q markers show their objective zones.' : ''}</p>
+              <p className="small muted">Quests {raid.squad.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP.{overlays.quests ? ' Q markers show their objective zones.' : ''}{mode === 'pve' ? ' PvE quest list.' : ''}</p>
               <div className="rows">
                 {raid.quests.slice(0, 8).map((t) => (
                   <a key={t.id} className="keyrow qrow" href={`#/quests/${mapSlug(map)}/${t.id}`}>

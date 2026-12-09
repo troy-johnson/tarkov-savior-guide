@@ -51,6 +51,21 @@ export type TraderTaskFile = {
   playerLevelXp?: number[];
 };
 
+// src/data/trader-tasks-pve.json: the PvE quests as a difference from the PvP file (see scripts/build_trader_tasks.py).
+export type TraderTaskDiff = { built_at: string; mode: string; base: string; attribution: string; remove: string[]; tasks: TraderTask[] };
+
+// The PvP file with a mode's difference applied: removed tasks dropped, changed tasks replaced, new tasks added.
+// The order is the build order (player level, then name).
+export function applyTaskDiff(base: TraderTaskFile, diff: TraderTaskDiff): TraderTaskFile {
+  const gone = new Set(diff.remove);
+  const next = new Map(diff.tasks.map((t) => [t.id, t]));
+  const tasks = base.tasks.filter((t) => !gone.has(t.id)).map((t) => next.get(t.id) ?? t);
+  const have = new Set(tasks.map((t) => t.id));
+  tasks.push(...diff.tasks.filter((t) => !have.has(t.id)));
+  tasks.sort((a, b) => a.minLevel - b.minLevel || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+  return { ...base, built_at: diff.built_at, mode: diff.mode, tasks };
+}
+
 // Saved progress uses the same records as the story steps, with the key "task-<game task ID>".
 // Status meaning for a quest: not_started = not taken, in_progress = active (taken), done = complete, blocked = failed.
 export type TaskStatus = 'not_started' | 'in_progress' | 'blocked' | 'done';
@@ -84,8 +99,8 @@ export function loyaltyNeeds(t: TraderTask): Array<{ trader: string; level: numb
   return [...needs].filter(([, level]) => level > 1).map(([trader, level]) => ({ trader, level }));
 }
 
-// "[PVP ZONE]" quests are for the Arena PvP zone, not a raid map.
-export const isArenaTask = (t: TraderTask) => /\[PVP ZONE\]/i.test(t.name);
+// "[PVP ZONE]" quests (PvE mode: "[PVE ZONE]") are for the Arena zone, not a raid map.
+export const isArenaTask = (t: TraderTask) => /\[PV[PE] ZONE\]/i.test(t.name);
 
 export type TaskState = {
   status: TaskStatus;

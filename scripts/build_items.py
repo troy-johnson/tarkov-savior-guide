@@ -5,7 +5,8 @@
 - src/data/prices-regular.json and prices-pve.json: flea 24-hour average and last low price, and the best price a
   trader pays (with the trader). Prices change all the time; the nightly refresh keeps them at most a day old.
 
-Sources: regular/items and pve/items (17 MB each, read at build time only), items_en, tasks, tasks_en, hideout,
+Sources: regular/items and pve/items (17 MB each, read at build time only), items_en, tasks and tasks_en (regular and
+pve: a quest need that is in one mode only carries "only"), hideout,
 hideout_en, traders, traders_en. tarkov.dev states no licence for the data beyond its code; robots.txt says use=reference.
 
 Run from the repo root:  python3 -I scripts/build_items.py
@@ -39,8 +40,6 @@ def write(path, data):
 def main():
     built = time.strftime("%Y-%m-%d", time.gmtime())
     en = get_json(f"{API}/regular/items_en")["data"]
-    tasks = get_json(f"{API}/regular/tasks")["data"]["tasks"]
-    tasks_en = get_json(f"{API}/regular/tasks_en")["data"]
     hideout = get_json(f"{API}/regular/hideout")["data"]
     hen = get_json(f"{API}/regular/hideout_en")["data"]
     traders = get_json(f"{API}/regular/traders")["data"]
@@ -50,19 +49,31 @@ def main():
 
     # What needs each item. "task" entries carry the task ID so the app can drop quests a player has done;
     # "hideout" entries carry the station ID and level so it can drop levels a player has built.
+    def task_needs(mode):
+        tasks = get_json(f"{API}/{mode}/tasks")["data"]["tasks"]
+        tasks_en = get_json(f"{API}/{mode}/tasks_en")["data"]
+        out = {}
+        for t in tasks.values():
+            name = tasks_en.get(t["name"]) or t.get("normalizedName")
+            for o in t.get("objectives", []):
+                items = o.get("items") or []
+                if o["type"] in ("giveItem", "findItem", "plantItem") and 0 < len(items) <= 3:
+                    for i in items:
+                        out.setdefault(i, []).append({"task": t["id"], "name": name, "count": o.get("count") or 1,
+                                                      "fir": bool(o.get("foundInRaid")), "hand": o["type"] != "findItem"})
+        # A quest that asks you to find an item and then hand it over counts once: keep the hand-in.
+        for i, rows in out.items():
+            handed = {r["task"] for r in rows if r["hand"]}
+            out[i] = [{k: v for k, v in r.items() if k != "hand"} for r in rows if r["hand"] or r["task"] not in handed]
+        return out
+
+    # Quest needs of both modes. A need in one mode only carries "only": "regular" or "pve" (Seasonal uses PvP).
+    pvp_needs, pve_needs = task_needs("regular"), task_needs("pve")
     needed = {}
-    for t in tasks.values():
-        name = tasks_en.get(t["name"]) or t.get("normalizedName")
-        for o in t.get("objectives", []):
-            items = o.get("items") or []
-            if o["type"] in ("giveItem", "findItem", "plantItem") and 0 < len(items) <= 3:
-                for i in items:
-                    needed.setdefault(i, []).append({"task": t["id"], "name": name, "count": o.get("count") or 1,
-                                                     "fir": bool(o.get("foundInRaid")), "hand": o["type"] != "findItem"})
-    # A quest that asks you to find an item and then hand it over counts once: keep the hand-in.
-    for i, rows in needed.items():
-        handed = {r["task"] for r in rows if r["hand"]}
-        needed[i] = [{k: v for k, v in r.items() if k != "hand"} for r in rows if r["hand"] or r["task"] not in handed]
+    for i in list(pvp_needs) + [i for i in pve_needs if i not in pvp_needs]:
+        a, b = pvp_needs.get(i, []), pve_needs.get(i, [])
+        rows = [r if r in b else {**r, "only": "regular"} for r in a] + [{**r, "only": "pve"} for r in b if r not in a]
+        needed[i] = rows
     for s in hideout.values():
         for lv in s.get("levels", []):
             for r in lv.get("itemRequirements", []):
