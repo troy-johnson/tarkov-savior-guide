@@ -1,6 +1,8 @@
 // What to carry into a raid: keys and special equipment for the story steps and the active trader quests on a map.
 // No runtime imports, so the tests can load it directly.
-export type BringLine = { item: string; kind: 'key' | 'gear'; count?: number; why: string[] };
+// `from` lists each story step or trader quest that needs the item, so the list can be filtered by source.
+export type BringSource = 'story' | 'quest';
+export type BringLine = { item: string; kind: 'key' | 'gear'; from: Array<{ src: BringSource; name: string; count?: number }> };
 type Step = { title: string; notes: string; required_items: string[] };
 type Quest = {
   name: string;
@@ -28,21 +30,26 @@ export const stepKeys = (s: Step) => s.required_items.filter(isKeyItem);
 
 export function bringList(steps: Step[], quests: Quest[], map: string): BringLine[] {
   const lines = new Map<string, BringLine>();
-  const add = (item: string, why: string, count?: number) => {
+  const add = (item: string, src: BringSource, name: string, count?: number) => {
     const id = item.toLowerCase();
-    const line = lines.get(id) ?? { item, kind: isKeyItem(item) ? 'key' as const : 'gear' as const, why: [] };
-    if (!line.why.includes(why)) line.why.push(why);
-    if (count) line.count = (line.count ?? 0) + count;
+    const line = lines.get(id) ?? { item, kind: isKeyItem(item) ? 'key' as const : 'gear' as const, from: [] };
+    const seen = line.from.find((f) => f.src === src && f.name === name);
+    if (seen) { if (count) seen.count = (seen.count ?? 0) + count; } else line.from.push(count ? { src, name, count } : { src, name });
     lines.set(id, line);
   };
   for (const s of steps) {
-    s.required_items.filter((i) => !NOT_AN_ITEM.test(i)).forEach((i) => add(i, s.title));
+    s.required_items.filter((i) => !NOT_AN_ITEM.test(i)).forEach((i) => add(i, 'story', s.title));
     const text = `${s.title} ${s.notes}`;
-    for (const r of IMPLIED) if (r.test.test(text) && !s.required_items.some((i) => r.covered.test(i))) add(r.item, s.title);
+    for (const r of IMPLIED) if (r.test.test(text) && !s.required_items.some((i) => r.covered.test(i))) add(r.item, 'story', s.title);
   }
   for (const q of quests) {
-    questKeys(q, map).forEach((k) => add(k, q.name));
-    for (const o of q.objectives) if (o.bring?.length && !o.optional && onMap(o, map)) add(o.bring.join(' or '), q.name, o.count ?? 1);
+    questKeys(q, map).forEach((k) => add(k, 'quest', q.name));
+    for (const o of q.objectives) if (o.bring?.length && !o.optional && onMap(o, map)) add(o.bring.join(' or '), 'quest', q.name, o.count ?? 1);
   }
   return [...lines.values()].sort((a, b) => Number(b.kind === 'key') - Number(a.kind === 'key'));
+}
+
+// The lines that the chosen sources need, with only those sources kept.
+export function filterBring(lines: BringLine[], show: Record<BringSource, boolean>): BringLine[] {
+  return lines.map((l) => ({ ...l, from: l.from.filter((f) => show[f.src]) })).filter((l) => l.from.length);
 }

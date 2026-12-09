@@ -676,3 +676,6 @@ html, body, #root { min-height: 100%; }
   .raidbar__sync { display: none; }
   .raid .map-credit { font-size: 9px; padding: 1px 4px; right: 4px; bottom: 4px; }
 }
+.bringfilter { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 6px; }
+.bringfilter .lootchip:disabled { opacity: .45; cursor: default; }
+.lootchip.on .muted { color: #CFCBBF; }
