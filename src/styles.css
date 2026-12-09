@@ -532,3 +532,26 @@ html, body, #root { min-height: 100%; }
 .eventrow .t { font-weight: 600; }
 .eventrow .s { font-size: 13px; color: var(--ink-3); }
 .eventrow.live { background: var(--caution-soft); border-radius: var(--r-sm); padding: 8px 10px; border-bottom: 0; margin-bottom: 6px; }
+.clocks { display: flex; gap: 24px; }
+.clock { display: grid; }
+.clock .num { font-size: 34px; line-height: 38px; }
+.restocks { display: grid; }
+.restock { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--rule); font-size: 14px; }
+.restock.soon { color: var(--avail); font-weight: 700; }
+/* Locks and loot */
+.lock { display: inline-flex; align-items: center; gap: 4px; height: 15px; min-width: 15px; justify-content: center; padding: 0 2px; border-radius: 3px; background: #5B4A2E; color: #FFE7A8; border: 1.5px solid #fff; font-size: 10px; cursor: help; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.lock.quest { background: #8A5300; color: #fff; }
+.loot { width: 7px; height: 7px; border-radius: 2px; border: 1px solid #fff; background: #C9A227; cursor: help; }
+.loot.t0 { background: #C9A227; } .loot.t1 { background: #4FA3A5; } .loot.t2 { background: #B5651D; } .loot.t3 { background: #8E7CC3; } .loot.t4 { background: #6AA84F; } .loot.t5 { background: #CC4125; }
+.lock em, .loot em { display: none; font-style: normal; font-size: 11px; white-space: nowrap; }
+.lock:hover, .lock:focus, .loot:hover, .loot:focus { z-index: 9; outline: none; width: auto; height: 20px; padding: 0 6px; border-radius: 4px; color: #fff; }
+.lock:hover em, .lock:focus em, .loot:hover em, .loot:focus em { display: inline; }
+.mk-key.loot { display: inline-block; }
+.lootbar { margin-top: -4px; }
+.lootchip { all: unset; cursor: pointer; padding: 2px 8px; border-radius: 999px; border: 1.5px solid var(--rule-strong); font-size: 12px; font-weight: 600; }
+.lootchip.on { background: var(--ink); color: #F2EFE6; border-color: var(--ink); }
+.lootchip:focus-visible { outline: 3px solid var(--focus); }
+.keyrow { padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.keyrow .t { font-weight: 500; }
+.keyrow.useful .t { font-weight: 700; }
+.keyrow .s { font-size: 13px; color: var(--ink-3); }
