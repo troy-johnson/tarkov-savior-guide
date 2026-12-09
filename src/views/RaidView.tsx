@@ -145,10 +145,10 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
             questZones={raid.zonesFor(showUntaken ? [...active, ...untaken] : active)} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} />
         </div>
         <aside className="raidlist" aria-label="Do this raid">
-          {raid.bring.length ? (
+          {raid.bringCount ? (
             <section>
-              <button type="button" className="raidlist__fold" aria-expanded={bringOpen} onClick={() => setBringOpen((o) => !o)}>Bring <Chip>{raid.bring.length}</Chip> {bringOpen ? '▴' : '▾'}</button>
-              {bringOpen ? <BringList lines={raid.bring} runId={runId} map={map} /> : null}
+              <button type="button" className="raidlist__fold" aria-expanded={bringOpen} onClick={() => setBringOpen((o) => !o)}>Bring <Chip>{raid.bringCount}</Chip> {bringOpen ? '▴' : '▾'}</button>
+              {bringOpen ? <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} /> : null}
             </section>
           ) : null}
           <h2 className="h2">Do this raid <span className="count">{raid.available.length + raid.activeQuests.length}</span></h2>
