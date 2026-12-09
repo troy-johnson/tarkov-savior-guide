@@ -21,7 +21,12 @@ export function OverviewView({ stats, storyQuests, allSteps, warnings }: { stats
         <div className="card tile">
           <div className="label">Chapters complete</div>
           <div className="big num">{stats.chaptersDone} <small>of {stats.chaptersTotal}</small></div>
-          <div className="chapter-ticks">{storyQuests.map((q) => <i key={q.id} title={q.title} className={q.isComplete ? 'on' : ''} />)}</div>
+          {(storyQuests[0]?.perPlayer.length ?? 0) > 1 ? storyQuests[0].perPlayer.map((pp) => (
+            <div key={pp.playerId} className="small">
+              <b>{pp.name}{pp.isMe ? ' (you)' : ''}</b>: {storyQuests.filter((q) => { const x = q.perPlayer.find((y) => y.playerId === pp.playerId); return x && x.done === x.required; }).length} of {storyQuests.length}
+              <div className="chapter-ticks">{storyQuests.map((q) => { const x = q.perPlayer.find((y) => y.playerId === pp.playerId); return <i key={q.id} title={q.title} className={x && x.done === x.required ? 'on' : ''} />; })}</div>
+            </div>
+          )) : <div className="chapter-ticks">{storyQuests.map((q) => <i key={q.id} title={q.title} className={q.isComplete ? 'on' : ''} />)}</div>}
         </div>
         <div className="card tile ev">
           <div className="label">Major evidence</div>

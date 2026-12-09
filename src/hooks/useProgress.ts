@@ -102,9 +102,13 @@ function buildViews(players: Player[], progressByPlayer: Record<string, Progress
     const qs = byQuest.get(q.id) ?? [];
     const counted = qs.filter((s) => s.is_required && s.isApplicable);
     const completedSteps = counted.filter((s) => s.isComplete).length;
+    const perPlayer = per.map(({ player }) => {
+      const marks = qs.filter((s) => s.is_required).map((s) => s.squad.find((m) => m.playerId === player.id)).filter((m) => m && m.isApplicable);
+      return { playerId: player.id, name: player.name, isMe: player.id === mine.player.id, done: marks.filter((m) => m!.isComplete).length, required: marks.length };
+    }).sort((a, b) => Number(b.isMe) - Number(a.isMe));
     return {
       ...q, steps: qs, activeSteps: qs.filter((s) => s.isActive), availableSteps: qs.filter((s) => s.isAvailable),
-      completedSteps, requiredSteps: counted.length, isComplete: counted.length > 0 && completedSteps === counted.length,
+      completedSteps, requiredSteps: counted.length, perPlayer, isComplete: counted.length > 0 && completedSteps === counted.length,
     };
   }).sort((a, b) => a.sort_order - b.sort_order);
   return { storyQuests, allSteps: storyQuests.flatMap((q) => q.steps) };
