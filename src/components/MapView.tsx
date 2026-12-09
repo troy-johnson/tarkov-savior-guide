@@ -95,11 +95,15 @@ function SvgMap({ url, layers, groundLayer, floor }: { url: string; layers: Laye
     }
     if (groundLayer) {
       const g = root.querySelector<SVGGElement>(`#${CSS.escape(groundLayer)}`);
-      if (g) g.style.opacity = active ? '0.35' : '1';
+      // Dim the ground floor behind the selected floor, but keep it readable.
+      if (g) g.style.opacity = active ? '0.6' : '1';
     }
   }, [svg, floor, layers, groundLayer]);
+  // Keep the same object between renders. React 19 rewrites innerHTML whenever this prop object changes, which
+  // reloaded the SVG on every zoom or pan and lost the floor settings above.
+  const html = useMemo(() => ({ __html: svg ?? '' }), [svg]);
   if (failed) return <img className="map-img" src={url} alt="" draggable={false} />;
-  return svg ? <div ref={ref} className="map-img map-svg" dangerouslySetInnerHTML={{ __html: svg }} /> : <div className="map-img map-loading small muted">Loading map…</div>;
+  return svg ? <div ref={ref} className="map-img map-svg" dangerouslySetInnerHTML={html} /> : <div className="map-img map-loading small muted">Loading map…</div>;
 }
 
 function Tiles({ info, path }: { info: MapInfo; path: string }) {
@@ -117,9 +121,49 @@ function Tiles({ info, path }: { info: MapInfo; path: string }) {
   );
 }
 
-export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor }: {
+// Explains every symbol that is on the map now. It sits below the map, so it never hides part of it.
+function MapLegend({ overlays, hasFloors }: { overlays: Overlays; hasFloors: boolean }) {
+  const [open, setOpen] = useState(() => window.localStorage.getItem('tarkov-savior-guide-legend') !== 'closed');
+  const toggle = () => setOpen((o) => { window.localStorage.setItem('tarkov-savior-guide-legend', o ? 'closed' : 'open'); return !o; });
+  return (
+    <div className={`map-legend${open ? '' : ' closed'}`}>
+      <button type="button" className="map-legend__toggle" aria-expanded={open} onClick={toggle}>Legend {open ? '▾' : '▸'}</button>
+      {open ? (
+        <div className="map-legend__items">
+          <span><i className="dot avail" /> Step available</span>
+          <span><i className="dot prog" /> In progress</span>
+          <span><i className="dot locked" /> Locked</span>
+          <span><i className="dot done" /> Done</span>
+          {hasFloors ? <span><i className="key-outline" /> Multi-level building (click for floors)</span> : null}
+          {overlays.callouts ? <span><i className="key-callout">Aa</i> Callout</span> : null}
+          {overlays.extracts ? (
+            <>
+              <span><i className="mk-key extract pmc">⇱</i> PMC extract</span>
+              <span><i className="mk-key extract scav">⇱</i> Scav extract</span>
+              <span><i className="mk-key extract shared">⇱</i> Shared extract</span>
+              <span><i className="mk-key extract transit">⇄</i> Transit to another map</span>
+            </>
+          ) : null}
+          {overlays.bosses ? (
+            <>
+              <span><i className="mk-key boss sure">☠</i> Boss, always spawns</span>
+              <span><i className="mk-key boss">☠</i> Boss</span>
+              <span><i className="mk-key boss minor">☠</i> Raiders, Rogues, and other groups</span>
+            </>
+          ) : null}
+          {overlays.spawns ? <span><i className="mk-key spawn" /> PMC spawn</span> : null}
+          <span className="muted">Hover or tap a marker for its name.</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor, wide, onWide }: {
   map: string; pins: PinItem[]; selectedId: string | null; onSelect: (id: string) => void;
   mode: GameMode; overlays: Overlays; floor: string | null; onFloor: (f: string | null) => void;
+  // Full-width layout: the map spans the page and the step cards move below it.
+  wide: boolean; onWide: (wide: boolean) => void;
 }) {
   const info = fieldData.maps[map];
   const intel = mapIntel(map);
@@ -151,6 +195,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
     setFrame({ w: el.clientWidth, h: el.clientHeight });
     return () => ro.disconnect();
   }, []);
+  // Fit again when the map changes or the frame changes size (for example the full-width layout).
   useEffect(() => { fit(); }, [map, fit]);
 
   const zoomAt = (factor: number, cx = frame.w / 2, cy = frame.h / 2) =>
@@ -218,9 +263,11 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
   const layerTiles = activeLayer && !activeLayer.svgLayer && activeLayer.tilePath ? activeLayer.tilePath : null;
 
   return (
+    <>
     <div className="map" ref={frameRef}
       onPointerDown={(e) => {
-        if ((e.target as HTMLElement).closest('.pin, .hovercard, .map-controls, .floorbar, .mk, .outline-hit')) return;
+        // Callouts do not block dragging; the other markers open on hover, tap, or focus.
+        if ((e.target as HTMLElement).closest('.pin, .hovercard, .map-controls, .floorbar, .map-legend, .mk:not(.callout), .outline-hit')) return;
         drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       }}
@@ -254,7 +301,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
         {labels.map((l, i) => {
           const f = frac(l.x, l.z);
           if (!inMap(f)) return null;
-          return <span key={`l${i}`} className={`mk callout${l.src === 'szepiz' ? ' minor' : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}>{l.text}</span>;
+          return <span key={`l${i}`} className={`mk callout${l.src === 'szepiz' ? ' minor' : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} title={l.text}>{l.text}</span>;
         })}
 
         {overlays.extracts ? [...(intel?.extracts ?? []).map((x) => ({ ...x, kind: x.faction ?? 'shared' })), ...(intel?.transits ?? []).map((x) => ({ ...x, kind: 'transit' }))].map((x, i) => {
@@ -262,8 +309,9 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
           if (!inMap(f)) return null;
           const floorName = layerAt(intel, x.x, x.y, x.z);
           return (
-            <span key={`x${i}`} className={`mk extract ${x.kind}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} title={`${x.kind === 'transit' ? 'Transit' : `Extract (${x.kind})`}: ${x.name}${floorName ? ` · ${floorName}` : ''}`}>
-              {x.kind === 'transit' ? '⇄' : '⇱'} <em>{x.name}</em>
+            <span key={`x${i}`} tabIndex={0} className={`mk extract ${x.kind}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
+              aria-label={`${x.kind === 'transit' ? 'Transit' : `Extract (${x.kind})`}: ${x.name}${floorName ? `, ${floorName}` : ''}`}>
+              {x.kind === 'transit' ? '⇄' : '⇱'}<em>{x.name}{floorName ? ` · ${floorName}` : ''}</em>
             </span>
           );
         }) : null}
@@ -278,9 +326,9 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
           if (!inMap(f)) return null;
           const floorName = layerAt(intel, p.x, p.y, p.z);
           return (
-            <span key={`b${b.mob}${loc.name}${i}`} className={`mk boss${b.isBoss ? '' : ' minor'}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
-              title={`${b.name}: ${Math.round((b.chance ?? 0) * 100)}% to spawn${loc.chance != null && b.locations.length > 1 ? `, ${Math.round(loc.chance * 100)}% at ${loc.name}` : ` at ${loc.name}`}${floorName ? ` · ${floorName}` : ''}`}>
-              ☠ <em>{b.name} {Math.round((b.chance ?? 0) * 100)}%</em>
+            <span key={`b${b.mob}${loc.name}${i}`} tabIndex={0} className={`mk boss${b.isBoss ? '' : ' minor'}${(b.chance ?? 0) >= 1 ? ' sure' : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
+              aria-label={`${b.name}: ${Math.round((b.chance ?? 0) * 100)}% to spawn at ${loc.name}${floorName ? `, ${floorName}` : ''}`}>
+              ☠<em>{b.name} {Math.round((b.chance ?? 0) * 100)}%{loc.chance != null && b.locations.length > 1 ? ` · ${Math.round(loc.chance * 100)}% at ${loc.name}` : ` · ${loc.name}`}{floorName ? ` · ${floorName}` : ''}</em>
             </span>
           );
         }))) }
@@ -323,16 +371,13 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
       <div className="map-controls">
         <button type="button" className="btn icon" onClick={() => zoomAt(1.4)} aria-label="Zoom in">+</button>
         <button type="button" className="btn icon" onClick={() => zoomAt(1 / 1.4)} aria-label="Zoom out">−</button>
-        <button type="button" className="btn icon" onClick={fit} aria-label="Fit map">⤢</button>
-      </div>
-      <div className="map-legend">
-        <span><i className="dot avail" /> Available</span>
-        <span><i className="dot locked" /> Locked</span>
-        <span><i className="dot done" /> Done</span>
-        {intel?.layers.length ? <span>⧉ Multi-level building</span> : null}
-        {overlays.bosses ? <span>☠ Boss spawn</span> : null}
+        <button type="button" className="btn icon" onClick={fit} aria-label="Fit map to the frame" title="Fit map">⌂</button>
+        <button type="button" className="btn icon" onClick={() => onWide(!wide)} aria-pressed={wide}
+          aria-label={wide ? 'Show the map next to the steps' : 'Expand the map to full width'} title={wide ? 'Collapse map' : 'Expand map'}>{wide ? '⤡' : '⤢'}</button>
       </div>
       <div className="map-credit">Map: tarkov.dev (CC BY-NC-SA 4.0) · Pins: szepiz/tarkov-quest-data (CC0)</div>
     </div>
+    <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} />
+    </>
   );
 }
