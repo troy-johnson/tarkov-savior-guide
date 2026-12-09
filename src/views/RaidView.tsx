@@ -39,7 +39,7 @@ type Props = {
 // The screen to use while you play: one map and one list, on a second monitor, a phone, or an always-on-top window.
 export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, setTaskStatus, syncNote, dialog }: Props) {
   const map = mapFromSlug(mapSlugParam) ?? 'Woods';
-  const raid = useRaid(map, allSteps, players, me, progressByPlayer);
+  const raid = useRaid(map, allSteps, players, me, progressByPlayer, dataMode);
   // The pop-out window is small: it starts with your objectives only, and keeps its own layer choices.
   const popOut = usePopOut();
   const full = useOverlays('tarkov-savior-guide-raid-overlays', { extracts: true });
@@ -145,13 +145,13 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
             questZones={raid.zonesFor(showUntaken ? [...active, ...untaken] : active)} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} />
         </div>
         <aside className="raidlist" aria-label="Do this raid">
-          {raid.bring.length ? (
+          {raid.bringCount ? (
             <section>
-              <button type="button" className="raidlist__fold" aria-expanded={bringOpen} onClick={() => setBringOpen((o) => !o)}>Bring <Chip>{raid.bring.length}</Chip> {bringOpen ? '▴' : '▾'}</button>
-              {bringOpen ? <BringList lines={raid.bring} runId={runId} map={map} /> : null}
+              <button type="button" className="raidlist__fold" aria-expanded={bringOpen} onClick={() => setBringOpen((o) => !o)}>Bring <Chip>{raid.bringCount}</Chip> {bringOpen ? '▴' : '▾'}</button>
+              {bringOpen ? <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} /> : null}
             </section>
           ) : null}
-          <h2 className="h2">Do this raid <span className="count">{raid.available.length + raid.activeQuests.length}</span></h2>
+          <h2 className="h2">Do this raid <span className="count">{raid.available.length + raid.activeQuests.length}</span>{dataMode === 'pve' ? <span className="small muted modenote"> · PvE quest list</span> : null}</h2>
           <div className="rows">
             {active.map((t) => questRow(t, true))}
             {steps.map((s) => <StepRow key={s.id} step={s} number={numbers.get(s.id)} pinned={raid.hasPin(s)} selected={s.id === selected?.id} actions={raidActions} onOpen={() => openStep(s.id)} showKeys />)}

@@ -64,3 +64,8 @@ test('every map with extracts that need something lists them, with no Scav-only 
   assert.ok(intel.Customs.extractNeeds.some((e: { extract: string; bring: string[] }) => e.extract === 'Dorms V-Ex' && /roubles/.test(e.bring[0])));
   assert.ok(!intel.Customs.extractNeeds.some((e: { extract: string }) => e.extract === 'Administration Gate'));
 });
+
+test('extract conditions are not items in the bring list', () => {
+  const ex = [{ extract: 'Sewer Manhole', bring: [], conditions: ['No backpack'], text: '' }, { extract: 'Mountain Pass', bring: ['Paracord'], conditions: ['No armor vest'], text: '' }];
+  assert.deepEqual(bringList([], [], 'Reserve', ex).map((l) => l.item), ['Paracord']);
+});
