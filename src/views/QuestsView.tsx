@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { Checkbox, Chip, Toggle, type CheckState } from '../components/ui';
 import { buildingsAt, layerAt, mapIntel } from '../data/mapIntel';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
 import type { Player } from '../lib/squad';
 import {
-  ANY_MAP, LEVELS_KEY, evaluateTasks, isArenaTask, loyaltyNeeds, parseLevels, taskGroups, taskKey,
+  ANY_MAP, LEVELS_KEY, evaluateTasks, isArenaTask, loyaltyNeeds, openPrerequisiteTasks, parseLevels, taskGroups, taskKey,
   type PlayerLevels, type TaskObjective, type TaskStatus, type TraderTask, type TraderTaskFile,
 } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
@@ -18,6 +19,8 @@ type Props = {
   taskParam?: string;
   go: (r: Route) => void;
   setTaskStatus: (taskId: string, status: TaskStatus, playerId?: string) => void;
+  setTaskStatuses: (taskIds: string[], status: TaskStatus, playerId?: string) => void;
+  ask: (o: ConfirmOptions) => Promise<boolean>;
   setLevels: (levels: PlayerLevels) => void;
 };
 
@@ -239,7 +242,7 @@ function LevelsPanel({ data, mine, squad, onChange }: {
   );
 }
 
-export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskParam, go, setTaskStatus, setLevels }: Props) {
+export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskParam, go, setTaskStatus, setTaskStatuses, ask, setLevels }: Props) {
   const { data, error } = useTaskData();
   const [filters, setFiltersState] = useState<Filters>(() => {
     try { return { ...defaultFilters, ...JSON.parse(window.localStorage.getItem(FILTER_KEY) ?? '{}') }; } catch { return defaultFilters; }
@@ -328,9 +331,26 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
   if (error) return <main className="page"><div className="crit" role="alert">{error}</div></main>;
   if (!data) return <main className="page"><p className="muted">Loading quests…</p></main>;
 
+  // Marking a quest done offers to mark the earlier quests in its chain done too (catching up).
+  const setStatus = async (r: TaskRow, status: TaskStatus, playerId?: string) => {
+    const pid = playerId ?? me;
+    const prog = progressByPlayer[pid] ?? {};
+    const statusOf = (id: string) => (prog[taskKey(id)]?.status ?? 'not_started') as TaskStatus;
+    const earlier = status === 'done' && statusOf(r.id) !== 'done' ? openPrerequisiteTasks(data.tasks, r.id, statusOf) : [];
+    if (earlier.length) {
+      const who = players.length > 1 ? ` (${players.find((p) => p.id === pid)?.name ?? 'player'})` : '';
+      const all = await ask({
+        title: 'Mark earlier quests done too?',
+        body: `${r.name}${who}\n\n${earlier.length} earlier quest${earlier.length === 1 ? ' in this chain is' : 's in this chain are'} not done. If you finished this quest in game, you finished ${earlier.length === 1 ? 'it' : 'them'} too.`,
+        okLabel: `Mark ${earlier.length + 1} quests done`, cancelLabel: 'Only this quest',
+      });
+      if (all) { setTaskStatuses([r.id, ...earlier], 'done', pid); return; }
+    }
+    setTaskStatus(r.id, status, pid);
+  };
   const card = (r: TaskRow) => (
     <TaskCard key={r.id} row={r} map={map} open={taskParam === r.id} traders={traders}
-      onOpen={(o) => open(o ? r.id : null)} setStatus={(s, p) => setTaskStatus(r.id, s, p)} />
+      onOpen={(o) => open(o ? r.id : null)} setStatus={(s, p) => void setStatus(r, s, p)} />
   );
 
   return (

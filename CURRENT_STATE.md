@@ -37,6 +37,7 @@ The UI follows the Claude Design canvas in `docs/design/` (redesign of 2026-12-0
 - **Run overview** (`#/overview`): required steps, chapters, major evidence (need 8 of 9), available steps, and the points of no return still ahead.
 - The header shows the run stats on every screen. The profile menu has the run name, export, and import.
 - Ticking a step with a point of no return asks for confirmation once.
+- Catching up: ticking a story step or a trader quest whose earlier steps or quests are not done offers to mark the whole chain done ("Mark N steps done" or "Only this step"). It follows plain requirements only: branch choices (the Falling Skies case) and "any 8 of 9" evidence stay manual. A new squad member can set up a run this way: tick the last finished step of each chapter and the last finished quest of each chain.
 
 ## Known gaps
 
