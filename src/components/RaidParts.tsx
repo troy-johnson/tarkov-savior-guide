@@ -2,7 +2,7 @@ import type { StepActions } from './StepDetail';
 import { Checkbox, Chip, ItemIcon, SquadTicks, Toggle, stepCheckState } from './ui';
 import type { Overlays } from './MapView';
 import type { MapIntel } from '../data/mapIntel';
-import type { MapLoot } from '../data/mapLoot';
+import type { KeyRow, KeyUse, MapLoot } from '../data/mapLoot';
 import { usePacked } from '../hooks/usePacked';
 import { useState } from 'react';
 import { filterBring, stepKeys, type BringLine, type BringSource } from '../lib/bring';
@@ -36,7 +36,8 @@ export function StepRow({ step, number, pinned, selected, actions, onOpen, showK
 // what story steps need, what trader quests need, or both; the choice is saved in this browser.
 const SHOW_KEY = 'tarkov-savior-guide-bring-show';
 const readShow = (): Record<BringSource, boolean> => {
-  try { return { story: true, quest: true, ...JSON.parse(window.localStorage.getItem(SHOW_KEY) ?? '{}') }; } catch { return { story: true, quest: true }; }
+  const base = { story: true, quest: true, extract: true };
+  try { return { ...base, ...JSON.parse(window.localStorage.getItem(SHOW_KEY) ?? '{}') }; } catch { return base; }
 };
 
 export function BringList({ lines, runId, map }: { lines: BringLine[]; runId: string; map: string }) {
@@ -49,17 +50,17 @@ export function BringList({ lines, runId, map }: { lines: BringLine[]; runId: st
   return (
     <div>
       <div className="bringfilter" role="group" aria-label="Show items for">
-        {([['story', 'Story'], ['quest', 'Side quests']] as const).map(([src, label]) => (
+        {([['story', 'Story'], ['quest', 'Side quests'], ['extract', 'Extracts']] as const).map(([src, label]) => (
           <button key={src} type="button" className={`lootchip${show[src] ? ' on' : ''}`} aria-pressed={show[src]} disabled={!count(src)} onClick={() => setShow(src, !show[src])}>
             {label} <span className="muted">{count(src)}</span>
           </button>
         ))}
       </div>
-      {shown.length ? null : <p className="small muted">Turn on Story or Side quests to see what to bring.</p>}
+      {shown.length ? null : <p className="small muted">Turn on Story, Side quests, or Extracts to see what to bring.</p>}
       {shown.map((l) => {
         const on = packed.has(l.item);
         const n = l.from.reduce((a, f) => a + (f.count ?? 0), 0);
-        const why = l.from.map((f) => f.name);
+        const why = l.from.map((f) => (f.src === 'extract' ? `${f.name} (extract)` : f.name));
         return (
           <div key={l.item} className={`item${on ? ' is-checked' : ''}`}>
             <Checkbox small state={on ? 'done' : 'empty'} label={`Packed: ${l.item}`} onChange={(c) => toggle(l.item, c)} />
@@ -111,5 +112,40 @@ export function LootTypes({ loot, overlays, set }: { loot: MapLoot | null; overl
         );
       })}
     </div>
+  );
+}
+
+// Every key on the map, tagged by what it is good for, with chips to filter by use.
+const USE_LABEL: Record<KeyUse, string> = { now: 'Needed now', extract: 'Extract', quest: 'Quest', loot: 'Loot', other: 'Other' };
+const KEY_SHOW = 'tarkov-savior-guide-key-show';
+export function KeysCard({ rows, map }: { rows: KeyRow[]; map: string }) {
+  const [show, setShowState] = useState<KeyUse | 'all'>(() => (window.localStorage.getItem(KEY_SHOW) as KeyUse | null) ?? 'all');
+  const setShow = (u: KeyUse | 'all') => { window.localStorage.setItem(KEY_SHOW, u); setShowState(u); };
+  const count = (u: KeyUse) => rows.filter((r) => r.uses.includes(u)).length;
+  const shown = show === 'all' ? rows : rows.filter((r) => r.uses.includes(show));
+  return (
+    <section className="card pad">
+      <div className="sectionhead"><h3 className="h2">Keys on {map}</h3><span className="count">{rows.length}</span></div>
+      <div className="bringfilter" role="radiogroup" aria-label="Show keys for">
+        <button type="button" role="radio" aria-checked={show === 'all'} className={`lootchip${show === 'all' ? ' on' : ''}`} onClick={() => setShow('all')}>All <span className="muted">{rows.length}</span></button>
+        {(Object.keys(USE_LABEL) as KeyUse[]).filter((u) => count(u)).map((u) => (
+          <button key={u} type="button" role="radio" aria-checked={show === u} className={`lootchip${show === u ? ' on' : ''}`} onClick={() => setShow(u)}>{USE_LABEL[u]} <span className="muted">{count(u)}</span></button>
+        ))}
+      </div>
+      <div className="rows">
+        {shown.map((k) => (
+          <div key={k.key} className={`keyrow${k.uses[0] === 'now' ? ' useful' : ''}`}>
+            <div className="t">{k.key} {k.uses.filter((u) => u !== 'other').map((u) => <span key={u} className={`keytag ${u}`}>{USE_LABEL[u]}</span>)}</div>
+            <div className="s">
+              {k.extract.length ? <div>Opens extract: {k.extract.join(', ')}</div> : null}
+              {k.quests.length ? <div>Quests: {k.quests.join(', ')}</div> : null}
+              {k.behind ? <div>Behind the lock: {k.behind}</div> : null}
+              {!k.extract.length && !k.quests.length && !k.behind ? <div>{[k.doors ? `${k.doors} door${k.doors === 1 ? '' : 's'}` : null, k.trunks ? `${k.trunks} trunk${k.trunks === 1 ? '' : 's'}` : null].filter(Boolean).join(', ') || 'No notes'}</div> : null}
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="small muted">Locks and quests from tarkov.dev. Extract keys and "behind the lock" from the Escape from Tarkov Wiki (CC BY-NC-SA). Turn on Locked doors to see each lock on the map.</p>
+    </section>
   );
 }

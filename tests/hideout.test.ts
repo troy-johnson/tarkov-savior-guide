@@ -46,3 +46,13 @@ test('item sources name every item and point at hideout or quest needs', () => {
     }
   }
 });
+
+test('keys on each map are tagged; extract keys know their extract', async () => {
+  const { keysOnMap } = await import('../src/data/mapLoot.ts');
+  const loot = JSON.parse(readFileSync(new URL('../src/data/map-loot.json', import.meta.url), 'utf8')).maps;
+  const rows = keysOnMap(loot.Customs, new Set(['dorm room 110 key']));
+  assert.equal(rows[0].key, 'Dorm room 110 key');
+  assert.deepEqual(rows.find((r) => r.key === 'ZB-1013 key')?.extract, ['ZB-1013']);
+  assert.ok(rows.find((r) => r.key === 'Military checkpoint key')?.uses.includes('loot'));
+  for (const m of Object.values(loot) as Array<{ keys?: Record<string, { behind?: string }> }>) for (const [k, v] of Object.entries(m.keys ?? {})) assert.ok(!/Category:|\[\[/.test(v.behind ?? ''), k);
+});

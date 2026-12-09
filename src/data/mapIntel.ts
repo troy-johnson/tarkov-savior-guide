@@ -24,6 +24,8 @@ export type MapIntel = {
   artillery?: Array<Array<[number, number]>>;
   btrStops?: Array<{ name: string; x: number; z: number }>;
   variants?: MapVariant[];
+  // What a PMC must bring or do to use an extract (tarkov.dev fees and the wiki Extractions table).
+  extractNeeds?: Array<{ extract: string; bring: string[]; text: string }>;
 };
 
 const data = raw as unknown as { built_at: string; attribution: string; maps: Record<string, MapIntel> };

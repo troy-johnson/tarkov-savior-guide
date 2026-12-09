@@ -14,11 +14,16 @@ It also writes src/data/map-loot.json, which the app loads only when a loot or k
 trunks with their key (and the trader quests that list that key), and loot containers by type. Key names come from
 regular/items_en, quest names from regular/tasks and tasks_en.
 
+Extract needs (cash, flares, keys, items, conditions) come from the tarkov.dev extract `transferItem` and from the
+Requirements column of each map's Extractions table on the Escape from Tarkov Wiki (CC BY-NC-SA). Key notes come from
+the "Behind the Lock" section of each key's wiki page. Both go only into the built files; the app shows the source.
+
 Run from the repo root:  python3 -I scripts/build_map_intel.py
 """
 import json
 import re
 import time
+import urllib.parse
 import urllib.request
 
 UA = {"User-Agent": "tarkov-savior-guide-build/1.0"}
@@ -58,6 +63,80 @@ def pretty_zone(name):
     n = re.sub(r"^(Zone|BotZone)", "", name or "")
     n = re.sub(r"(?<=[a-z])(?=[A-Z])|_", " ", n).strip()
     return n or name
+
+
+WIKI_API = "https://escapefromtarkov.fandom.com/api.php"
+MONEY = {"5449016a4bdc2d6f028b456f": "roubles", "5696686a4bdc2da3298b456a": "dollars", "569668774bdc2da2298b4568": "euros"}
+# Wiki links in a Requirements cell that are not items to bring.
+NOT_ITEMS = {"scav", "pmc", "armor vest", "backpacks", "roubles", "euros", "dollars", "scav karma", "scavs"}
+FLARE = "Green signal flare (RSP-30 or 26x75mm)"
+
+
+def wiki_pages(titles):
+    """Title -> wikitext, following redirects, 50 titles per request."""
+    out, titles = {}, sorted(set(titles))
+    for i in range(0, len(titles), 50):
+        q = urllib.parse.urlencode({"action": "query", "prop": "revisions", "rvprop": "content", "rvslots": "main", "format": "json",
+                                    "redirects": 1, "titles": "|".join(titles[i:i + 50])})
+        r = get_json(f"{WIKI_API}?{q}")["query"]
+        back = {n["to"]: n["from"] for n in r.get("normalized", [])}
+        red = {x["to"]: x["from"] for x in r.get("redirects", [])}
+        for page in r["pages"].values():
+            if "revisions" in page:
+                asked = red.get(page["title"], page["title"])
+                out[back.get(asked, asked)] = page["revisions"][0]["slots"]["main"]["*"]
+        time.sleep(1)
+    return out
+
+
+def wiki_plain(text):
+    text = re.sub(r"\[\[[a-zA-Z-]{2,12}:[^\]]*\]\]", " ", text) if "[[Category" in text or re.search(r"\[\[[a-z]{2}:", text) else text
+    text = re.sub(r"\[\[File:[^\]]*\]\]", " ", text)
+    text = re.sub(r"<gallery.*?</gallery>", " ", text, flags=re.S)
+    text = re.sub(r"\[\[(?:[^|\]]*\|)?([^\]]*)\]\]", r"\1", text)
+    text = re.sub(r"\{\{[^{}]*\}\}", " ", text)
+    text = re.sub(r"<br\s*/?>", "; ", text)
+    text = re.sub(r"<[^>]+>", " ", text)
+    text = re.sub(r"'{2,}", "", text)
+    text = re.sub(r"^\s*[*#]+\s*", "", text, flags=re.M)
+    text = re.sub(r"\s*\n\s*", "; ", text)
+    return re.sub(r"(;\s*)+", "; ", re.sub(r"[ \t]+", " ", text)).strip(" ;")
+
+
+def wiki_links(text):
+    links = re.findall(r"\[\[File:[^\]]*?\|link=([^|\]]+)", text)
+    links += [m for m in re.findall(r"\[\[(?!File:)([^|\]]+)", text)]
+    seen, out = set(), []
+    for l in links:
+        l = l.strip()
+        if l.lower() not in NOT_ITEMS and l.lower() not in seen:
+            seen.add(l.lower()); out.append(l)
+    return out
+
+
+def wiki_extracts(page):
+    """Rows of the Extractions table: name, faction, requirement text, linked items."""
+    i = page.find("==Extraction")
+    if i < 0:
+        return []
+    tab = page[i:page.find("|}", i)]
+    head = [h.strip() for h in re.findall(r"^!([^\n]*)$", tab[:tab.find("|-")], re.M)]
+    rows = []
+    for row in tab.split("\n|-")[1:]:
+        cells = [c.strip() for c in re.split(r"\n[!|]", "\n" + row.strip())[1:]]
+        if len(cells) < len(head) - 1:
+            continue
+        cell = dict(zip(head, cells))
+        name = wiki_plain(re.sub(r"^.*?\|", "", cell.get("Name", ""))) if "text-align" in cell.get("Name", "") else wiki_plain(cell.get("Name", ""))
+        if "not work" in name:
+            continue
+        rows.append({"name": re.sub(r"\s*Note:.*$", "", name).strip(), "faction": wiki_plain(cell.get("Faction", "All")) or "All",
+                     "raw": cell.get("Requirements", "")})
+    return rows
+
+
+def norm_extract(n):
+    return re.sub(r"\s*\((co-?op|flare)\)", "", n.lower()).strip()
 
 
 def r1(v):
@@ -145,15 +224,75 @@ def main():
                 variants.append(v)
             v["bosses"][mode] = boss_summary(gm, t)
 
-    # Locks and loot containers (map-loot.json).
     items_en = get_json(f"{JSON_API}/regular/items_en")["data"]
+    item_name = lambda i: items_en.get(f"{i} Name") or i
+    # Extract needs per map (map-intel.json): what a PMC must bring or do to use each extract.
+    wiki = wiki_pages(MAPS.keys())
+    # Wiki link names to item names, for keys (the wiki writes "Object 11SR keycard" for "Object #11SR keycard").
+    by_plain = {re.sub(r"[^a-z0-9]", "", v.lower()): v for k, v in items_en.items() if k.endswith(" Name")}
+    key_item = lambda n: by_plain.get(re.sub(r"[^a-z0-9]", "", n.lower()), n)
+    extract_keys = {}
+    for name, (key, norm) in MAPS.items():
+        gm = next((m for m in game["regular"]["maps"].values() if m["normalizedName"] == norm), None)
+        cost = {}
+        for x in (gm or {}).get("extracts", []):
+            ti = x.get("transferItem")
+            if ti and ti.get("item"):
+                cost[norm_extract(t(x["name"]))] = f"{ti['count']:,} {MONEY[ti['item']]}" if ti["item"] in MONEY else item_name(ti["item"])
+        needs = []
+        for row in wiki_extracts(wiki.get(name, "")):
+            if row["faction"].lower() == "scav":
+                continue
+            raw = row["raw"]
+            bring = [key_item(l) for l in wiki_links(raw) if not re.search(r"flare|signal cartridge", l, re.I)]
+            text = wiki_plain(raw)
+            if re.search(r"green flares?", raw, re.I):
+                bring.append(FLARE)
+                text = "Fire a green flare into the sky in the flare zone" if "into the sky" in raw else text
+            c = cost.pop(norm_extract(row["name"]), None)
+            if "per player" in raw:
+                # Car (V-Ex) extract: a fee paid at the car.
+                c = c or "Cash for the car fee"
+                text = f"Car extract: pay at the car{'; ' + m.group(0) if (m := re.search(r'Maximum of \\d+ players', text)) else ''}; the fee changes with Scav karma"
+            if c and c not in bring:
+                bring.insert(0, c)
+            if "+ PMC" in text:
+                text = "Co-op: needs a player Scav and a PMC together"
+            if text in ("-", ""):
+                continue
+            needs.append({"extract": row["name"], "bring": bring, "text": text[:200]})
+            for b in bring:
+                if re.search(r"\bkey(card)?\b", b, re.I):
+                    extract_keys.setdefault(name, {}).setdefault(b, []).append(row["name"])
+        for ex, c in cost.items():
+            needs.append({"extract": ex.title(), "bring": [c], "text": ""})
+        out[name]["extractNeeds"] = needs
+
+    # Locks and loot containers (map-loot.json).
     tasks = get_json(f"{JSON_API}/regular/tasks")["data"]["tasks"]
     tasks_en = get_json(f"{JSON_API}/regular/tasks_en")["data"]
-    quests_for_key = {}
+    quests_for_key, map_keys = {}, {}
+    map_name = {m["id"]: n for n, (_, norm) in MAPS.items() for m in game["regular"]["maps"].values() if m["normalizedName"] == norm}
     for task in tasks.values():
         for k in task.get("neededKeys") or []:
             for key in k.get("keys") or []:
                 quests_for_key.setdefault(key, set()).add(tasks_en.get(task["name"]) or task.get("normalizedName"))
+                if map_name.get(k.get("map")):
+                    map_keys.setdefault(map_name[k["map"]], set()).add(item_name(key))
+    # Key notes: what is behind each lock (wiki).
+    all_keys = {item_name(lk["key"]) for m in game["regular"]["maps"].values() for lk in m.get("locks") or [] if lk.get("key")}
+    all_keys |= {k for ks in map_keys.values() for k in ks} | {k for ks in extract_keys.values() for k in ks}
+    # The wiki has no "#" in page titles: ask for "Object 11SR keycard", not "Object #11SR keycard".
+    key_pages = {k: v for k, v in wiki_pages({k.replace("#", "") for k in all_keys}).items()}
+    key_pages.update({k: key_pages.get(k.replace("#", ""), "") for k in all_keys})
+    LOOT_WORDS = re.compile(r"loot|container|box|safe|jacket|cache|crate|weapon|valuable|stash|drawer|\bpc\b|case|duffle|cabinet|"
+                            r"locker|toolbox|spawn|rare|bag|register|shelf|cash|keycard|money|intelligence|item", re.I)
+    def key_note(k):
+        page = key_pages.get(k, "")
+        m = re.search(r"==\s*Behind the [Ll]ock\s*==(.*?)(\n==[^=]|\Z)", page, re.S)
+        behind = wiki_plain(m.group(1)).replace("Navbox keys", "").strip(" ;") if m else ""
+        behind = behind if len(behind) <= 220 else behind[:217].rsplit(" ", 1)[0] + " …"
+        return behind, bool(behind) and bool(LOOT_WORDS.search(behind)) and not re.fullmatch(r".*extraction\.?", behind, re.I)
     loot = {}
     for name, (key, norm) in MAPS.items():
         gm = next((m for m in game["regular"]["maps"].values() if m["normalizedName"] == norm), None)
@@ -171,9 +310,23 @@ def main():
             p = c.get("position")
             if p:
                 containers.setdefault(en.get(f"{c['lootContainer']} Name") or "Container", []).append([r1(p["x"]), r1(p["y"]), r1(p["z"])])
-        loot[name] = {"locks": locks, "containers": containers}
+        keys = {}
+        names = {l["key"] for l in locks} | map_keys.get(name, set()) | set(extract_keys.get(name, {}))
+        for k in sorted(names):
+            behind, has_loot = key_note(k)
+            info = {"behind": behind} if behind else {}
+            if has_loot:
+                info["loot"] = True
+            if extract_keys.get(name, {}).get(k):
+                info["extract"] = extract_keys[name][k]
+            q = sorted({q for lk in locks if lk["key"] == k for q in lk["quests"]} | {tasks_en.get(t["name"]) for t in tasks.values()
+                       for nk in t.get("neededKeys") or [] if map_name.get(nk.get("map")) == name and k in {item_name(i) for i in nk.get("keys") or []}})
+            if q:
+                info["quests"] = q
+            keys[k] = info
+        loot[name] = {"locks": locks, "containers": containers, "keys": keys}
     with open("src/data/map-loot.json", "w", encoding="utf-8") as f:
-        json.dump({"built_at": time.strftime("%Y-%m-%d"), "attribution": "Locks, keys, and loot containers: tarkov.dev (json.tarkov.dev).", "maps": loot},
+        json.dump({"built_at": time.strftime("%Y-%m-%d"), "attribution": "Locks, keys, and loot containers: tarkov.dev (json.tarkov.dev). Behind the lock: Escape from Tarkov Wiki (CC BY-NC-SA).", "maps": loot},
                   f, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
 

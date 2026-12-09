@@ -39,9 +39,9 @@ test('filter by source: story steps, trader quests, or both', () => {
   const q = { name: 'Q', objectives: [{ bring: ['Toolset'], maps: ['Woods'] }, { bring: ['MS2000 Marker'], maps: ['Woods'] }] };
   const all = bringList([step('S', ['Toolset', 'Pier door key'])], [q], 'Woods');
   assert.deepEqual(all.map((l) => [l.item, l.from.map((f) => f.src)]), [['Pier door key', ['story']], ['Toolset', ['story', 'quest']], ['MS2000 Marker', ['quest']]]);
-  assert.deepEqual(filterBring(all, { story: false, quest: true }).map((l) => [l.item, l.from.map((f) => f.name)]), [['Toolset', ['Q']], ['MS2000 Marker', ['Q']]]);
-  assert.deepEqual(filterBring(all, { story: true, quest: false }).map((l) => l.item), ['Pier door key', 'Toolset']);
-  assert.deepEqual(filterBring(all, { story: false, quest: false }), []);
+  assert.deepEqual(filterBring(all, { story: false, quest: true, extract: true }).map((l) => [l.item, l.from.map((f) => f.name)]), [['Toolset', ['Q']], ['MS2000 Marker', ['Q']]]);
+  assert.deepEqual(filterBring(all, { story: true, quest: false, extract: true }).map((l) => l.item), ['Pier door key', 'Toolset']);
+  assert.deepEqual(filterBring(all, { story: false, quest: false, extract: false }), []);
 });
 
 test('the quest data names every item to bring', () => {
@@ -49,4 +49,18 @@ test('the quest data names every item to bring', () => {
   const all = d.tasks.flatMap((t: { objectives: Array<{ bring?: string[] }> }) => t.objectives.flatMap((o) => o.bring ?? []));
   assert.ok(all.length > 100);
   for (const n of all) assert.ok(!/^[0-9a-f]{24}$/.test(n), `no name for ${n}`);
+});
+
+test('extract needs come last, under their own source', () => {
+  const ex = [{ extract: 'Dorms V-Ex', bring: ['20,000 roubles'], text: '' }, { extract: 'ZB-1013', bring: ['ZB-1013 key'], text: '' }];
+  const out = bringList([step('S', ['Toolset'])], [], 'Customs', ex);
+  assert.deepEqual(out.map((l) => [l.item, l.from[0].src]), [['Toolset', 'story'], ['ZB-1013 key', 'extract'], ['20,000 roubles', 'extract']]);
+  assert.deepEqual(filterBring(out, { story: true, quest: true, extract: false }).map((l) => l.item), ['Toolset']);
+});
+
+test('every map with extracts that need something lists them, with no Scav-only extract', () => {
+  const intel = JSON.parse(readFileSync(new URL('../src/data/map-intel.json', import.meta.url), 'utf8')).maps;
+  for (const m of ['Customs', 'Woods', 'Shoreline', 'Interchange', 'Lighthouse']) assert.ok(intel[m].extractNeeds?.some((e: { bring: string[] }) => e.bring.length), m);
+  assert.ok(intel.Customs.extractNeeds.some((e: { extract: string; bring: string[] }) => e.extract === 'Dorms V-Ex' && /roubles/.test(e.bring[0])));
+  assert.ok(!intel.Customs.extractNeeds.some((e: { extract: string }) => e.extract === 'Administration Gate'));
 });
