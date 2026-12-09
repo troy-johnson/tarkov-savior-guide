@@ -303,12 +303,11 @@ def main():
             c = cost.pop(norm_extract(row["name"]), None)
             fee = re.search(r"\[\[File:([\d,]+) (Roubles|Euros|Dollars)[^\]]*\]\]\s*per player", raw)
             if "per player" in raw and FLARE not in bring:
-                # Car (V-Ex) extract: a fee paid at the car. tarkov.dev has no fee for some cars (Lighthouse); then use
-                # the amount in the wiki's fee icon (for example "5000 Roubles.png ... per player").
-                wiki_fee = f"{int(fee.group(1).replace(',', '')):,} {fee.group(2).lower()} per player (wiki)" if fee else None
-                src = "tarkov.dev" if c else "the wiki (per player; tarkov.dev has no fee for this car)"
-                c = c or wiki_fee or "Cash for the car fee"
-                text = f"Car extract: pay at the car. Fee from {src}. The fee changes with Scav karma"
+                # Car (V-Ex) extract: a fee paid at the car. tarkov.dev has no fee for some cars (Lighthouse). The wiki
+                # shows the same 5,000-rouble icon on every car, so it is not a real amount: say the amount is not known.
+                known = bool(c)
+                c = c or "Cash for the car fee (amount not known)"
+                text = f"Car extract: pay at the car. {'Fee from tarkov.dev.' if known else 'tarkov.dev has no fee for this car: check it in game.'} The fee changes with Scav karma"
             elif "per player" in raw and fee and not c:
                 c = f"{int(fee.group(1).replace(',', '')):,} {fee.group(2).lower()}"
             if c and c not in bring:
