@@ -3,6 +3,7 @@ import { seedQuestSteps, seedStoryQuests } from '../data/tasks';
 import { evaluateSteps, linkedStepIds, openPrerequisites } from '../lib/dependencies';
 import { connectSquad, createSquad, readSession, writeSession, type Connection, type Player, type ServerMessage, type Session } from '../lib/squad';
 import { LEVELS_KEY, TASK_KEY } from '../lib/traderTasks';
+import { PLAY_MODE_KEY, isPlayMode, modeView, rawKey, replaceMode, type PlayMode } from '../lib/playMode';
 import { HIDEOUT_KEY } from '../lib/hideout';
 import type { QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
 
@@ -14,6 +15,7 @@ import type { QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, St
 const STORAGE_KEY = 'tarkov-savior-guide-run';
 const STORAGE_PROGRESS_PREFIX = 'tarkov-savior-guide-progress:';
 const SQUAD_CACHE_PREFIX = 'tarkov-savior-guide-squad-cache:';
+const MODE_KEY = 'tarkov-savior-guide-play-mode';
 const DEFAULT_RUN_ID = 'shared-savior-run';
 const SOLO_PLAYER = 'local';
 
@@ -118,6 +120,10 @@ const toSync = (r: StepProgressRecord) => ({ status: r.status, current_note: r.c
 
 export function useProgress() {
   const [runId, setRunId] = useState(readLocalRunId);
+  // Game mode switch (per browser). Every read and write below uses this mode's records (lib/playMode.ts).
+  const [mode, setModeState] = useState<PlayMode>(() => { const m = window.localStorage.getItem(MODE_KEY); return isPlayMode(m) ? m : 'regular'; });
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
   const [session, setSession] = useState<Session | null>(readSession);
   const [players, setPlayers] = useState<Player[]>(() => (session ? readCache(session.squad)?.players ?? [] : [{ id: SOLO_PLAYER, name: 'Me' }]));
   const [progressByPlayer, setProgressByPlayer] = useState<Record<string, ProgressMap>>(() =>
@@ -210,11 +216,12 @@ export function useProgress() {
   const updateStep = useCallback((stepId: string, changes: Partial<Pick<StepProgressRecord, 'status' | 'current_note'>>, player = me) => {
     const now = new Date().toISOString();
     const current = ref.current[player] ?? {};
-    const rec = (id: string) => current[id] ?? createDefaultProgress(runId, id);
-    const records: ProgressMap = { [stepId]: { ...rec(stepId), ...changes, updated_at: now } };
+    const k = (id: string) => rawKey(modeRef.current, id);
+    const rec = (id: string) => current[k(id)] ?? createDefaultProgress(runId, k(id));
+    const records: ProgressMap = { [k(stepId)]: { ...rec(stepId), ...changes, updated_at: now } };
     if (changes.status) {
       // The game completes linked steps together.
-      for (const id of linkedStepIds(steps, stepId)) records[id] = { ...rec(id), status: changes.status, updated_at: now };
+      for (const id of linkedStepIds(steps, stepId)) records[k(id)] = { ...rec(id), status: changes.status, updated_at: now };
     }
     commit(player, records);
   }, [commit, me, runId]);
@@ -227,24 +234,30 @@ export function useProgress() {
     const current = ref.current[player] ?? {};
     const records: ProgressMap = {};
     for (const id of ids) {
-      for (const k of [id, ...linkedStepIds(steps, id)]) records[k] = { ...(current[k] ?? createDefaultProgress(runId, k)), status, updated_at: now };
+      for (const plain of [id, ...linkedStepIds(steps, id)]) {
+        const k = rawKey(modeRef.current, plain);
+        records[k] = { ...(current[k] ?? createDefaultProgress(runId, k)), status, updated_at: now };
+      }
     }
     commit(player, records);
   }, [commit, me, runId]);
 
   // Story steps before `stepId` in its chain that this player has not done.
   const openPrereqs = useCallback((stepId: string, player = me) =>
-    openPrerequisites(steps, stepId, (id) => ref.current[player]?.[id]?.status === 'done'), [me]);
+    openPrerequisites(steps, stepId, (id) => ref.current[player]?.[rawKey(modeRef.current, id)]?.status === 'done'), [me]);
 
   const setSubstep = useCallback((stepId: string, key: string, checked: boolean) => {
-    const current = ref.current[me]?.[stepId] ?? createDefaultProgress(runId, stepId);
-    commit(me, { [stepId]: { ...current, substeps: { ...(current.substeps ?? {}), [key]: checked }, updated_at: new Date().toISOString() } });
+    const k = rawKey(modeRef.current, stepId);
+    const current = ref.current[me]?.[k] ?? createDefaultProgress(runId, k);
+    commit(me, { [k]: { ...current, substeps: { ...(current.substeps ?? {}), [key]: checked }, updated_at: new Date().toISOString() } });
   }, [commit, me, runId]);
 
   const exportProgress = useCallback(() => {
-    const progress = Object.values(ref.current[me] ?? {}).filter(hasContent)
+    // Exports the current mode only, with plain keys.
+    const view = modeView(ref.current[me] ?? {}, modeRef.current, (r, id) => ({ ...r, step_id: id }));
+    const progress = Object.values(view).filter(hasContent)
       .map(({ step_id, status, current_note, updated_at, substeps }) => ({ step_id, status, current_note, updated_at, substeps }));
-    return JSON.stringify({ run_id: runId, exported_at: new Date().toISOString(), progress }, null, 2);
+    return JSON.stringify({ run_id: runId, mode: modeRef.current, exported_at: new Date().toISOString(), progress }, null, 2);
   }, [me, runId]);
 
   // Replaces all of my progress. Returns the number of rows loaded and the unknown step IDs.
@@ -268,7 +281,10 @@ export function useProgress() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me, runId, session]);
 
-  function replaceMine(next: ProgressMap) {
+  // Replaces my records in the current mode only. The Worker's "replace" clears all of a player's records, so
+  // the other modes' records are sent along.
+  function replaceMine(nextPlain: ProgressMap) {
+    const next = replaceMode(ref.current[me] ?? {}, modeRef.current, nextPlain, (r, key) => ({ ...r, step_id: key }));
     const all = { ...ref.current, [me]: next };
     ref.current = all;
     setProgressByPlayer(all);
@@ -335,13 +351,29 @@ export function useProgress() {
     setSession(null);
   }, []);
 
+  // Every player's records in the current mode, with plain keys. All views read this.
+  const modeProgress = useMemo(() => Object.fromEntries(Object.entries(progressByPlayer).map(([pid, recs]) =>
+    [pid, modeView(recs, mode, (r, id) => ({ ...r, step_id: id }))])), [progressByPlayer, mode]);
+
+  const setMode = useCallback((m: PlayMode) => {
+    window.localStorage.setItem(MODE_KEY, m);
+    setModeState(m);
+    // Let the squad see which mode each player is on.
+    if (session?.me) {
+      const rec = ref.current[session.me]?.[PLAY_MODE_KEY] ?? createDefaultProgress(runId, PLAY_MODE_KEY);
+      commit(session.me, { [PLAY_MODE_KEY]: { ...rec, current_note: m, updated_at: new Date().toISOString() } });
+    }
+  }, [commit, runId, session]);
+
   const { storyQuests, allSteps } = useMemo(() => {
     const list = players.length ? players : [{ id: me || SOLO_PLAYER, name: 'Me' }];
-    return buildViews(list, progressByPlayer, me, runId);
-  }, [players, progressByPlayer, me, runId]);
+    return buildViews(list, modeProgress, me, runId);
+  }, [players, modeProgress, me, runId]);
 
   return {
-    allSteps, storyQuests, error, lastSavedAt, runId, progressByPlayer,
+    allSteps, storyQuests, error, lastSavedAt, runId,
+    // progressByPlayer: the current mode's records. rawProgress: every mode, raw keys (for the squad panel).
+    progressByPlayer: modeProgress, rawProgress: progressByPlayer, mode, setMode,
     run: { id: session ? (players.find((p) => p.id === me)?.name ?? 'Squad') : runId },
     session, players, me, sync,
     setStatus, setStatusMany, openPrereqs, setSubstep, updateStep, exportProgress, importProgress, selectRun,

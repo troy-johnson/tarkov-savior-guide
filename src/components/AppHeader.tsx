@@ -3,6 +3,7 @@ import type { SyncStatus } from '../hooks/useProgress';
 import { SyncDot } from './SquadPanel';
 import type { Route } from '../hooks/useRoute';
 import { WarnIcon } from './ui';
+import { PLAY_MODES, type PlayMode } from '../lib/playMode';
 
 export type RunStats = {
   requiredPct: number;
@@ -83,7 +84,9 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
   );
 }
 
-export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImport, importMessage, squadPanel, sync, isSquad }: {
+export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImport, importMessage, squadPanel, sync, isSquad, mode, onMode }: {
+  mode: PlayMode;
+  onMode: (m: PlayMode) => void;
   squadPanel: ReactNode;
   sync: SyncStatus;
   isSquad: boolean;
@@ -119,6 +122,11 @@ export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImpo
         {stats.warningsAhead ? (
           <a className="noreturn" href="#/overview"><WarnIcon /> {stats.warningsAhead} point{stats.warningsAhead === 1 ? '' : 's'} of no return ahead</a>
         ) : null}
+        <span className="status small modeswitch" role="radiogroup" aria-label="Game mode: progress is kept separately per mode">
+          {PLAY_MODES.map(([k, label]) => (
+            <button key={k} type="button" role="radio" aria-checked={mode === k} className={mode === k ? 'on' : ''} onClick={() => onMode(k)}>{label}</button>
+          ))}
+        </span>
         <ProfileMenu runId={runId} onLoadRun={onLoadRun} onExport={onExport} onImport={onImport} message={importMessage} squadPanel={squadPanel} sync={sync} isSquad={isSquad} />
       </div>
     </header>

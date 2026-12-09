@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HowToGet } from '../components/HowToGet';
-import { readMode, writeMode, type GameMode } from '../data/mapIntel';
+import type { GameMode } from '../data/mapIntel';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
 import { advise, openNeeds, searchItems, type ItemsIndex, type Need, type PriceFile } from '../lib/items';
 import type { Player } from '../lib/squad';
 import { taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
-type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>> };
+// dataMode: price set, follows the header game mode (Seasonal uses PvP prices).
+type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode };
 
 let indexCache: ItemsIndex | null = null;
 const priceCache: Partial<Record<GameMode, PriceFile>> = {};
@@ -39,9 +40,7 @@ function NeedList({ needs }: { needs: Need[] }) {
   return <>{needs.map((n, i) => <span key={i} className="need">{n.count}× {n.name}{n.fir ? <span className="fir">FIR</span> : null}</span>)}</>;
 }
 
-export function ItemsView({ players, me, progressByPlayer }: Props) {
-  const [mode, setModeState] = useState<GameMode>(readMode);
-  const setMode = (m: GameMode) => { writeMode(m); setModeState(m); };
+export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Props) {
   const { index, prices, error } = useItemsData(mode);
   const [query, setQuery] = useState('');
 
@@ -106,10 +105,7 @@ export function ItemsView({ players, me, progressByPlayer }: Props) {
     <main className="page items">
       <div className="sectionhead">
         <h1 className="h2">Items: keep or sell</h1>
-        <span className="status small" role="radiogroup" aria-label="Game mode">
-          <button type="button" role="radio" aria-checked={mode === 'regular'} className={mode === 'regular' ? 'on' : ''} onClick={() => setMode('regular')}>PvP</button>
-          <button type="button" role="radio" aria-checked={mode === 'pve'} className={mode === 'pve' ? 'on' : ''} onClick={() => setMode('pve')}>PvE</button>
-        </span>
+        <span className="small muted">{mode === 'pve' ? 'PvE' : 'PvP'} prices (switch the game mode in the header)</span>
       </div>
       <input className="field itemsearch" type="search" placeholder="Search an item, for example “gas analyzer” or “GasAn”" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
       {query.trim() ? (

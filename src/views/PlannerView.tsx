@@ -3,7 +3,7 @@ import { stepField } from '../data/fieldData';
 import { baselineKit, specialKit } from '../data/kit';
 import { MapView, defaultOverlays, type Overlays, type PinItem, type QuestZone } from '../components/MapView';
 import { currentEvents, eventsBuiltAt, eventsForMap, eventsSource, recentEvents } from '../data/events';
-import { intelBuiltAt, mapIntel, readMode, writeMode, type GameMode } from '../data/mapIntel';
+import { intelBuiltAt, mapIntel, type GameMode } from '../data/mapIntel';
 import { RaidTimers } from '../components/RaidTimers';
 import { keysOnMap, useMapLoot } from '../data/mapLoot';
 import { StepDetail, type StepActions } from '../components/StepDetail';
@@ -28,6 +28,8 @@ type Props = {
   players: Player[];
   me: string;
   progressByPlayer: Record<string, Record<string, StepProgressRecord>>;
+  // Data set for bosses and restocks: follows the header game mode (Seasonal uses PvP data).
+  dataMode: GameMode;
 };
 
 const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplete;
@@ -50,7 +52,7 @@ function StepRow({ step, number, pinned, selected, actions, onOpen }: {
   );
 }
 
-export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer }: Props) {
+export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode }: Props) {
   const summaries = useMemo(() =>
     RAID_MAPS.map((map) => {
       const here = allSteps.filter((s) => pending(s) && mapsForLabel(s.map).includes(map));
@@ -69,8 +71,6 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const [floor, setFloor] = useState<string | null>(null);
   const [wide, setWideState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-map-wide') === '1');
   const setWide = (w: boolean) => { window.localStorage.setItem('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
-  const [mode, setModeState] = useState<GameMode>(readMode);
-  const setMode = (m: GameMode) => { writeMode(m); setModeState(m); };
   const [overlays, setOverlays] = useState<Overlays>(() => {
     try { return { ...defaultOverlays, ...JSON.parse(window.localStorage.getItem('tarkov-savior-guide-overlays') ?? '{}') }; } catch { return defaultOverlays; }
   });
@@ -252,8 +252,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Bosses on {map}</h3>
               <span className="status small" role="radiogroup" aria-label="Game mode">
-                <button type="button" role="radio" aria-checked={mode === 'regular'} className={mode === 'regular' ? 'on' : ''} onClick={() => setMode('regular')}>PvP</button>
-                <button type="button" role="radio" aria-checked={mode === 'pve'} className={mode === 'pve' ? 'on' : ''} onClick={() => setMode('pve')}>PvE</button>
+                <button type="button" role="radio" aria-checked className="on" disabled>{mode === 'pve' ? 'PvE' : 'PvP'} data</button>
               </span>
             </div>
             {bosses.length === 0 ? <p className="small muted">No boss spawns listed for {map} in {mode === 'pve' ? 'PvE' : 'PvP'}.</p> : null}

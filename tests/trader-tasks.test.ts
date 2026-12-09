@@ -170,8 +170,3 @@ test('a player with a side never gets the other faction\'s quest', () => {
   const n = evaluateTasks(tasks, () => 'not_started');
   assert.deepEqual(tasks.map((t) => n.get(t.id)!.isAvailable), [true, true, true]);
 });
-
-test('game mode is kept in the levels record', () => {
-  assert.equal(parseLevels(JSON.stringify({ mode: 'seasonal', side: 'USEC' })).mode, 'seasonal');
-  assert.equal(parseLevels(JSON.stringify({ mode: 'arena' })).mode, undefined);
-});

@@ -8,7 +8,7 @@ import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
 import type { Player } from '../lib/squad';
 import {
-  ANY_MAP, LEVELS_KEY, PLAY_MODES, playModeLabel, evaluateTasks, isArenaTask, loyaltyNeeds, openPrerequisiteTasks, parseLevels, taskGroups, taskKey,
+  ANY_MAP, LEVELS_KEY, evaluateTasks, isArenaTask, loyaltyNeeds, openPrerequisiteTasks, parseLevels, taskGroups, taskKey,
   type PlayerLevels, type TaskObjective, type TaskStatus, type TraderTask, type TraderTaskFile,
 } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
@@ -197,8 +197,8 @@ function LevelsPanel({ data, mine, squad, onChange }: {
   onChange: (l: PlayerLevels) => void;
 }) {
   const ids = loyaltyTraders(data);
-  const set = (patch: PlayerLevels) => onChange({ level: mine.level, ll: { ...(mine.ll ?? {}) }, side: mine.side, mode: mine.mode, ...patch });
-  const missing = ids.filter((id) => mine.ll?.[id] == null).length + (mine.level == null ? 1 : 0) + (mine.side ? 0 : 1) + (mine.mode ? 0 : 1);
+  const set = (patch: PlayerLevels) => onChange({ level: mine.level, ll: { ...(mine.ll ?? {}) }, side: mine.side, ...patch });
+  const missing = ids.filter((id) => mine.ll?.[id] == null).length + (mine.level == null ? 1 : 0) + (mine.side ? 0 : 1);
   return (
     <section className="card pad levels" aria-label="Your levels">
       <div className="sectionhead">
@@ -206,11 +206,6 @@ function LevelsPanel({ data, mine, squad, onChange }: {
         <span className="small muted">{missing ? `${missing} not set: a level that is not set does not hide any quest.` : 'Quests that need a higher level are locked.'}</span>
       </div>
       <div className="levels__row">
-        <label className="qf narrow"><span className="label">Game mode</span>
-          <select className="field" value={mine.mode ?? ''} onChange={(e) => set({ mode: (e.target.value || undefined) as PlayerLevels['mode'] })}>
-            <option value="">?</option>{PLAY_MODES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-          </select>
-        </label>
         <label className="qf narrow"><span className="label">Side</span>
           <select className="field" value={mine.side ?? ''} onChange={(e) => set({ side: (e.target.value || undefined) as PlayerLevels['side'] })}>
             <option value="">?</option><option value="USEC">USEC</option><option value="BEAR">BEAR</option>
@@ -234,7 +229,7 @@ function LevelsPanel({ data, mine, squad, onChange }: {
       </div>
       {squad.length > 1 ? (
         <p className="small muted">
-          {squad.filter((p) => !p.isMe).map((p) => `${p.name}: ${playModeLabel(p.levels.mode)}, ${p.levels.side ?? 'side not set'}, ${p.levels.level ? `level ${p.levels.level}` : 'level not set'}, ${Object.keys(p.levels.ll ?? {}).length} of ${ids.length} trader levels set`).join(' · ')}.
+          {squad.filter((p) => !p.isMe).map((p) => `${p.name}: ${p.levels.side ?? 'side not set'}, ${p.levels.level ? `level ${p.levels.level}` : 'level not set'}, ${Object.keys(p.levels.ll ?? {}).length} of ${ids.length} trader levels set`).join(' · ')}.
           {' '}Each player sets their own levels on their own device.
         </p>
       ) : null}
