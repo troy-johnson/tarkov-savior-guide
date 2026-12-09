@@ -43,8 +43,10 @@ export type TraderTaskFile = {
   built_at: string;
   mode: string;
   attribution: string;
-  traders: Record<string, { name: string; slug: string }>;
+  traders: Record<string, { name: string; slug: string; levels?: Array<{ level: number; player: number; rep: number; spend: number }> }>;
   tasks: TraderTask[];
+  // XP for each player level alone (index 0 = level 1).
+  playerLevelXp?: number[];
 };
 
 // Saved progress uses the same records as the story steps, with the key "task-<game task ID>".
@@ -57,7 +59,7 @@ export const ANY_MAP = 'Any map';
 
 // A player's level and trader loyalty levels. Saved as JSON in the note of the progress record "levels", so they
 // sync with the squad like quest progress. A value that is not set does not gate anything.
-export type PlayerLevels = { level?: number; ll?: Record<string, number> };
+export type PlayerLevels = { level?: number; ll?: Record<string, number>; side?: 'USEC' | 'BEAR' };
 export const LEVELS_KEY = 'levels';
 export function parseLevels(note: string | undefined): PlayerLevels {
   try {
@@ -65,7 +67,8 @@ export function parseLevels(note: string | undefined): PlayerLevels {
     const level = Number.isInteger(v?.level) && v.level > 0 ? v.level : undefined;
     const ll: Record<string, number> = {};
     for (const [k, n] of Object.entries(v?.ll ?? {})) if (Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 4) ll[k] = n as number;
-    return { level, ll };
+    const side = v?.side === 'USEC' || v?.side === 'BEAR' ? v.side : undefined;
+    return side ? { level, ll, side } : { level, ll };
   } catch {
     return {};
   }
@@ -121,6 +124,11 @@ export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) =>
     const isDone = status === 'done';
     const isFailed = status === 'blocked';
     const waitingFor: string[] = [];
+    // The other faction's version of a quest never opens for this player.
+    if (levels.side && t.faction && t.faction !== levels.side) {
+      out.set(t.id, { status, isDone, isFailed, isAvailable: false, isGated: false, waitingFor: [`${t.faction} only`] });
+      continue;
+    }
     if (levels.level != null && t.minLevel > levels.level) waitingFor.push(`Player level ${t.minLevel} (you are ${levels.level})`);
     for (const n of loyaltyNeeds(t)) {
       const have = levels.ll?.[n.trader];

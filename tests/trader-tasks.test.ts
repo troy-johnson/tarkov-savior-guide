@@ -160,3 +160,13 @@ test('squad availability merges players and uses each player\'s own levels', () 
   assert.deepEqual(m.get('b')?.map((x) => x.id), ['p1']);
   assert.deepEqual(m.get('hi')?.map((x) => x.id), ['p2']);
 });
+
+test('a player with a side never gets the other faction\'s quest', () => {
+  const q = (id: string, faction?: 'USEC' | 'BEAR'): TraderTask => ({ id, name: id, trader: 't', minLevel: 1, tab: 1, xp: 0, maps: [], objectives: [], wiki: '', faction });
+  const tasks = [q('u', 'USEC'), q('b', 'BEAR'), q('any')];
+  const s = evaluateTasks(tasks, () => 'not_started', (id) => id, parseLevels(JSON.stringify({ side: 'USEC' })));
+  assert.deepEqual(tasks.map((t) => s.get(t.id)!.isAvailable), [true, false, true]);
+  // No side set: both versions show.
+  const n = evaluateTasks(tasks, () => 'not_started');
+  assert.deepEqual(tasks.map((t) => n.get(t.id)!.isAvailable), [true, true, true]);
+});

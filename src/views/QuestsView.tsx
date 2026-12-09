@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { HowToGet } from '../components/HowToGet';
+import { LevelPlan } from '../components/LevelPlan';
 import { Checkbox, Chip, Toggle, type CheckState } from '../components/ui';
 import { buildingsAt, layerAt, mapIntel } from '../data/mapIntel';
 import type { Route } from '../hooks/useRoute';
@@ -40,9 +41,8 @@ type TaskRow = TraderTask & {
 
 const GROUPS = [...RAID_MAPS, ANY_MAP];
 const FILTER_KEY = 'tarkov-savior-guide-quest-filters';
-type Side = 'any' | 'USEC' | 'BEAR';
-type Filters = { trader: string; side: Side; kappaOnly: boolean; showGated: boolean; showLocked: boolean; showDone: boolean; showExtra: boolean };
-const defaultFilters: Filters = { trader: '', side: 'any', kappaOnly: false, showGated: true, showLocked: false, showDone: false, showExtra: false };
+type Filters = { trader: string; kappaOnly: boolean; showGated: boolean; showLocked: boolean; showDone: boolean; showExtra: boolean };
+const defaultFilters: Filters = { trader: '', kappaOnly: false, showGated: true, showLocked: false, showDone: false, showExtra: false };
 
 const STATUS_LABELS: Array<[TaskStatus, string]> = [['not_started', 'Not taken'], ['in_progress', 'Active'], ['done', 'Done'], ['blocked', 'Failed']];
 // 950, 3k, 28.5k, 902k, 1.78M
@@ -197,8 +197,8 @@ function LevelsPanel({ data, mine, squad, onChange }: {
   onChange: (l: PlayerLevels) => void;
 }) {
   const ids = loyaltyTraders(data);
-  const set = (patch: PlayerLevels) => onChange({ level: mine.level, ll: { ...(mine.ll ?? {}) }, ...patch });
-  const missing = ids.filter((id) => mine.ll?.[id] == null).length + (mine.level == null ? 1 : 0);
+  const set = (patch: PlayerLevels) => onChange({ level: mine.level, ll: { ...(mine.ll ?? {}) }, side: mine.side, ...patch });
+  const missing = ids.filter((id) => mine.ll?.[id] == null).length + (mine.level == null ? 1 : 0) + (mine.side ? 0 : 1);
   return (
     <section className="card pad levels" aria-label="Your levels">
       <div className="sectionhead">
@@ -206,6 +206,11 @@ function LevelsPanel({ data, mine, squad, onChange }: {
         <span className="small muted">{missing ? `${missing} not set: a level that is not set does not hide any quest.` : 'Quests that need a higher level are locked.'}</span>
       </div>
       <div className="levels__row">
+        <label className="qf narrow"><span className="label">Side</span>
+          <select className="field" value={mine.side ?? ''} onChange={(e) => set({ side: (e.target.value || undefined) as PlayerLevels['side'] })}>
+            <option value="">?</option><option value="USEC">USEC</option><option value="BEAR">BEAR</option>
+          </select>
+        </label>
         <label className="qf narrow"><span className="label">Player level</span>
           <input className="field" type="number" min={1} max={79} inputMode="numeric" placeholder="Not set" value={mine.level ?? ''}
             onChange={(e) => { const n = parseInt(e.target.value, 10); set({ level: Number.isFinite(n) && n > 0 ? n : undefined }); }} />
@@ -274,10 +279,15 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
     name: p.name, isMe: p.id === me, levels: parseLevels(progressByPlayer[p.id]?.[LEVELS_KEY]?.current_note),
   }));
   const myLevels = squadLevels.find((p) => p.isMe)?.levels ?? {};
+  const planPlayers = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => ({
+    id: p.id, name: p.name, isMe: p.id === me,
+    statusOf: (id: string) => (progressByPlayer[p.id]?.[taskKey(id)]?.status ?? 'not_started') as TaskStatus,
+    levels: parseLevels(progressByPlayer[p.id]?.[LEVELS_KEY]?.current_note),
+  })), [players, me, progressByPlayer]);
 
   const visible = (r: TaskRow) =>
     (filters.showExtra || (!isArenaTask(r) && !r.prestige))
-    && (filters.side === 'any' || !r.faction || r.faction === filters.side)
+    && (!myLevels.side || !r.faction || r.faction === myLevels.side)
     && (!filters.kappaOnly || r.kappa)
     && (!filters.trader || r.trader === filters.trader);
 
@@ -362,17 +372,13 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       </section>
 
       <LevelsPanel data={data} mine={myLevels} squad={squadLevels} onChange={setLevels} />
+      <LevelPlan data={data} players={planPlayers} />
 
       <section className="questfilters card pad" aria-label="Filters">
         <label className="qf"><span className="label">Trader</span>
           <select className="field" value={filters.trader} onChange={(e) => setFilter('trader', e.target.value)}>
             <option value="">All traders</option>
             {traderIds.map((id) => <option key={id} value={id}>{traders[id]?.name ?? id}</option>)}
-          </select>
-        </label>
-        <label className="qf"><span className="label">Your side</span>
-          <select className="field" value={filters.side} onChange={(e) => setFilter('side', e.target.value as Side)}>
-            <option value="any">Show both</option><option value="USEC">USEC</option><option value="BEAR">BEAR</option>
           </select>
         </label>
         <label className="qf grow"><span className="label">Search</span>

@@ -149,7 +149,10 @@ def main():
     item_name = lambda iid: items_en.get(f"{iid} Name") or iid
 
     trader_out = {
-        tid: {"name": traders_en.get(t["name"]) or t.get("normalizedName") or tid, "slug": t.get("normalizedName") or tid}
+        tid: {"name": traders_en.get(t["name"]) or t.get("normalizedName") or tid, "slug": t.get("normalizedName") or tid,
+              # Loyalty levels: player level, reputation, and money spent that each level needs.
+              "levels": [{"level": lv["level"], "player": lv.get("requiredPlayerLevel") or 0, "rep": lv.get("requiredReputation") or 0,
+                          "spend": lv.get("requiredCommerce") or 0} for lv in t.get("levels", [])]}
         for tid, t in traders.items()
     }
 
@@ -249,7 +252,10 @@ def main():
         tasks.append(rec)
 
     tasks.sort(key=lambda r: (r["minLevel"], r["name"]))
+    # XP needed for each player level (the XP for that level alone; the totals add up). From regular/items.
+    player_levels = [lv["exp"] for lv in sorted(get_json(f"{JSON_API}/items")["data"]["playerLevels"], key=lambda x: x["level"])]
     out = {
+        "playerLevelXp": player_levels,
         "built_at": time.strftime("%Y-%m-%d", time.gmtime()),
         "mode": "regular",
         "attribution": "Trader quests: tarkov.dev (json.tarkov.dev). Loyalty tabs: Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0).",
