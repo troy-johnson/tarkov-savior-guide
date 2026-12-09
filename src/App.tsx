@@ -17,7 +17,7 @@ import { QuestsView } from './views/QuestsView';
 import { HideoutView } from './views/HideoutView';
 import { ItemsView } from './views/ItemsView';
 import { HIDEOUT_KEY } from './lib/hideout';
-import { LEVELS_KEY, taskKey } from './lib/traderTasks';
+import { LEVELS_KEY, parseLevels, playModeLabel, taskKey } from './lib/traderTasks';
 
 function App() {
   const p = useProgress();
@@ -93,6 +93,7 @@ function App() {
 
   const squadPanel = (
     <SquadPanel session={session} players={players} me={me} sync={sync}
+      describe={(id) => { const l = parseLevels(p.progressByPlayer[id]?.[LEVELS_KEY]?.current_note); return [playModeLabel(l.mode), l.side, l.level ? `level ${l.level}` : null].filter(Boolean).join(' · '); }}
       onStart={async (name, upload) => { await p.startSquad(name, upload); }}
       onChooseMe={p.chooseMe}
       onLeave={async () => {

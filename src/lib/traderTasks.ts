@@ -59,7 +59,10 @@ export const ANY_MAP = 'Any map';
 
 // A player's level and trader loyalty levels. Saved as JSON in the note of the progress record "levels", so they
 // sync with the squad like quest progress. A value that is not set does not gate anything.
-export type PlayerLevels = { level?: number; ll?: Record<string, number>; side?: 'USEC' | 'BEAR' };
+export type PlayMode = 'regular' | 'pve' | 'seasonal';
+export const PLAY_MODES: Array<[PlayMode, string]> = [['regular', 'PvP'], ['pve', 'PvE'], ['seasonal', 'Seasonal']];
+export const playModeLabel = (m?: PlayMode) => PLAY_MODES.find(([k]) => k === m)?.[1] ?? 'mode not set';
+export type PlayerLevels = { level?: number; ll?: Record<string, number>; side?: 'USEC' | 'BEAR'; mode?: PlayMode };
 export const LEVELS_KEY = 'levels';
 export function parseLevels(note: string | undefined): PlayerLevels {
   try {
@@ -67,8 +70,10 @@ export function parseLevels(note: string | undefined): PlayerLevels {
     const level = Number.isInteger(v?.level) && v.level > 0 ? v.level : undefined;
     const ll: Record<string, number> = {};
     for (const [k, n] of Object.entries(v?.ll ?? {})) if (Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 4) ll[k] = n as number;
-    const side = v?.side === 'USEC' || v?.side === 'BEAR' ? v.side : undefined;
-    return side ? { level, ll, side } : { level, ll };
+    const out: PlayerLevels = { level, ll };
+    if (v?.side === 'USEC' || v?.side === 'BEAR') out.side = v.side;
+    if (v?.mode === 'regular' || v?.mode === 'pve' || v?.mode === 'seasonal') out.mode = v.mode;
+    return out;
   } catch {
     return {};
   }

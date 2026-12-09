@@ -15,7 +15,9 @@ export function SyncDot({ sync }: { sync: SyncStatus }) {
 }
 
 // Squad section of the profile menu.
-export function SquadPanel({ session, players, me, sync, onStart, onChooseMe, onLeave }: {
+export function SquadPanel({ session, players, me, sync, onStart, onChooseMe, onLeave, describe }: {
+  // Short text after each player's name, for example "PvP · USEC · level 50".
+  describe?: (playerId: string) => string;
   session: Session | null;
   players: Player[];
   me: string;
@@ -66,6 +68,7 @@ export function SquadPanel({ session, players, me, sync, onStart, onChooseMe, on
               <input type="radio" name="me" checked={p.id === me} onChange={() => onChooseMe(p.id)} style={{ width: 18, height: 18 }} />
               {p.name}{p.id === me ? ' (you)' : ''}
             </label>
+            {describe ? <span className="small muted"> {describe(p.id)}</span> : null}
           </li>
         ))}
       </ul>
