@@ -10,6 +10,8 @@ export type TaskObjective = {
   fir?: boolean;
   maps?: string[];
   variant?: string[];
+  // Item IDs when the objective names 3 items or fewer (for "how to get").
+  items?: string[];
   zones?: TaskZone[];
 };
 export type TaskRequirementStatus = 'complete' | 'active' | 'failed';
@@ -130,7 +132,7 @@ export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) =>
       if (g.kind !== 'loyaltyTab') continue;
       if (g.tab == null) { unknownGate = true; continue; }
       const n = doneOnTab.get(`${t.trader}:${g.tab}`) ?? 0;
-      if (n < g.min) waitingFor.push(`${g.min} ${traderName(t.trader)} LL${g.tab} quests done (${n} done)`);
+      if (n < g.min) waitingFor.push(`${g.min} ${traderName(t.trader)} LL${g.tab} quest${g.min === 1 ? '' : 's'} done (${n} done)`);
     }
     const open = !isDone && !isFailed && waitingFor.length === 0;
     const isActive = status === 'in_progress';

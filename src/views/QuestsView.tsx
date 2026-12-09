@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
+import { HowToGet } from '../components/HowToGet';
 import { Checkbox, Chip, Toggle, type CheckState } from '../components/ui';
 import { buildingsAt, layerAt, mapIntel } from '../data/mapIntel';
 import type { Route } from '../hooks/useRoute';
@@ -101,6 +102,7 @@ function ObjectiveLine({ o, map }: { o: TaskObjective; map: string }) {
     <li className={`obj${o.optional ? ' optional' : ''}${notHere ? ' elsewhere' : ''}`}>
       <span>{o.optional ? '(Optional) ' : ''}{o.text}</span>
       {meta.length ? <span className="s"> · {meta.join(' · ')}</span> : null}
+      {o.items?.length ? <> <HowToGet ids={o.items} /></> : null}
     </li>
   );
 }

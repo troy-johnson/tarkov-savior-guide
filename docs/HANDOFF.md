@@ -20,6 +20,16 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 - `src/data/map-intel.json`: `python3 -I scripts/build_map_intel.py` (floors, callouts, bosses, extracts, spawns).
 - Design source (Claude Design canvas export): `docs/design/`. Brief: `docs/design-brief.md`.
 
+## Open pull requests (2026-12-09), merge in this order
+
+#33 catch-up, #34 map fixes, #35 hazards and events, #36 clock, restocks, locks, loot, #37 hideout, #38 barters and
+crafts. #35 to #38 are stacked: each targets the branch before it, and GitHub moves each one to `main` when the one
+below it merges.
+
+Deferred from `docs/feature-ideas-2026-12.md`: market prices (plan: nightly slim price file from json.tarkov.dev
+items first), goon last-seen panel (tarkov.dev GraphQL was down), Season 2 checklist (wait for BSG's confirmed rules),
+prestige and achievements.
+
 ## Open work, in order
 
 1. **Community survey: done.** Report: `docs/community-survey-2026-12.md`. Top picks: squad raid bundle by map and

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { HowToGet } from '../components/HowToGet';
 import { Chip, Toggle } from '../components/ui';
 import { HIDEOUT_KEY, blockers, maxLevel, nextLevel, parseHideout, shoppingList, type HideoutFile, type HideoutLevels, type HideoutLevel } from '../lib/hideout';
 import type { Player } from '../lib/squad';
@@ -116,7 +117,7 @@ export function HideoutView({ players, me, progressByPlayer, setHideout }: Props
             <tbody>
               {shop.map((m) => (
                 <tr key={`${m.id}${m.fir}`}>
-                  <td><ItemTile id={m.id} name={m.name} count={0} fir={m.fir} /></td>
+                  <td><ItemTile id={m.id} name={m.name} count={0} fir={m.fir} />{m.fir || m.money ? null : <div><HowToGet ids={[m.id]} /></div>}</td>
                   {squad.map((p) => <td key={p.id} className="n num">{m.per[p.id] ? m.per[p.id].toLocaleString() : '–'}</td>)}
                   {multi ? <td className="n num">{Object.values(m.per).reduce((a, b) => a + b, 0).toLocaleString()}</td> : null}
                   <td className="small muted">{[...m.uses].join(', ')}</td>
