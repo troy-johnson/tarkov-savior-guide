@@ -6,7 +6,7 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 
 - Site: https://troy-johnson.github.io/tarkov-savior-guide/ (GitHub Pages, deploys on push to `main`).
 - Squad sync Worker: https://tarkov-savior-sync.troyjohnson.workers.dev (`worker/`, deploy with `cd worker && npx wrangler deploy`).
-- Nightly data refresh: `.github/workflows/refresh-data.yml`, 10:00 UTC. First manual run passed (no data changes).
+- Nightly data refresh: `.github/workflows/refresh-data.yml`, 09:23 UTC. The first scheduled run (2026-12-09, 10:00 UTC) did not start, so check the Actions tab.
 - Owner's progress file (story, 2026-12-08): `~/Downloads/tarkov-savior-progress-2026-12-08.json` on the Mac, and
   `C:\Users\troyj\Downloads\` on the PC. Import it from the profile menu, or create a squad with "upload my progress".
 

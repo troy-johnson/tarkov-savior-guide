@@ -5,7 +5,8 @@ name: Refresh game data
 # but workflow_dispatch does).
 on:
   schedule:
-    - cron: '0 10 * * *' # 10:00 UTC daily
+    # Not on the hour: GitHub delays or drops scheduled runs when many start together.
+    - cron: '23 9 * * *' # 09:23 UTC daily
   workflow_dispatch:
 
 permissions:
@@ -50,12 +51,14 @@ jobs:
         run: |
           # The build date changes every day; only real data changes count.
           python3 -I - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, subprocess, sys
+          import json, pathlib, subprocess, sys
           changed = []
-          for path in ("src/data/map-intel.json", "src/data/trader-tasks.json", "src/data/events.json", "src/data/hideout.json", "src/data/item-sources.json", "src/data/items-index.json", "src/data/field-data.json"):
+          # Every built data file. quests.json is edited by hand.
+          for path in sorted(str(p) for p in pathlib.Path("src/data").glob("*.json") if p.name != "quests.json"):
               old = json.loads(subprocess.run(["git", "show", f"HEAD:{path}"], capture_output=True, text=True).stdout or "{}")
               new = json.load(open(path))
-              old.pop("built_at", None); new.pop("built_at", None)
+              for d in (old, new):
+                  d.pop("built_at", None); d.pop("updated_at", None)
               if old != new:
                   changed.append(path)
           print(f"changed={'true' if changed else 'false'}")
