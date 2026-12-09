@@ -5,6 +5,7 @@ import { connectSquad, createSquad, readSession, writeSession, type Connection, 
 import { LEVELS_KEY, TASK_KEY } from '../lib/traderTasks';
 import { PLAY_MODE_KEY, isPlayMode, modeView, rawKey, replaceMode, type PlayMode } from '../lib/playMode';
 import { HIDEOUT_KEY } from '../lib/hideout';
+import { PERKS_KEY } from '../lib/season2';
 import type { QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
 
 // Two modes:
@@ -57,7 +58,7 @@ const quests: StoryQuestDefinition[] = seedStoryQuests;
 const steps: QuestStepDefinition[] = seedQuestSteps.map(normalizeQuestStep);
 const knownIds = new Set(steps.map((s) => s.id));
 // Story step IDs, plus trader quest keys ("task-<id>") and the player's levels from the quest log.
-const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY || id === HIDEOUT_KEY;
+const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY || id === HIDEOUT_KEY || id === PERKS_KEY;
 const VALID_STATUSES = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
 
 // One player's view of every step.
@@ -228,6 +229,12 @@ export function useProgress() {
 
   const setStatus = useCallback((stepId: string, status: StepStatus, player = me) => updateStep(stepId, { status }, player), [me, updateStep]);
 
+  // Writes one record by its raw key, whatever the current mode (for records of one mode, such as Season 2 perks).
+  const updateRaw = useCallback((key: string, changes: Partial<Pick<StepProgressRecord, 'status' | 'current_note'>>, player = me) => {
+    const rec = ref.current[player]?.[key] ?? createDefaultProgress(runId, key);
+    commit(player, { [key]: { ...rec, ...changes, updated_at: new Date().toISOString() } });
+  }, [commit, me, runId]);
+
   // Sets one status on many records at once (story steps with their linked steps, or trader quest keys).
   const setStatusMany = useCallback((ids: string[], status: StepStatus, player = me) => {
     const now = new Date().toISOString();
@@ -376,7 +383,7 @@ export function useProgress() {
     progressByPlayer: modeProgress, rawProgress: progressByPlayer, mode, setMode,
     run: { id: session ? (players.find((p) => p.id === me)?.name ?? 'Squad') : runId },
     session, players, me, sync,
-    setStatus, setStatusMany, openPrereqs, setSubstep, updateStep, exportProgress, importProgress, selectRun,
+    setStatus, setStatusMany, openPrereqs, setSubstep, updateStep, updateRaw, exportProgress, importProgress, selectRun,
     startSquad, openSquad, chooseMe, joinAs, leaveSquad,
   };
 }
