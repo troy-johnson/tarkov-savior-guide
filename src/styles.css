@@ -581,3 +581,27 @@ html, body, #root { min-height: 100%; }
 .howto__btn { all: unset; cursor: pointer; font-size: 12px; font-weight: 600; color: var(--avail); }
 .howto__btn:focus-visible { outline: 3px solid var(--focus); }
 .howto__list { margin: 4px 0 2px; padding-left: 18px; font-size: 13px; color: var(--ink-2); display: grid; gap: 2px; }
+/* Items */
+.itemsearch { margin: 4px 0 16px; font-size: 17px; min-height: 48px; }
+.itemgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
+.itemcard { display: grid; gap: 8px; }
+.itemcard__head { display: flex; gap: 10px; align-items: center; }
+.itemcard__head .hitem__img { width: 48px; height: 48px; }
+.itemcard__title .t { font-weight: 700; }
+.verdict { border-radius: var(--r-sm); padding: 8px 10px; font-weight: 600; font-size: 14px; }
+.verdict.keep { background: var(--caution-soft); color: #4F3000; }
+.verdict.sell { background: var(--done-soft); color: var(--done); }
+.need { display: inline-flex; align-items: center; margin-right: 10px; }
+.prices { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 13px; }
+.prices dt { color: var(--ink-3); }
+.prices dd { margin: 0; font-weight: 600; }
+.linkish { all: unset; cursor: pointer; color: var(--avail); }
+.linkish:focus-visible { outline: 3px solid var(--focus); }
+/* Six tabs: keep labels on one line; scroll the tab row on narrow screens. */
+.tab { white-space: nowrap; }
+@media (max-width: 720px) {
+  .tabs { overflow-x: auto; scrollbar-width: none; }
+  .tabs .tab { flex: 1 0 auto; padding: 0 10px; font-size: 14px; }
+}
+.items .shop td:first-child { min-width: 260px; }
+.items .shop .hitem { display: inline-flex; align-items: center; gap: 8px; }
