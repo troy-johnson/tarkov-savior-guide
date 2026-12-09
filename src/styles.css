@@ -705,6 +705,16 @@ html, body, #root { min-height: 100%; }
 .keytag.quest { background: var(--caution-soft); color: var(--caution); }
 .keytag.loot { background: #F3E6C4; color: #6B4E00; }
 .keyrow .s div + div { margin-top: 2px; }
+/* Journal: where squad progress differs */
+.delta { margin-top: 8px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--caution-soft); color: var(--ink); }
+.delta a { color: var(--ink); }
+.delta .muted { color: var(--ink-3); }
+.delta .label { margin-bottom: 4px; }
+.delta__row summary { cursor: pointer; font-size: 14px; }
+.delta__row ul { margin: 6px 0 4px; padding-left: 20px; font-size: 14px; }
+.delta__row li + li { margin-top: 2px; }
+.jstep.differs { box-shadow: inset 3px 0 0 var(--caution); }
+.rail__delta { font-size: 11px; font-weight: 700; color: var(--caution); }
 
 /* Extract needs: a dot on extract markers that need something, the needs in the marker's hover, map chip hover card. */
 .extract .xneed-dot { position: absolute; right: -7px; top: -7px; width: 12px; height: 12px; border-radius: 50%; background: #F2B705; color: #1A1D1A; border: 1px solid #fff; font-size: 9px; line-height: 10px; text-align: center; font-weight: 800; }
