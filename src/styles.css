@@ -834,3 +834,5 @@ button.routelist__t:disabled { cursor: default; }
 .xrules { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); display: grid; gap: 4px; }
 .xrules .xcond { font-size: 13px; line-height: 16px; }
 .s2tpl__btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.profit__controls { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.profit__controls .bringfilter { margin: 0; align-items: center; }

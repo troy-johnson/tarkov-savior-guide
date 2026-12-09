@@ -93,6 +93,25 @@ test('rank puts the best craft first and unpriced crafts last', () => {
   }
 });
 
+test('sort by total profit puts the biggest single craft first, and stations follow their best craft', () => {
+  const items = { a: it({ avg: 1000 }), out: it({ sell: 5000 }), big: it({ sell: 50000 }) };
+  const f = file(items, [
+    { s: 'w', l: 1, t: 1800, in: [['a', 1]], out: ['out', 1] },
+    { s: 'w', l: 2, t: 36000, in: [['a', 1]], out: ['big', 1] },
+    { s: 'm', l: 1, t: 3600, in: [['a', 1]], out: ['out', 2] },
+  ]);
+  const hour = rankCrafts(f, 0, 'hour');
+  assert.deepEqual(hour.map((s) => s.station), ['m', 'w']);
+  assert.deepEqual(hour.find((s) => s.station === 'w')!.rows.map((r) => r.craft.l), [1, 2]);
+  const total = rankCrafts(f, 0, 'total');
+  assert.deepEqual(total.map((s) => s.station), ['w', 'm']);
+  assert.deepEqual(total[0].rows.map((r) => r.craft.l), [2, 1]);
+  for (const s of rankCrafts(regular, 0, 'total')) {
+    const priced = s.rows.filter((r) => r.priced).map((r) => r.profit);
+    assert.deepEqual(priced, [...priced].sort((a, b) => b - a), `${s.name} is not sorted by total`);
+  }
+});
+
 test('blockers check station level, loyalty, and quest', () => {
   const p = { levels: { w: 2 }, ll: { t: 1 }, taskDone: (id: string) => id === 'done' };
   assert.deepEqual(blockers({ kind: 'craft', sid: 'w', level: 2 }, p), { ok: true, why: [], unknown: false });
