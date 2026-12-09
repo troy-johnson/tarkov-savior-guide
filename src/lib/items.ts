@@ -51,3 +51,37 @@ export function advise(open: Need[], price: PriceRow | undefined, slots: number,
   if (flea > trader * 1.1) return { verdict: 'sell-flea', text: `Not needed. Sell on the flea market (about ${flea.toLocaleString()} ₽).`, perSlot };
   return { verdict: 'sell-trader', text: `Not needed. Sell to ${traderName(price![3])} for ${trader.toLocaleString()} ₽.`, perSlot };
 }
+
+// The raid screen's "Don't sell" list: found-in-raid items that an open quest or unbuilt hideout level of a squad
+// member still needs. `soon` marks needs that are close: an active quest or the next level of a station.
+export type FirNeed = Need & { who: string; soon: boolean };
+export type DontSellRow = { id: string; name: string; short: string; total: number; needs: FirNeed[]; soon: number; people: number };
+export type NeedPlayer = { name: string; taskDone: (taskId: string) => boolean; taskActive: (taskId: string) => boolean; level: (stationId: string) => number };
+
+// Rows with a close need first, then items more people need, then the larger counts.
+export function dontSellList(index: ItemsIndex, players: NeedPlayer[]): DontSellRow[] {
+  const rows: DontSellRow[] = [];
+  for (const [id, needs] of Object.entries(index.needed)) {
+    const fir = needs.filter((n) => n.fir);
+    if (!fir.length || !index.items[id]) continue;
+    const open: FirNeed[] = players.flatMap((p) => openNeeds(fir, p.taskDone, p.level).map((n) => ({
+      ...n, who: p.name, soon: n.task ? p.taskActive(n.task) : n.station ? p.level(n.station) + 1 === (n.level ?? 1) : false,
+    })));
+    if (!open.length) continue;
+    rows.push({
+      id, name: index.items[id][0], short: index.items[id][1], needs: open,
+      total: open.reduce((a, n) => a + n.count, 0), soon: open.filter((n) => n.soon).length, people: new Set(open.map((n) => n.who)).size,
+    });
+  }
+  return rows.sort((a, b) => Number(b.soon > 0) - Number(a.soon > 0) || b.people - a.people || b.total - a.total || a.name.localeCompare(b.name));
+}
+
+// Rows whose item name, short name, or need names contain every word of the query.
+export function filterDontSell(rows: DontSellRow[], query: string): DontSellRow[] {
+  const words = norm(query).split(' ').filter(Boolean);
+  if (!words.length) return rows;
+  return rows.filter((r) => {
+    const hay = norm(`${r.name} ${r.short} ${r.needs.map((n) => n.name).join(' ')}`);
+    return words.every((w) => hay.includes(w));
+  });
+}
