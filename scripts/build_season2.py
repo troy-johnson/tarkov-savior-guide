@@ -5,13 +5,15 @@ Personal Positive Modifiers (they cost points, shown as -1 to -8), and Personal 
 +1 to +8). Each row is: icon, name, effect, and (personal tables) points and notes. Nikita Buyanov posted the
 official sheet on X on 19 November 2026; BSG says the values may change before the season starts.
 
-The script stops when the counts are not 6 / 31 / 25, or when a name or point value differs from CROSS_CHECK (a
-second, independent list of names and points taken from a summary of the official sheet). Update CROSS_CHECK by hand
-when BSG changes a value. Wiki text is CC BY-NC-SA: keep the attribution, non-commercial use only.
+The script stops, and keeps the old JSON, when the parse looks broken: the counts are not 6 / 31 / 25, a name or an
+effect is empty, or a point value has the wrong sign. When a name or a point value only differs from CROSS_CHECK (a
+second, independent list of names and points taken from a summary of the official sheet), it prints a warning that
+lists the differences and still writes the wiki values. Update CROSS_CHECK by hand when BSG changes a value. Wiki text is CC BY-NC-SA: keep the attribution, non-commercial use only.
 
 Run from the repo root:  python3 -I scripts/build_season2.py
 """
 import json
+import os
 import re
 import time
 import urllib.parse
@@ -130,27 +132,41 @@ def parse_modifiers(wikitext):
 
 
 def check(mods):
-    """Problems with the parsed list: counts, point signs, duplicate ids, and differences from CROSS_CHECK."""
+    """Signs that the parse is broken: wrong counts, empty names or effects, wrong point signs, duplicate ids.
+    The build stops on any of these and keeps the old JSON."""
     problems = []
     for kind, n in EXPECTED.items():
         got = [m for m in mods if m["kind"] == kind]
         if len(got) != n:
             problems.append(f"{kind}: {len(got)} modifiers, expected {n}")
-        want = CROSS_CHECK[kind]
-        names = {m["name"] for m in got}
-        for name in sorted(set(want) - names):
-            problems.append(f"{kind}: missing {name}")
         for m in got:
-            if m["name"] not in want:
-                problems.append(f"{kind}: {m['name']} is not in the cross-check list")
-            elif want[m["name"]] != m["points"]:
-                problems.append(f"{kind}: {m['name']} has {m['points']} points, cross-check says {want[m['name']]}")
+            if not m["name"] or not m["id"]:
+                problems.append(f"{kind}: a modifier has no name")
             if not m["effect"]:
                 problems.append(f"{kind}: {m['name']} has no effect text")
+            if (kind == "global" and m["points"] != 0) or (kind == "positive" and m["points"] >= 0) or (kind == "negative" and m["points"] <= 0):
+                problems.append(f"{kind}: {m['name']} has {m['points']} points, wrong sign for its table")
     ids = [m["id"] for m in mods]
     if len(set(ids)) != len(ids):
         problems.append("duplicate ids")
     return problems
+
+
+def differences(mods):
+    """Names and points that differ from CROSS_CHECK. BSG can change values before the season, so these are only
+    warnings: the build still writes the wiki values."""
+    diffs = []
+    for kind in EXPECTED:
+        got = [m for m in mods if m["kind"] == kind]
+        want = CROSS_CHECK[kind]
+        for name in sorted(set(want) - {m["name"] for m in got}):
+            diffs.append(f"{kind}: {name} is not on the wiki page")
+        for m in got:
+            if m["name"] not in want:
+                diffs.append(f"{kind}: {m['name']} is new (not in the cross-check list)")
+            elif want[m["name"]] != m["points"]:
+                diffs.append(f"{kind}: {m['name']} has {m['points']} points, cross-check says {want[m['name']]}")
+    return diffs
 
 
 def main():
@@ -158,7 +174,12 @@ def main():
     mods = parse_modifiers(get_json(f"{WIKI_API}?{query}")["parse"]["wikitext"]["*"])
     problems = check(mods)
     if problems:
-        raise SystemExit("Season 2 data check failed:\n  " + "\n  ".join(problems))
+        raise SystemExit("Season 2 data check failed; kept the old " + OUT + ":\n  " + "\n  ".join(problems))
+    diffs = differences(mods)
+    if diffs:
+        # "::warning::" shows the message on the GitHub Actions run page.
+        print(f"::warning::Season 2 values differ from CROSS_CHECK in scripts/build_season2.py ({len(diffs)}). "
+              "Writing the wiki values. Check them, then update CROSS_CHECK:\n  " + "\n  ".join(diffs))
     out = {
         "built_at": time.strftime("%Y-%m-%d", time.gmtime()),
         "source": "https://escapefromtarkov.fandom.com/wiki/Season_2:_UNTAR_Control",
@@ -166,9 +187,11 @@ def main():
         "official": "Official sheet: Nikita Buyanov on X, 19 November 2026. BSG says values may change before the season starts.",
         "modifiers": mods,
     }
-    with open(OUT, "w", encoding="utf-8") as f:
+    # Write a temp file, then rename, so a failed write never leaves a half file.
+    with open(OUT + ".tmp", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
         f.write("\n")
+    os.replace(OUT + ".tmp", OUT)
     counts = ", ".join(f"{sum(m['kind'] == k for m in mods)} {k}" for k in EXPECTED)
     print(f"Wrote {OUT}: {counts}")
 

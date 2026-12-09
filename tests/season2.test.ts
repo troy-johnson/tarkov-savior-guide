@@ -9,11 +9,13 @@ const mods = data.modifiers;
 const mod = (id: string, kind: Modifier['kind'], points: number): Modifier => ({ id, name: id, kind, points, effect: '', note: '' });
 const sample = [mod('g', 'global', 0), mod('a', 'positive', -4), mod('b', 'positive', -2), mod('x', 'negative', 3), mod('y', 'negative', 2)];
 
+// These checks match the build script's own checks for a broken parse. They do not pin point values: BSG can change
+// them, and the nightly refresh must still pass.
 test('the built file has 6 global, 31 positive, and 25 negative modifiers with the right point signs', () => {
   const count = (k: string) => mods.filter((m) => m.kind === k).length;
   assert.deepEqual([count('global'), count('positive'), count('negative')], [6, 31, 25]);
-  assert.ok(mods.filter((m) => m.kind === 'positive').every((m) => m.points <= -1 && m.points >= -8));
-  assert.ok(mods.filter((m) => m.kind === 'negative').every((m) => m.points >= 1 && m.points <= 8));
+  assert.ok(mods.filter((m) => m.kind === 'positive').every((m) => m.points < 0));
+  assert.ok(mods.filter((m) => m.kind === 'negative').every((m) => m.points > 0));
   assert.ok(mods.filter((m) => m.kind === 'global').every((m) => m.points === 0));
   assert.equal(new Set(mods.map((m) => m.id)).size, mods.length);
   assert.ok(mods.every((m) => /^[a-z0-9-]{1,60}$/.test(m.id) && m.effect));
@@ -57,11 +59,19 @@ test('search matches every word in the name, effect, or note', () => {
   assert.ok(!matchesSearch(street, 'street thermal'));
 });
 
-test('every template uses known personal modifiers and nets to 0 points', () => {
-  const ids = new Set(mods.filter((m) => m.kind !== 'global').map((m) => m.id));
+// The point values of 2026-12-09 (official sheet). The templates are checked against these, not against the built
+// file, so a changed value does not fail the nightly refresh; the page shows the live net points.
+const SNAPSHOT: Record<string, number> = {
+  'peacekeepers-insurance': -4, 'enhanced-secure-container': -2, lockpicker: -1, extrovert: 3, schizo: 2, 'loose-tongue': 2,
+  'advanced-hideout': -4, 'street-tax': -2, 'fast-crafting': -2, 'no-scav-runs': 3, 'no-love-from-fence': 2,
+  sprinter: -4, 'marathon-runner': -5, 'sturdy-bones': -2, 'tap-rack-roll': -1, unlucky: 1, 'third-leg': 1,
+};
+const snapshotMods = Object.entries(SNAPSHOT).map(([id, p]) => mod(id, p < 0 ? 'positive' : 'negative', p));
+
+test('every template nets to 0 points with the values of 2026-12-09', () => {
   for (const t of TEMPLATES) {
-    assert.ok(t.picks.every((id) => ids.has(id)), t.id);
-    const b = balance(t.picks, mods);
+    assert.ok(t.picks.every((id) => id in SNAPSHOT), t.id);
+    const b = balance(t.picks, snapshotMods);
     assert.equal(b.net, 0, t.id);
     assert.equal(b.picks, t.picks.length, t.id);
   }
