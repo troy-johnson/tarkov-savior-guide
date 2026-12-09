@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 
-// Hash routes: #/planner[/<map-slug>[/<step-id>]], #/raid/<map-slug>[/<step-id>], #/journal[/<chapter-id>[/<step-id>]], #/quests[/<map-slug>[/<task-id>]], #/overview
+// Hash routes: #/planner[/<map-slug>[/<step-id>]], #/raid/<map-slug>[/<step-id>], #/journal[/<chapter-id>[/<step-id>]], #/quests[/<map-slug>[/<task-id>]], #/intel[/<map-slug>], #/overview
 export type Route =
   | { view: 'planner'; map?: string; step?: string }
   | { view: 'raid'; map: string; step?: string }
   | { view: 'journal'; chapter?: string; step?: string }
   | { view: 'quests'; map?: string; task?: string }
+  | { view: 'intel'; map?: string }
   | { view: 'hideout' }
   | { view: 'items' }
   | { view: 'overview' }
@@ -15,6 +16,7 @@ export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   if (parts[0] === 'journal') return { view: 'journal', chapter: parts[1], step: parts[2] };
   if (parts[0] === 'quests') return { view: 'quests', map: parts[1], task: parts[2] };
+  if (parts[0] === 'intel') return { view: 'intel', map: parts[1] };
   if (parts[0] === 'overview') return { view: 'overview' };
   if (parts[0] === 'hideout') return { view: 'hideout' };
   if (parts[0] === 'raid' && parts[1]) return { view: 'raid', map: parts[1], step: parts[2] };
@@ -27,6 +29,7 @@ export function routeHash(route: Route): string {
   const enc = (s?: string) => (s ? `/${encodeURIComponent(s)}` : '');
   if (route.view === 'journal') return `#/journal${enc(route.chapter)}${route.chapter ? enc(route.step) : ''}`;
   if (route.view === 'quests') return `#/quests${enc(route.map)}${route.map ? enc(route.task) : ''}`;
+  if (route.view === 'intel') return `#/intel${enc(route.map)}`;
   if (route.view === 'overview') return '#/overview';
   if (route.view === 'hideout') return '#/hideout';
   if (route.view === 'raid') return `#/raid${enc(route.map)}${enc(route.step)}`;

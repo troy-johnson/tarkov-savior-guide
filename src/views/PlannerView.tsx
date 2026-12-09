@@ -2,9 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { stepField } from '../data/fieldData';
 import { MapView, type PinItem } from '../components/MapView';
 import { BringList, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
-import { currentEvents, eventsBuiltAt, eventsForMap, eventsSource, recentEvents } from '../data/events';
-import { intelBuiltAt, mapIntel, type GameMode } from '../data/mapIntel';
-import { RaidTimers } from '../components/RaidTimers';
+import { mapIntel, type GameMode } from '../data/mapIntel';
+import { RaidClocks } from '../components/RaidTimers';
+import { BossRow, useMapIntelRows } from '../components/IntelCards';
+import { activeBosses, liveEventRow } from '../lib/intel';
 import { keysOnMap, useMapLoot } from '../data/mapLoot';
 import { StepDetail, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, SquadTicks, Toggle, stepCheckState } from '../components/ui';
@@ -64,32 +65,16 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const keyRows = keysOnMap(loot);
   // Keys that available story steps on this map ask you to bring.
   const storyKeys = new Set(summary.available.flatMap((s) => s.required_items).filter((i) => /key|keycard/i.test(i)).map((i) => i.toLowerCase()));
-  // Same-name spawns (for example many Raider groups) are merged into one row with a chance range.
-  const bosses = Object.values((intel?.bosses[mode] ?? []).filter((b) => b.isBoss || (b.chance ?? 0) >= 0.2).reduce<Record<string, { mob: string; name: string; isBoss: boolean; lo: number; hi: number; groups: number; maxEscorts: number; locations: string[]; triggers: string[] }>>((acc, b) => {
-    const c = b.chance ?? 0;
-    const e = (acc[b.name] ??= { mob: b.mob, name: b.name, isBoss: b.isBoss, lo: c, hi: c, groups: 0, maxEscorts: 0, locations: [], triggers: [] });
-    e.lo = Math.min(e.lo, c); e.hi = Math.max(e.hi, c); e.groups += 1; e.maxEscorts = Math.max(e.maxEscorts, b.maxEscorts);
-    for (const l of b.locations) { const t = `${l.name}${l.chance != null && b.locations.length > 1 ? ` ${Math.round(l.chance * 100)}%` : ''}`; if (!e.locations.includes(t)) e.locations.push(t); }
-    if (b.trigger && !e.triggers.includes(b.trigger)) e.triggers.push(b.trigger);
-    return acc;
-  }, {})).sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || b.hi - a.hi);
+  // Intel tab: only the bosses that can spawn now and the live events on this map. The Intel page has the rest.
+  const { bosses, liveHere } = useMapIntelRows(map, mode);
+  const active = activeBosses(bosses);
 
-  // Events: live events on this map (wiki), bosses that always spawn, and other versions of the map. An event
-  // version (for example Infected Factory) shows only while a live event names it.
-  const pct = (lo: number, hi: number) => (lo === hi ? `${Math.round(hi * 100)}%` : `${Math.round(lo * 100)}–${Math.round(hi * 100)}%`);
-  const versions = intel?.variants ?? [];
-  const liveHere = eventsForMap(map, versions.map((v) => v.name));
-  const liveText = liveHere.flatMap((e) => e.changes.map((c) => c.text)).join(' ').toLowerCase();
-  const shownVersions = versions.filter((v) => v.kind === 'permanent' || liveText.includes(v.name.toLowerCase()));
-  const events = [
-    ...liveHere.map((e) => ({ name: `Live event: ${e.name}`, text: [e.modes, ...e.changes.filter((c) => c.level === 1).slice(0, 4).map((c) => c.text)].filter(Boolean).join(' '), live: true })),
-    ...bosses.filter((b) => b.isBoss && b.lo >= 1).map((b) => ({ name: `${b.name} always spawns`, text: b.locations.length ? `At ${b.locations.slice(0, 4).join(' · ')}` : 'Location not listed', live: false })),
-    ...shownVersions.map((v) => {
-      const rows = v.bosses[mode] ?? v.bosses.regular ?? [];
-      return { name: `${v.name}${v.kind === 'event' ? ' (event)' : ''}`, text: rows.length ? rows.slice(0, 5).map((r) => `${r.name} ${pct(r.lo, r.hi)}${r.groups > 1 ? ` (${r.groups} groups)` : ''}`).join(' · ') : 'No bosses listed', live: false };
-    }),
-  ];
-  const lastEvent = recentEvents[0];
+  // Map chips: story steps and side quests (trader quests) that someone can do now on each map.
+  const chips = RAID_MAPS.map((m) => {
+    const story = summaries.find((x) => x.map === m);
+    return { map: m, story: story?.available.length ?? 0, locked: story?.locked.length ?? 0, side: raid.questsOn(m).length };
+  }).filter((c) => c.story + c.side + c.locked > 0)
+    .sort((a, b) => b.story - a.story || b.side - a.side || b.locked - a.locked);
 
   useEffect(() => { setShowLocked(false); setShowDone(false); setFloor(null); }, [map]);
 
@@ -117,13 +102,15 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   return (
     <main className="page planner">
       <section className="pick">
-        <div className="sectionhead"><h1 className="h2">Pick a raid</h1><span className="small muted">Steps available now on each map. The best raid is selected.</span></div>
+        <div className="sectionhead"><h1 className="h2">Pick a raid</h1><span className="small muted">Story steps and side quests available now on each map. The best raid is selected.</span><RaidClocks /></div>
         <nav className="mapchips" aria-label="Maps">
-          {summaries.map((s) => (
-            <a key={s.map} href={`#/planner/${mapSlug(s.map)}`} className={`mapchip${s.available.length ? '' : ' zero'}`} aria-current={s.map === map ? 'true' : undefined}>
-              {s.map === best ? <span className="best">★ Best raid</span> : null}
-              <span className="n">{s.map}</span>
-              <span className="c"><b>{s.available.length} now</b> · {s.locked.length} locked</span>
+          {chips.map((c) => (
+            <a key={c.map} href={`#/planner/${mapSlug(c.map)}`} className={`mapchip${c.story + c.side ? '' : ' zero'}`} aria-current={c.map === map ? 'true' : undefined}
+              aria-label={`${c.map}: ${c.story} story step${c.story === 1 ? '' : 's'}, ${c.side} side quest${c.side === 1 ? '' : 's'} available now${c.locked ? `, ${c.locked} story steps locked` : ''}`}>
+              {c.map === best ? <span className="best">★ Best raid</span> : null}
+              <span className="n">{c.map}</span>
+              <span className="split"><span className="story"><b>{c.story}</b> story</span><span className="side"><b>{c.side}</b> side</span></span>
+              {c.locked ? <span className="c">{c.locked} story locked</span> : null}
             </a>
           ))}
         </nav>
@@ -153,7 +140,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
 
         <aside className="planner-side">
           <div className="railtabs" role="tablist" aria-label="Raid information">
-            {([['todo', 'To do', raid.available.length + raid.activeQuests.length], ['prepare', 'Prepare', raid.bring.length], ['intel', 'Intel', 0]] as const).map(([k, label, n]) => (
+            {([['todo', 'To do', raid.available.length + raid.activeQuests.length], ['prepare', 'Prepare', raid.bring.length], ['intel', 'Intel', active.length + liveHere.length]] as const).map(([k, label, n]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
                 {label}{n ? <span className="railtabs__n">{n}</span> : null}{k === 'intel' && liveHere.length ? <span className="railtabs__live">Live event</span> : null}
               </button>
@@ -232,41 +219,15 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             </>
           ) : null}
           {tab === 'intel' ? (
-            <>
           <section className="card pad">
-            <div className="sectionhead"><h3 className="h2">Bosses on {map}</h3>
-              <span className="status small" role="radiogroup" aria-label="Game mode">
-                <button type="button" role="radio" aria-checked className="on" disabled>{mode === 'pve' ? 'PvE' : 'PvP'} data</button>
-              </span>
-            </div>
-            {bosses.length === 0 ? <p className="small muted">No boss spawns listed for {map} in {mode === 'pve' ? 'PvE' : 'PvP'}.</p> : null}
-            {bosses.map((b) => (
-              <div key={b.name} className="bossrow">
-                <span className={`bosschance${b.hi >= 0.5 ? ' high' : ''}`}>{b.lo === b.hi ? `${Math.round(b.hi * 100)}%` : `${Math.round(b.lo * 100)}–${Math.round(b.hi * 100)}%`}</span>
-                <div style={{ minWidth: 0 }}>
-                  <div className="t">{b.name}{b.groups > 1 ? <span className="small muted"> · {b.groups} spawn groups</span> : null}{b.maxEscorts ? <span className="small muted"> · up to {b.maxEscorts} guards</span> : null}</div>
-                  <div className="s">{b.locations.length ? b.locations.slice(0, 6).join(' · ') + (b.locations.length > 6 ? ` +${b.locations.length - 6}` : '') : 'Location not listed'}{b.triggers.length ? ` · trigger: ${b.triggers.join(', ')}` : ''}</div>
-                </div>
-              </div>
-            ))}
-            <p className="small muted">Spawn chances from tarkov.dev (the data eftboss.com shows), as of {intelBuiltAt}. They change with patches and events.</p>
+            <div className="sectionhead"><h3 className="h2">Live events on {map}</h3><span className="count">{liveHere.length}</span></div>
+            {liveHere.length ? liveHere.map((e) => { const row = liveEventRow(e); return (
+              <div key={e.name} className="eventrow live"><div className="t">{e.name}</div><div className="s">{row.text}</div></div>
+            ); }) : <p className="small muted">No live event touches {map}.</p>}
+            <div className="sectionhead sub"><h3 className="h2">Bosses that can spawn</h3><span className="count">{active.length}</span></div>
+            {active.length ? active.map((b) => <BossRow key={b.name} b={b} full={false} />) : <p className="small muted">No boss spawns on {map} in {mode === 'pve' ? 'PvE' : 'PvP'}.</p>}
+            <a className="btn wide" href={`#/intel/${mapSlug(map)}`}>Full intel for {map}: all spawns, map versions, restocks</a>
           </section>
-          <section className="card pad">
-            <div className="sectionhead"><h3 className="h2">Events on {map}</h3></div>
-            {events.map((e) => (
-              <div key={e.name} className={`eventrow${e.live ? ' live' : ''}`}>
-                <div className="t">{e.name}</div>
-                <div className="s">{e.text}</div>
-              </div>
-            ))}
-            {!liveHere.length ? (
-              <p className="small">{currentEvents.length ? `No live event touches ${map}. Live now: ${currentEvents.map((e) => e.name).join(', ')}.` : 'No event is live now.'}
-                {lastEvent ? <span className="muted"> Last event: {lastEvent.name} ({lastEvent.date}).</span> : null}</p>
-            ) : null}
-            <p className="small muted">Live events from the <a href={eventsSource} target="_blank" rel="noreferrer">wiki Events page</a> (CC BY-NC-SA), checked {eventsBuiltAt}. Bosses and map versions from tarkov.dev ({mode === 'pve' ? 'PvE' : 'PvP'}).</p>
-          </section>
-          <RaidTimers mode={mode} />
-            </>
           ) : null}
         </aside>
       </div>
