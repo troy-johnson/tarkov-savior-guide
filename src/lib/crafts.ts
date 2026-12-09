@@ -88,17 +88,21 @@ export function craftProfit(craft: Craft, file: CraftFile, intelLevel = 0): Craf
   return { craft, cost, value, profit, perHour: priced && hours > 0 ? Math.round(profit / hours) : 0, sellWhere: sell.where, fee: sell.fee * craft.out[1], priced };
 }
 
-// Crafts of each station, best profit per hour first; crafts without full prices go last.
-export function rankCrafts(file: CraftFile, intelLevel = 0): Array<{ station: string; name: string; rows: CraftProfit[] }> {
-  const by = new Map<string, CraftProfit[]>();
+// What the Profit page sorts by: profit per hour (keeps the station busy) or profit per craft (one run).
+export type ProfitSort = 'hour' | 'total';
+const metric = (r: CraftProfit, by: ProfitSort) => (by === 'total' ? r.profit : r.perHour);
+
+// Crafts of each station, best first by `by`; crafts without full prices go last. Stations sort by their best craft.
+export function rankCrafts(file: CraftFile, intelLevel = 0, by: ProfitSort = 'hour'): Array<{ station: string; name: string; rows: CraftProfit[] }> {
+  const perStation = new Map<string, CraftProfit[]>();
   for (const c of file.crafts) {
-    const rows = by.get(c.s) ?? [];
+    const rows = perStation.get(c.s) ?? [];
     rows.push(craftProfit(c, file, intelLevel));
-    by.set(c.s, rows);
+    perStation.set(c.s, rows);
   }
-  return [...by.entries()]
-    .map(([station, rows]) => ({ station, name: file.stations[station] ?? station, rows: rows.sort((a, b) => Number(b.priced) - Number(a.priced) || b.perHour - a.perHour) }))
-    .sort((a, b) => (b.rows[0]?.perHour ?? 0) - (a.rows[0]?.perHour ?? 0));
+  return [...perStation.entries()]
+    .map(([station, rows]) => ({ station, name: file.stations[station] ?? station, rows: rows.sort((a, b) => Number(b.priced) - Number(a.priced) || metric(b, by) - metric(a, by)) }))
+    .sort((a, b) => (b.rows[0] ? metric(b.rows[0], by) : 0) - (a.rows[0] ? metric(a.rows[0], by) : 0));
 }
 
 // Why a player cannot do a craft or barter now (empty: they can). A trader level the player did not set is "unknown".

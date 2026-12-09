@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { Toggle } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import { useCraftData } from '../hooks/useCraftData';
-import { craftBlockers, duration, rankCrafts, rub, type CraftFile, type CraftProfit, type Maker } from '../lib/crafts';
+import { craftBlockers, duration, rankCrafts, rub, type CraftFile, type CraftProfit, type Maker, type ProfitSort } from '../lib/crafts';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
 import type { Player } from '../lib/squad';
 import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
-// Hideout profit (#/profit): each station's crafts, best profit per hour first, at the prices of the header game mode.
+// Hideout profit (#/profit): each station's crafts, best first by profit per hour or total profit per craft, at the prices of the header game mode.
 type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode };
 
 const INTEL = '5d484fdf654e7600691aadf8';
@@ -39,7 +39,7 @@ function Who({ row, data, squad }: { row: CraftProfit; data: CraftFile; squad: S
   );
 }
 
-function CraftRow({ row, data, squad, best }: { row: CraftProfit; data: CraftFile; squad: SquadRow[]; best?: boolean }) {
+function CraftRow({ row, data, squad, best, by }: { row: CraftProfit; data: CraftFile; squad: SquadRow[]; best?: boolean; by: ProfitSort }) {
   const c = row.craft;
   const out = data.items[c.out[0]];
   const inputs = c.in.map(([id, n, tool]) => `${n !== 1 ? `${n}× ` : ''}${data.items[id]?.[0] ?? id}${tool ? ' (tool)' : ''}`).join(' + ');
@@ -58,7 +58,9 @@ function CraftRow({ row, data, squad, best }: { row: CraftProfit; data: CraftFil
       <div className="profit__in small">{inputs || 'No inputs'}{row.cost ? <> · <b>{rub(row.cost)}</b></> : null}</div>
       <div className="profit__sell small">{row.value ? <>Sells {rub(row.value)} ({row.sellWhere}{row.fee ? `, after ${rub(row.fee)} fee` : ''})</> : 'No sell price'}</div>
       <div className="profit__num">
-        {row.priced ? <><b className={row.profit < 0 ? 'loss' : 'gain'}>{rub(row.perHour)}/h</b><span className="small muted">{rub(row.profit)} a craft</span></> : <span className="small muted">Some prices missing</span>}
+        {!row.priced ? <span className="small muted">Some prices missing</span>
+          : by === 'total' ? <><b className={row.profit < 0 ? 'loss' : 'gain'}>{rub(row.profit)} a craft</b><span className="small muted">{rub(row.perHour)}/h</span></>
+          : <><b className={row.profit < 0 ? 'loss' : 'gain'}>{rub(row.perHour)}/h</b><span className="small muted">{rub(row.profit)} a craft</span></>}
       </div>
       <Who row={row} data={data} squad={squad} />
     </li>
@@ -68,6 +70,8 @@ function CraftRow({ row, data, squad, best }: { row: CraftProfit; data: CraftFil
 export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Props) {
   const { data, error } = useCraftData(mode);
   const [onlyNow, setOnlyNow] = useState(false);
+  const [by, setByState] = useState<ProfitSort>(() => (window.localStorage.getItem('tarkov-savior-guide-profit-sort') === 'total' ? 'total' : 'hour'));
+  const setBy = (v: ProfitSort) => { window.localStorage.setItem('tarkov-savior-guide-profit-sort', v); setByState(v); };
   const [openAll, setOpenAll] = useState<Record<string, boolean>>({});
 
   const squad: SquadRow[] = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => {
@@ -76,7 +80,7 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
   }), [players, me, progressByPlayer]);
   const mine = squad.find((p) => p.isMe) ?? squad[0];
   const intel = mine.maker.levels[INTEL] ?? 0;
-  const ranked = useMemo(() => (data ? rankCrafts(data, intel) : []), [data, intel]);
+  const ranked = useMemo(() => (data ? rankCrafts(data, intel, by) : []), [data, intel, by]);
 
   if (error) return <main className="page"><div className="crit" role="alert">Could not load the craft data. Reload the page to try again.</div></main>;
   if (!data) return <main className="page"><p className="muted">Loading crafts…</p></main>;
@@ -97,7 +101,15 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
         {' '}{intel >= 3 ? 'Your Intelligence Center 3 takes 30% off the flea fee.' : 'Flea fee without the Intelligence Center 3 discount.'}
         {' '}Not counted: fuel, the Hideout Management and Crafting skills, flea market level 15, and buy limits.
       </p>
-      <Toggle on={onlyNow} label="Only crafts I can do now" onChange={setOnlyNow} />
+      <div className="profit__controls">
+        <span className="bringfilter" role="radiogroup" aria-label="Sort crafts by">
+          <span className="small muted">Sort by</span>
+          {([['hour', 'Profit per hour'], ['total', 'Total profit per craft']] as const).map(([k, label]) => (
+            <button key={k} type="button" role="radio" aria-checked={by === k} className={`lootchip${by === k ? ' on' : ''}`} onClick={() => setBy(k)}>{label}</button>
+          ))}
+        </span>
+        <Toggle on={onlyNow} label="Only crafts I can do now" onChange={setOnlyNow} />
+      </div>
 
       <section className="card pad">
         <h3 className="h3">Best craft per station</h3>
@@ -105,7 +117,7 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
           {stations.filter((s) => s.rows[0]).map((s) => (
             <li key={s.station} className="profit__best">
               <a className="profit__station" href={`#/profit`} onClick={(e) => { e.preventDefault(); document.getElementById(`st-${s.station}`)?.scrollIntoView({ behavior: 'smooth' }); }}>{s.name}</a>
-              <CraftRow row={s.rows[0]} data={data} squad={squad} best />
+              <CraftRow row={s.rows[0]} data={data} squad={squad} best by={by} />
             </li>
           ))}
         </ol>
@@ -122,7 +134,7 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
               <span className="small muted">{squad.map((p) => `${squad.length > 1 ? p.name : 'You'}: level ${p.maker.levels[s.station] ?? 0}`).join(' · ')}</span>
             </div>
             <ol className="profit__list">
-              {(all ? s.rows : s.rows.slice(0, SHOW)).map((r, i) => <CraftRow key={i} row={r} data={data} squad={squad} best={i === 0} />)}
+              {(all ? s.rows : s.rows.slice(0, SHOW)).map((r, i) => <CraftRow key={i} row={r} data={data} squad={squad} best={i === 0} by={by} />)}
             </ol>
             {s.rows.length > SHOW ? (
               <button type="button" className="btn" onClick={() => setOpenAll((o) => ({ ...o, [s.station]: !all }))}>{all ? 'Show fewer' : `Show all ${s.rows.length} crafts`}</button>
