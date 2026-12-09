@@ -40,7 +40,11 @@ type Props = {
 export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, setTaskStatus, syncNote, dialog }: Props) {
   const map = mapFromSlug(mapSlugParam) ?? 'Woods';
   const raid = useRaid(map, allSteps, players, me, progressByPlayer);
-  const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-raid-overlays', { extracts: true });
+  // The pop-out window is small: it starts with your objectives only, and keeps its own layer choices.
+  const popOut = usePopOut();
+  const full = useOverlays('tarkov-savior-guide-raid-overlays', { extracts: true });
+  const small = useOverlays('tarkov-savior-guide-popout-overlays', { callouts: false, bosses: false, buildings: false });
+  const [overlays, setOverlays] = popOut.container ? small : full;
   const [layersOpen, setLayersOpen] = useState(false);
   const [bringOpen, setBringOpen] = useState(false);
   const [showUntaken, setShowUntaken] = useState(false);
@@ -49,7 +53,6 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   // Rows ticked on this screen stay in the list, so a wrong tick is easy to undo.
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const keep = (id: string) => setTicked((t) => new Set(t).add(id));
-  const popOut = usePopOut();
   useWakeLock();
   useEffect(() => { setFloor(null); setTicked(new Set()); setOpenQuest(null); setShowUntaken(false); }, [map]);
 
@@ -131,7 +134,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
       </header>
       {layersOpen ? (
         <section className="raidlayers" aria-label="Map layers">
-          <div className="overlaybar"><LayerToggles overlays={overlays} set={setOverlays} intel={intel} /></div>
+          <div className="overlaybar"><LayerToggles overlays={overlays} set={setOverlays} intel={intel} all /></div>
           <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
           <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} />
         </section>

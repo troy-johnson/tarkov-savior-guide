@@ -8,8 +8,8 @@ import { Chip, ItemIcon } from './ui';
 
 export type PinItem = { step: StepView; pin: StepPin; number?: number };
 type Cluster = { key: string; fx: number; fy: number; items: PinItem[] };
-export type Overlays = { callouts: boolean; moreCallouts: boolean; bosses: boolean; extracts: boolean; spawns: boolean; hazards: boolean; btr: boolean; keys: boolean; loot: boolean; lootTypes: string[]; quests: boolean };
-export const defaultOverlays: Overlays = { callouts: true, moreCallouts: false, bosses: true, extracts: false, spawns: false, hazards: false, btr: false, keys: false, loot: false, lootTypes: DEFAULT_LOOT, quests: true };
+export type Overlays = { callouts: boolean; moreCallouts: boolean; bosses: boolean; extracts: boolean; spawns: boolean; hazards: boolean; btr: boolean; keys: boolean; loot: boolean; lootTypes: string[]; quests: boolean; steps: boolean; buildings: boolean };
+export const defaultOverlays: Overlays = { callouts: true, moreCallouts: false, bosses: true, extracts: false, spawns: false, hazards: false, btr: false, keys: false, loot: false, lootTypes: DEFAULT_LOOT, quests: true, steps: true, buildings: true };
 
 const svgCache = new Map<string, Promise<string>>();
 const loadSvg = (url: string) => {
@@ -136,7 +136,7 @@ export function MapLegend({ overlays, hasFloors, intel }: { overlays: Overlays; 
           <span><i className="dot prog" /> In progress</span>
           <span><i className="dot locked" /> Locked</span>
           <span><i className="dot done" /> Done</span>
-          {hasFloors ? <span><i className="key-outline" /> Multi-level building (click for floors)</span> : null}
+          {hasFloors && overlays.buildings ? <span><i className="key-outline" /> Multi-level building (click for floors)</span> : null}
           {overlays.callouts ? <span><i className="key-callout">Aa</i> Callout</span> : null}
           {overlays.extracts ? (
             <>
@@ -345,7 +345,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
           const f = frac(b.x, b.z);
           return inMap(f) ? <span key={`btr${i}`} tabIndex={0} className="mk btr" style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} aria-label={`BTR stop: ${b.name}`}>B<em>BTR stop · {b.name}</em></span> : null;
         }) : null}
-        {outlines.length ? (
+        {overlays.buildings && outlines.length ? (
           <svg className="map-outlines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden={!activeLayer}>
             {outlines.map((o) => (
               <polygon key={o.key} points={o.points} className={`outline${activeLayer ? ' active' : ''}`}
@@ -355,7 +355,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
             ))}
           </svg>
         ) : null}
-        {activeLayer ? outlines.filter((o) => o.name).map((o) => (
+        {overlays.buildings && activeLayer ? outlines.filter((o) => o.name).map((o) => (
           <span key={`n-${o.key}`} className="mk outline-name" style={{ left: `${o.cx * 100}%`, top: `${o.cy * 100}%` }}>{o.name}</span>
         )) : null}
 
@@ -394,11 +394,11 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
           );
         }))) }
 
-        {clusters.map((c) => {
+        {(overlays.steps ? clusters : []).map((c) => {
           const state = pinState(c.items);
           const label = c.items.find((i) => i.number)?.number ?? (state === 'done' ? '✓' : '•');
           const selected = c.items.some((i) => i.step.id === selectedId);
-          const multi = buildingsAt(intel, c.items[0].pin.x, c.items[0].pin.z).length > 0;
+          const multi = overlays.buildings && buildingsAt(intel, c.items[0].pin.x, c.items[0].pin.z).length > 0;
           return (
             <div key={c.key} className={`pin-anchor${hover === c.key ? ' is-hover' : ''}`} style={{ left: `${c.fx * 100}%`, top: `${c.fy * 100}%` }}
               onMouseEnter={() => setHover(c.key)} onMouseLeave={() => setHover((h) => (h === c.key ? null : h))}>

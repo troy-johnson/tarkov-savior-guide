@@ -55,9 +55,12 @@ export function BringList({ lines, runId, map }: { lines: BringLine[]; runId: st
 }
 
 // Map layer toggles. A layer shows only when the map has that data.
-export function LayerToggles({ overlays, set, intel }: { overlays: Overlays; set: (patch: Partial<Overlays>) => void; intel: MapIntel | null }) {
+// `all` adds the story step pins and the building outlines, which the planner always shows.
+export function LayerToggles({ overlays, set, intel, all }: { overlays: Overlays; set: (patch: Partial<Overlays>) => void; intel: MapIntel | null; all?: boolean }) {
   return (
     <>
+      {all ? <Toggle on={overlays.steps} label="Story steps" onChange={(v) => set({ steps: v })} /> : null}
+      {all && intel?.layers.length ? <Toggle on={overlays.buildings} label="Buildings with floors" onChange={(v) => set({ buildings: v })} /> : null}
       <Toggle on={overlays.callouts} label="Callouts" onChange={(v) => set({ callouts: v })} />
       {overlays.callouts ? <Toggle on={overlays.moreCallouts} label="More callouts" onChange={(v) => set({ moreCallouts: v })} /> : null}
       <Toggle on={overlays.bosses} label="Bosses" onChange={(v) => set({ bosses: v })} />
