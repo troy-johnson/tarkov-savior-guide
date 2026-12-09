@@ -1,0 +1,84 @@
+// Season 2 ("UNTAR Control") perk planner: types for src/data/season2.json (scripts/build_season2.py), the point
+// math, and the saved picks. No runtime imports except playMode, so the tests can load it directly.
+import { rawKey } from './playMode.ts';
+
+export type ModifierKind = 'global' | 'positive' | 'negative';
+// points: positive modifiers cost points (negative numbers), negative modifiers give points (positive numbers).
+export type Modifier = { id: string; name: string; kind: ModifierKind; points: number; effect: string; note: string };
+export type Season2File = { built_at: string; source: string; attribution: string; official: string; modifiers: Modifier[] };
+
+// ASSUMPTION: BSG has not published a point cap or a pick limit for Season 2. The planner assumes that the net points
+// must not go below MIN_NET_POINTS (0: the positives must be paid for by negatives). Change it here when BSG says more.
+export const MIN_NET_POINTS = 0;
+// No pick limit is known. Set a number to warn when a build has more personal modifiers than that.
+export const MAX_PICKS: number | null = null;
+
+// Each player's picks are saved as JSON (a list of modifier ids) in the note of the Seasonal record "perks", so it
+// syncs with the squad. The raw key is "seasonal--perks" in every game mode.
+export const PERKS_KEY = 'perks';
+export const PERKS_RAW_KEY = rawKey('seasonal', PERKS_KEY);
+
+export function parsePerks(note: string | undefined, known?: ReadonlySet<string>): string[] {
+  try {
+    const v = JSON.parse(note || '[]');
+    if (!Array.isArray(v)) return [];
+    const out: string[] = [];
+    for (const id of v) if (typeof id === 'string' && /^[a-z0-9-]{1,60}$/.test(id) && !out.includes(id) && (!known || known.has(id))) out.push(id);
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+export type Balance = { cost: number; gain: number; net: number; picks: number; over: boolean; tooMany: boolean };
+
+// The point balance of a build. Global modifiers and unknown ids count for nothing.
+export function balance(picks: readonly string[], mods: readonly Modifier[], minNet = MIN_NET_POINTS, maxPicks = MAX_PICKS): Balance {
+  const byId = new Map(mods.map((m) => [m.id, m]));
+  let cost = 0;
+  let gain = 0;
+  let n = 0;
+  for (const id of new Set(picks)) {
+    const m = byId.get(id);
+    if (!m || m.kind === 'global') continue;
+    n++;
+    if (m.points < 0) cost += -m.points;
+    else gain += m.points;
+  }
+  const net = gain - cost;
+  return { cost, gain, net, picks: n, over: net < minNet, tooMany: maxPicks != null && n > maxPicks };
+}
+
+// Adds or removes one modifier. Global modifiers cannot be picked.
+export function togglePick(picks: readonly string[], id: string, mods: readonly Modifier[]): string[] {
+  if (picks.includes(id)) return picks.filter((p) => p !== id);
+  const m = mods.find((x) => x.id === id);
+  return m && m.kind !== 'global' ? [...picks, id] : [...picks];
+}
+
+// Search on name, effect, and note (all words must match, any order).
+export function matchesSearch(m: Modifier, q: string): boolean {
+  const hay = `${m.name} ${m.effect} ${m.note}`.toLowerCase();
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+}
+
+// Example builds for a two-player squad, in our own words. Each one nets to 0 points with the values of
+// 2026-12-09; the planner shows the live total, so a changed value shows up at once.
+export type Template = { id: string; name: string; why: string; picks: string[] };
+export const TEMPLATES: Template[] = [
+  {
+    id: 'keep-gear', name: 'Keep your gear',
+    why: 'Insurance is off for everyone, so buy it back through Peacekeeper and keep FIR loot in a bigger secure container. A duo rarely plays solo, so Extrovert costs little.',
+    picks: ['peacekeepers-insurance', 'enhanced-secure-container', 'lockpicker', 'extrovert', 'schizo', 'loose-tongue'],
+  },
+  {
+    id: 'hideout-money', name: 'Hideout and money',
+    why: 'Start with a built hideout, weekly cash, and fast crafting. Pay with Scav runs and Fence standing: take it only if you plan to play PMC raids only.',
+    picks: ['advanced-hideout', 'street-tax', 'fast-crafting', 'no-scav-runs', 'no-love-from-fence', 'extrovert'],
+  },
+  {
+    id: 'fighter', name: 'PvP fighter',
+    why: 'Move faster and longer and clear jams at once. The costs are mostly noise and small trade-offs, not combat stats.',
+    picks: ['sprinter', 'marathon-runner', 'sturdy-bones', 'tap-rack-roll', 'extrovert', 'no-scav-runs', 'schizo', 'loose-tongue', 'unlucky', 'third-leg'],
+  },
+];
