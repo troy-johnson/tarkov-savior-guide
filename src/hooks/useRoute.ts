@@ -5,6 +5,7 @@ export type Route =
   | { view: 'planner'; map?: string; step?: string }
   | { view: 'journal'; chapter?: string; step?: string }
   | { view: 'quests'; map?: string; task?: string }
+  | { view: 'hideout' }
   | { view: 'overview' }
   | { view: 'join'; squad: string };
 
@@ -13,6 +14,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'journal') return { view: 'journal', chapter: parts[1], step: parts[2] };
   if (parts[0] === 'quests') return { view: 'quests', map: parts[1], task: parts[2] };
   if (parts[0] === 'overview') return { view: 'overview' };
+  if (parts[0] === 'hideout') return { view: 'hideout' };
   if (parts[0] === 'join' && parts[1]) return { view: 'join', squad: parts[1] };
   return { view: 'planner', map: parts[1], step: parts[2] };
 }
@@ -22,6 +24,7 @@ export function routeHash(route: Route): string {
   if (route.view === 'journal') return `#/journal${enc(route.chapter)}${route.chapter ? enc(route.step) : ''}`;
   if (route.view === 'quests') return `#/quests${enc(route.map)}${route.map ? enc(route.task) : ''}`;
   if (route.view === 'overview') return '#/overview';
+  if (route.view === 'hideout') return '#/hideout';
   if (route.view === 'join') return `#/join/${encodeURIComponent(route.squad)}`;
   return `#/planner${enc(route.map)}${route.map ? enc(route.step) : ''}`;
 }
