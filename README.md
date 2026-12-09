@@ -95,8 +95,8 @@ It is deployed at `https://tarkov-savior-sync.troyjohnson.workers.dev` (set in `
 
 ## Nightly data refresh
 
-`.github/workflows/refresh-data.yml` runs daily at 10:00 UTC (and on demand from the Actions tab). It rebuilds
-`src/data/map-intel.json`, `src/data/trader-tasks.json`, and `src/data/field-data.json`. If the data changed (ignoring the build date), it runs the
+`.github/workflows/refresh-data.yml` runs daily at 09:23 UTC (and on demand from the Actions tab). It rebuilds
+every built file in `src/data/` (all except `quests.json`, which is edited by hand). If the data changed (ignoring the build date), it runs the
 tests and the build, commits the data to `main`, and starts the Pages deploy.
 
 - Cost: free while the repo is public (standard GitHub-hosted runners). In a private repo it uses the account's
