@@ -1,20 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { stepField } from '../data/fieldData';
-import { baselineKit, specialKit } from '../data/kit';
-import { MapView, defaultOverlays, type Overlays, type PinItem, type QuestZone } from '../components/MapView';
+import { MapView, type PinItem } from '../components/MapView';
+import { BringList, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { currentEvents, eventsBuiltAt, eventsForMap, eventsSource, recentEvents } from '../data/events';
 import { intelBuiltAt, mapIntel, type GameMode } from '../data/mapIntel';
 import { RaidTimers } from '../components/RaidTimers';
 import { keysOnMap, useMapLoot } from '../data/mapLoot';
 import { StepDetail, type StepActions } from '../components/StepDetail';
-import { Checkbox, Chip, ItemIcon, SquadTicks, Toggle, stepCheckState } from '../components/ui';
-import { usePacked } from '../hooks/usePacked';
+import { Checkbox, Chip, SquadTicks, Toggle, stepCheckState } from '../components/ui';
+import { useOverlays } from '../hooks/useOverlays';
+import { useRaid, type ProgressByPlayer } from '../hooks/useRaid';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapFromSlug, mapSlug, mapsForLabel } from '../lib/maps';
-import type { StepProgressRecord, StepView, StoryQuestView } from '../types';
+import type { StepView, StoryQuestView } from '../types';
 import type { Player } from '../lib/squad';
-import { useTaskData } from '../data/traderTaskData';
-import { isArenaTask, squadAvailability } from '../lib/traderTasks';
 
 type Props = {
   storyQuests: StoryQuestView[];
@@ -27,30 +26,17 @@ type Props = {
   runId: string;
   players: Player[];
   me: string;
-  progressByPlayer: Record<string, Record<string, StepProgressRecord>>;
+  progressByPlayer: ProgressByPlayer;
   // Data set for bosses and restocks: follows the header game mode (Seasonal uses PvP data).
   dataMode: GameMode;
 };
 
 const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplete;
 
-function StepRow({ step, number, pinned, selected, actions, onOpen }: {
-  step: StepView; number?: number; pinned: boolean; selected: boolean; actions: StepActions; onOpen: () => void;
-}) {
-  const cls = step.isComplete ? 'done' : !step.isApplicable ? 'na' : step.isAvailable ? '' : 'locked';
-  const meta = [step.quest.title, step.progress.status === 'in_progress' && !step.isComplete ? 'In progress' : null].filter(Boolean).join(' · ');
-  return (
-    <div className={`row ${cls}${selected ? ' selected' : ''}`}>
-      <Checkbox state={stepCheckState(step)} label={`Mark done: ${step.title}`} onChange={(c) => actions.setStatus(step, c ? 'done' : 'not_started')} />
-      {number ? <span className="numb">{number}</span> : step.isAvailable && !pinned ? <span className="numb nopin">no pin</span> : !step.isAvailable && !step.isComplete ? <span className="numb locked">🔒</span> : <span className="numb nopin">✓</span>}
-      <button type="button" className="row__open" onClick={onOpen}>
-        <span className="t">{step.title}</span>
-        {step.squad.length > 1 ? <span className="s"><SquadTicks step={step} onToggle={(p, d) => actions.setStatus(step, d ? 'done' : 'not_started', p)} /></span> : null}
-        <span className="s">{meta}{step.major_evidence ? <> <Chip kind="ev">Major evidence</Chip></> : null}{!step.isAvailable && !step.isComplete && step.waitingFor[0] ? ` · Waiting for: ${step.waitingFor[0]}${step.waitingFor.length > 1 ? ` +${step.waitingFor.length - 1}` : ''}` : ''}</span>
-      </button>
-    </div>
-  );
-}
+// The rail shows one group of cards at a time.
+type RailTab = 'todo' | 'prepare' | 'intel';
+const TAB_KEY = 'tarkov-savior-guide-rail-tab';
+const readTab = (): RailTab => { const t = window.localStorage.getItem(TAB_KEY); return t === 'prepare' || t === 'intel' ? t : 'todo'; };
 
 export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode }: Props) {
   const summaries = useMemo(() =>
@@ -66,27 +52,14 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const summary = summaries.find((s) => s.map === map) ?? { map, available: [], locked: [] };
   const [showLocked, setShowLocked] = useState(false);
   const [showDone, setShowDone] = useState(false);
-  const [loadoutOpen, setLoadoutOpen] = useState(() => window.innerWidth > 720);
-  const { packed, toggle } = usePacked(runId, map);
+  const [tab, setTabState] = useState<RailTab>(readTab);
+  const setTab = (t: RailTab) => { window.localStorage.setItem(TAB_KEY, t); setTabState(t); };
   const [floor, setFloor] = useState<string | null>(null);
   const [wide, setWideState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-map-wide') === '1');
   const setWide = (w: boolean) => { window.localStorage.setItem('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
-  const [overlays, setOverlays] = useState<Overlays>(() => {
-    try { return { ...defaultOverlays, ...JSON.parse(window.localStorage.getItem('tarkov-savior-guide-overlays') ?? '{}') }; } catch { return defaultOverlays; }
-  });
-  const setOverlay = (k: Exclude<keyof Overlays, 'lootTypes'>, v: boolean) => setOverlays((o) => { const n = { ...o, [k]: v }; window.localStorage.setItem('tarkov-savior-guide-overlays', JSON.stringify(n)); return n; });
+  const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-overlays');
   const intel = mapIntel(map);
-  // Trader quests on this map that someone in the squad can do now, and their objective zones.
-  const { data: taskData } = useTaskData(overlays.quests);
-  const squadList = players.length ? players : [{ id: me, name: 'Me' }];
-  const avail = useMemo(() => (taskData ? squadAvailability(taskData.tasks, squadList, (p, k) => progressByPlayer[p]?.[k], (id) => taskData.traders[id]?.name ?? 'Trader') : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [taskData, players, me, progressByPlayer]);
-  const mapQuests = taskData && avail ? taskData.tasks.filter((t) => t.maps.includes(map) && avail.has(t.id) && !isArenaTask(t) && !t.prestige)
-    .sort((a, b) => Number(avail.get(b.id)!.some((x) => x.active)) - Number(avail.get(a.id)!.some((x) => x.active)) || b.xp - a.xp) : [];
-  const whoText = (id: string) => (squadList.length > 1 ? avail?.get(id)?.map((x) => x.name).join(', ') ?? '' : '');
-  const questZones: QuestZone[] = mapQuests.flatMap((t) => t.objectives.flatMap((o) => (o.zones ?? []).filter((z) => z.map === map)
-    .map((z) => ({ taskId: t.id, quest: t.name, text: o.text, who: whoText(t.id), active: avail!.get(t.id)!.some((x) => x.id === me && x.active), x: z.x, y: z.y, z: z.z }))));
+  const raid = useRaid(map, allSteps, players, me, progressByPlayer);
   const loot = useMapLoot(overlays.keys || overlays.loot, map);
   const keyRows = keysOnMap(loot);
   // Keys that available story steps on this map ask you to bring.
@@ -128,10 +101,6 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const listed = [...availPinned, ...availUnpinned, ...(showLocked ? summary.locked : []), ...(showDone ? doneHere : [])];
   const pins: PinItem[] = listed.flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
 
-  // This raid: available steps plus locked ones whose only blockers are available steps on this map.
-  const availIds = new Set(summary.available.map((s) => s.id));
-  const raidSteps = [...summary.available, ...summary.locked.filter((s) => (s.requires ?? []).every((id) => availIds.has(id) || allSteps.find((x) => x.id === id)?.isComplete))];
-  const kit = specialKit(raidSteps);
   const offRaid = allSteps.filter((s) => s.isActive && mapsForLabel(s.map).length === 0);
 
   const selected = stepParam ? allSteps.find((s) => s.id === stepParam) ?? null : null;
@@ -165,42 +134,33 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           <div className="maphead">
             <h2 className="h1">{map}</h2>
             <span className="chip avail">{summary.available.length} step{summary.available.length === 1 ? '' : 's'} available · {availPinned.length} with pins</span>
+            <a className="btn primary" href={`#/raid/${mapSlug(map)}`}>Start raid</a>
             <span className="spacer" />
             <Toggle on={showLocked} label="Show locked" onChange={setShowLocked} />
             <Toggle on={showDone} label="Show done" onChange={setShowDone} />
           </div>
           <div className="overlaybar">
             <span className="label">On the map</span>
-            <Toggle on={overlays.callouts} label="Callouts" onChange={(v) => setOverlay('callouts', v)} />
-            {overlays.callouts ? <Toggle on={overlays.moreCallouts} label="More callouts" onChange={(v) => setOverlay('moreCallouts', v)} /> : null}
-            <Toggle on={overlays.bosses} label="Bosses" onChange={(v) => setOverlay('bosses', v)} />
-            <Toggle on={overlays.extracts} label="Extracts" onChange={(v) => setOverlay('extracts', v)} />
-            <Toggle on={overlays.spawns} label="PMC spawns" onChange={(v) => setOverlay('spawns', v)} />
-            {intel?.hazards?.length || intel?.artillery?.length ? <Toggle on={overlays.hazards} label="Hazards" onChange={(v) => setOverlay('hazards', v)} /> : null}
-            {intel?.btrStops?.length ? <Toggle on={overlays.btr} label="BTR stops" onChange={(v) => setOverlay('btr', v)} /> : null}
-            <Toggle on={overlays.quests} label="Trader quests" onChange={(v) => setOverlay('quests', v)} />
-            <Toggle on={overlays.keys} label="Locked doors" onChange={(v) => setOverlay('keys', v)} />
-            <Toggle on={overlays.loot} label="Loot" onChange={(v) => setOverlay('loot', v)} />
+            <LayerToggles overlays={overlays} set={setOverlays} intel={intel} />
           </div>
-          {overlays.loot && loot ? (
-            <div className="overlaybar lootbar" role="group" aria-label="Loot container types">
-              <span className="label">Loot</span>
-              {Object.entries(loot.containers).sort((a, b) => b[1].length - a[1].length).map(([type, pts]) => (
-                <button key={type} type="button" className={`lootchip${overlays.lootTypes.includes(type) ? ' on' : ''}`} aria-pressed={overlays.lootTypes.includes(type)}
-                  onClick={() => setOverlays((o) => { const n = { ...o, lootTypes: o.lootTypes.includes(type) ? o.lootTypes.filter((t) => t !== type) : [...o.lootTypes, type] }; window.localStorage.setItem('tarkov-savior-guide-overlays', JSON.stringify(n)); return n; })}>
-                  {type} <span className="muted">{pts.length}</span>
-                </button>
-              ))}
-            </div>
-          ) : null}
+          <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide}
-              questZones={questZones} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} />
+              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} />
           </div>
           {availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
         </section>
 
         <aside className="planner-side">
+          <div className="railtabs" role="tablist" aria-label="Raid information">
+            {([['todo', 'To do', raid.available.length + raid.activeQuests.length], ['prepare', 'Prepare', raid.bring.length], ['intel', 'Intel', 0]] as const).map(([k, label, n]) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+                {label}{n ? <span className="railtabs__n">{n}</span> : null}{k === 'intel' && liveHere.length ? <span className="railtabs__live">Live event</span> : null}
+              </button>
+            ))}
+          </div>
+          {tab === 'todo' ? (
+            <>
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Steps on this map</h3><span className="count">{summary.available.length}</span></div>
             <div className="rows">
@@ -215,23 +175,30 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
               </button>
             ) : null}
           </section>
-
-          {overlays.quests && mapQuests.length ? (
+          {raid.quests.length ? (
             <section className="card pad">
-              <div className="sectionhead"><h3 className="h2">Trader quests on {map}</h3><span className="count">{mapQuests.length}</span></div>
-              <p className="small muted">Quests {squadList.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP. {questZones.length ? 'Q markers show their objective zones.' : ''}</p>
+              <div className="sectionhead"><h3 className="h2">Trader quests on {map}</h3><span className="count">{raid.quests.length}</span></div>
+              <p className="small muted">Quests {raid.squad.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP.{overlays.quests ? ' Q markers show their objective zones.' : ''}</p>
               <div className="rows">
-                {mapQuests.slice(0, 12).map((t) => (
+                {raid.quests.slice(0, 8).map((t) => (
                   <a key={t.id} className="keyrow qrow" href={`#/quests/${mapSlug(map)}/${t.id}`}>
-                    <div className="t">{t.name} <span className="small muted">· {taskData?.traders[t.trader]?.name} · {t.xp.toLocaleString()} XP</span>{avail!.get(t.id)!.some((x) => x.active) ? <> <Chip kind="prog">Active</Chip></> : null}</div>
-                    {squadList.length > 1 ? <div className="s">{whoText(t.id)}</div> : null}
+                    <div className="t">{t.name} <span className="small muted">· {raid.traderName(t.trader)} · {t.xp.toLocaleString()} XP</span>{raid.isActive(t) ? <> <Chip kind="prog">Active</Chip></> : null}</div>
+                    {raid.squad.length > 1 ? <div className="s">{raid.who(t.id)}</div> : null}
                   </a>
                 ))}
               </div>
-              {mapQuests.length > 12 ? <a className="btn wide" href={`#/quests/${mapSlug(map)}`}>All {mapQuests.length} on the Quests tab</a> : null}
+              {raid.quests.length > 8 ? <a className="btn wide" href={`#/quests/${mapSlug(map)}`}>All {raid.quests.length} on the Quests tab</a> : null}
             </section>
           ) : null}
-
+            </>
+          ) : null}
+          {tab === 'prepare' ? (
+            <>
+          <section className="card pad">
+            <div className="sectionhead"><h3 className="h2">Bring</h3><span className="count">{raid.bring.length}</span></div>
+            <p className="small muted">Keys and special equipment for the story steps and active trader quests on {map}.</p>
+            <BringList lines={raid.bring} runId={runId} map={map} />
+          </section>
           {overlays.keys && keyRows.length ? (
             <section className="card pad">
               <div className="sectionhead"><h3 className="h2">Keys on {map}</h3><span className="count">{keyRows.length}</span></div>
@@ -246,9 +213,26 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
               <p className="small muted">Locks and keys from tarkov.dev. Hover a ⚿ on the map to see its key.</p>
             </section>
           ) : null}
-
-          <RaidTimers mode={mode} />
-
+          <section className="card pad">
+            <div className="sectionhead"><h3 className="h2">Off-raid now</h3><span className="count">{offRaid.length}</span></div>
+            <p className="small muted">Traders and Hideout. Do these between raids.</p>
+            <div className="rows">
+              {offRaid.map((s) => (
+                <div key={s.id} className="row">
+                  <Checkbox state={stepCheckState(s)} label={`Mark done: ${s.title}`} onChange={(c) => actions.setStatus(s, c ? 'done' : 'not_started')} />
+                  <a className="row__open" href={`#/journal/${s.quest_id}/${s.id}`}>
+                    <span className="t">{s.title}</span>
+                    {s.squad.length > 1 ? <span className="s"><SquadTicks step={s} onToggle={(p, d) => actions.setStatus(s, d ? 'done' : 'not_started', p)} /></span> : null}
+                    <span className="s">{s.quest.title} · {s.map || 'Off-raid'}</span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </section>
+            </>
+          ) : null}
+          {tab === 'intel' ? (
+            <>
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Bosses on {map}</h3>
               <span className="status small" role="radiogroup" aria-label="Game mode">
@@ -267,7 +251,6 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             ))}
             <p className="small muted">Spawn chances from tarkov.dev (the data eftboss.com shows), as of {intelBuiltAt}. They change with patches and events.</p>
           </section>
-
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Events on {map}</h3></div>
             {events.map((e) => (
@@ -282,51 +265,9 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             ) : null}
             <p className="small muted">Live events from the <a href={eventsSource} target="_blank" rel="noreferrer">wiki Events page</a> (CC BY-NC-SA), checked {eventsBuiltAt}. Bosses and map versions from tarkov.dev ({mode === 'pve' ? 'PvE' : 'PvP'}).</p>
           </section>
-
-          <section className="card pad">
-            <h3 className="h2">Raid kit</h3>
-            <div className="label sub">Special equipment</div>
-            {kit.length === 0 ? <p className="small muted">No special items for the available steps on {map}.</p> : null}
-            {kit.map((line) => {
-              const on = packed.has(line.item);
-              return (
-                <div key={line.item} className={`item${on ? ' is-checked' : ''}`}>
-                  <Checkbox small state={on ? 'done' : 'empty'} label={`Packed: ${line.item}`} onChange={(c) => toggle(line.item, c)} />
-                  <ItemIcon label={line.label ?? line.item} />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div className="t">{line.item}</div>
-                    <div className="s">For: {line.why}</div>
-                  </div>
-                  <span className={`small ${on ? 'packed' : 'muted'}`}>{on ? 'Packed' : 'Not packed'}</span>
-                </div>
-              );
-            })}
-            <button type="button" className="loadout-toggle" aria-expanded={loadoutOpen} onClick={() => setLoadoutOpen((o) => !o)}>
-              <span className="label">Baseline loadout</span> <Chip>Suggestion</Chip> <span className="muted">{loadoutOpen ? '▴' : '▾'}</span>
-            </button>
-            {loadoutOpen ? (
-              <dl className="loadout">
-                {baselineKit(map).map((l) => (<div key={l.slot}><dt>{l.slot}</dt><dd>{l.pick}</dd></div>))}
-              </dl>
-            ) : null}
-          </section>
-
-          <section className="card pad">
-            <div className="sectionhead"><h3 className="h2">Off-raid now</h3><span className="count">{offRaid.length}</span></div>
-            <p className="small muted">Traders and Hideout. Do these between raids.</p>
-            <div className="rows">
-              {offRaid.map((s) => (
-                <div key={s.id} className="row">
-                  <Checkbox state={stepCheckState(s)} label={`Mark done: ${s.title}`} onChange={(c) => actions.setStatus(s, c ? 'done' : 'not_started')} />
-                  <a className="row__open" href={`#/journal/${s.quest_id}/${s.id}`}>
-                    <span className="t">{s.title}</span>
-                    {s.squad.length > 1 ? <span className="s"><SquadTicks step={s} onToggle={(p, d) => actions.setStatus(s, d ? 'done' : 'not_started', p)} /></span> : null}
-                    <span className="s">{s.quest.title} · {s.map || 'Off-raid'}</span>
-                  </a>
-                </div>
-              ))}
-            </div>
-          </section>
+          <RaidTimers mode={mode} />
+            </>
+          ) : null}
         </aside>
       </div>
 

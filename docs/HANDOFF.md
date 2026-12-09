@@ -51,6 +51,8 @@ prestige and achievements.
 
 - The owner asked to use Orca tab `web-terminal-d956ec8c-6085-4fa0-a170-b1d22b9e5a6e` for UX changes. It was not in
   `orca terminal list` at handoff. Check what runs in it before sending anything.
+- The raid screen's Pop out is an ordinary always-on-top browser window. It does not inject into or read the game. No
+  BSG statement about such windows was found or checked; keep it a plain window.
 - Do not read game memory or intercept game traffic (BSG licence 4.3.4; ban risk). Logs hold no story progress.
 - Log import was checked and skipped on 2026-12-08 (reconsider when Season 2 starts). Findings from the PC
   (`C:\Battlestate Games\Escape from Tarkov\Logs`, read-only): `*notifications*.log` has "Got notification |
