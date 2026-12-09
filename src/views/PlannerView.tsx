@@ -58,6 +58,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const [loadoutOpen, setLoadoutOpen] = useState(() => window.innerWidth > 720);
   const { packed, toggle } = usePacked(runId, map);
   const [floor, setFloor] = useState<string | null>(null);
+  const [wide, setWideState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-map-wide') === '1');
+  const setWide = (w: boolean) => { window.localStorage.setItem('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
   const [mode, setModeState] = useState<GameMode>(readMode);
   const setMode = (m: GameMode) => { writeMode(m); setModeState(m); };
   const [overlays, setOverlays] = useState<Overlays>(() => {
@@ -117,7 +119,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
         </nav>
       </section>
 
-      <div className="planner-grid">
+      <div className={`planner-grid${wide ? ' wide' : ''}`}>
         <section className="planner-map">
           <div className="maphead">
             <h2 className="h1">{map}</h2>
@@ -135,7 +137,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <Toggle on={overlays.spawns} label="PMC spawns" onChange={(v) => setOverlay('spawns', v)} />
           </div>
           <div className="mapbox">
-            <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} />
+            <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide} />
           </div>
           {availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
         </section>

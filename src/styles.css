@@ -251,8 +251,6 @@ html, body, #root { min-height: 100%; }
 .pincard__item { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 18px; }
 .map-controls { position: absolute; right: 12px; top: 12px; display: grid; gap: 8px; z-index: 20; }
 .map-controls .btn { background: var(--ink); color: #fff; border-color: var(--ink); font-size: 20px; }
-.map-legend { position: absolute; left: 12px; bottom: 12px; z-index: 20; display: flex; gap: 14px; flex-wrap: wrap; padding: 8px 12px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--rule); font-size: 13px; font-weight: 600; }
-.map-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
 .dot.avail { background: var(--avail); }
 .dot.prog { background: var(--avail); box-shadow: 0 0 0 3px rgba(28,79,214,.35); }
@@ -433,19 +431,24 @@ html, body, #root { min-height: 100%; }
 .outline:hover { fill: rgba(28,79,214,.18); }
 .outline.active { fill: rgba(28,79,214,.12); stroke-dasharray: none; cursor: default; }
 .mk { position: absolute; transform: translate(-50%, -50%) scale(var(--inv)); transform-origin: 50% 50%; white-space: nowrap; pointer-events: auto; z-index: 3; }
-.callout { font-family: var(--f-display); font-weight: 700; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; color: #fff; text-shadow: 0 0 3px #000, 0 0 6px #000; pointer-events: none; }
-.callout.minor { font-size: 11px; font-weight: 600; opacity: .9; }
-.outline-name { font-weight: 700; font-size: 12px; background: var(--avail); color: #fff; padding: 1px 6px; border-radius: 4px; transform: translate(-50%, -120%) scale(var(--inv)); text-transform: capitalize; pointer-events: none; }
-.boss { font-size: 16px; color: #fff; background: var(--critical); border: 2px solid #fff; border-radius: 999px; padding: 0 7px 0 5px; line-height: 22px; box-shadow: 0 1px 4px rgba(0,0,0,.5); cursor: help; }
-.boss em { font-style: normal; font-size: 11px; font-weight: 700; }
-.boss.minor { background: #6E3A33; }
-.extract { font-size: 13px; font-weight: 700; padding: 0 6px; border-radius: 4px; line-height: 20px; border: 1.5px solid #fff; color: #fff; cursor: help; }
-.extract em { font-style: normal; font-size: 11px; }
+.callout { font-family: var(--f-display); font-weight: 700; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: #fff; text-shadow: 0 0 2px #000, 0 0 4px #000; opacity: .85; cursor: default; }
+.callout.minor { font-size: 9px; font-weight: 600; opacity: .7; }
+.callout:hover { font-size: 14px; opacity: 1; z-index: 8; }
+.outline-name { font-weight: 700; font-size: 10px; background: var(--avail); color: #fff; padding: 1px 6px; border-radius: 4px; transform: translate(-50%, -120%) scale(var(--inv)); text-transform: capitalize; pointer-events: none; }
+/* Markers are small icons; the name shows on hover, tap (focus), or keyboard focus. */
+.boss, .extract { display: inline-flex; align-items: center; gap: 4px; color: #fff; border: 1.5px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.45); cursor: help; font-weight: 700; }
+.boss { font-size: 11px; background: var(--critical); border-radius: 999px; min-width: 18px; height: 18px; justify-content: center; padding: 0 3px; }
+.boss.minor { background: #6E3A33; font-size: 9px; min-width: 14px; height: 14px; opacity: .9; }
+.boss.sure { box-shadow: 0 0 0 2px var(--critical), 0 1px 3px rgba(0,0,0,.45); }
+.extract { font-size: 10px; border-radius: 4px; height: 16px; min-width: 16px; justify-content: center; padding: 0 2px; }
+.boss em, .extract em { display: none; font-style: normal; font-size: 11px; white-space: nowrap; }
+.boss:hover, .boss:focus, .extract:hover, .extract:focus { z-index: 9; padding: 0 7px; height: 22px; font-size: 12px; outline: none; }
+.boss:hover em, .boss:focus em, .extract:hover em, .extract:focus em { display: inline; }
 .extract.pmc { background: #2E7D32; }
 .extract.scav { background: #9E7A00; }
 .extract.shared, .extract.all { background: #00796B; }
 .extract.transit { background: #5A3A98; }
-.spawn { width: 10px; height: 10px; border-radius: 50%; background: #F2EFE6; border: 2px solid #1A1D1A; cursor: help; }
+.spawn { width: 8px; height: 8px; border-radius: 50%; background: #F2EFE6; border: 2px solid #1A1D1A; cursor: help; }
 .pin .floors { position: absolute; left: -10px; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--avail); border: 1.5px solid var(--avail); font-size: 12px; line-height: 17px; text-align: center; font-weight: 700; }
 .floorbar { position: absolute; left: 12px; top: 12px; z-index: 20; display: flex; flex-wrap: wrap; gap: 0; border: 1.5px solid var(--ink); border-radius: var(--r-sm); overflow: hidden; background: var(--card); max-width: calc(100% - 90px); }
 .floorbar button { all: unset; cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 13px; border-right: 1px solid var(--rule); }
@@ -496,3 +499,16 @@ html, body, #root { min-height: 100%; }
 .levels__row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
 .qf.ll { min-width: 0; width: 112px; }
 @media (max-width: 720px) { .qf.ll { flex: 1 1 96px; width: auto; } }
+/* Map legend (below the map) */
+.map-legend { margin-top: 8px; border-radius: var(--r-md); background: var(--card); border: 1px solid var(--rule); font-size: 12px; }
+.map-legend__toggle { all: unset; cursor: pointer; display: block; padding: 6px 10px; font-weight: 700; }
+.map-legend__toggle:focus-visible { outline: 3px solid var(--focus); }
+.map-legend__items { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0 10px 10px; }
+.map-legend__items span { display: inline-flex; align-items: center; gap: 6px; }
+.mk-key { position: static; flex: none; font-style: normal; }
+.key-outline { display: inline-block; width: 14px; height: 12px; border: 1.5px dashed #1C4FD6; background: rgba(28,79,214,.08); }
+.key-callout { font-style: normal; font-family: var(--f-display); font-weight: 700; font-size: 11px; color: #fff; background: #4A5A55; padding: 0 4px; border-radius: 3px; }
+/* Full-width map: the step cards move below the map. */
+.planner-grid.wide { grid-template-columns: 1fr; }
+.planner-grid.wide .map { height: min(82vh, 980px); }
+.planner-grid.wide .planner-side { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); align-items: start; }
