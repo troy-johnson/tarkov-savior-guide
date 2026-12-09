@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { HowToGet } from '../components/HowToGet';
+import { ItemTrend } from '../components/Trends';
 import type { GameMode } from '../data/mapIntel';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
 import { advise, needsInMode, openNeeds, searchItems, type ItemsIndex, type Need, type PriceFile } from '../lib/items';
@@ -98,6 +99,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
           <div><dt>Best trader</dt><dd>{price?.[2] ? `${rub(price[2])} (${traderName(price[3])})` : '–'}</dd></div>
           <div><dt>Per slot</dt><dd>{rub(a.perSlot)}</dd></div>
         </dl>
+        {fleaOk ? <ItemTrend id={id} mode={mode} /> : null}
         <HowToGet ids={[id]} mode={mode} squad={squad} />
       </article>
     );
