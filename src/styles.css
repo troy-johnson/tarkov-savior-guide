@@ -833,3 +833,4 @@ button.routelist__t:disabled { cursor: default; }
 .xcond { color: var(--ink-2); }
 .xrules { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); display: grid; gap: 4px; }
 .xrules .xcond { font-size: 13px; line-height: 16px; }
+.s2tpl__btns { display: flex; gap: 8px; flex-wrap: wrap; }

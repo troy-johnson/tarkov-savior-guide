@@ -82,3 +82,43 @@ export const TEMPLATES: Template[] = [
     picks: ['sprinter', 'marathon-runner', 'sturdy-bones', 'tap-rack-roll', 'extrovert', 'no-scav-runs', 'schizo', 'loose-tongue', 'unlucky', 'third-leg'],
   },
 ];
+
+// Builds that creators and guide sites have shown. Picks come from the source; `maybe` holds the picks the creator
+// was not sure about. Each pick id must exist in season2.json (a test checks this).
+export type CreatorBuild = { id: string; name: string; by: string; kind: 'streamer' | 'guide'; url: string; date: string; picks: string[]; maybe?: string[]; note?: string };
+export const CREATOR_BUILDS: CreatorBuild[] = [
+  {
+    id: 'pestily', name: "Pestily's build", by: 'Pestily', kind: 'streamer', date: '2026-11-20',
+    url: 'https://www.youtube.com/watch?v=8gPT6vnJL2U&t=1769s',
+    picks: ['introvert', 'kleptomaniac', 'advanced-hideout', 'sprinter', 'prodigy',
+      'schizo', 'no-repairs', 'loose-tongue', 'no-love-from-fence', 'no-scav-runs', 'deadline', 'polydipsia', 'chronic-fatigue-syndrome', 'allergic', 'third-leg', 'unlucky'],
+    maybe: ['osteoporosis', 'coagulopathy'],
+    note: 'From the "My picks" part of his Season 2 deep dive video, as written down by the squad.',
+  },
+  {
+    id: 'timesaver-solo', name: 'Solo economy', by: 'timesaver.gg', kind: 'guide', date: '2026-12-02',
+    url: 'https://timesaver.gg/blog/tarkov-season-2-modifiers-list',
+    picks: ['introvert', 'kleptomaniac', 'fast-crafting', 'street-tax', 'schizo', 'loose-tongue', 'no-repairs', 'third-leg'],
+  },
+  {
+    id: 'timesaver-hideout', name: 'Hideout rush', by: 'timesaver.gg', kind: 'guide', date: '2026-12-02',
+    url: 'https://timesaver.gg/blog/tarkov-season-2-modifiers-list',
+    picks: ['advanced-hideout', 'enhanced-secure-container', 'refs-builders', 'no-flea-market'],
+  },
+  {
+    id: 'timesaver-pvp', name: 'PvP fighter', by: 'timesaver.gg', kind: 'guide', date: '2026-12-02',
+    url: 'https://timesaver.gg/blog/tarkov-season-2-modifiers-list',
+    picks: ['thrombophilia', 'sprinter', 'no-scav-runs', 'schizo', 'loose-tongue', 'no-love-from-fence', 'unlucky'],
+  },
+];
+
+// Creator videos about the modifiers whose picks nobody has written down yet. Watch them for the picks.
+export type CreatorVideo = { by: string; title: string; url: string; date: string; note?: string };
+export const CREATOR_VIDEOS: CreatorVideo[] = [
+  { by: 'Airwingmarine', title: "UNTAR Control Modifiers: What's New, What Changed, What to Avoid", url: 'https://www.youtube.com/watch?v=oK7Bw8oJEBE', date: '2026-11-23',
+    note: 'Goes through every modifier on the official list of 19 November.' },
+  { by: 'SheefGG', title: 'Nikita Revealed Season 2 Modifiers!', url: 'https://www.youtube.com/watch?v=5XCXIR2gIV4', date: '2026-11-13',
+    note: 'Theory crafting from the first reveal, before the full list and point costs of 19 November.' },
+  { by: 'LVNDMARK', title: 'Modifiers Picked (Twitch clip)', url: 'https://www.twitch.tv/lvndmark/clip/ObedientIncredulousCougarWholeWheat-1QQMU5QLqHMW7dNv', date: '2026-08-03',
+    note: 'His Season 1 (Kord Breach) picks. He has not shown Season 2 picks yet.' },
+];

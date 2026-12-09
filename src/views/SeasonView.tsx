@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import raw from '../data/season2.json';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { WarnIcon } from '../components/ui';
-import { MAX_PICKS, MIN_NET_POINTS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, type Modifier, type Season2File } from '../lib/season2';
+import { CREATOR_BUILDS, CREATOR_VIDEOS, MAX_PICKS, MIN_NET_POINTS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, type Modifier, type Season2File } from '../lib/season2';
 import type { Player } from '../lib/squad';
 import type { StepProgressRecord } from '../types';
 
@@ -134,6 +134,33 @@ export function SeasonView({ players, me, rawProgress, setPerks, ask }: Props) {
             <div className="sectionhead"><h3 className="h3">Global modifiers</h3><span className="small muted">For every seasonal player. No points.</span></div>
             {mods.filter((m) => m.kind === 'global').map((m) => (
               <div key={m.id} className="s2global"><div className="t">{m.name}</div><Effect m={m} /></div>
+            ))}
+          </section>
+          <section className="card pad" aria-label="Creator builds">
+            <div className="sectionhead"><h3 className="h3">Creator builds</h3><span className="small muted">What streamers and guides picked. Values may change before launch.</span></div>
+            {CREATOR_BUILDS.map((c) => {
+              const b = balance(c.picks, mods);
+              const all = [...c.picks, ...(c.maybe ?? [])];
+              const list = (ids: string[]) => ids.map((id) => byId.get(id)).filter(Boolean).map((m) => `${m!.name} ${pts(m!.points)}`).join(' · ');
+              return (
+                <div key={c.id} className="s2tpl">
+                  <div className="t">{c.name} <span className="small muted">{c.kind === 'streamer' ? 'streamer' : 'guide site'} · <a href={c.url} target="_blank" rel="noreferrer">{c.by}</a>, {c.date} · net {pts(b.net)}</span></div>
+                  {c.note ? <div className="s">{c.note}</div> : null}
+                  <div className="small muted">{list(c.picks)}</div>
+                  {c.maybe?.length ? <div className="small muted">Maybe: {list(c.maybe)} (net {pts(balance(all, mods).net)} with them)</div> : null}
+                  <div className="s2tpl__btns">
+                    <button type="button" className="btn" onClick={() => void applyTemplate(c.picks, c.name)}>Use this build</button>
+                    {c.maybe?.length ? <button type="button" className="btn" onClick={() => void applyTemplate(all, `${c.name} with the maybes`)}>Use it with the maybes</button> : null}
+                  </div>
+                </div>
+              );
+            })}
+            <div className="sectionhead sub"><h3 className="h3">Creator videos</h3><span className="small muted">Picks not written down yet.</span></div>
+            {CREATOR_VIDEOS.map((v) => (
+              <div key={v.url} className="s2tpl">
+                <div className="t"><a href={v.url} target="_blank" rel="noreferrer">{v.by}: {v.title}</a> <span className="small muted">{v.date}</span></div>
+                {v.note ? <div className="s">{v.note}</div> : null}
+              </div>
             ))}
           </section>
           <section className="card pad" aria-label="Example builds">
