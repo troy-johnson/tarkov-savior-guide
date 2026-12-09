@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
-// Hash routes: #/planner[/<map-slug>[/<step-id>]], #/raid/<map-slug>[/<step-id>], #/journal[/<chapter-id>[/<step-id>]], #/quests[/<map-slug>[/<task-id>]], #/intel, #/overview
+// Hash routes: #/planner[/<map-slug>[/<step-id>]], #/raid/<map-slug>[/<step-id>], #/journal[/<chapter-id>[/<step-id>]], #/quests[/<map-slug>[/<task-id>]], #/intel, #/profit, #/overview
 export type Route =
   | { view: 'planner'; map?: string; step?: string }
   | { view: 'raid'; map: string; step?: string }
@@ -9,6 +9,7 @@ export type Route =
   | { view: 'intel' }
   | { view: 'hideout' }
   | { view: 'items' }
+  | { view: 'profit' }
   | { view: 'overview' }
   | { view: 'join'; squad: string };
 
@@ -21,6 +22,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'hideout') return { view: 'hideout' };
   if (parts[0] === 'raid' && parts[1]) return { view: 'raid', map: parts[1], step: parts[2] };
   if (parts[0] === 'items') return { view: 'items' };
+  if (parts[0] === 'profit') return { view: 'profit' };
   if (parts[0] === 'join' && parts[1]) return { view: 'join', squad: parts[1] };
   return { view: 'planner', map: parts[1], step: parts[2] };
 }
@@ -34,6 +36,7 @@ export function routeHash(route: Route): string {
   if (route.view === 'hideout') return '#/hideout';
   if (route.view === 'raid') return `#/raid${enc(route.map)}${enc(route.step)}`;
   if (route.view === 'items') return '#/items';
+  if (route.view === 'profit') return '#/profit';
   if (route.view === 'join') return `#/join/${encodeURIComponent(route.squad)}`;
   return `#/planner${enc(route.map)}${route.map ? enc(route.step) : ''}`;
 }

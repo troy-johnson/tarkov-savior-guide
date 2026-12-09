@@ -4,7 +4,7 @@ For each such item: trader barters that give it (trader, loyalty level, what you
 barter) and hideout crafts that make it (station, level, time, inputs, quest that unlocks the craft).
 Sources: json.tarkov.dev regular/barters, crafts, tasks, tasks_en, hideout, hideout_en, items_en, traders, traders_en.
 Quest objectives that accept many items ("any medical item") are skipped: only objectives with 3 or fewer items count.
-Trader cash prices and flea prices are not here (they change often; see docs/feature-ideas-2026-12.md).
+Prices are in src/data/crafts-<mode>.json (scripts/build_crafts.py, which reads this file).
 
 Run from the repo root:  python3 -I scripts/build_sources.py
 """
@@ -59,15 +59,15 @@ def main():
     for b in barters:
         got = b["offeredItem"]["item"]
         if got in wanted:
-            out.setdefault(got, []).append({"kind": "barter", "trader": trader(b["trader"]), "level": b.get("minTraderLevel") or 1,
+            out.setdefault(got, []).append({"kind": "barter", "trader": trader(b["trader"]), "tid": b["trader"], "level": b.get("minTraderLevel") or 1,
                                             "gives": b["offeredItem"].get("count") or 1, "cost": cost(b.get("requiredItems", [])),
-                                            **({"quest": quest(b["taskUnlock"])} if b.get("taskUnlock") else {})})
+                                            **({"quest": quest(b["taskUnlock"]), "qid": b["taskUnlock"]} if b.get("taskUnlock") else {})})
     for c in crafts:
         got = c["productItem"]["item"]
         if got in wanted:
-            out.setdefault(got, []).append({"kind": "craft", "station": station.get(c["station"], c["station"]), "level": c.get("level") or 1,
+            out.setdefault(got, []).append({"kind": "craft", "station": station.get(c["station"], c["station"]), "sid": c["station"], "level": c.get("level") or 1,
                                             "hours": round((c.get("duration") or 0) / 3600, 1), "gives": c["productItem"].get("count") or 1,
-                                            "cost": cost(c.get("requiredItems", [])), **({"quest": quest(c["taskUnlock"])} if c.get("taskUnlock") else {})})
+                                            "cost": cost(c.get("requiredItems", [])), **({"quest": quest(c["taskUnlock"]), "qid": c["taskUnlock"]} if c.get("taskUnlock") else {})})
     for rows in out.values():
         rows.sort(key=lambda r: (r["kind"], r["level"], len(r["cost"])))
     data = {"built_at": time.strftime("%Y-%m-%d", time.gmtime()), "attribution": "Barters and crafts: tarkov.dev (json.tarkov.dev).",

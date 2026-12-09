@@ -17,6 +17,7 @@ import { RaidView } from './views/RaidView';
 import { QuestsView } from './views/QuestsView';
 import { HideoutView } from './views/HideoutView';
 import { ItemsView } from './views/ItemsView';
+import { ProfitView } from './views/ProfitView';
 import { IntelView } from './views/IntelView';
 import { HIDEOUT_KEY } from './lib/hideout';
 import { LEVELS_KEY, parseLevels, taskKey } from './lib/traderTasks';
@@ -151,6 +152,7 @@ function App() {
       ) : null}
       {route.view === 'intel' && !needsPick ? <IntelView dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
+      {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
 
       {inRaid ? null : dialog}

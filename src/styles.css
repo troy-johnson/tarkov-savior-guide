@@ -705,3 +705,31 @@ html, body, #root { min-height: 100%; }
 .keytag.quest { background: var(--caution-soft); color: var(--caution); }
 .keytag.loot { background: #F3E6C4; color: #6B4E00; }
 .keyrow .s div + div { margin-top: 2px; }
+/* How to get: prices and who can do it */
+.howto__price .cheaper { color: var(--done); }
+.howto__who { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.howto__p { font-size: 12px; line-height: 16px; padding: 1px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); }
+.howto__p.ok { background: var(--done-soft); color: var(--done); font-weight: 600; }
+.howto__p.no { background: var(--paper-2); color: var(--ink-3); }
+/* Hideout profit */
+.profit { display: grid; gap: 16px; }
+.profit__list { list-style: none; margin: 8px 0; padding: 0; display: grid; }
+.profit__row { display: grid; grid-template-columns: minmax(200px, 1.3fr) minmax(160px, 1.4fr) minmax(130px, 1fr) 130px 210px; gap: 4px 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.profit__row.unpriced { opacity: .7; }
+.profit__row.best-row .profit__num b { font-size: 17px; }
+.profit__out { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.profit__out .t { font-weight: 700; }
+.profit__in, .profit__sell { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.profit__num { display: grid; text-align: right; }
+.profit__num .gain { color: var(--done); }
+.profit__num .loss { color: var(--critical); }
+.profit__who { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.profit__best { display: grid; }
+.profit__station { font-weight: 700; color: var(--avail); margin-top: 6px; }
+.profit__best .profit__row { border-bottom: 1px solid var(--rule); }
+@media (max-width: 900px) {
+  .profit__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .profit__out { grid-column: 1; }
+  .profit__num { grid-column: 2; grid-row: 1; }
+  .profit__in, .profit__sell, .profit__who { grid-column: 1 / -1; justify-content: flex-start; }
+}

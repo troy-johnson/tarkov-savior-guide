@@ -4,7 +4,7 @@ import type { GameMode } from '../data/mapIntel';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
 import { advise, openNeeds, searchItems, type ItemsIndex, type Need, type PriceFile } from '../lib/items';
 import type { Player } from '../lib/squad';
-import { taskKey } from '../lib/traderTasks';
+import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
 // dataMode: price set, follows the header game mode (Seasonal uses PvP prices).
@@ -48,7 +48,9 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
   const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => {
     const prog = progressByPlayer[p.id] ?? {};
     const hideout = parseHideout(prog[HIDEOUT_KEY]?.current_note);
-    return { ...p, isMe: p.id === me, taskDone: (t: string) => prog[taskKey(t)]?.status === 'done', level: (s: string) => hideout[s] ?? 0 };
+    const taskDone = (t: string) => prog[taskKey(t)]?.status === 'done';
+    const maker = { levels: hideout, ll: parseLevels(prog[LEVELS_KEY]?.current_note).ll ?? {}, taskDone };
+    return { ...p, isMe: p.id === me, taskDone, level: (s: string) => hideout[s] ?? 0, maker };
   }), [players, me, progressByPlayer]);
   const multi = squad.length > 1;
 
@@ -96,7 +98,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
           <div><dt>Best trader</dt><dd>{price?.[2] ? `${rub(price[2])} (${traderName(price[3])})` : '–'}</dd></div>
           <div><dt>Per slot</dt><dd>{rub(a.perSlot)}</dd></div>
         </dl>
-        <HowToGet ids={[id]} />
+        <HowToGet ids={[id]} mode={mode} squad={squad} />
       </article>
     );
   };
