@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { RAID_MAPS } from '../src/lib/maps.ts';
-import { ANY_MAP, TASK_KEY, evaluateTasks, loyaltyNeeds, parseLevels, taskGroups, taskKey, type TaskStatus, type TraderTask, type TraderTaskFile } from '../src/lib/traderTasks.ts';
+import { ANY_MAP, TASK_KEY, evaluateTasks, loyaltyNeeds, openPrerequisiteTasks, parseLevels, taskGroups, taskKey, type TaskStatus, type TraderTask, type TraderTaskFile } from '../src/lib/traderTasks.ts';
 
 const data: TraderTaskFile = JSON.parse(readFileSync(new URL('../src/data/trader-tasks.json', import.meta.url), 'utf8'));
 const ids = new Set(data.tasks.map((t) => t.id));
@@ -130,4 +130,20 @@ test('player level and trader loyalty levels gate quests only when they are set'
   // Bad values are ignored.
   assert.deepEqual(parseLevels('{"level":-1,"ll":{"p":9,"s":2}}'), { level: undefined, ll: { s: 2 } });
   assert.deepEqual(parseLevels('not json'), {});
+});
+
+test('catching up: earlier quests follow only "complete" requirements and skip done quests', () => {
+  const q = (id: string, requires?: TraderTask['requires']): TraderTask => ({ id, name: id, trader: 't', minLevel: 1, tab: 1, xp: 0, maps: [], objectives: [], wiki: '', requires });
+  const tasks = [
+    q('a'), q('b', [{ task: 'a', status: ['complete'] }]), q('c', [{ task: 'b', status: ['complete'] }]),
+    q('act'), q('fail'), q('d', [{ task: 'c', status: ['complete'] }, { task: 'act', status: ['active'] }, { task: 'fail', status: ['complete', 'failed'] }]),
+  ];
+  assert.deepEqual(openPrerequisiteTasks(tasks, 'd', () => 'not_started').sort(), ['a', 'b', 'c']);
+  assert.deepEqual(openPrerequisiteTasks(tasks, 'd', (id) => (id === 'b' ? 'done' : 'not_started')), ['c']);
+  // With the real data, marking the chain done meets every "complete" requirement of the quest.
+  for (const t of data.tasks) {
+    const pre = new Set(openPrerequisiteTasks(data.tasks, t.id, () => 'not_started'));
+    const left = (t.requires ?? []).filter((r) => r.status.includes('complete') && !r.status.includes('failed') && !pre.has(r.task));
+    assert.deepEqual(left, [], `${t.name}`);
+  }
 });
