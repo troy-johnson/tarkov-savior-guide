@@ -3,7 +3,7 @@ import { HowToGet } from '../components/HowToGet';
 import { Chip, Toggle } from '../components/ui';
 import { HIDEOUT_KEY, blockers, maxLevel, nextLevel, parseHideout, shoppingList, type HideoutFile, type HideoutLevels, type HideoutLevel } from '../lib/hideout';
 import type { Player } from '../lib/squad';
-import { LEVELS_KEY, parseLevels } from '../lib/traderTasks';
+import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
 type Props = {
@@ -64,7 +64,7 @@ export function HideoutView({ players, me, progressByPlayer, setHideout }: Props
     ...p, isMe: p.id === me,
     have: parseHideout(progressByPlayer[p.id]?.[HIDEOUT_KEY]?.current_note),
     ll: parseLevels(progressByPlayer[p.id]?.[LEVELS_KEY]?.current_note).ll ?? {},
-  })), [players, me, progressByPlayer]);
+  })).map((p) => ({ ...p, maker: { levels: p.have, ll: p.ll, taskDone: (t: string) => progressByPlayer[p.id]?.[taskKey(t)]?.status === 'done' } })), [players, me, progressByPlayer]);
   const mine = squad.find((p) => p.isMe) ?? squad[0];
 
   if (error) return <main className="page"><div className="crit" role="alert">Could not load the hideout data. Reload the page to try again.</div></main>;
@@ -117,7 +117,7 @@ export function HideoutView({ players, me, progressByPlayer, setHideout }: Props
             <tbody>
               {shop.map((m) => (
                 <tr key={`${m.id}${m.fir}`}>
-                  <td><ItemTile id={m.id} name={m.name} count={0} fir={m.fir} />{m.fir || m.money ? null : <div><HowToGet ids={[m.id]} /></div>}</td>
+                  <td><ItemTile id={m.id} name={m.name} count={0} fir={m.fir} />{m.fir || m.money ? null : <div><HowToGet ids={[m.id]} squad={squad} /></div>}</td>
                   {squad.map((p) => <td key={p.id} className="n num">{m.per[p.id] ? m.per[p.id].toLocaleString() : '–'}</td>)}
                   {multi ? <td className="n num">{Object.values(m.per).reduce((a, b) => a + b, 0).toLocaleString()}</td> : null}
                   <td className="small muted">{[...m.uses].join(', ')}</td>

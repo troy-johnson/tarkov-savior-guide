@@ -113,6 +113,7 @@ export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImpo
           <a className="tab" href="#/intel" aria-current={route.view === 'intel' ? 'page' : undefined}>Intel</a>
           <a className="tab" href="#/hideout" aria-current={route.view === 'hideout' ? 'page' : undefined}>Hideout</a>
           <a className="tab" href="#/items" aria-current={route.view === 'items' ? 'page' : undefined}>Items</a>
+          <a className="tab" href="#/profit" aria-current={route.view === 'profit' ? 'page' : undefined}>Profit</a>
           <a className="tab" href="#/season" aria-current={route.view === 'season' ? 'page' : undefined}>Season 2</a>
         </nav>
         <button type="button" className="runstats" onClick={() => go({ view: 'overview' })} aria-label="Open run overview">
