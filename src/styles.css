@@ -705,3 +705,11 @@ html, body, #root { min-height: 100%; }
 .keytag.quest { background: var(--caution-soft); color: var(--caution); }
 .keytag.loot { background: #F3E6C4; color: #6B4E00; }
 .keyrow .s div + div { margin-top: 2px; }
+
+/* Goons last seen (Intel page, Bosses card) */
+.goons-seen { margin: 8px 0 4px; padding: 8px 10px; background: var(--paper-2); border-radius: var(--r-sm); }
+.goons-seen > .t { font-weight: 600; }
+.goons-seen .goons-latest { font-size: 16px; margin-top: 2px; }
+.goons-seen .goons-latest a { color: inherit; }
+.goons-seen .s { font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
+.goons-seen p { margin: 4px 0 0; }
