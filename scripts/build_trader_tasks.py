@@ -188,6 +188,11 @@ def main():
             # Item IDs for "how to get" (scripts/build_sources.py), only when the objective names 3 items or fewer.
             if o["type"] in ("giveItem", "findItem", "plantItem") and 0 < len(o.get("items") or []) <= 3:
                 obj["items"] = o["items"]
+            # What you must carry into the raid for this objective: a marker, an item to plant, or a signal flare.
+            # Two or more names mean "any one of these".
+            carry = [o["markerItem"]] if o.get("markerItem") else (o.get("items") or [])[:4] if o["type"] == "plantItem" else (o.get("useAny") or [])[:4] if o["type"] == "useItem" else []
+            if carry:
+                obj["bring"] = sorted({item_name(i) for i in carry})
             if o.get("foundInRaid"):
                 obj["fir"] = True
             if omaps:

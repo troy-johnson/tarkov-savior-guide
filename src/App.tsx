@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { AppHeader, type RunStats } from './components/AppHeader';
 import { useConfirm } from './components/ConfirmDialog';
-import { SquadPanel } from './components/SquadPanel';
+import { SquadPanel, SyncDot } from './components/SquadPanel';
 import type { StepActions } from './components/StepDetail';
 import { criticalHeading, noteLevel } from './components/ui';
 import { fieldData } from './data/fieldData';
@@ -13,6 +13,7 @@ import { JoinView } from './views/JoinView';
 import { JournalView } from './views/JournalView';
 import { OverviewView } from './views/OverviewView';
 import { PlannerView } from './views/PlannerView';
+import { RaidView } from './views/RaidView';
 import { QuestsView } from './views/QuestsView';
 import { HideoutView } from './views/HideoutView';
 import { ItemsView } from './views/ItemsView';
@@ -109,12 +110,14 @@ function App() {
   );
 
   const needsPick = session && !session.me && route.view !== 'join';
+  // The raid screen has its own one-line header, and shows the dialog itself (it can be in the pop-out window).
+  const inRaid = route.view === 'raid' && !needsPick;
 
   return (
     <div className="app">
-      <AppHeader route={route} go={go} stats={stats} runId={run.id} onLoadRun={p.selectRun} onExport={onExport}
+      {inRaid ? null : <AppHeader route={route} go={go} stats={stats} runId={run.id} onLoadRun={p.selectRun} onExport={onExport}
         onImport={(f) => void onImport(f)} importMessage={importMessage} squadPanel={squadPanel} sync={sync} isSquad={Boolean(session)}
-        mode={p.mode} onMode={p.setMode} />
+        mode={p.mode} onMode={p.setMode} />}
       {p.error ? <div className="crit savefail" role="alert">{p.error}</div> : null}
 
       {route.view === 'join' || needsPick ? (
@@ -124,6 +127,12 @@ function App() {
       {route.view === 'planner' && !needsPick ? (
         <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap="" mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
           players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} />
+      ) : null}
+      {route.view === 'raid' && !needsPick ? (
+        <RaidView storyQuests={storyQuests} allSteps={allSteps} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
+          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
+          setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
+          syncNote={<><SyncDot sync={sync} /> {playModeLabel(p.mode)}</>} dialog={dialog} />
       ) : null}
       {route.view === 'journal' && !needsPick ? (
         <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions} />
@@ -142,11 +151,11 @@ function App() {
       {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
 
-      {dialog}
-      <footer className="credits small">
+      {inRaid ? null : dialog}
+      {inRaid ? null : <footer className="credits small">
         <p>{Object.values(fieldData.attribution).join(' ')}</p>
         <p>Showing {playModeLabel(p.mode)} progress (kept separately per game mode). Quest data verified {questDataVerifiedOn} (patch {questDataGamePatch}). {session ? 'Squad progress is saved on Cloudflare and shared with everyone who has the invite link.' : 'Progress is saved in this browser only.'}</p>
-      </footer>
+      </footer>}
     </div>
   );
 }

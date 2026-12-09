@@ -123,7 +123,7 @@ function Tiles({ info, path }: { info: MapInfo; path: string }) {
 }
 
 // Explains every symbol that is on the map now. It sits below the map, so it never hides part of it.
-function MapLegend({ overlays, hasFloors, intel }: { overlays: Overlays; hasFloors: boolean; intel: MapIntel | null }) {
+export function MapLegend({ overlays, hasFloors, intel }: { overlays: Overlays; hasFloors: boolean; intel: MapIntel | null }) {
   const hz = new Set((intel?.hazards ?? []).map((h) => h.type));
   const [open, setOpen] = useState(() => window.localStorage.getItem('tarkov-savior-guide-legend') !== 'closed');
   const toggle = () => setOpen((o) => { window.localStorage.setItem('tarkov-savior-guide-legend', o ? 'closed' : 'open'); return !o; });
@@ -178,7 +178,8 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
   map: string; pins: PinItem[]; selectedId: string | null; onSelect: (id: string) => void;
   mode: GameMode; overlays: Overlays; floor: string | null; onFloor: (f: string | null) => void;
   // Full-width layout: the map spans the page and the step cards move below it.
-  wide: boolean; onWide: (wide: boolean) => void;
+  // Leave onWide out on the raid screen: no full-width button, and no legend below the map.
+  wide?: boolean; onWide?: (wide: boolean) => void;
   questZones?: QuestZone[]; onQuest?: (taskId: string) => void;
 }) {
   const info = fieldData.maps[map];
@@ -432,12 +433,12 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
         <button type="button" className="btn icon" onClick={() => zoomAt(1.4)} aria-label="Zoom in">+</button>
         <button type="button" className="btn icon" onClick={() => zoomAt(1 / 1.4)} aria-label="Zoom out">−</button>
         <button type="button" className="btn icon" onClick={fit} aria-label="Fit map to the frame" title="Fit map">⌂</button>
-        <button type="button" className="btn icon" onClick={() => onWide(!wide)} aria-pressed={wide}
-          aria-label={wide ? 'Show the map next to the steps' : 'Expand the map to full width'} title={wide ? 'Collapse map' : 'Expand map'}>{wide ? '⤡' : '⤢'}</button>
+        {onWide ? <button type="button" className="btn icon" onClick={() => onWide(!wide)} aria-pressed={wide}
+          aria-label={wide ? 'Show the map next to the steps' : 'Expand the map to full width'} title={wide ? 'Collapse map' : 'Expand map'}>{wide ? '⤡' : '⤢'}</button> : null}
       </div>
       <div className="map-credit">Map: tarkov.dev (CC BY-NC-SA 4.0) · Pins: szepiz/tarkov-quest-data (CC0)</div>
     </div>
-    <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} />
+    {onWide ? <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} /> : null}
     </>
   );
 }

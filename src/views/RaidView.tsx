@@ -1,0 +1,191 @@
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { MapLegend, MapView, type PinItem } from '../components/MapView';
+import { BringList, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
+import { StepDetail, type StepActions } from '../components/StepDetail';
+import { Checkbox, Chip } from '../components/ui';
+import { stepField } from '../data/fieldData';
+import { mapIntel, type GameMode } from '../data/mapIntel';
+import { useMapLoot } from '../data/mapLoot';
+import { useOverlays } from '../hooks/useOverlays';
+import { usePopOut } from '../hooks/usePopOut';
+import { useRaid, type ProgressByPlayer } from '../hooks/useRaid';
+import type { Route } from '../hooks/useRoute';
+import { useWakeLock } from '../hooks/useWakeLock';
+import { questKeys } from '../lib/bring';
+import { RAID_MAPS, mapFromSlug, mapSlug } from '../lib/maps';
+import type { Player } from '../lib/squad';
+import { taskKey, type TaskStatus, type TraderTask } from '../lib/traderTasks';
+import type { StepView, StoryQuestView } from '../types';
+
+type Props = {
+  storyQuests: StoryQuestView[];
+  allSteps: StepView[];
+  mapSlugParam: string;
+  stepParam?: string;
+  go: (r: Route) => void;
+  actions: StepActions;
+  runId: string;
+  players: Player[];
+  me: string;
+  progressByPlayer: ProgressByPlayer;
+  dataMode: GameMode;
+  setTaskStatus: (taskId: string, status: TaskStatus, playerId?: string) => void;
+  // Sync state, and the app's confirm dialog: both must show inside the pop-out window too.
+  syncNote: ReactNode;
+  dialog: ReactNode;
+};
+
+// The screen to use while you play: one map and one list, on a second monitor, a phone, or an always-on-top window.
+export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, setTaskStatus, syncNote, dialog }: Props) {
+  const map = mapFromSlug(mapSlugParam) ?? 'Woods';
+  const raid = useRaid(map, allSteps, players, me, progressByPlayer);
+  const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-raid-overlays', { extracts: true });
+  const [layersOpen, setLayersOpen] = useState(false);
+  const [bringOpen, setBringOpen] = useState(false);
+  const [showUntaken, setShowUntaken] = useState(false);
+  const [openQuest, setOpenQuest] = useState<string | null>(null);
+  const [floor, setFloor] = useState<string | null>(null);
+  // Rows ticked on this screen stay in the list, so a wrong tick is easy to undo.
+  const [ticked, setTicked] = useState<Set<string>>(new Set());
+  const keep = (id: string) => setTicked((t) => new Set(t).add(id));
+  const popOut = usePopOut();
+  useWakeLock();
+  useEffect(() => { setFloor(null); setTicked(new Set()); setOpenQuest(null); setShowUntaken(false); }, [map]);
+
+  const intel = mapIntel(map);
+  const loot = useMapLoot(overlays.loot || overlays.keys, map);
+  const availIds = new Set(raid.available.map((s) => s.id));
+  // Steps that only the squadmate still needs go last. A step ticked just now keeps its place.
+  const onlyOthers = (s: StepView) => s.me.isComplete && !ticked.has(s.id);
+  const steps = allSteps.filter((s) => availIds.has(s.id) || ticked.has(s.id))
+    .sort((a, b) => Number(onlyOthers(a)) - Number(onlyOthers(b)) || Number(raid.hasPin(b)) - Number(raid.hasPin(a)));
+  const numbers = new Map(steps.filter(raid.hasPin).map((s, i) => [s.id, i + 1]));
+  const pins: PinItem[] = steps.flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
+  const raidActions: StepActions = { ...actions, setStatus: (step, status, playerId) => { keep(step.id); actions.setStatus(step, status, playerId); } };
+
+  const statusOf = (taskId: string, playerId: string) => progressByPlayer[playerId]?.[taskKey(taskId)]?.status ?? 'not_started';
+  const activeIds = new Set(raid.activeQuests.map((t) => t.id));
+  const active = (raid.taskData?.tasks ?? []).filter((t) => activeIds.has(t.id) || ticked.has(t.id));
+  const untaken = raid.quests.filter((t) => !activeIds.has(t.id) && !ticked.has(t.id));
+  const tickQuest = (t: TraderTask, done: boolean, playerId: string) => { keep(t.id); setTaskStatus(t.id, done ? 'done' : 'in_progress', playerId); };
+
+  const selected = stepParam ? allSteps.find((s) => s.id === stepParam) ?? null : null;
+  const selectedChapter = selected ? storyQuests.find((q) => q.id === selected.quest_id) : null;
+  const openStep = (id: string | null) => go({ view: 'raid', map: mapSlug(map), step: id ?? undefined });
+
+  // In the pop-out window, "#/…" links must change the main page, not the small window.
+  const onLinkClick = (e: MouseEvent) => {
+    const a = (e.target as HTMLElement).closest?.('a[href^="#"]');
+    if (a && popOut.container) { e.preventDefault(); window.location.hash = a.getAttribute('href')!; }
+  };
+
+  const questRow = (t: TraderTask, taken: boolean) => {
+    const holders = raid.squad.filter((p) => ['in_progress', 'done'].includes(statusOf(t.id, p.id)));
+    const mine = statusOf(t.id, me);
+    const iHold = holders.some((p) => p.id === me);
+    const open = openQuest === t.id;
+    const keys = questKeys(t, map);
+    const objectives = t.objectives.filter((o) => (o.maps?.length ? o.maps.includes(map) : true));
+    return (
+      <div key={t.id} className={`row qraid${taken && holders.length && holders.every((p) => statusOf(t.id, p.id) === 'done') ? ' done' : ''}`}>
+        {taken ? <Checkbox state={mine === 'done' ? 'done' : iHold ? 'empty' : 'na'} disabled={!iHold} label={iHold ? `Mark quest done: ${t.name}` : `You do not have this quest: ${t.name}`} onChange={(c) => tickQuest(t, c, me)} /> : null}
+        <span className={`qmark${iHold ? ' mine' : ''}`} aria-hidden="true">Q</span>
+        <div className="row__main">
+          <button type="button" className="row__open" aria-expanded={open} onClick={() => setOpenQuest(open ? null : t.id)}>
+            <span className="t">{t.name}</span>
+            <span className="s">{raid.traderName(t.trader)} {open ? '▴' : '▾'}</span>
+            {keys.length ? <span className="needkey">⚿ {keys.join(', ')}</span> : null}
+          </button>
+          {open ? <ul className="objs">{objectives.map((o, i) => <li key={i}>{o.optional ? '(Optional) ' : ''}{o.text}{o.count && o.count > 1 ? <span className="muted"> · ×{o.count}</span> : null}</li>)}</ul> : null}
+          {taken && raid.squad.length > 1 ? (
+            <span className="squadticks" aria-label="Squad progress">
+              {holders.map((p) => {
+                const done = statusOf(t.id, p.id) === 'done';
+                return (
+                  <button key={p.id} type="button" className={`sq ${done ? 'done' : 'avail'}${p.id === me ? ' me' : ''}`} aria-label={`${p.name}: ${done ? 'done' : 'active'}`} title={`${p.name}: ${done ? 'done' : 'active'}. Click to ${done ? 'untick' : 'tick'}.`}
+                    onClick={() => tickQuest(t, !done, p.id)}><span className="sq__i">{p.name.slice(0, 1).toUpperCase()}</span>{done ? '✓' : ''}</button>
+                );
+              })}
+            </span>
+          ) : null}
+          {!taken ? <button type="button" className="linkish small" onClick={() => setTaskStatus(t.id, 'in_progress', me)}>I have this quest</button> : null}
+        </div>
+      </div>
+    );
+  };
+
+  const screen = (
+    <main className="raid" onClickCapture={onLinkClick}>
+      <header className="raidbar">
+        <select className="raidbar__map" aria-label="Map" value={map} onChange={(e) => go({ view: 'raid', map: mapSlug(e.target.value) })}>
+          {RAID_MAPS.map((m) => <option key={m} value={m}>{m}</option>)}
+        </select>
+        <span className="raidbar__sync">{syncNote}</span>
+        <span className="spacer" />
+        <button type="button" className="btn dark" aria-expanded={layersOpen} onClick={() => setLayersOpen((o) => !o)}>Layers</button>
+        {popOut.supported ? (
+          <button type="button" className="btn dark" title="Open in a small window that stays on top of other windows" onClick={() => (popOut.container ? popOut.close() : void popOut.open().catch(() => undefined))}>{popOut.container ? 'Dock' : 'Pop out'}</button>
+        ) : null}
+        <button type="button" className="btn dark" onClick={() => go({ view: 'planner', map: mapSlug(map) })}>Exit raid</button>
+      </header>
+      {layersOpen ? (
+        <section className="raidlayers" aria-label="Map layers">
+          <div className="overlaybar"><LayerToggles overlays={overlays} set={setOverlays} intel={intel} /></div>
+          <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
+          <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} />
+        </section>
+      ) : null}
+      <div className="raidbody">
+        <div className="raidmap">
+          <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={openStep} mode={dataMode} overlays={overlays} floor={floor} onFloor={setFloor}
+            questZones={raid.zonesFor(showUntaken ? [...active, ...untaken] : active)} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} />
+        </div>
+        <aside className="raidlist" aria-label="Do this raid">
+          {raid.bring.length ? (
+            <section>
+              <button type="button" className="raidlist__fold" aria-expanded={bringOpen} onClick={() => setBringOpen((o) => !o)}>Bring <Chip>{raid.bring.length}</Chip> {bringOpen ? '▴' : '▾'}</button>
+              {bringOpen ? <BringList lines={raid.bring} runId={runId} map={map} /> : null}
+            </section>
+          ) : null}
+          <h2 className="h2">Do this raid <span className="count">{raid.available.length + raid.activeQuests.length}</span></h2>
+          <div className="rows">
+            {active.map((t) => questRow(t, true))}
+            {steps.map((s) => <StepRow key={s.id} step={s} number={numbers.get(s.id)} pinned={raid.hasPin(s)} selected={s.id === selected?.id} actions={raidActions} onOpen={() => openStep(s.id)} showKeys />)}
+            {!active.length && !steps.length ? <p className="muted">No story step or active trader quest on {map}.</p> : null}
+          </div>
+          {untaken.length ? (
+            <section>
+              <button type="button" className="raidlist__fold" aria-expanded={showUntaken} onClick={() => setShowUntaken((o) => !o)}>Trader quests not marked Active <Chip>{untaken.length}</Chip> {showUntaken ? '▴' : '▾'}</button>
+              {showUntaken ? <div className="rows">{untaken.map((t) => questRow(t, false))}</div> : null}
+            </section>
+          ) : null}
+        </aside>
+      </div>
+      {selected && selectedChapter ? (
+        <div className="sheet-backdrop" onClick={() => openStep(null)}>
+          <aside className="sheet" role="dialog" aria-label={selected.title} onClick={(e) => e.stopPropagation()}>
+            <div className="sheet__bar">
+              <span className="label">{selected.quest.title}</span><span className="spacer" />
+              <button type="button" className="btn icon dark-fill" onClick={() => openStep(null)} aria-label="Close">✕</button>
+            </div>
+            <StepDetail step={selected} questSteps={selectedChapter.steps} allSteps={allSteps} actions={raidActions} />
+          </aside>
+        </div>
+      ) : null}
+      {dialog}
+    </main>
+  );
+
+  if (!popOut.container) return screen;
+  return (
+    <>
+      {createPortal(screen, popOut.container)}
+      <main className="page popped">
+        <h1 className="h2">{map} is in the pop-out window</h1>
+        <p>It stays on top of other windows while this tab stays open. Set the game to Borderless to see it over the game.</p>
+        <button type="button" className="btn primary" onClick={popOut.close}>Bring it back here</button>
+      </main>
+    </>
+  );
+}

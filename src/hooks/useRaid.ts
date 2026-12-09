@@ -1,0 +1,44 @@
+import { useMemo } from 'react';
+import type { QuestZone } from '../components/MapView';
+import { stepField } from '../data/fieldData';
+import { useTaskData } from '../data/traderTaskData';
+import { bringList } from '../lib/bring';
+import { mapsForLabel } from '../lib/maps';
+import type { Player } from '../lib/squad';
+import { isArenaTask, squadAvailability, type TraderTask } from '../lib/traderTasks';
+import type { StepProgressRecord, StepView } from '../types';
+
+export type ProgressByPlayer = Record<string, Record<string, StepProgressRecord>>;
+const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplete;
+
+// Everything to do on one map, for the raid planner and the raid screen: story steps, trader quests that someone in
+// the squad can do now, their map zones, and what to bring.
+export function useRaid(map: string, allSteps: StepView[], players: Player[], me: string, progressByPlayer: ProgressByPlayer) {
+  const { data: taskData } = useTaskData();
+  const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]), [players, me]);
+  const avail = useMemo(() => (taskData ? squadAvailability(taskData.tasks, squad, (p, k) => progressByPlayer[p]?.[k], (id) => taskData.traders[id]?.name ?? 'Trader') : null),
+    [taskData, squad, progressByPlayer]);
+
+  const here = allSteps.filter((s) => pending(s) && mapsForLabel(s.map).includes(map));
+  const available = here.filter((s) => s.isAvailable);
+  const locked = here.filter((s) => !s.isAvailable);
+  const hasPin = (s: StepView) => (stepField(s.id).pins ?? []).some((p) => p.map === map);
+
+  const isActive = (t: TraderTask) => Boolean(avail?.get(t.id)?.some((x) => x.active));
+  const quests = taskData && avail ? taskData.tasks.filter((t) => t.maps.includes(map) && avail.has(t.id) && !isArenaTask(t) && !t.prestige)
+    .sort((a, b) => Number(isActive(b)) - Number(isActive(a)) || b.xp - a.xp) : [];
+  const activeQuests = quests.filter(isActive);
+  const who = (id: string) => (squad.length > 1 ? avail?.get(id)?.map((x) => x.name).join(', ') ?? '' : '');
+  const traderName = (id: string) => taskData?.traders[id]?.name ?? 'Trader';
+  const zonesFor = (list: TraderTask[]): QuestZone[] => list.flatMap((t) => t.objectives.flatMap((o) => (o.zones ?? []).filter((z) => z.map === map)
+    .map((z) => ({ taskId: t.id, quest: t.name, text: o.text, who: who(t.id), active: Boolean(avail?.get(t.id)?.some((x) => x.id === me && x.active)), x: z.x, y: z.y, z: z.z }))));
+
+  // This raid: available steps, plus locked ones whose only blockers are available steps on this map.
+  const availIds = new Set(available.map((s) => s.id));
+  const doneIds = new Set(allSteps.filter((s) => s.isComplete).map((s) => s.id));
+  const raidSteps = [...available, ...locked.filter((s) => (s.requires ?? []).every((id) => availIds.has(id) || doneIds.has(id)))];
+  // Only active quests count for the bring list: a quest you have not taken cannot progress in raid.
+  const bring = bringList(raidSteps, activeQuests, map);
+
+  return { taskData, squad, available, locked, hasPin, quests, activeQuests, isActive, who, traderName, zonesFor, bring };
+}

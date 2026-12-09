@@ -13,6 +13,8 @@ export type TaskObjective = {
   // Item IDs when the objective names 3 items or fewer (for "how to get").
   items?: string[];
   zones?: TaskZone[];
+  // Item names to carry into the raid (marker, item to plant, signal flare). Two or more mean "any one of these".
+  bring?: string[];
 };
 export type TaskRequirementStatus = 'complete' | 'active' | 'failed';
 export type TraderTask = {
