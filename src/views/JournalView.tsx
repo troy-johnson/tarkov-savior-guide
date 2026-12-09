@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { StepBody, StepChips, subObjectives, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, CriticalWarning, SquadTicks, noteLevel, stepCheckState } from '../components/ui';
 import type { Route } from '../hooks/useRoute';
+import { squadDelta, stepDiffers } from '../lib/squadDelta';
 import type { StepView, StoryQuestView } from '../types';
 
 type Stage = { key: string; steps: StepView[] };
@@ -31,7 +32,7 @@ function JournalStep({ step, quest, allSteps, actions, open, onToggle, optional 
   useEffect(() => { if (open) ref.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [open]);
   const critical = noteLevel(step.notes) === 'critical' && !step.isComplete && step.isApplicable;
   return (
-    <div ref={ref} id={`step-${step.id}`} className={`jstep${open ? ' open' : ''}${optional ? ' optional' : ''}${step.isComplete ? ' done' : ''}${critical ? ' critical' : ''}`}>
+    <div ref={ref} id={`step-${step.id}`} className={`jstep${open ? ' open' : ''}${optional ? ' optional' : ''}${step.isComplete ? ' done' : ''}${critical ? ' critical' : ''}${stepDiffers(step) ? ' differs' : ''}`}>
       {critical && open ? <CriticalWarning notes={step.notes} /> : null}
       <div className="jstep__head">
         <Checkbox state={stepCheckState(step)} label={`Mark done: ${step.title}`} onChange={(c) => actions.setStatus(step, c ? 'done' : 'not_started')} />
@@ -64,6 +65,7 @@ function StageGroup({ stage, quest, allSteps, actions, openIds, toggle, kind }: 
   const warn = shown.some((s) => noteLevel(s.notes) === 'caution');
   const crit = shown.some((s) => noteLevel(s.notes) === 'critical');
   const ev = shown.some((s) => s.major_evidence);
+  const differs = shown.filter(stepDiffers).length;
   return (
     <div className={`entry ${kind}`}>
       <button type="button" className="sum" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
@@ -77,6 +79,7 @@ function StageGroup({ stage, quest, allSteps, actions, openIds, toggle, kind }: 
           {crit ? <Chip kind="crit">Point of no return</Chip> : null}
           {warn ? <Chip kind="wait">⚠ Warning: order matters</Chip> : null}
           {ev ? <Chip kind="ev">Major evidence</Chip> : null}
+          {differs ? <Chip kind="wait">Squad differs: {differs}</Chip> : null}
           <span className="small muted">{maps.slice(0, 2).join(' · ')}{shown.length > 1 ? ` · ${shown.length} steps` : ''}</span>
         </span>
         <span className="chev" aria-hidden="true">{expanded ? '▾' : '▸'}</span>
@@ -115,6 +118,7 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
   const nested = new Set(current.flatMap((st) => st.steps.filter((s) => s.is_required).flatMap((s) => subObjectives(s, quest.steps).map((x) => x.id))));
   const currentMain = current.flatMap((st) => st.steps.filter((s) => s.is_required));
   const currentOptional = current.flatMap((st) => st.steps.filter((s) => !s.is_required && !nested.has(s.id) && s.isApplicable));
+  const delta = squadDelta(quest.steps);
   const pct = quest.requiredSteps ? Math.round((100 * quest.completedSteps) / quest.requiredSteps) : 100;
 
   return (
@@ -130,6 +134,7 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
               {q.perPlayer.length > 1 ? null : <span className="mono small">{q.completedSteps}/{q.requiredSteps}</span>}
               {q.perPlayer.length > 1 ? (
                 <span className="rail__squad">
+                  {(() => { const n = q.steps.filter((s) => s.is_required && stepDiffers(s)).length; return n ? <span className="rail__delta" title={`${n} required step${n === 1 ? '' : 's'} where the squad's marks differ`}>Δ {n}</span> : null; })()}
                   {q.perPlayer.map((pp) => (
                     <span key={pp.playerId} className={`rail__pp${pp.done === pp.required && pp.required ? ' full' : ''}`}>
                       <span className="rail__ppname">{pp.name}</span>
@@ -158,6 +163,19 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
                   <b>{pp.done} of {pp.required} required done</b>
                 </div>
               ))}
+              {delta.length ? (
+                <div className="delta">
+                  <div className="label">Where your progress differs</div>
+                  {delta.map((d) => (
+                    <details key={`${d.aheadId}-${d.behindId}`} className="delta__row">
+                      <summary><b>{d.ahead}</b> has done {d.steps.length} required step{d.steps.length === 1 ? '' : 's'} that <b>{d.behind}</b> has not</summary>
+                      <ul>
+                        {d.steps.map((s) => <li key={s.id}><a href={`#/journal/${quest.id}/${s.id}`}>{s.title}</a>{s.map ? <span className="small muted"> · {s.map}</span> : null}</li>)}
+                      </ul>
+                    </details>
+                  ))}
+                </div>
+              ) : quest.perPlayer.some((p) => p.done) ? <div className="small muted">Your squad's marks match in this chapter.</div> : null}
               <div className="banner__prog small">
                 <span>Squad: {quest.completedSteps} of {quest.requiredSteps} done by everyone</span>
                 {quest.activeSteps.length ? <span className="avail-text">{quest.activeSteps.length} available now</span> : null}
