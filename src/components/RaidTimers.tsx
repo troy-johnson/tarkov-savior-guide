@@ -49,7 +49,7 @@ export function RaidClocks() {
     <div className="miniclocks" title="The two times you can pick on the map screen. One real minute is 7 in-game minutes. Factory and The Lab have fixed times.">
       <span className="label">Raid time</span>
       {(['left', 'right'] as const).map((c) => (
-        <span key={c} className="miniclock"><span className="num">{formatClock(tarkovTimeOfDay(now, c))}</span><span className="small muted">{c === 'left' ? 'left' : 'right'}</span></span>
+        <span key={c} className="miniclock"><span className="num">{formatClock(tarkovTimeOfDay(now, c))}</span></span>
       ))}
     </div>
   );

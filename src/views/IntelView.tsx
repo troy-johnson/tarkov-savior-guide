@@ -1,50 +1,58 @@
-import { BossesCard, EventsCard } from '../components/IntelCards';
 import { RaidClocks, TraderRestocks } from '../components/RaidTimers';
-import { currentEvents, eventsBuiltAt, eventsForMap, eventsSource } from '../data/events';
-import { mapIntel, type GameMode } from '../data/mapIntel';
-import { activeBosses, liveEventRow, summarizeBosses } from '../lib/intel';
-import { RAID_MAPS, mapFromSlug, mapSlug } from '../lib/maps';
+import { currentEvents, eventsBuiltAt, eventsSource, recentEvents, type GameEvent } from '../data/events';
+import { intelBuiltAt, mapIntel, type GameMode } from '../data/mapIntel';
+import { bossesAcrossMaps, pct } from '../lib/intel';
+import { RAID_MAPS, mapSlug } from '../lib/maps';
 
-// The Intel page (#/intel[/<map>]): bosses and events for one map, live events on all maps, and trader restocks.
-export function IntelView({ mapSlugParam, dataMode: mode }: { mapSlugParam?: string; dataMode: GameMode }) {
-  const map = (mapSlugParam && mapFromSlug(mapSlugParam)) || 'Customs';
-  const perMap = RAID_MAPS.map((m) => {
-    const intel = mapIntel(m);
-    return { map: m, bosses: activeBosses(summarizeBosses(intel?.bosses[mode] ?? [])).length, live: eventsForMap(m, (intel?.variants ?? []).map((v) => v.name)).length };
-  });
+const modeName = (mode: GameMode) => (mode === 'pve' ? 'PvE' : 'PvP');
+
+function EventRow({ e, live }: { e: GameEvent; live: boolean }) {
+  return (
+    <div className={`eventrow${live ? ' live' : ''}`}>
+      <div className="t">{e.name}<span className="small muted"> · {live ? 'live now' : e.date}{e.maps.length ? ` · ${e.maps.join(', ')}` : ''}</span></div>
+      <div className="s">{[e.modes, ...e.changes.filter((c) => c.level === 1).slice(0, 4).map((c) => c.text)].filter(Boolean).join(' ')}</div>
+    </div>
+  );
+}
+
+// The Intel page (#/intel): every boss with its chance and locations on each map, game-wide events, and trader restocks.
+export function IntelView({ dataMode: mode }: { dataMode: GameMode }) {
+  const bosses = bossesAcrossMaps(RAID_MAPS.map((m) => ({ map: m, bosses: mapIntel(m)?.bosses[mode] ?? [], versions: mapIntel(m)?.variants ?? [] })), currentEvents, mode);
   return (
     <main className="page intel">
-      <section className="pick">
-        <div className="sectionhead"><h1 className="h2">Intel</h1><span className="small muted">Bosses, events, and trader restocks.</span><RaidClocks /></div>
-        <section className="card pad">
-          <div className="sectionhead"><h3 className="h2">Live events</h3><span className="count">{currentEvents.length}</span></div>
-          {currentEvents.length ? currentEvents.map((e) => {
-            const row = liveEventRow(e);
-            return (
-              <div key={e.name} className="eventrow live">
-                <div className="t">{e.name}{e.maps.length ? <span className="small muted"> · {e.maps.join(', ')}</span> : null}</div>
-                <div className="s">{row.text}</div>
-              </div>
-            );
-          }) : <p className="small muted">No event is live now.</p>}
-          <p className="small muted">From the <a href={eventsSource} target="_blank" rel="noreferrer">wiki Events page</a> (CC BY-NC-SA), checked {eventsBuiltAt}.</p>
-        </section>
-      </section>
-      <nav className="mapchips" aria-label="Maps">
-        {perMap.map((s) => (
-          <a key={s.map} href={`#/intel/${mapSlug(s.map)}`} className="mapchip" aria-current={s.map === map ? 'true' : undefined}>
-            {s.live ? <span className="best">Live event</span> : null}
-            <span className="n">{s.map}</span>
-            <span className="c">{s.bosses} boss{s.bosses === 1 ? '' : 'es'}</span>
-          </a>
-        ))}
-      </nav>
+      <div className="sectionhead"><h1 className="h2">Intel</h1><span className="small muted">Bosses on every map, game events, and trader restocks.</span><RaidClocks /></div>
       <div className="intel-grid">
-        <BossesCard map={map} mode={mode} />
+        <section className="card pad">
+          <div className="sectionhead"><h3 className="h2">Bosses</h3><span className="count">{bosses.length}</span><span className="small muted">{modeName(mode)} data</span></div>
+          {bosses.map((b) => (
+            <div key={b.name} className="bossmaps">
+              <div className="t">{b.name}</div>
+              {b.spawns.map((s) => {
+                const map = RAID_MAPS.find((m) => m === s.map);
+                return (
+                  <div key={s.map} className="bossrow">
+                    <span className={`bosschance${s.hi >= 0.5 ? ' high' : ''}`}>{pct(s.lo, s.hi)}</span>
+                    <div style={{ minWidth: 0 }}>
+                      <div className="t">{map ? <a href={`#/planner/${mapSlug(map)}`}>{s.map}</a> : s.map}{s.maxEscorts ? <span className="small muted"> · up to {s.maxEscorts} guards</span> : null}</div>
+                      <div className="s">{s.locations.length ? s.locations.join(' · ') : 'Location not listed'}{s.triggers.length ? ` · trigger: ${s.triggers.join(', ')}` : ''}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+          <p className="small muted">Spawn chances from tarkov.dev (the data eftboss.com shows), as of {intelBuiltAt}. They change with patches and events.</p>
+        </section>
         <div className="intel-col">
-          <EventsCard map={map} mode={mode} />
+          <section className="card pad">
+            <div className="sectionhead"><h3 className="h2">Events</h3></div>
+            {currentEvents.map((e) => <EventRow key={e.name} e={e} live />)}
+            {currentEvents.length ? null : <p className="small">No event is live now.</p>}
+            {recentEvents.length ? <div className="sectionhead sub"><h3 className="h3">Recent events</h3></div> : null}
+            {recentEvents.map((e) => <EventRow key={e.name} e={e} live={false} />)}
+            <p className="small muted">From the <a href={eventsSource} target="_blank" rel="noreferrer">wiki Events page</a> (CC BY-NC-SA), checked {eventsBuiltAt}.</p>
+          </section>
           <TraderRestocks mode={mode} />
-          <a className="btn wide" href={`#/planner/${mapSlug(map)}`}>Plan a raid on {map}</a>
         </div>
       </div>
     </main>

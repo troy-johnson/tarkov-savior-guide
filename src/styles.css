@@ -688,8 +688,9 @@ html, body, #root { min-height: 100%; }
 /* A second heading inside a rail card */
 .sectionhead.sub { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); }
 /* Intel page */
-.intel .pick > .card { margin-top: 4px; }
-.intel .mapchips { margin-bottom: 16px; }
+.bossmaps + .bossmaps { margin-top: 14px; }
+.bossmaps > .t { font-family: var(--f-display); font-weight: 700; font-size: 18px; }
+.bossmaps .bossrow .t a { color: inherit; }
 .intel-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .intel-col { display: grid; gap: 20px; }
 .intel-col .btn.wide { justify-content: center; }
