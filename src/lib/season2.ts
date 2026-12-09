@@ -111,3 +111,14 @@ export const CREATOR_BUILDS: CreatorBuild[] = [
     picks: ['thrombophilia', 'sprinter', 'no-scav-runs', 'schizo', 'loose-tongue', 'no-love-from-fence', 'unlucky'],
   },
 ];
+
+// Creator videos about the modifiers whose picks nobody has written down yet. Watch them for the picks.
+export type CreatorVideo = { by: string; title: string; url: string; date: string; note?: string };
+export const CREATOR_VIDEOS: CreatorVideo[] = [
+  { by: 'Airwingmarine', title: "UNTAR Control Modifiers: What's New, What Changed, What to Avoid", url: 'https://www.youtube.com/watch?v=oK7Bw8oJEBE', date: '2026-11-23',
+    note: 'Goes through every modifier on the official list of 19 November.' },
+  { by: 'SheefGG', title: 'Nikita Revealed Season 2 Modifiers!', url: 'https://www.youtube.com/watch?v=5XCXIR2gIV4', date: '2026-11-13',
+    note: 'Theory crafting from the first reveal, before the full list and point costs of 19 November.' },
+  { by: 'LVNDMARK', title: 'Modifiers Picked (Twitch clip)', url: 'https://www.twitch.tv/lvndmark/clip/ObedientIncredulousCougarWholeWheat-1QQMU5QLqHMW7dNv', date: '2026-08-03',
+    note: 'His Season 1 (Kord Breach) picks. He has not shown Season 2 picks yet.' },
+];

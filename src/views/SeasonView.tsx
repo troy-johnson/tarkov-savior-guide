@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import raw from '../data/season2.json';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { WarnIcon } from '../components/ui';
-import { CREATOR_BUILDS, MAX_PICKS, MIN_NET_POINTS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, type Modifier, type Season2File } from '../lib/season2';
+import { CREATOR_BUILDS, CREATOR_VIDEOS, MAX_PICKS, MIN_NET_POINTS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, type Modifier, type Season2File } from '../lib/season2';
 import type { Player } from '../lib/squad';
 import type { StepProgressRecord } from '../types';
 
@@ -155,6 +155,13 @@ export function SeasonView({ players, me, rawProgress, setPerks, ask }: Props) {
                 </div>
               );
             })}
+            <div className="sectionhead sub"><h3 className="h3">Creator videos</h3><span className="small muted">Picks not written down yet.</span></div>
+            {CREATOR_VIDEOS.map((v) => (
+              <div key={v.url} className="s2tpl">
+                <div className="t"><a href={v.url} target="_blank" rel="noreferrer">{v.by}: {v.title}</a> <span className="small muted">{v.date}</span></div>
+                {v.note ? <div className="s">{v.note}</div> : null}
+              </div>
+            ))}
           </section>
           <section className="card pad" aria-label="Example builds">
             <div className="sectionhead"><h3 className="h3">Example builds</h3><span className="small muted">Our ideas, not official.</span></div>
