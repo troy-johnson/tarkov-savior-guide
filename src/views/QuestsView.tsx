@@ -11,6 +11,7 @@ import {
   type PlayerLevels, type TaskObjective, type TaskStatus, type TraderTask, type TraderTaskFile,
 } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
+import { useTaskData } from '../data/traderTaskData';
 
 type Props = {
   players: Player[];
@@ -50,19 +51,6 @@ function xpText(xp: number) {
   if (xp >= 1e6) return `${trim(xp / 1e6, 2)}M`;
   if (xp >= 1e3) return `${trim(xp / 1e3, xp >= 1e5 ? 0 : 1)}k`;
   return String(xp);
-}
-
-let cache: TraderTaskFile | null = null;
-function useTaskData() {
-  const [data, setData] = useState<TraderTaskFile | null>(cache);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    if (cache) return;
-    import('../data/trader-tasks.json')
-      .then((m) => { cache = m.default as unknown as TraderTaskFile; setData(cache); })
-      .catch(() => setError('Could not load the quest data. Reload the page to try again.'));
-  }, []);
-  return { data, error };
 }
 
 function TaskTicks({ row, onToggle }: { row: TaskRow; onToggle: (playerId: string, done: boolean) => void }) {

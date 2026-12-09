@@ -161,3 +161,23 @@ export function openPrerequisiteTasks(tasks: TraderTask[], taskId: string, statu
   visit(taskId);
   return [...out];
 }
+
+// Quest state for each squad member, with each player's own levels. `progressOf` returns that player's saved
+// status for a progress key. Returns, per task ID, the players who can do it now (available or active).
+export function squadAvailability(
+  tasks: TraderTask[],
+  players: Array<{ id: string; name: string }>,
+  progressOf: (playerId: string, key: string) => { status?: string; current_note?: string } | undefined,
+  traderName: (id: string) => string = (id) => id,
+): Map<string, Array<{ id: string; name: string; active: boolean }>> {
+  const out = new Map<string, Array<{ id: string; name: string; active: boolean }>>();
+  for (const p of players) {
+    const levels = parseLevels(progressOf(p.id, LEVELS_KEY)?.current_note);
+    const states = evaluateTasks(tasks, (id) => (progressOf(p.id, taskKey(id))?.status ?? 'not_started') as TaskStatus, traderName, levels);
+    for (const t of tasks) {
+      const st = states.get(t.id)!;
+      if (st.isAvailable) out.set(t.id, [...(out.get(t.id) ?? []), { id: p.id, name: p.name, active: st.status === 'in_progress' }]);
+    }
+  }
+  return out;
+}
