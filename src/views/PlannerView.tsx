@@ -5,6 +5,7 @@ import { MapView, defaultOverlays, type Overlays, type PinItem } from '../compon
 import { currentEvents, eventsBuiltAt, eventsForMap, eventsSource, recentEvents } from '../data/events';
 import { intelBuiltAt, mapIntel, readMode, writeMode, type GameMode } from '../data/mapIntel';
 import { RaidTimers } from '../components/RaidTimers';
+import { keysOnMap, useMapLoot } from '../data/mapLoot';
 import { StepDetail, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, ItemIcon, SquadTicks, Toggle, stepCheckState } from '../components/ui';
 import { usePacked } from '../hooks/usePacked';
@@ -67,8 +68,12 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const [overlays, setOverlays] = useState<Overlays>(() => {
     try { return { ...defaultOverlays, ...JSON.parse(window.localStorage.getItem('tarkov-savior-guide-overlays') ?? '{}') }; } catch { return defaultOverlays; }
   });
-  const setOverlay = (k: keyof Overlays, v: boolean) => setOverlays((o) => { const n = { ...o, [k]: v }; window.localStorage.setItem('tarkov-savior-guide-overlays', JSON.stringify(n)); return n; });
+  const setOverlay = (k: Exclude<keyof Overlays, 'lootTypes'>, v: boolean) => setOverlays((o) => { const n = { ...o, [k]: v }; window.localStorage.setItem('tarkov-savior-guide-overlays', JSON.stringify(n)); return n; });
   const intel = mapIntel(map);
+  const loot = useMapLoot(overlays.keys || overlays.loot, map);
+  const keyRows = keysOnMap(loot);
+  // Keys that available story steps on this map ask you to bring.
+  const storyKeys = new Set(summary.available.flatMap((s) => s.required_items).filter((i) => /key|keycard/i.test(i)).map((i) => i.toLowerCase()));
   // Same-name spawns (for example many Raider groups) are merged into one row with a chance range.
   const bosses = Object.values((intel?.bosses[mode] ?? []).filter((b) => b.isBoss || (b.chance ?? 0) >= 0.2).reduce<Record<string, { mob: string; name: string; isBoss: boolean; lo: number; hi: number; groups: number; maxEscorts: number; locations: string[]; triggers: string[] }>>((acc, b) => {
     const c = b.chance ?? 0;
@@ -156,7 +161,20 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <Toggle on={overlays.spawns} label="PMC spawns" onChange={(v) => setOverlay('spawns', v)} />
             {intel?.hazards?.length || intel?.artillery?.length ? <Toggle on={overlays.hazards} label="Hazards" onChange={(v) => setOverlay('hazards', v)} /> : null}
             {intel?.btrStops?.length ? <Toggle on={overlays.btr} label="BTR stops" onChange={(v) => setOverlay('btr', v)} /> : null}
+            <Toggle on={overlays.keys} label="Locked doors" onChange={(v) => setOverlay('keys', v)} />
+            <Toggle on={overlays.loot} label="Loot" onChange={(v) => setOverlay('loot', v)} />
           </div>
+          {overlays.loot && loot ? (
+            <div className="overlaybar lootbar" role="group" aria-label="Loot container types">
+              <span className="label">Loot</span>
+              {Object.entries(loot.containers).sort((a, b) => b[1].length - a[1].length).map(([type, pts]) => (
+                <button key={type} type="button" className={`lootchip${overlays.lootTypes.includes(type) ? ' on' : ''}`} aria-pressed={overlays.lootTypes.includes(type)}
+                  onClick={() => setOverlays((o) => { const n = { ...o, lootTypes: o.lootTypes.includes(type) ? o.lootTypes.filter((t) => t !== type) : [...o.lootTypes, type] }; window.localStorage.setItem('tarkov-savior-guide-overlays', JSON.stringify(n)); return n; })}>
+                  {type} <span className="muted">{pts.length}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide} />
           </div>
@@ -178,6 +196,21 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
               </button>
             ) : null}
           </section>
+
+          {overlays.keys && keyRows.length ? (
+            <section className="card pad">
+              <div className="sectionhead"><h3 className="h2">Keys on {map}</h3><span className="count">{keyRows.length}</span></div>
+              <div className="rows">
+                {keyRows.map((k) => (
+                  <div key={k.key} className={`keyrow${k.quests.length || storyKeys.has(k.key.toLowerCase()) ? ' useful' : ''}`}>
+                    <div className="t">{k.key}{storyKeys.has(k.key.toLowerCase()) ? <> <Chip kind="avail">Story step</Chip></> : null}</div>
+                    <div className="s">{[k.doors ? `${k.doors} door${k.doors === 1 ? '' : 's'}` : null, k.trunks ? `${k.trunks} trunk${k.trunks === 1 ? '' : 's'}` : null].filter(Boolean).join(', ')}{k.quests.length ? ` · Quests: ${k.quests.join(', ')}` : ''}</div>
+                  </div>
+                ))}
+              </div>
+              <p className="small muted">Locks and keys from tarkov.dev. Hover a ⚿ on the map to see its key.</p>
+            </section>
+          ) : null}
 
           <RaidTimers mode={mode} />
 

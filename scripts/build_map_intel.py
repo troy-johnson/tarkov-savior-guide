@@ -10,6 +10,10 @@ Hazards (minefields, sniper zones, traps), artillery zones, and BTR stops also c
 Event versions of a map (for example Infected Factory or The Lab (Dark)) are stored as "variants" of the base map,
 with their own boss and enemy list. The data does not say which event is live in the game now.
 
+It also writes src/data/map-loot.json, which the app loads only when a loot or key layer is on: locked doors and
+trunks with their key (and the trader quests that list that key), and loot containers by type. Key names come from
+regular/items_en, quest names from regular/tasks and tasks_en.
+
 Run from the repo root:  python3 -I scripts/build_map_intel.py
 """
 import json
@@ -140,6 +144,38 @@ def main():
                 v = {"key": norm, "name": en.get(gm["name"]) or en.get(f"{gm['id']} Name") or norm, "kind": kind, "bosses": {}}
                 variants.append(v)
             v["bosses"][mode] = boss_summary(gm, t)
+
+    # Locks and loot containers (map-loot.json).
+    items_en = get_json(f"{JSON_API}/regular/items_en")["data"]
+    tasks = get_json(f"{JSON_API}/regular/tasks")["data"]["tasks"]
+    tasks_en = get_json(f"{JSON_API}/regular/tasks_en")["data"]
+    quests_for_key = {}
+    for task in tasks.values():
+        for k in task.get("neededKeys") or []:
+            for key in k.get("keys") or []:
+                quests_for_key.setdefault(key, set()).add(tasks_en.get(task["name"]) or task.get("normalizedName"))
+    loot = {}
+    for name, (key, norm) in MAPS.items():
+        gm = next((m for m in game["regular"]["maps"].values() if m["normalizedName"] == norm), None)
+        if not gm:
+            continue
+        locks = []
+        for lk in gm.get("locks") or []:
+            p = lk.get("position")
+            if not p or not lk.get("key"):
+                continue
+            locks.append({"key": items_en.get(f"{lk['key']} Name") or lk["key"], "type": lk.get("lockType"), "power": bool(lk.get("needsPower")),
+                          "x": r1(p["x"]), "y": r1(p["y"]), "z": r1(p["z"]), "quests": sorted(quests_for_key.get(lk["key"], []))})
+        containers = {}
+        for c in gm.get("lootContainers") or []:
+            p = c.get("position")
+            if p:
+                containers.setdefault(en.get(f"{c['lootContainer']} Name") or "Container", []).append([r1(p["x"]), r1(p["y"]), r1(p["z"])])
+        loot[name] = {"locks": locks, "containers": containers}
+    with open("src/data/map-loot.json", "w", encoding="utf-8") as f:
+        json.dump({"built_at": time.strftime("%Y-%m-%d"), "attribution": "Locks, keys, and loot containers: tarkov.dev (json.tarkov.dev).", "maps": loot},
+                  f, ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
 
     intel = {
         "built_at": time.strftime("%Y-%m-%d"),

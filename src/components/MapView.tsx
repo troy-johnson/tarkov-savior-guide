@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fieldData, stepField, type StepPin } from '../data/fieldData';
 import { buildingsAt, layerAt, mapIntel, type GameMode, type Layer, type MapIntel } from '../data/mapIntel';
+import { DEFAULT_LOOT, useMapLoot } from '../data/mapLoot';
 import { imageBox, tileGrid, toImageFraction, type MapInfo } from '../lib/mapProjection';
 import type { StepView } from '../types';
 import { Chip, ItemIcon } from './ui';
 
 export type PinItem = { step: StepView; pin: StepPin; number?: number };
 type Cluster = { key: string; fx: number; fy: number; items: PinItem[] };
-export type Overlays = { callouts: boolean; moreCallouts: boolean; bosses: boolean; extracts: boolean; spawns: boolean; hazards: boolean; btr: boolean };
-export const defaultOverlays: Overlays = { callouts: true, moreCallouts: false, bosses: true, extracts: false, spawns: false, hazards: false, btr: false };
+export type Overlays = { callouts: boolean; moreCallouts: boolean; bosses: boolean; extracts: boolean; spawns: boolean; hazards: boolean; btr: boolean; keys: boolean; loot: boolean; lootTypes: string[] };
+export const defaultOverlays: Overlays = { callouts: true, moreCallouts: false, bosses: true, extracts: false, spawns: false, hazards: false, btr: false, keys: false, loot: false, lootTypes: DEFAULT_LOOT };
 
 const svgCache = new Map<string, Promise<string>>();
 const loadSvg = (url: string) => {
@@ -158,6 +159,9 @@ function MapLegend({ overlays, hasFloors, intel }: { overlays: Overlays; hasFloo
           {overlays.hazards && intel?.artillery?.length ? <span><i className="key-zone artillery" /> Artillery zone</span> : null}
           {overlays.hazards && hz.has('hazard') ? <span><i className="mk-key trap">!</i> Trap</span> : null}
           {overlays.btr && intel?.btrStops?.length ? <span><i className="mk-key btr">B</i> BTR stop</span> : null}
+          {overlays.keys ? <span><i className="mk-key lock">⚿</i> Locked door</span> : null}
+          {overlays.keys ? <span><i className="mk-key lock quest">⚿</i> Key used by a quest</span> : null}
+          {overlays.loot ? <span><i className="mk-key loot" /> Loot container (hover for type)</span> : null}
           <span className="muted">Hover or tap a marker for its name.</span>
         </div>
       ) : null}
@@ -224,6 +228,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
   });
 
   const frac = useCallback((x: number, z: number) => (info ? toImageFraction(info, x, z) : { fx: 0, fy: 0 }), [info]);
+  const loot = useMapLoot(overlays.keys || overlays.loot, map);
   const poly = (pts: Array<[number, number]>) => pts.map(([x, z]) => { const f = frac(x, z); return `${f.fx * 1000},${f.fy * 1000}`; }).join(' ');
   const inMap = (f: { fx: number; fy: number }) => f.fx > -0.02 && f.fx < 1.02 && f.fy > -0.02 && f.fy < 1.02;
 
@@ -300,6 +305,23 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
         {overlays.hazards ? (intel?.hazards ?? []).filter((h) => h.type === 'hazard').map((h, i) => {
           const f = frac(h.x, h.z);
           return inMap(f) ? <span key={`t${i}`} tabIndex={0} className="mk trap" style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} aria-label="Trap">!<em>Trap</em></span> : null;
+        }) : null}
+        {overlays.loot ? Object.entries(loot?.containers ?? {}).filter(([type]) => overlays.lootTypes.includes(type)).flatMap(([type, pts]) => pts.map(([x, y, z], i) => {
+          const f = frac(x, z);
+          if (!inMap(f)) return null;
+          const fl = layerAt(intel, x, y, z);
+          return <span key={`c${type}${i}`} tabIndex={0} className={`mk loot t${type.length % 6}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} aria-label={type}><em>{type}{fl ? ` · ${fl}` : ''}</em></span>;
+        })) : null}
+        {overlays.keys ? (loot?.locks ?? []).map((l, i) => {
+          const f = frac(l.x, l.z);
+          if (!inMap(f)) return null;
+          const fl = layerAt(intel, l.x, l.y, l.z);
+          return (
+            <span key={`k${i}`} tabIndex={0} className={`mk lock${l.quests.length ? ' quest' : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
+              aria-label={`${l.type === 'trunk' ? 'Locked trunk' : 'Locked door'}: ${l.key}`}>
+              ⚿<em>{l.key}{l.type === 'trunk' ? ' (car trunk)' : ''}{fl ? ` · ${fl}` : ''}{l.power ? ' · needs power' : ''}{l.quests.length ? ` · quests: ${l.quests.join(', ')}` : ''}</em>
+            </span>
+          );
         }) : null}
         {overlays.btr ? (intel?.btrStops ?? []).map((b, i) => {
           const f = frac(b.x, b.z);
