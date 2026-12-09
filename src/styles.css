@@ -744,3 +744,92 @@ button.routelist__t:disabled { cursor: default; }
 .raidlist, .routep, .routelist, .dsell { grid-template-columns: minmax(0, 1fr); }
 .raidlist > *, .planner-side > * { min-width: 0; }
 .dsrow .dwho { font-size: 11px; font-weight: 700; color: var(--ink-3); letter-spacing: .03em; }
+/* How to get: prices and who can do it */
+.howto__price .cheaper { color: var(--done); }
+.howto__who { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.howto__p { font-size: 12px; line-height: 16px; padding: 1px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); }
+.howto__p.ok { background: var(--done-soft); color: var(--done); font-weight: 600; }
+.howto__p.no { background: var(--paper-2); color: var(--ink-3); }
+/* Hideout profit */
+.profit { display: grid; gap: 16px; }
+.profit__list { list-style: none; margin: 8px 0; padding: 0; display: grid; }
+.profit__row { display: grid; grid-template-columns: minmax(200px, 1.3fr) minmax(160px, 1.4fr) minmax(130px, 1fr) 130px 210px; gap: 4px 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.profit__row.unpriced { opacity: .7; }
+.profit__row.best-row .profit__num b { font-size: 17px; }
+.profit__out { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.profit__out .t { font-weight: 700; }
+.profit__in, .profit__sell { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+.profit__num { display: grid; text-align: right; }
+.profit__num .gain { color: var(--done); }
+.profit__num .loss { color: var(--critical); }
+.profit__who { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
+.profit__best { display: grid; }
+.profit__station { font-weight: 700; color: var(--avail); margin-top: 6px; }
+.profit__best .profit__row { border-bottom: 1px solid var(--rule); }
+@media (max-width: 900px) {
+  .profit__row { grid-template-columns: minmax(0, 1fr) auto; }
+  .profit__out { grid-column: 1; }
+  .profit__num { grid-column: 2; grid-row: 1; }
+  .profit__in, .profit__sell, .profit__who { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+/* Season 2 perk planner */
+.s2caveat { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin-bottom: 16px; border-radius: var(--r-md); background: var(--caution-soft); color: var(--caution); }
+.s2builds { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.s2build.me { border-color: var(--avail); }
+.s2build.over { border-color: var(--critical); }
+.s2build .sectionhead { margin-bottom: 4px; }
+.s2net { margin-left: auto; font-family: var(--f-display); font-weight: 700; font-size: 32px; line-height: 32px; color: var(--ink-2); }
+.s2net.spare { color: var(--done); }
+.s2net.over, .s2bad { color: var(--critical); }
+.s2warn { display: flex; gap: 8px; align-items: center; margin: 8px 0; padding: 6px 10px; border-radius: var(--r-sm); background: var(--critical-soft); color: var(--critical); font-weight: 600; }
+.s2picks { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 4px; }
+.s2pts { display: inline-block; min-width: 30px; padding: 1px 6px; border-radius: 999px; text-align: center; font-weight: 700; font-size: 13px; }
+.s2pts.positive { background: var(--critical-soft); color: var(--critical); }
+.s2pts.negative { background: var(--done-soft); color: var(--done); }
+.s2grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
+.s2side { display: grid; gap: 20px; }
+.s2filters { margin-bottom: 12px; }
+.s2list { list-style: none; margin: 0; padding: 0; }
+.s2mod { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.s2mod.on { background: var(--avail-soft); margin: 0 -16px; padding: 10px 16px; }
+.s2mod__pick { display: flex; gap: 8px; align-items: center; align-self: flex-start; min-height: 32px; cursor: pointer; }
+.s2mod__pick input { width: 20px; height: 20px; margin: 0; }
+.s2mod .t, .s2global .t, .s2tpl .t { font-weight: 600; }
+.s2mod .s, .s2global .s, .s2tpl .s { color: var(--ink-2); font-size: 14px; line-height: 20px; }
+.s2line { display: block; }
+.s2also { height: 22px; margin-left: 8px; font-size: 12px; }
+.s2global + .s2global, .s2tpl + .s2tpl { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.s2tpl .btn { margin-top: 8px; min-height: 36px; }
+@media (max-width: 1100px) { .s2grid { grid-template-columns: 1fr; } }
+.s2filters .status button { white-space: nowrap; }
+/* Goons last seen (Intel page, Bosses card) */
+.goons-seen { margin: 8px 0 4px; padding: 8px 10px; background: var(--paper-2); border-radius: var(--r-sm); }
+.goons-seen > .t { font-weight: 600; }
+.goons-seen .goons-latest { font-size: 16px; margin-top: 2px; }
+.goons-seen .goons-latest a { color: inherit; }
+.goons-seen .s { font-size: 13px; color: var(--ink-3); overflow-wrap: anywhere; }
+.goons-seen p { margin: 4px 0 0; }
+/* Journal: where squad progress differs */
+.delta { margin-top: 8px; padding: 8px 10px; border-radius: var(--r-sm); background: var(--caution-soft); color: var(--ink); }
+.delta a { color: var(--ink); }
+.delta .muted { color: var(--ink-3); }
+.delta .label { margin-bottom: 4px; }
+.delta__row summary { cursor: pointer; font-size: 14px; }
+.delta__row ul { margin: 6px 0 4px; padding-left: 20px; font-size: 14px; }
+.delta__row li + li { margin-top: 2px; }
+.jstep.differs { box-shadow: inset 3px 0 0 var(--caution); }
+.rail__delta { font-size: 11px; font-weight: 700; color: var(--caution); }
+
+/* Extract needs: a dot on extract markers that need something, the needs in the marker's hover, map chip hover card. */
+.extract .xneed-dot { position: absolute; right: -7px; top: -7px; width: 12px; height: 12px; border-radius: 50%; background: #F2B705; color: #1A1D1A; border: 1px solid #fff; font-size: 9px; line-height: 10px; text-align: center; font-weight: 800; }
+.mk-key.has-need { position: relative; }
+.extract.has-need:hover, .extract.has-need:focus { height: auto; min-height: 22px; padding: 3px 7px; }
+.extract.has-need:hover .xneed-dot, .extract.has-need:focus .xneed-dot { display: none; }
+.extract.has-need:hover em, .extract.has-need:focus em { display: inline-block; }
+.extract .xneed { display: block; white-space: normal; width: max-content; max-width: 240px; font-size: 11px; line-height: 14px; font-weight: 500; }
+.chiptip { position: fixed; z-index: 60; width: 320px; max-width: calc(100vw - 16px); padding: 10px 12px; pointer-events: none; }
+.chiptip ul { margin: 4px 0 6px; padding-left: 16px; font-size: 13px; line-height: 18px; }
+.xcond { color: var(--ink-2); }
+.xrules { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); display: grid; gap: 4px; }
+.xrules .xcond { font-size: 13px; line-height: 16px; }

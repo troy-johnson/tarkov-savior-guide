@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react';
 // Built by scripts/build_map_intel.py. Loaded only when a key or loot layer is on (about 150 kB).
 export type Lock = { key: string; type: string; power: boolean; x: number; y: number; z: number; quests: string[] };
 // What a key is good for on a map: the extract it opens, the trader quests that list it, and what is behind the lock.
-export type KeyInfo = { behind?: string; loot?: boolean; extract?: string[]; quests?: string[] };
+// `note` is the wiki's lock location or notes, for keys whose wiki page has no "Behind the Lock" section.
+export type KeyInfo = { behind?: string; note?: string; loot?: boolean; extract?: string[]; quests?: string[] };
 export type MapLoot = { locks: Lock[]; containers: Record<string, Array<[number, number, number]>>; keys?: Record<string, KeyInfo> };
 type LootFile = { built_at: string; attribution: string; maps: Record<string, MapLoot> };
 

@@ -3,7 +3,8 @@
 
 // [name, short name, inventory slots, 1 if it can be sold on the flea market]
 export type IndexItem = [string, string, number, number];
-export type Need = { task?: string; station?: string; level?: number; name: string; count: number; fir: boolean };
+// `only`: a quest need that exists in one game mode only ('regular' = PvP, 'pve').
+export type Need = { task?: string; station?: string; level?: number; name: string; count: number; fir: boolean; only?: 'regular' | 'pve' };
 export type ItemsIndex = { built_at: string; items: Record<string, IndexItem>; needed: Record<string, Need[]> };
 // [flea 24 h average, flea last low, best trader price, index into traders (-1 if none)]
 export type PriceRow = [number, number, number, number];
@@ -28,6 +29,9 @@ export function searchItems(index: ItemsIndex, query: string, limit = 30): strin
   }
   return hits.sort((a, b) => a[1] - b[1]).slice(0, limit).map(([id]) => id);
 }
+
+// The needs of one game mode's quest list (Seasonal uses the PvP list: pass 'regular').
+export const needsInMode = (needs: Need[], mode: 'regular' | 'pve'): Need[] => needs.filter((n) => !n.only || n.only === mode);
 
 // The needs a player has not met yet: quests not done and hideout levels not built.
 export function openNeeds(needs: Need[], taskDone: (taskId: string) => boolean, stationLevel: (stationId: string) => number): Need[] {

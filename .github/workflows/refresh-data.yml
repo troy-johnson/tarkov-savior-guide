@@ -41,8 +41,13 @@ jobs:
           python3 -I scripts/build_map_intel.py
           python3 -I scripts/build_trader_tasks.py
           python3 -I scripts/build_events.py
+          # Season 2: a broken wiki parse must not stop the other builds. On failure the script writes nothing, so the
+          # old src/data/season2.json stays. Changed values only print a warning (see the script).
+          python3 -I scripts/build_season2.py || echo "::warning::build_season2.py failed; kept the old src/data/season2.json"
+          python3 -I scripts/test_build_season2.py || echo "::warning::test_build_season2.py failed"
           python3 -I scripts/build_hideout.py
           python3 -I scripts/build_sources.py
+          python3 -I scripts/build_crafts.py
           python3 -I scripts/build_items.py
           python3 -I scripts/build_field_data.py
 
