@@ -110,6 +110,7 @@ export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImpo
           <a className="tab" href="#/planner" aria-current={route.view === 'planner' ? 'page' : undefined}>Raid planner</a>
           <a className="tab" href="#/journal" aria-current={route.view === 'journal' ? 'page' : undefined}>Journal</a>
           <a className="tab" href="#/quests" aria-current={route.view === 'quests' ? 'page' : undefined}>Quests</a>
+          <a className="tab" href="#/intel" aria-current={route.view === 'intel' ? 'page' : undefined}>Intel</a>
           <a className="tab" href="#/hideout" aria-current={route.view === 'hideout' ? 'page' : undefined}>Hideout</a>
           <a className="tab" href="#/items" aria-current={route.view === 'items' ? 'page' : undefined}>Items</a>
         </nav>

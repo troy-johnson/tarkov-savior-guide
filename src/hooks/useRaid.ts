@@ -26,8 +26,8 @@ export function useRaid(map: string, allSteps: StepView[], players: Player[], me
   const hasPin = (s: StepView) => (stepField(s.id).pins ?? []).some((p) => p.map === map);
 
   const isActive = (t: TraderTask) => Boolean(avail?.get(t.id)?.some((x) => x.active));
-  const quests = taskData && avail ? taskData.tasks.filter((t) => t.maps.includes(map) && avail.has(t.id) && !isArenaTask(t) && !t.prestige)
-    .sort((a, b) => Number(isActive(b)) - Number(isActive(a)) || b.xp - a.xp) : [];
+  const questsOn = (m: string) => (taskData && avail ? taskData.tasks.filter((t) => t.maps.includes(m) && avail.has(t.id) && !isArenaTask(t) && !t.prestige) : []);
+  const quests = questsOn(map).sort((a, b) => Number(isActive(b)) - Number(isActive(a)) || b.xp - a.xp);
   const activeQuests = quests.filter(isActive);
   const who = (id: string) => (squad.length > 1 ? avail?.get(id)?.map((x) => x.name).join(', ') ?? '' : '');
   const traderName = (id: string) => taskData?.traders[id]?.name ?? 'Trader';
@@ -41,5 +41,5 @@ export function useRaid(map: string, allSteps: StepView[], players: Player[], me
   // Only active quests count for the bring list: a quest you have not taken cannot progress in raid.
   const bring = bringList(raidSteps, activeQuests, map, mapIntel(map)?.extractNeeds ?? []);
 
-  return { taskData, squad, available, locked, hasPin, quests, activeQuests, isActive, who, traderName, zonesFor, bring };
+  return { taskData, squad, available, locked, hasPin, quests, questsOn, activeQuests, isActive, who, traderName, zonesFor, bring };
 }
