@@ -82,3 +82,32 @@ export const TEMPLATES: Template[] = [
     picks: ['sprinter', 'marathon-runner', 'sturdy-bones', 'tap-rack-roll', 'extrovert', 'no-scav-runs', 'schizo', 'loose-tongue', 'unlucky', 'third-leg'],
   },
 ];
+
+// Builds that creators and guide sites have shown. Picks come from the source; `maybe` holds the picks the creator
+// was not sure about. Each pick id must exist in season2.json (a test checks this).
+export type CreatorBuild = { id: string; name: string; by: string; kind: 'streamer' | 'guide'; url: string; date: string; picks: string[]; maybe?: string[]; note?: string };
+export const CREATOR_BUILDS: CreatorBuild[] = [
+  {
+    id: 'pestily', name: "Pestily's build", by: 'Pestily', kind: 'streamer', date: '2026-11-20',
+    url: 'https://www.youtube.com/watch?v=8gPT6vnJL2U&t=1769s',
+    picks: ['introvert', 'kleptomaniac', 'advanced-hideout', 'sprinter', 'prodigy',
+      'schizo', 'no-repairs', 'loose-tongue', 'no-love-from-fence', 'no-scav-runs', 'deadline', 'polydipsia', 'chronic-fatigue-syndrome', 'allergic', 'third-leg', 'unlucky'],
+    maybe: ['osteoporosis', 'coagulopathy'],
+    note: 'From the "My picks" part of his Season 2 deep dive video, as written down by the squad.',
+  },
+  {
+    id: 'timesaver-solo', name: 'Solo economy', by: 'timesaver.gg', kind: 'guide', date: '2026-12-02',
+    url: 'https://timesaver.gg/blog/tarkov-season-2-modifiers-list',
+    picks: ['introvert', 'kleptomaniac', 'fast-crafting', 'street-tax', 'schizo', 'loose-tongue', 'no-repairs', 'third-leg'],
+  },
+  {
+    id: 'timesaver-hideout', name: 'Hideout rush', by: 'timesaver.gg', kind: 'guide', date: '2026-12-02',
+    url: 'https://timesaver.gg/blog/tarkov-season-2-modifiers-list',
+    picks: ['advanced-hideout', 'enhanced-secure-container', 'refs-builders', 'no-flea-market'],
+  },
+  {
+    id: 'timesaver-pvp', name: 'PvP fighter', by: 'timesaver.gg', kind: 'guide', date: '2026-12-02',
+    url: 'https://timesaver.gg/blog/tarkov-season-2-modifiers-list',
+    picks: ['thrombophilia', 'sprinter', 'no-scav-runs', 'schizo', 'loose-tongue', 'no-love-from-fence', 'unlucky'],
+  },
+];
