@@ -4,7 +4,8 @@ import type { Overlays } from './MapView';
 import type { MapIntel } from '../data/mapIntel';
 import type { MapLoot } from '../data/mapLoot';
 import { usePacked } from '../hooks/usePacked';
-import { stepKeys, type BringLine } from '../lib/bring';
+import { useState } from 'react';
+import { filterBring, stepKeys, type BringLine, type BringSource } from '../lib/bring';
 import type { StepView } from '../types';
 
 // Parts that the raid planner and the raid screen share.
@@ -31,21 +32,41 @@ export function StepRow({ step, number, pinned, selected, actions, onOpen, showK
   );
 }
 
-// Keys and special equipment for this raid, with "packed" ticks saved per map in this browser.
+// Keys and special equipment for this raid, with "packed" ticks saved per map in this browser. The chips show
+// what story steps need, what trader quests need, or both; the choice is saved in this browser.
+const SHOW_KEY = 'tarkov-savior-guide-bring-show';
+const readShow = (): Record<BringSource, boolean> => {
+  try { return { story: true, quest: true, ...JSON.parse(window.localStorage.getItem(SHOW_KEY) ?? '{}') }; } catch { return { story: true, quest: true }; }
+};
+
 export function BringList({ lines, runId, map }: { lines: BringLine[]; runId: string; map: string }) {
   const { packed, toggle } = usePacked(runId, map);
+  const [show, setShowState] = useState(readShow);
+  const setShow = (src: BringSource, on: boolean) => setShowState((s) => { const n = { ...s, [src]: on }; window.localStorage.setItem(SHOW_KEY, JSON.stringify(n)); return n; });
   if (!lines.length) return <p className="small muted">No keys or special equipment for the story steps and active trader quests on {map}.</p>;
+  const count = (src: BringSource) => lines.filter((l) => l.from.some((f) => f.src === src)).length;
+  const shown = filterBring(lines, show);
   return (
     <div>
-      {lines.map((l) => {
+      <div className="bringfilter" role="group" aria-label="Show items for">
+        {([['story', 'Story'], ['quest', 'Side quests']] as const).map(([src, label]) => (
+          <button key={src} type="button" className={`lootchip${show[src] ? ' on' : ''}`} aria-pressed={show[src]} disabled={!count(src)} onClick={() => setShow(src, !show[src])}>
+            {label} <span className="muted">{count(src)}</span>
+          </button>
+        ))}
+      </div>
+      {shown.length ? null : <p className="small muted">Turn on Story or Side quests to see what to bring.</p>}
+      {shown.map((l) => {
         const on = packed.has(l.item);
+        const n = l.from.reduce((a, f) => a + (f.count ?? 0), 0);
+        const why = l.from.map((f) => f.name);
         return (
           <div key={l.item} className={`item${on ? ' is-checked' : ''}`}>
             <Checkbox small state={on ? 'done' : 'empty'} label={`Packed: ${l.item}`} onChange={(c) => toggle(l.item, c)} />
             <ItemIcon label={l.item} />
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div className="t">{l.count && l.count > 1 ? `${l.count}× ` : ''}{l.item}</div>
-              <div className="s">For: {l.why.slice(0, 3).join(', ')}{l.why.length > 3 ? ` +${l.why.length - 3}` : ''}</div>
+              <div className="t">{n > 1 ? `${n}× ` : ''}{l.item}</div>
+              <div className="s">For: {why.slice(0, 3).join(', ')}{why.length > 3 ? ` +${why.length - 3}` : ''}</div>
             </div>
           </div>
         );
