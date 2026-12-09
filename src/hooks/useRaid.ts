@@ -3,6 +3,7 @@ import type { QuestZone } from '../components/MapView';
 import { stepField } from '../data/fieldData';
 import { useTaskData } from '../data/traderTaskData';
 import { bringList } from '../lib/bring';
+import { conditionsOnly } from '../lib/extractNeeds';
 import { mapsForLabel } from '../lib/maps';
 import { mapIntel } from '../data/mapIntel';
 import type { Player } from '../lib/squad';
@@ -39,7 +40,10 @@ export function useRaid(map: string, allSteps: StepView[], players: Player[], me
   const doneIds = new Set(allSteps.filter((s) => s.isComplete).map((s) => s.id));
   const raidSteps = [...available, ...locked.filter((s) => (s.requires ?? []).every((id) => availIds.has(id) || doneIds.has(id)))];
   // Only active quests count for the bring list: a quest you have not taken cannot progress in raid.
-  const bring = bringList(raidSteps, activeQuests, map, mapIntel(map)?.extractNeeds ?? []);
+  const extractNeeds = mapIntel(map)?.extractNeeds ?? [];
+  const bring = bringList(raidSteps, activeQuests, map, extractNeeds);
+  // Bring card count: items, plus extracts that have conditions but nothing to bring.
+  const bringCount = bring.length + conditionsOnly(extractNeeds).length;
 
-  return { taskData, squad, available, locked, hasPin, quests, questsOn, activeQuests, isActive, who, traderName, zonesFor, bring };
+  return { taskData, squad, available, locked, hasPin, quests, questsOn, activeQuests, isActive, who, traderName, zonesFor, bring, extractNeeds, bringCount };
 }
