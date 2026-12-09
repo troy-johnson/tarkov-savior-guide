@@ -1,5 +1,6 @@
 // What to carry into a raid: keys and special equipment for the story steps and the active trader quests on a map.
 // No runtime imports, so the tests can load it directly.
+import type { ExtractNeed } from './extractNeeds';
 // `from` lists each story step or trader quest that needs the item, so the list can be filtered by source.
 export type BringSource = 'story' | 'quest' | 'extract';
 export type BringLine = { item: string; kind: 'key' | 'gear'; from: Array<{ src: BringSource; name: string; count?: number }> };
@@ -29,7 +30,7 @@ export const questKeys = (q: Quest, map: string) => (q.keys ?? []).filter((k) =>
 export const stepKeys = (s: Step) => s.required_items.filter(isKeyItem);
 
 // `extracts`: what each extract on the map needs (optional; you pick one extract, so these lines come last).
-type ExtractNeed = { extract: string; bring: string[]; text: string };
+// Extract conditions are not items: the bring card shows them from the same ExtractNeed list.
 export function bringList(steps: Step[], quests: Quest[], map: string, extracts: ExtractNeed[] = []): BringLine[] {
   const lines = new Map<string, BringLine>();
   const add = (item: string, src: BringSource, name: string, count?: number) => {

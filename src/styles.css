@@ -715,3 +715,16 @@ html, body, #root { min-height: 100%; }
 .delta__row li + li { margin-top: 2px; }
 .jstep.differs { box-shadow: inset 3px 0 0 var(--caution); }
 .rail__delta { font-size: 11px; font-weight: 700; color: var(--caution); }
+
+/* Extract needs: a dot on extract markers that need something, the needs in the marker's hover, map chip hover card. */
+.extract .xneed-dot { position: absolute; right: -7px; top: -7px; width: 12px; height: 12px; border-radius: 50%; background: #F2B705; color: #1A1D1A; border: 1px solid #fff; font-size: 9px; line-height: 10px; text-align: center; font-weight: 800; }
+.mk-key.has-need { position: relative; }
+.extract.has-need:hover, .extract.has-need:focus { height: auto; min-height: 22px; padding: 3px 7px; }
+.extract.has-need:hover .xneed-dot, .extract.has-need:focus .xneed-dot { display: none; }
+.extract.has-need:hover em, .extract.has-need:focus em { display: inline-block; }
+.extract .xneed { display: block; white-space: normal; width: max-content; max-width: 240px; font-size: 11px; line-height: 14px; font-weight: 500; }
+.chiptip { position: fixed; z-index: 60; width: 320px; max-width: calc(100vw - 16px); padding: 10px 12px; pointer-events: none; }
+.chiptip ul { margin: 4px 0 6px; padding-left: 16px; font-size: 13px; line-height: 18px; }
+.xcond { color: var(--ink-2); }
+.xrules { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); display: grid; gap: 4px; }
+.xrules .xcond { font-size: 13px; line-height: 16px; }

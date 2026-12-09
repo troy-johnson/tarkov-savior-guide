@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { fieldData, stepField, type StepPin } from '../data/fieldData';
 import { buildingsAt, layerAt, mapIntel, type GameMode, type Layer, type MapIntel } from '../data/mapIntel';
 import { DEFAULT_LOOT, useMapLoot } from '../data/mapLoot';
+import { needFor, needParts } from '../lib/extractNeeds';
 import { imageBox, tileGrid, toImageFraction, type MapInfo } from '../lib/mapProjection';
 import type { StepView } from '../types';
 import { Chip, ItemIcon } from './ui';
@@ -144,6 +145,7 @@ export function MapLegend({ overlays, hasFloors, intel }: { overlays: Overlays; 
               <span><i className="mk-key extract scav">⇱</i> Scav extract</span>
               <span><i className="mk-key extract shared">⇱</i> Shared extract</span>
               <span><i className="mk-key extract transit">⇄</i> Transit to another map</span>
+              <span><i className="mk-key extract pmc has-need">⇱<b className="xneed-dot">!</b></i> Extract needs an item or a condition (hover)</span>
             </>
           ) : null}
           {overlays.bosses ? (
@@ -369,10 +371,13 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
           const f = frac(x.x, x.z);
           if (!inMap(f)) return null;
           const floorName = layerAt(intel, x.x, x.y, x.z);
+          const need = x.kind === 'transit' || x.kind === 'scav' ? null : needFor(intel?.extractNeeds, x.name ?? '');
+          const parts = need ? needParts(need) : [];
           return (
-            <span key={`x${i}`} tabIndex={0} className={`mk extract ${x.kind}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
-              aria-label={`${x.kind === 'transit' ? 'Transit' : `Extract (${x.kind})`}: ${x.name}${floorName ? `, ${floorName}` : ''}`}>
-              {x.kind === 'transit' ? '⇄' : '⇱'}<em>{x.name}{floorName ? ` · ${floorName}` : ''}</em>
+            <span key={`x${i}`} tabIndex={0} className={`mk extract ${x.kind}${parts.length ? ' has-need' : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
+              aria-label={`${x.kind === 'transit' ? 'Transit' : `Extract (${x.kind})`}: ${x.name}${floorName ? `, ${floorName}` : ''}${parts.length ? `. Needs: ${parts.join(', ')}` : ''}`}>
+              {x.kind === 'transit' ? '⇄' : '⇱'}{parts.length ? <b className="xneed-dot" aria-hidden>!</b> : null}
+              <em>{x.name}{floorName ? ` · ${floorName}` : ''}{parts.length ? <small className="xneed">Needs: {parts.join(' · ')}</small> : null}</em>
             </span>
           );
         }) : null}
