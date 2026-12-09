@@ -15,8 +15,10 @@ trunks with their key (and the trader quests that list that key), and loot conta
 regular/items_en, quest names from regular/tasks and tasks_en.
 
 Extract needs (cash, flares, keys, items, conditions) come from the tarkov.dev extract `transferItem` and from the
-Requirements column of each map's Extractions table on the Escape from Tarkov Wiki (CC BY-NC-SA). Key notes come from
-the "Behind the Lock" section of each key's wiki page. Both go only into the built files; the app shows the source.
+Requirements column of each map's Extractions table on the Escape from Tarkov Wiki (CC BY-NC-SA). Each need has
+`bring` (items and fees) and `conditions` (short phrases: no armor vest, co-op with a player Scav, pull a lever).
+Key notes come from the "Behind the Lock" section of each key's wiki page, or else from "Lock Location" or "Notes"
+(field `note`). Both go only into the built files; the app shows the source.
 
 Run from the repo root:  python3 -I scripts/build_map_intel.py
 """
@@ -68,7 +70,7 @@ def pretty_zone(name):
 WIKI_API = "https://escapefromtarkov.fandom.com/api.php"
 MONEY = {"5449016a4bdc2d6f028b456f": "roubles", "5696686a4bdc2da3298b456a": "dollars", "569668774bdc2da2298b4568": "euros"}
 # Wiki links in a Requirements cell that are not items to bring.
-NOT_ITEMS = {"scav", "pmc", "armor vest", "backpacks", "roubles", "euros", "dollars", "scav karma", "scavs"}
+NOT_ITEMS = {"scav", "pmc", "armor vest", "backpacks", "roubles", "euros", "dollars", "scav karma", "scavs", "scav body"}
 FLARE = "Green signal flare (RSP-30 or 26x75mm)"
 
 
@@ -111,6 +113,52 @@ def wiki_links(text):
         l = l.strip()
         if l.lower() not in NOT_ITEMS and l.lower() not in seen:
             seen.add(l.lower()); out.append(l)
+    return out
+
+
+def extract_conditions(raw):
+    """Short phrases for what you must do or must not carry to use an extract (not the items to bring)."""
+    if re.search(r"\[\[Scav\]\]\s*\+\s*PMC", raw):
+        return ["Co-op with a player Scav"]
+    out = []
+    flare = re.search(r"green flares?", raw, re.I)
+    if flare:
+        out.append("Fire a green flare into the sky in the flare zone" if "into the sky" in raw else "Fire a green flare to open it")
+    if m := re.search(r"Maximum of (\d+) players", raw):
+        out.append(f"Up to {m.group(1)} players")
+    if re.search(r"brought in the \[\[Secure container Alpha-1", raw):
+        out.append("If you brought in the Alpha-1 evidence container, carry it out")
+    if re.search(r"boat seats depend", raw, re.I):
+        out.append("Boat seats depend on the number of players in the raid")
+    if flare:
+        return out
+    # The other lines of the cell, one condition each. Item lines and fee lines are left out (they are in `bring`).
+    items = {l.lower() for l in wiki_links(raw)}
+    raw = re.sub(r"\[\[File:[^\]]*\]\]", "", raw)
+    parts = [p.strip(" .;") for p in re.split(r"<br\s*/?>|\n", raw)]
+    lines, carry = [], ""
+    for p in parts:
+        p = re.sub(r"^\d+\.\s*", "", wiki_plain(p)).strip(" .;")
+        if carry:
+            p, carry = f"{carry} {p}", ""
+        if re.search(r"\b(the|in|a|of|with|at)$", p):
+            carry = p
+            continue
+        lines.append(p)
+    for p in lines:
+        low = p.lower()
+        if (not p or p in ("+", "-") or low in items or "per player" in low or low.startswith(("maximum of", "the available boat", "players who brought"))
+                or "used to open the door" in low or re.match(r"^\d+( to \d+)? seats", low)):
+            continue
+        p = re.sub(r"^No (.+?) equipped$", r"No \1", p)
+        p = re.sub(r"^Activate (the )?lever", "Pull the lever", p)
+        p = re.sub(r"^Turn on power with a lever", "Pull the power lever", p)
+        p = re.sub(r"^Only available (\d+) min after raid start", r"Opens \1 min after raid start", p)
+        p = re.sub(r"^Swipe .*keycard at revealed keycard panel", "Swipe the keycard at the panel that opens", p)
+        p = re.sub(r"^Flush urinal", "Flush the urinal", p)
+        p = p[0].upper() + p[1:]
+        if p not in out:
+            out.append(p if len(p) <= 90 else p[:87].rsplit(" ", 1)[0] + " …")
     return out
 
 
@@ -244,28 +292,37 @@ def main():
             if row["faction"].lower() == "scav":
                 continue
             raw = row["raw"]
-            bring = [key_item(l) for l in wiki_links(raw) if not re.search(r"flare|signal cartridge", l, re.I)]
+            conditions = extract_conditions(raw)
+            # An item that you only carry out if you brought it in is a condition, not an item to bring.
+            carry_out = {l.lower() for l in re.findall(r"brought in the \[\[([^|\]]+)", raw)}
+            bring = [key_item(l) for l in wiki_links(raw) if not re.search(r"flare|signal cartridge", l, re.I) and l.lower() not in carry_out]
             text = wiki_plain(raw)
             if re.search(r"green flares?", raw, re.I):
                 bring.append(FLARE)
                 text = "Fire a green flare into the sky in the flare zone" if "into the sky" in raw else text
             c = cost.pop(norm_extract(row["name"]), None)
-            if "per player" in raw:
-                # Car (V-Ex) extract: a fee paid at the car.
-                c = c or "Cash for the car fee"
-                text = f"Car extract: pay at the car{'; ' + m.group(0) if (m := re.search(r'Maximum of \\d+ players', text)) else ''}; the fee changes with Scav karma"
+            fee = re.search(r"\[\[File:([\d,]+) (Roubles|Euros|Dollars)[^\]]*\]\]\s*per player", raw)
+            if "per player" in raw and FLARE not in bring:
+                # Car (V-Ex) extract: a fee paid at the car. tarkov.dev has no fee for some cars (Lighthouse); then use
+                # the amount in the wiki's fee icon (for example "5000 Roubles.png ... per player").
+                wiki_fee = f"{int(fee.group(1).replace(',', '')):,} {fee.group(2).lower()} per player (wiki)" if fee else None
+                src = "tarkov.dev" if c else "the wiki (per player; tarkov.dev has no fee for this car)"
+                c = c or wiki_fee or "Cash for the car fee"
+                text = f"Car extract: pay at the car. Fee from {src}. The fee changes with Scav karma"
+            elif "per player" in raw and fee and not c:
+                c = f"{int(fee.group(1).replace(',', '')):,} {fee.group(2).lower()}"
             if c and c not in bring:
                 bring.insert(0, c)
             if "+ PMC" in text:
                 text = "Co-op: needs a player Scav and a PMC together"
             if text in ("-", ""):
                 continue
-            needs.append({"extract": row["name"], "bring": bring, "text": text[:200]})
+            needs.append({"extract": row["name"], "bring": bring, "conditions": conditions, "text": text[:200]})
             for b in bring:
                 if re.search(r"\bkey(card)?\b", b, re.I):
                     extract_keys.setdefault(name, {}).setdefault(b, []).append(row["name"])
         for ex, c in cost.items():
-            needs.append({"extract": ex.title(), "bring": [c], "text": ""})
+            needs.append({"extract": ex.title(), "bring": [c], "conditions": [], "text": ""})
         out[name]["extractNeeds"] = needs
 
     # Locks and loot containers (map-loot.json).
@@ -287,12 +344,20 @@ def main():
     key_pages.update({k: key_pages.get(k.replace("#", ""), "") for k in all_keys})
     LOOT_WORDS = re.compile(r"loot|container|box|safe|jacket|cache|crate|weapon|valuable|stash|drawer|\bpc\b|case|duffle|cabinet|"
                             r"locker|toolbox|spawn|rare|bag|register|shelf|cash|keycard|money|intelligence|item", re.I)
+    def section(page, title):
+        m = re.search(rf"==\s*{title}\s*==(.*?)(\n==[^=]|\Z)", page, re.S)
+        text = wiki_plain(m.group(1)).replace("Navbox keys", "").replace("Navbox items", "").strip(" ;") if m else ""
+        text = re.sub(r"={2,}\s*([^=]+?)\s*={2,};?", r"\1:", text)
+        text = re.sub(r"\.;\s*", ". ", re.sub(r":;\s*", ": ", text))
+        return text if len(text) <= 220 else text[:217].rsplit(" ", 1)[0] + " …"
     def key_note(k):
         page = key_pages.get(k, "")
-        m = re.search(r"==\s*Behind the [Ll]ock\s*==(.*?)(\n==[^=]|\Z)", page, re.S)
-        behind = wiki_plain(m.group(1)).replace("Navbox keys", "").strip(" ;") if m else ""
-        behind = behind if len(behind) <= 220 else behind[:217].rsplit(" ", 1)[0] + " …"
-        return behind, bool(behind) and bool(LOOT_WORDS.search(behind)) and not re.fullmatch(r".*extraction\.?", behind, re.I)
+        behind = section(page, r"Behind the [Ll]ock")
+        # Some key pages have no "Behind the Lock" section: then use "Lock Location", or else "Notes".
+        lock = "" if behind else section(page, r"Lock [Ll]ocation")
+        notes = "" if behind or (lock and lock.lower() not in ("none", "none.")) else section(page, "Notes")
+        note = f"Lock: {lock}" if lock and lock.lower() not in ("none", "none.") else f"Notes: {notes}" if notes else ""
+        return behind, bool(behind) and bool(LOOT_WORDS.search(behind)) and not re.fullmatch(r".*extraction\.?", behind, re.I), note
     loot = {}
     for name, (key, norm) in MAPS.items():
         gm = next((m for m in game["regular"]["maps"].values() if m["normalizedName"] == norm), None)
@@ -313,8 +378,8 @@ def main():
         keys = {}
         names = {l["key"] for l in locks} | map_keys.get(name, set()) | set(extract_keys.get(name, {}))
         for k in sorted(names):
-            behind, has_loot = key_note(k)
-            info = {"behind": behind} if behind else {}
+            behind, has_loot, note = key_note(k)
+            info = {"behind": behind} if behind else {"note": note} if note else {}
             if has_loot:
                 info["loot"] = True
             if extract_keys.get(name, {}).get(k):

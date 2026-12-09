@@ -6,6 +6,7 @@ import type { KeyRow, KeyUse, MapLoot } from '../data/mapLoot';
 import { usePacked } from '../hooks/usePacked';
 import { useState } from 'react';
 import { filterBring, stepKeys, type BringLine, type BringSource } from '../lib/bring';
+import { conditionsOnly, needFor, type ExtractNeed } from '../lib/extractNeeds';
 import type { StepView } from '../types';
 
 // Parts that the raid planner and the raid screen share.
@@ -40,13 +41,16 @@ const readShow = (): Record<BringSource, boolean> => {
   try { return { ...base, ...JSON.parse(window.localStorage.getItem(SHOW_KEY) ?? '{}') }; } catch { return base; }
 };
 
-export function BringList({ lines, runId, map }: { lines: BringLine[]; runId: string; map: string }) {
+// `needs`: the map's extract needs, for the extract conditions (no armor vest, co-op, pull a lever).
+export function BringList({ lines, runId, map, needs = [] }: { lines: BringLine[]; runId: string; map: string; needs?: ExtractNeed[] }) {
   const { packed, toggle } = usePacked(runId, map);
   const [show, setShowState] = useState(readShow);
   const setShow = (src: BringSource, on: boolean) => setShowState((s) => { const n = { ...s, [src]: on }; window.localStorage.setItem(SHOW_KEY, JSON.stringify(n)); return n; });
-  if (!lines.length) return <p className="small muted">No keys or special equipment for the story steps and active trader quests on {map}.</p>;
-  const count = (src: BringSource) => lines.filter((l) => l.from.some((f) => f.src === src)).length;
+  const rulesOnly = conditionsOnly(needs);
+  if (!lines.length && !rulesOnly.length) return <p className="small muted">No keys or special equipment for the story steps and active trader quests on {map}.</p>;
+  const count = (src: BringSource) => lines.filter((l) => l.from.some((f) => f.src === src)).length + (src === 'extract' ? rulesOnly.length : 0);
   const shown = filterBring(lines, show);
+  const conds = (l: BringLine) => l.from.filter((f) => f.src === 'extract').map((f) => ({ name: f.name, c: needFor(needs, f.name)?.conditions ?? [] })).filter((x) => x.c.length);
   return (
     <div>
       <div className="bringfilter" role="group" aria-label="Show items for">
@@ -56,7 +60,7 @@ export function BringList({ lines, runId, map }: { lines: BringLine[]; runId: st
           </button>
         ))}
       </div>
-      {shown.length ? null : <p className="small muted">Turn on Story, Side quests, or Extracts to see what to bring.</p>}
+      {shown.length || (show.extract && rulesOnly.length) ? null : <p className="small muted">Turn on Story, Side quests, or Extracts to see what to bring.</p>}
       {shown.map((l) => {
         const on = packed.has(l.item);
         const n = l.from.reduce((a, f) => a + (f.count ?? 0), 0);
@@ -68,10 +72,17 @@ export function BringList({ lines, runId, map }: { lines: BringLine[]; runId: st
             <div style={{ minWidth: 0, flex: 1 }}>
               <div className="t">{n > 1 ? `${n}× ` : ''}{l.item}</div>
               <div className="s">For: {why.slice(0, 3).join(', ')}{why.length > 3 ? ` +${why.length - 3}` : ''}</div>
+              {show.extract ? conds(l).map((x) => <div key={x.name} className="s xcond">{x.name}: {x.c.join(' · ')}</div>) : null}
             </div>
           </div>
         );
       })}
+      {show.extract && rulesOnly.length ? (
+        <div className="xrules">
+          <div className="label">Extracts with conditions, nothing to bring</div>
+          {rulesOnly.map((n) => <div key={n.extract} className="s xcond"><b>{n.extract}</b>: {n.conditions!.join(' · ')}</div>)}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -140,7 +151,8 @@ export function KeysCard({ rows, map }: { rows: KeyRow[]; map: string }) {
               {k.extract.length ? <div>Opens extract: {k.extract.join(', ')}</div> : null}
               {k.quests.length ? <div>Quests: {k.quests.join(', ')}</div> : null}
               {k.behind ? <div>Behind the lock: {k.behind}</div> : null}
-              {!k.extract.length && !k.quests.length && !k.behind ? <div>{[k.doors ? `${k.doors} door${k.doors === 1 ? '' : 's'}` : null, k.trunks ? `${k.trunks} trunk${k.trunks === 1 ? '' : 's'}` : null].filter(Boolean).join(', ') || 'No notes'}</div> : null}
+              {k.note ? <div>{k.note}</div> : null}
+              {!k.extract.length && !k.quests.length && !k.behind && !k.note ? <div>{[k.doors ? `${k.doors} door${k.doors === 1 ? '' : 's'}` : null, k.trunks ? `${k.trunks} trunk${k.trunks === 1 ? '' : 's'}` : null].filter(Boolean).join(', ') || 'No notes'}</div> : null}
             </div>
           </div>
         ))}
