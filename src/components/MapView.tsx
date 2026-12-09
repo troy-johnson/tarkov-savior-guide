@@ -8,8 +8,8 @@ import { Chip, ItemIcon } from './ui';
 
 export type PinItem = { step: StepView; pin: StepPin; number?: number };
 type Cluster = { key: string; fx: number; fy: number; items: PinItem[] };
-export type Overlays = { callouts: boolean; moreCallouts: boolean; bosses: boolean; extracts: boolean; spawns: boolean; hazards: boolean; btr: boolean; keys: boolean; loot: boolean; lootTypes: string[] };
-export const defaultOverlays: Overlays = { callouts: true, moreCallouts: false, bosses: true, extracts: false, spawns: false, hazards: false, btr: false, keys: false, loot: false, lootTypes: DEFAULT_LOOT };
+export type Overlays = { callouts: boolean; moreCallouts: boolean; bosses: boolean; extracts: boolean; spawns: boolean; hazards: boolean; btr: boolean; keys: boolean; loot: boolean; lootTypes: string[]; quests: boolean };
+export const defaultOverlays: Overlays = { callouts: true, moreCallouts: false, bosses: true, extracts: false, spawns: false, hazards: false, btr: false, keys: false, loot: false, lootTypes: DEFAULT_LOOT, quests: true };
 
 const svgCache = new Map<string, Promise<string>>();
 const loadSvg = (url: string) => {
@@ -159,6 +159,8 @@ function MapLegend({ overlays, hasFloors, intel }: { overlays: Overlays; hasFloo
           {overlays.hazards && intel?.artillery?.length ? <span><i className="key-zone artillery" /> Artillery zone</span> : null}
           {overlays.hazards && hz.has('hazard') ? <span><i className="mk-key trap">!</i> Trap</span> : null}
           {overlays.btr && intel?.btrStops?.length ? <span><i className="mk-key btr">B</i> BTR stop</span> : null}
+          {overlays.quests ? <span><i className="mk-key qzone">Q</i> Trader quest objective (click to open)</span> : null}
+          {overlays.quests ? <span><i className="mk-key qzone active">Q</i> Trader quest you have active</span> : null}
           {overlays.keys ? <span><i className="mk-key lock">⚿</i> Locked door</span> : null}
           {overlays.keys ? <span><i className="mk-key lock quest">⚿</i> Key used by a quest</span> : null}
           {overlays.loot ? <span><i className="mk-key loot" /> Loot container (hover for type)</span> : null}
@@ -169,11 +171,15 @@ function MapLegend({ overlays, hasFloors, intel }: { overlays: Overlays; hasFloo
   );
 }
 
-export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor, wide, onWide }: {
+// An objective zone of a trader quest that someone in the squad can do now.
+export type QuestZone = { taskId: string; quest: string; text: string; who: string; active: boolean; x: number; y: number; z: number };
+
+export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor, wide, onWide, questZones = [], onQuest }: {
   map: string; pins: PinItem[]; selectedId: string | null; onSelect: (id: string) => void;
   mode: GameMode; overlays: Overlays; floor: string | null; onFloor: (f: string | null) => void;
   // Full-width layout: the map spans the page and the step cards move below it.
   wide: boolean; onWide: (wide: boolean) => void;
+  questZones?: QuestZone[]; onQuest?: (taskId: string) => void;
 }) {
   const info = fieldData.maps[map];
   const intel = mapIntel(map);
@@ -321,6 +327,17 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
               aria-label={`${l.type === 'trunk' ? 'Locked trunk' : 'Locked door'}: ${l.key}`}>
               ⚿<em>{l.key}{l.type === 'trunk' ? ' (car trunk)' : ''}{fl ? ` · ${fl}` : ''}{l.power ? ' · needs power' : ''}{l.quests.length ? ` · quests: ${l.quests.join(', ')}` : ''}</em>
             </span>
+          );
+        }) : null}
+        {overlays.quests ? questZones.map((q, i) => {
+          const f = frac(q.x, q.z);
+          if (!inMap(f)) return null;
+          const fl = layerAt(intel, q.x, q.y, q.z);
+          return (
+            <button key={`q${i}`} type="button" className={`mk qzone${q.active ? ' active' : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
+              aria-label={`${q.quest}: ${q.text}`} onClick={() => onQuest?.(q.taskId)}>
+              Q<em>{q.quest} · {q.text}{fl ? ` · ${fl}` : ''}{q.who ? ` · ${q.who}` : ''}</em>
+            </button>
           );
         }) : null}
         {overlays.btr ? (intel?.btrStops ?? []).map((b, i) => {

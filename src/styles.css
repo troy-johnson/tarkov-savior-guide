@@ -605,3 +605,12 @@ html, body, #root { min-height: 100%; }
 }
 .items .shop td:first-child { min-width: 260px; }
 .items .shop .hitem { display: inline-flex; align-items: center; gap: 8px; }
+/* Trader quest zones */
+.qzone { display: inline-flex; align-items: center; gap: 4px; height: 16px; min-width: 16px; justify-content: center; padding: 0 2px; border-radius: 3px; transform: translate(-50%, -50%) rotate(0) scale(var(--inv)); background: #0F6E6E; color: #fff; border: 1.5px solid #fff; font-size: 10px; font-weight: 800; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.qzone.active { background: var(--avail); }
+.qzone em { display: none; font-style: normal; font-size: 11px; white-space: nowrap; }
+.qzone:hover, .qzone:focus-visible { z-index: 9; height: 22px; padding: 0 7px; outline: none; }
+.qzone:hover em, .qzone:focus-visible em { display: inline; }
+.mk-key.qzone { transform: none; }
+.qrow { display: block; text-decoration: none; color: var(--ink); }
+.qrow:hover .t { color: var(--avail); }

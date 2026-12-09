@@ -113,7 +113,8 @@ function App() {
           onOpen={p.openSquad} onChooseMe={p.chooseMe} onJoin={p.joinAs} onDone={() => go({ view: 'planner' })} />
       ) : null}
       {route.view === 'planner' && !needsPick ? (
-        <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap="" mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id} />
+        <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap="" mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
+          players={players} me={me} progressByPlayer={p.progressByPlayer} />
       ) : null}
       {route.view === 'journal' && !needsPick ? (
         <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions} />
