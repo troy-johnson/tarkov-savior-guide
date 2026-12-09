@@ -1,7 +1,7 @@
 import type { GameEvent } from '../data/events';
 import type { Boss, GameMode, MapVariant } from '../data/mapIntel';
 
-// Boss and event rows for one map, shared by the raid planner's Intel tab and the Intel page.
+// Boss and event rows, shared by the raid planner's Intel tab and the Intel page.
 
 export type BossSummary = { mob: string; name: string; isBoss: boolean; lo: number; hi: number; groups: number; maxEscorts: number; locations: string[]; triggers: string[] };
 export type EventRow = { name: string; text: string; live: boolean };
@@ -35,16 +35,23 @@ export function shownVersions(versions: MapVariant[], liveHere: GameEvent[]) {
   return versions.filter((v) => v.kind === 'permanent' || liveText.includes(v.name.toLowerCase()));
 }
 
-// The full event list of a map: live events, bosses that always spawn, and the map versions with their bosses.
-export function eventRows(liveHere: GameEvent[], bosses: BossSummary[], versions: MapVariant[], mode: GameMode): EventRow[] {
-  return [
-    ...liveHere.map((e) => liveEventRow(e)),
-    ...bosses.filter((b) => b.isBoss && b.lo >= 1).map((b) => ({ name: `${b.name} always spawns`, text: b.locations.length ? `At ${b.locations.slice(0, 4).join(' · ')}` : 'Location not listed', live: false })),
-    ...shownVersions(versions, liveHere).map((v) => {
-      const rows = v.bosses[mode] ?? v.bosses.regular ?? [];
-      return { name: `${v.name}${v.kind === 'event' ? ' (event)' : ''}`, text: rows.length ? rows.slice(0, 5).map((r) => `${r.name} ${pct(r.lo, r.hi)}${r.groups > 1 ? ` (${r.groups} groups)` : ''}`).join(' · ') : 'No bosses listed', live: false };
-    }),
-  ];
+// One row per boss, with the maps (and map versions) where it can spawn: chance and locations on each.
+export type BossSpawn = { map: string; lo: number; hi: number; locations: string[]; maxEscorts: number; triggers: string[] };
+export type BossAcrossMaps = { name: string; hi: number; spawns: BossSpawn[] };
+export function bossesAcrossMaps(maps: Array<{ map: string; bosses: Boss[]; versions: MapVariant[] }>, liveEvents: GameEvent[], mode: GameMode): BossAcrossMaps[] {
+  const acc: Record<string, BossAcrossMaps> = {};
+  const add = (name: string, s: BossSpawn) => {
+    const e = (acc[name] ??= { name, hi: 0, spawns: [] });
+    e.spawns.push(s); e.hi = Math.max(e.hi, s.hi);
+  };
+  for (const m of maps) {
+    for (const b of activeBosses(summarizeBosses(m.bosses))) add(b.name, { map: m.map, lo: b.lo, hi: b.hi, locations: b.locations, maxEscorts: b.maxEscorts, triggers: b.triggers });
+    for (const v of shownVersions(m.versions, liveEvents)) {
+      for (const r of (v.bosses[mode] ?? v.bosses.regular ?? []).filter((x) => x.isBoss && x.hi > 0)) add(r.name, { map: v.name, lo: r.lo, hi: r.hi, locations: [], maxEscorts: 0, triggers: [] });
+    }
+  }
+  for (const e of Object.values(acc)) e.spawns.sort((a, b) => b.hi - a.hi || a.map.localeCompare(b.map));
+  return Object.values(acc).sort((a, b) => b.hi - a.hi || a.name.localeCompare(b.name));
 }
 
 export const liveEventRow = (e: GameEvent): EventRow => ({

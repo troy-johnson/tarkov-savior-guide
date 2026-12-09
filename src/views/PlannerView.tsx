@@ -211,7 +211,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             ); }) : <p className="small muted">No live event touches {map}.</p>}
             <div className="sectionhead sub"><h3 className="h2">Bosses that can spawn</h3><span className="count">{active.length}</span></div>
             {active.length ? active.map((b) => <BossRow key={b.name} b={b} full={false} />) : <p className="small muted">No boss spawns on {map} in {mode === 'pve' ? 'PvE' : 'PvP'}.</p>}
-            <a className="btn wide" href={`#/intel/${mapSlug(map)}`}>Full intel for {map}: all spawns, map versions, restocks</a>
+            <a className="btn wide" href="#/intel">All bosses by map, game events, and restocks</a>
           </section>
           ) : null}
         </aside>
