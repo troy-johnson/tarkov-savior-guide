@@ -7,6 +7,11 @@ export type Label = { x: number; z: number; text: string; floor?: number | null;
 export type BossLocation = { name: string; chance: number | null; positions: Array<{ x: number; y: number; z: number }> };
 export type Boss = { mob: string; name: string; isBoss: boolean; chance: number | null; locations: BossLocation[]; maxEscorts: number; trigger: string | null };
 export type Point = { name?: string; zone?: string; faction?: string; x: number; y: number; z: number };
+export type Hazard = { type: 'minefield' | 'sniper' | 'hazard'; outline: Array<[number, number]>; x: number; z: number };
+export type BossRow = { name: string; isBoss: boolean; lo: number; hi: number; groups: number };
+// An event or level version of the map (for example Infected Factory), with its own boss and enemy list.
+// kind "permanent" is always in the game; "event" only while an event runs.
+export type MapVariant = { key: string; name: string; kind: 'permanent' | 'event'; bosses: Partial<Record<'regular' | 'pve', BossRow[]>> };
 export type MapIntel = {
   groundLayer?: string | null;
   layers: Layer[];
@@ -15,6 +20,10 @@ export type MapIntel = {
   extracts: Point[];
   transits: Point[];
   pmcSpawns: Point[];
+  hazards?: Hazard[];
+  artillery?: Array<Array<[number, number]>>;
+  btrStops?: Array<{ name: string; x: number; z: number }>;
+  variants?: MapVariant[];
 };
 
 const data = raw as unknown as { built_at: string; attribution: string; maps: Record<string, MapIntel> };

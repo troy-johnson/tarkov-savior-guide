@@ -31,6 +31,7 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
    - Loyalty-tab gates: the wiki confirms the tab and count for 167 of 168 gates (see `scripts/build_trader_tasks.py`).
      Still to test in game: a gated quest opens after N quests of that trader on that tab are done.
    - PvE quest list (`json.tarkov.dev/pve/tasks`) for the PvE mode toggle.
+   Feature ideas from community sites, ranked: `docs/feature-ideas-2026-12.md`.
 3. **Season levelling planner:** player level, unlocked traders, "next best raid" by XP and quests stacked per map.
 4. FIR item checklist, keys needed, spawn-to-extract route (shortest order, avoid high-chance boss zones).
 5. Planned move to a private repo: GitHub Free cannot serve Pages from a private repo. Move hosting to Cloudflare

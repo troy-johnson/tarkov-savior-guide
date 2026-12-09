@@ -1,0 +1,197 @@
+{
+ "built_at": "2026-12-09",
+ "source": "https://escapefromtarkov.fandom.com/wiki/Events",
+ "attribution": "Events: Escape from Tarkov Wiki contributors (CC BY-NC-SA).",
+ "current": [],
+ "recent": [
+  {
+   "name": "End of Season",
+   "date": "4 December 2026",
+   "modes": "Only available in the Seasonal PvP game mode.",
+   "maps": [],
+   "changes": [
+    {
+     "level": 1,
+     "text": "LL4 unlocked with all traders;"
+    },
+    {
+     "level": 1,
+     "text": "All trader items are available at large discounts with no purchase limits;"
+    },
+    {
+     "level": 1,
+     "text": "Trading on the Flea Market isn’t restricted by the character level;"
+    },
+    {
+     "level": 1,
+     "text": "Boss spawn chance is 100%, Cultists spawn chance is 50%."
+    }
+   ]
+  },
+  {
+   "name": "The Goons and Black Division Conflict",
+   "date": "20 November 2026",
+   "modes": "Only available in the Seasonal PvP game mode.",
+   "maps": [
+    "Customs",
+    "Lighthouse",
+    "Shoreline",
+    "Woods"
+   ],
+   "changes": [
+    {
+     "level": 1,
+     "text": "Knight, Big Pipe, and Birdeye appear in every raid on Customs, Lighthouse, Shoreline, and Woods."
+    },
+    {
+     "level": 1,
+     "text": "Quest Keep Them in Line has been added."
+    }
+   ]
+  },
+  {
+   "name": "Halloween 2026",
+   "date": "29 October 2026",
+   "modes": "",
+   "maps": [
+    "Factory",
+    "Interchange",
+    "The Lab"
+   ],
+   "changes": [
+    {
+     "level": 1,
+     "text": "An unknown disease has spread from The Lab and contaminated the whole Tarkov region."
+    },
+    {
+     "level": 2,
+     "text": "The level to which each map is infected can be tracked on the location selection screen."
+    },
+    {
+     "level": 1,
+     "text": "New locations: Infected Factory and Infected Lab"
+    },
+    {
+     "level": 1,
+     "text": "Infected civilians, lab technicians, PMCs and Black Division operatives are roaming around, attacking with their hands, knives and pistols."
+    },
+    {
+     "level": 2,
+     "text": "Tagilla is also infected and roams the Infected Factory and the Infected Lab, as well as occasionally appearing on Factory and Interchange."
+    },
+    {
+     "level": 1,
+     "text": "Getting too close to them and getting hit has a small chance to grant the Virus effect, which removes hearing for a brief moment and deals damage."
+    },
+    {
+     "level": 2,
+     "text": "The effect is only removed upon extraction or death."
+    },
+    {
+     "level": 1,
+     "text": "Fence has temporarily lifted the restrictions on Scavs killing other Scavs."
+    },
+    {
+     "level": 2,
+     "text": "No Scav karma penalty for killing Scavs as a player Scav."
+    },
+    {
+     "level": 1,
+     "text": "New main menu background, which can be permanently obtained as a reward for completing the event questline."
+    },
+    {
+     "level": 1,
+     "text": "Trader portraits have been spookified."
+    },
+    {
+     "level": 1,
+     "text": "Hideout decorations and illumination option."
+    },
+    {
+     "level": 1,
+     "text": "Pumpkins with sweets can be found in the world."
+    },
+    {
+     "level": 1,
+     "text": "Jack-o'-lantern tactical pumpkin helmets are worn by AI."
+    }
+   ]
+  },
+  {
+   "name": "Scourge Incursion",
+   "date": "16 October 2026",
+   "modes": "",
+   "maps": [
+    "The Lab"
+   ],
+   "changes": [
+    {
+     "level": 1,
+     "text": "New boss Scourge in The Lab."
+    },
+    {
+     "level": 1,
+     "text": "Quest Hidden Route has been added."
+    },
+    {
+     "level": 1,
+     "text": "Quest A Simple Task in a Difficult Place has been added."
+    },
+    {
+     "level": 1,
+     "text": "Quest Extending the Operation has been added."
+    },
+    {
+     "level": 1,
+     "text": "Quest Information Trail has been added."
+    },
+    {
+     "level": 1,
+     "text": "Quest Side Hustle has been added."
+    },
+    {
+     "level": 1,
+     "text": "Quest Doxed has been added."
+    },
+    {
+     "level": 1,
+     "text": "Therapist sells TerraGroup Labs access keycards at LL2."
+    }
+   ]
+  },
+  {
+   "name": "Seasonal Experience Bonus",
+   "date": "30 September 2026",
+   "modes": "",
+   "maps": [],
+   "changes": [
+    {
+     "level": 1,
+     "text": "Eliminating a PMC: 600 EXP instead of 120"
+    },
+    {
+     "level": 1,
+     "text": "Eliminating a Scav (including player Scavs): 110 EXP insetad of 55"
+    },
+    {
+     "level": 1,
+     "text": "Picking up a PMC dogtag: 200 EXP instead of 20"
+    }
+   ]
+  },
+  {
+   "name": "Lighthouse Airdrops",
+   "date": "26 September 2026",
+   "modes": "",
+   "maps": [
+    "Lighthouse"
+   ],
+   "changes": [
+    {
+     "level": 1,
+     "text": "Vastly increased frequency of Airdrops with high value contents on Lighthouse."
+    }
+   ]
+  }
+ ]
+}

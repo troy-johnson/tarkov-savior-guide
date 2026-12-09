@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fieldData, stepField, type StepPin } from '../data/fieldData';
-import { buildingsAt, layerAt, mapIntel, type GameMode, type Layer } from '../data/mapIntel';
+import { buildingsAt, layerAt, mapIntel, type GameMode, type Layer, type MapIntel } from '../data/mapIntel';
 import { imageBox, tileGrid, toImageFraction, type MapInfo } from '../lib/mapProjection';
 import type { StepView } from '../types';
 import { Chip, ItemIcon } from './ui';
 
 export type PinItem = { step: StepView; pin: StepPin; number?: number };
 type Cluster = { key: string; fx: number; fy: number; items: PinItem[] };
-export type Overlays = { callouts: boolean; moreCallouts: boolean; bosses: boolean; extracts: boolean; spawns: boolean };
-export const defaultOverlays: Overlays = { callouts: true, moreCallouts: false, bosses: true, extracts: false, spawns: false };
+export type Overlays = { callouts: boolean; moreCallouts: boolean; bosses: boolean; extracts: boolean; spawns: boolean; hazards: boolean; btr: boolean };
+export const defaultOverlays: Overlays = { callouts: true, moreCallouts: false, bosses: true, extracts: false, spawns: false, hazards: false, btr: false };
 
 const svgCache = new Map<string, Promise<string>>();
 const loadSvg = (url: string) => {
@@ -122,7 +122,8 @@ function Tiles({ info, path }: { info: MapInfo; path: string }) {
 }
 
 // Explains every symbol that is on the map now. It sits below the map, so it never hides part of it.
-function MapLegend({ overlays, hasFloors }: { overlays: Overlays; hasFloors: boolean }) {
+function MapLegend({ overlays, hasFloors, intel }: { overlays: Overlays; hasFloors: boolean; intel: MapIntel | null }) {
+  const hz = new Set((intel?.hazards ?? []).map((h) => h.type));
   const [open, setOpen] = useState(() => window.localStorage.getItem('tarkov-savior-guide-legend') !== 'closed');
   const toggle = () => setOpen((o) => { window.localStorage.setItem('tarkov-savior-guide-legend', o ? 'closed' : 'open'); return !o; });
   return (
@@ -152,6 +153,11 @@ function MapLegend({ overlays, hasFloors }: { overlays: Overlays; hasFloors: boo
             </>
           ) : null}
           {overlays.spawns ? <span><i className="mk-key spawn" /> PMC spawn</span> : null}
+          {overlays.hazards && hz.has('minefield') ? <span><i className="key-zone minefield" /> Minefield</span> : null}
+          {overlays.hazards && hz.has('sniper') ? <span><i className="key-zone sniper" /> Scav sniper zone</span> : null}
+          {overlays.hazards && intel?.artillery?.length ? <span><i className="key-zone artillery" /> Artillery zone</span> : null}
+          {overlays.hazards && hz.has('hazard') ? <span><i className="mk-key trap">!</i> Trap</span> : null}
+          {overlays.btr && intel?.btrStops?.length ? <span><i className="mk-key btr">B</i> BTR stop</span> : null}
           <span className="muted">Hover or tap a marker for its name.</span>
         </div>
       ) : null}
@@ -218,6 +224,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
   });
 
   const frac = useCallback((x: number, z: number) => (info ? toImageFraction(info, x, z) : { fx: 0, fy: 0 }), [info]);
+  const poly = (pts: Array<[number, number]>) => pts.map(([x, z]) => { const f = frac(x, z); return `${f.fx * 1000},${f.fy * 1000}`; }).join(' ');
   const inMap = (f: { fx: number; fy: number }) => f.fx > -0.02 && f.fx < 1.02 && f.fy > -0.02 && f.fy < 1.02;
 
   const clusters = useMemo<Cluster[]>(() => {
@@ -284,6 +291,20 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
         {baseTiles ? <div className={`layer-tiles${layerTiles ? ' dim' : ''}`}><Tiles info={info} path={baseTiles} /></div> : null}
         {layerTiles ? <div className="layer-tiles"><Tiles info={info} path={layerTiles} /></div> : null}
 
+        {overlays.hazards && (intel?.hazards?.length || intel?.artillery?.length) ? (
+          <svg className="map-hazards" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+            {(intel?.artillery ?? []).map((o, i) => <polygon key={`a${i}`} className="zone artillery" points={poly(o)} />)}
+            {(intel?.hazards ?? []).filter((h) => h.type !== 'hazard').map((h, i) => <polygon key={`h${i}`} className={`zone ${h.type}`} points={poly(h.outline)} />)}
+          </svg>
+        ) : null}
+        {overlays.hazards ? (intel?.hazards ?? []).filter((h) => h.type === 'hazard').map((h, i) => {
+          const f = frac(h.x, h.z);
+          return inMap(f) ? <span key={`t${i}`} tabIndex={0} className="mk trap" style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} aria-label="Trap">!<em>Trap</em></span> : null;
+        }) : null}
+        {overlays.btr ? (intel?.btrStops ?? []).map((b, i) => {
+          const f = frac(b.x, b.z);
+          return inMap(f) ? <span key={`btr${i}`} tabIndex={0} className="mk btr" style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }} aria-label={`BTR stop: ${b.name}`}>B<em>BTR stop · {b.name}</em></span> : null;
+        }) : null}
         {outlines.length ? (
           <svg className="map-outlines" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden={!activeLayer}>
             {outlines.map((o) => (
@@ -377,7 +398,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
       </div>
       <div className="map-credit">Map: tarkov.dev (CC BY-NC-SA 4.0) · Pins: szepiz/tarkov-quest-data (CC0)</div>
     </div>
-    <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} />
+    <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} />
     </>
   );
 }
