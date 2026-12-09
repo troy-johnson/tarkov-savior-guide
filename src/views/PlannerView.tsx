@@ -4,6 +4,7 @@ import { baselineKit, specialKit } from '../data/kit';
 import { MapView, defaultOverlays, type Overlays, type PinItem } from '../components/MapView';
 import { currentEvents, eventsBuiltAt, eventsForMap, eventsSource, recentEvents } from '../data/events';
 import { intelBuiltAt, mapIntel, readMode, writeMode, type GameMode } from '../data/mapIntel';
+import { RaidTimers } from '../components/RaidTimers';
 import { StepDetail, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, ItemIcon, SquadTicks, Toggle, stepCheckState } from '../components/ui';
 import { usePacked } from '../hooks/usePacked';
@@ -177,6 +178,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
               </button>
             ) : null}
           </section>
+
+          <RaidTimers mode={mode} />
 
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Bosses on {map}</h3>
