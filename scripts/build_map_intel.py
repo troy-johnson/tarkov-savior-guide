@@ -6,6 +6,10 @@ Sources (fetched at build time):
 - tarkov.dev src/data/maps.json (MIT): floor layers with building outlines and height ranges, callout labels.
 - szepiz/tarkov-quest-data mapdata (CC0): extra hand-placed labels with floors.
 
+Hazards (minefields, sniper zones, traps), artillery zones, and BTR stops also come from json.tarkov.dev maps.
+Event versions of a map (for example Infected Factory or The Lab (Dark)) are stored as "variants" of the base map,
+with their own boss and enemy list. The data does not say which event is live in the game now.
+
 Run from the repo root:  python3 -I scripts/build_map_intel.py
 """
 import json
@@ -17,6 +21,12 @@ UA = {"User-Agent": "tarkov-savior-guide-build/1.0"}
 TDEV_MAPS = "https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/src/data/maps.json"
 SZEPIZ_MAPS = "https://raw.githubusercontent.com/szepiz/tarkov-quest-data/main/api/maps.json"
 JSON_API = "https://json.tarkov.dev"
+# Event and level versions of a map: game normalizedName -> base map name in the app.
+VARIANTS = {
+    "night-factory": "Factory", "infected-factory": "Factory",
+    "the-lab-dark": "The Lab", "infected-lab": "The Lab",
+    "ground-zero-21": "Ground Zero",
+}
 # Our map name -> (tarkov.dev interactive map key, game normalizedName)
 MAPS = {
     "Ground Zero": ("ground-zero", "ground-zero"), "Customs": ("customs", "customs"), "Factory": ("factory", "factory"),
@@ -46,6 +56,21 @@ def pretty_zone(name):
 
 def r1(v):
     return round(v, 1)
+
+
+def outline(points):
+    return [[r1(p["x"]), r1(p["z"])] for p in points or []]
+
+
+def boss_summary(gm, t):
+    """One row per boss or enemy name: spawn chance range and how many spawn groups."""
+    rows = {}
+    for b in gm.get("bosses", []):
+        name = t(b["mob"])
+        c = b.get("spawnChance") or 0
+        r = rows.setdefault(name, {"name": name, "isBoss": b["mob"].startswith("boss"), "lo": c, "hi": c, "groups": 0})
+        r["lo"], r["hi"], r["groups"] = min(r["lo"], c), max(r["hi"], c), r["groups"] + 1
+    return sorted(rows.values(), key=lambda r: (-r["hi"], -r["groups"], r["name"]))
 
 
 def main():
@@ -93,9 +118,26 @@ def main():
                                      for x in gm.get("extracts", []) if x.get("position")]
                 entry["transits"] = [{"name": t(x.get("description", "")), "x": r1(x["position"]["x"]), "y": r1(x["position"]["y"]), "z": r1(x["position"]["z"])}
                                      for x in gm.get("transits", []) if x.get("position")]
+                entry["hazards"] = [{"type": h["hazardType"], "outline": outline(h.get("outline")), "x": r1(h["position"]["x"]), "z": r1(h["position"]["z"])}
+                                    for h in gm.get("hazards") or [] if h.get("position")]
+                entry["artillery"] = [outline(z.get("outline")) for z in (gm.get("artillery") or {}).get("zones", []) if z.get("outline")]
+                entry["btrStops"] = [{"name": t(b.get("name", "")), "x": r1(b["x"]), "z": r1(b["z"])} for b in gm.get("btrStops") or []]
                 entry["pmcSpawns"] = [{"x": r1(s["position"]["x"]), "y": r1(s["position"]["y"]), "z": r1(s["position"]["z"]), "zone": pretty_zone(s.get("zoneName"))}
                                       for s in gm.get("spawns", []) if "player" in s.get("categories", []) and ("pmc" in s.get("sides", []) or "all" in s.get("sides", []))]
         out[name] = entry
+
+    # Event and level versions: their boss and enemy lists, per mode, on the base map.
+    for norm, base in VARIANTS.items():
+        for mode, data in game.items():
+            gm = next((m for m in data["maps"].values() if m["normalizedName"] == norm), None)
+            if not gm or base not in out:
+                continue
+            variants = out[base].setdefault("variants", [])
+            v = next((x for x in variants if x["key"] == norm), None)
+            if not v:
+                v = {"key": norm, "name": en.get(gm["name"]) or en.get(f"{gm['id']} Name") or norm, "bosses": {}}
+                variants.append(v)
+            v["bosses"][mode] = boss_summary(gm, t)
 
     intel = {
         "built_at": time.strftime("%Y-%m-%d"),

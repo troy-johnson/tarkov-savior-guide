@@ -77,6 +77,16 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
     return acc;
   }, {})).sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || b.hi - a.hi);
 
+  // Events: bosses that always spawn on this map, and the map's event versions with their bosses and enemies.
+  const pct = (lo: number, hi: number) => (lo === hi ? `${Math.round(hi * 100)}%` : `${Math.round(lo * 100)}–${Math.round(hi * 100)}%`);
+  const events = [
+    ...bosses.filter((b) => b.isBoss && b.lo >= 1).map((b) => ({ name: `${b.name} always spawns`, text: b.locations.length ? `At ${b.locations.slice(0, 4).join(' · ')}` : 'Location not listed' })),
+    ...(intel?.variants ?? []).map((v) => {
+      const rows = v.bosses[mode] ?? v.bosses.regular ?? [];
+      return { name: v.name, text: rows.length ? rows.slice(0, 5).map((r) => `${r.name} ${pct(r.lo, r.hi)}${r.groups > 1 ? ` (${r.groups} groups)` : ''}`).join(' · ') : 'No bosses listed' };
+    }),
+  ];
+
   useEffect(() => { setShowLocked(false); setShowDone(false); setFloor(null); }, [map]);
 
   const hasPin = (s: StepView) => (stepField(s.id).pins ?? []).some((p) => p.map === map);
@@ -135,6 +145,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <Toggle on={overlays.bosses} label="Bosses" onChange={(v) => setOverlay('bosses', v)} />
             <Toggle on={overlays.extracts} label="Extracts" onChange={(v) => setOverlay('extracts', v)} />
             <Toggle on={overlays.spawns} label="PMC spawns" onChange={(v) => setOverlay('spawns', v)} />
+            {intel?.hazards?.length || intel?.artillery?.length ? <Toggle on={overlays.hazards} label="Hazards" onChange={(v) => setOverlay('hazards', v)} /> : null}
+            {intel?.btrStops?.length ? <Toggle on={overlays.btr} label="BTR stops" onChange={(v) => setOverlay('btr', v)} /> : null}
           </div>
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide} />
@@ -177,6 +189,19 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             ))}
             <p className="small muted">Spawn chances from tarkov.dev (the data eftboss.com shows), as of {intelBuiltAt}. They change with patches and events.</p>
           </section>
+
+          {events.length ? (
+            <section className="card pad">
+              <div className="sectionhead"><h3 className="h2">Events on {map}</h3></div>
+              {events.map((e) => (
+                <div key={e.name} className="eventrow">
+                  <div className="t">{e.name}</div>
+                  <div className="s">{e.text}</div>
+                </div>
+              ))}
+              <p className="small muted">From tarkov.dev ({mode === 'pve' ? 'PvE' : 'PvP'}). The data does not say which event is live in the game now. Check the in-game map screen.</p>
+            </section>
+          ) : null}
 
           <section className="card pad">
             <h3 className="h2">Raid kit</h3>
