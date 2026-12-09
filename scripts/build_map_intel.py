@@ -21,11 +21,13 @@ UA = {"User-Agent": "tarkov-savior-guide-build/1.0"}
 TDEV_MAPS = "https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/src/data/maps.json"
 SZEPIZ_MAPS = "https://raw.githubusercontent.com/szepiz/tarkov-quest-data/main/api/maps.json"
 JSON_API = "https://json.tarkov.dev"
-# Event and level versions of a map: game normalizedName -> base map name in the app.
+# Other versions of a map: game normalizedName -> (base map name in the app, kind).
+# "permanent": always in the game (Night Factory, Ground Zero for level 21+).
+# "event": only during an event (checked on the wiki 2026-12-08: Infected maps were Halloween 2026, The Lab (Dark) was
+# the Blackout event of July 2026). The app shows an event version only while a current wiki event names it.
 VARIANTS = {
-    "night-factory": "Factory", "infected-factory": "Factory",
-    "the-lab-dark": "The Lab", "infected-lab": "The Lab",
-    "ground-zero-21": "Ground Zero",
+    "night-factory": ("Factory", "permanent"), "ground-zero-21": ("Ground Zero", "permanent"),
+    "infected-factory": ("Factory", "event"), "infected-lab": ("The Lab", "event"), "the-lab-dark": ("The Lab", "event"),
 }
 # Our map name -> (tarkov.dev interactive map key, game normalizedName)
 MAPS = {
@@ -127,7 +129,7 @@ def main():
         out[name] = entry
 
     # Event and level versions: their boss and enemy lists, per mode, on the base map.
-    for norm, base in VARIANTS.items():
+    for norm, (base, kind) in VARIANTS.items():
         for mode, data in game.items():
             gm = next((m for m in data["maps"].values() if m["normalizedName"] == norm), None)
             if not gm or base not in out:
@@ -135,7 +137,7 @@ def main():
             variants = out[base].setdefault("variants", [])
             v = next((x for x in variants if x["key"] == norm), None)
             if not v:
-                v = {"key": norm, "name": en.get(gm["name"]) or en.get(f"{gm['id']} Name") or norm, "bosses": {}}
+                v = {"key": norm, "name": en.get(gm["name"]) or en.get(f"{gm['id']} Name") or norm, "kind": kind, "bosses": {}}
                 variants.append(v)
             v["bosses"][mode] = boss_summary(gm, t)
 

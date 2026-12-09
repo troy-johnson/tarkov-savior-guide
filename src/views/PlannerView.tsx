@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { stepField } from '../data/fieldData';
 import { baselineKit, specialKit } from '../data/kit';
 import { MapView, defaultOverlays, type Overlays, type PinItem } from '../components/MapView';
+import { currentEvents, eventsBuiltAt, eventsForMap, eventsSource, recentEvents } from '../data/events';
 import { intelBuiltAt, mapIntel, readMode, writeMode, type GameMode } from '../data/mapIntel';
 import { StepDetail, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, ItemIcon, SquadTicks, Toggle, stepCheckState } from '../components/ui';
@@ -77,15 +78,22 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
     return acc;
   }, {})).sort((a, b) => Number(b.isBoss) - Number(a.isBoss) || b.hi - a.hi);
 
-  // Events: bosses that always spawn on this map, and the map's event versions with their bosses and enemies.
+  // Events: live events on this map (wiki), bosses that always spawn, and other versions of the map. An event
+  // version (for example Infected Factory) shows only while a live event names it.
   const pct = (lo: number, hi: number) => (lo === hi ? `${Math.round(hi * 100)}%` : `${Math.round(lo * 100)}–${Math.round(hi * 100)}%`);
+  const versions = intel?.variants ?? [];
+  const liveHere = eventsForMap(map, versions.map((v) => v.name));
+  const liveText = liveHere.flatMap((e) => e.changes.map((c) => c.text)).join(' ').toLowerCase();
+  const shownVersions = versions.filter((v) => v.kind === 'permanent' || liveText.includes(v.name.toLowerCase()));
   const events = [
-    ...bosses.filter((b) => b.isBoss && b.lo >= 1).map((b) => ({ name: `${b.name} always spawns`, text: b.locations.length ? `At ${b.locations.slice(0, 4).join(' · ')}` : 'Location not listed' })),
-    ...(intel?.variants ?? []).map((v) => {
+    ...liveHere.map((e) => ({ name: `Live event: ${e.name}`, text: [e.modes, ...e.changes.filter((c) => c.level === 1).slice(0, 4).map((c) => c.text)].filter(Boolean).join(' '), live: true })),
+    ...bosses.filter((b) => b.isBoss && b.lo >= 1).map((b) => ({ name: `${b.name} always spawns`, text: b.locations.length ? `At ${b.locations.slice(0, 4).join(' · ')}` : 'Location not listed', live: false })),
+    ...shownVersions.map((v) => {
       const rows = v.bosses[mode] ?? v.bosses.regular ?? [];
-      return { name: v.name, text: rows.length ? rows.slice(0, 5).map((r) => `${r.name} ${pct(r.lo, r.hi)}${r.groups > 1 ? ` (${r.groups} groups)` : ''}`).join(' · ') : 'No bosses listed' };
+      return { name: `${v.name}${v.kind === 'event' ? ' (event)' : ''}`, text: rows.length ? rows.slice(0, 5).map((r) => `${r.name} ${pct(r.lo, r.hi)}${r.groups > 1 ? ` (${r.groups} groups)` : ''}`).join(' · ') : 'No bosses listed', live: false };
     }),
   ];
+  const lastEvent = recentEvents[0];
 
   useEffect(() => { setShowLocked(false); setShowDone(false); setFloor(null); }, [map]);
 
@@ -190,18 +198,20 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <p className="small muted">Spawn chances from tarkov.dev (the data eftboss.com shows), as of {intelBuiltAt}. They change with patches and events.</p>
           </section>
 
-          {events.length ? (
-            <section className="card pad">
-              <div className="sectionhead"><h3 className="h2">Events on {map}</h3></div>
-              {events.map((e) => (
-                <div key={e.name} className="eventrow">
-                  <div className="t">{e.name}</div>
-                  <div className="s">{e.text}</div>
-                </div>
-              ))}
-              <p className="small muted">From tarkov.dev ({mode === 'pve' ? 'PvE' : 'PvP'}). The data does not say which event is live in the game now. Check the in-game map screen.</p>
-            </section>
-          ) : null}
+          <section className="card pad">
+            <div className="sectionhead"><h3 className="h2">Events on {map}</h3></div>
+            {events.map((e) => (
+              <div key={e.name} className={`eventrow${e.live ? ' live' : ''}`}>
+                <div className="t">{e.name}</div>
+                <div className="s">{e.text}</div>
+              </div>
+            ))}
+            {!liveHere.length ? (
+              <p className="small">{currentEvents.length ? `No live event touches ${map}. Live now: ${currentEvents.map((e) => e.name).join(', ')}.` : 'No event is live now.'}
+                {lastEvent ? <span className="muted"> Last event: {lastEvent.name} ({lastEvent.date}).</span> : null}</p>
+            ) : null}
+            <p className="small muted">Live events from the <a href={eventsSource} target="_blank" rel="noreferrer">wiki Events page</a> (CC BY-NC-SA), checked {eventsBuiltAt}. Bosses and map versions from tarkov.dev ({mode === 'pve' ? 'PvE' : 'PvP'}).</p>
+          </section>
 
           <section className="card pad">
             <h3 className="h2">Raid kit</h3>

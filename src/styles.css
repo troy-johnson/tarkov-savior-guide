@@ -531,3 +531,4 @@ html, body, #root { min-height: 100%; }
 .eventrow { padding: 8px 0; border-bottom: 1px solid var(--rule); }
 .eventrow .t { font-weight: 600; }
 .eventrow .s { font-size: 13px; color: var(--ink-3); }
+.eventrow.live { background: var(--caution-soft); border-radius: var(--r-sm); padding: 8px 10px; border-bottom: 0; margin-bottom: 6px; }
