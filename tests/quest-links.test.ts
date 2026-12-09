@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { evaluateSteps, linkedStepIds } from '../src/lib/dependencies.ts';
+import { evaluateSteps, linkedStepIds, openPrerequisites } from '../src/lib/dependencies.ts';
 
 type Step = {
   id: string;
@@ -109,4 +109,22 @@ test('the Lab hacking device stash is linked between Blue Fire and Boreas', () =
   const boreas = byTitle('boreas', 'Stash the local network hacking device in The Lab server room');
   assert.deepEqual(linkedStepIds(steps as never, blueFire), [boreas]);
   assert.deepEqual(linkedStepIds(steps as never, boreas), [blueFire]);
+});
+
+test('catching up: marking a step and its open earlier steps done makes the step reachable, without branch choices', () => {
+  const branch = new Set(steps.filter((s) => s.skip_if_done || s.only_if_done).map((s) => s.id));
+  for (const step of steps) {
+    const pre = openPrerequisites(steps as never, step.id, () => false);
+    assert.deepEqual(pre.filter((id) => branch.has(id)), [], `${step.id} pulls in a branch choice`);
+    assert.ok(!pre.includes(step.id), `${step.id} lists itself`);
+    const done = new Set(pre);
+    // A step may still wait for a branch choice or an "any N of" group; it must not wait for a plain requirement.
+    const plain = (step.requires ?? []).filter((id) => !done.has(id) && !branch.has(id) && evaluate(done).get(id)!.isApplicable);
+    assert.deepEqual(plain, [], `${step.id} still waits for ${plain.join(', ')}`);
+  }
+  // Already-done steps are not listed again.
+  const last = steps.filter((s) => s.quest_id === 'the-ticket').at(-1)!;
+  const pre = openPrerequisites(steps as never, last.id, () => false);
+  assert.ok(pre.length > 10);
+  assert.deepEqual(openPrerequisites(steps as never, last.id, (id) => pre.includes(id)), []);
 });

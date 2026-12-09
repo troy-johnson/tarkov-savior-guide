@@ -58,3 +58,22 @@ export function linkedStepIds(steps: QuestStepDefinition[], stepId: string): str
   ids.delete(stepId);
   return [...ids];
 }
+
+// Steps that must be done before `stepId` and are not done yet, following `requires` links back through the chain.
+// Steps that do not apply (the other side of a branch choice) are left out. "Any N of" links (requires_min) are
+// not followed, because the player chose which ones to do.
+export function openPrerequisites(steps: QuestStepDefinition[], stepId: string, isDoneById: (stepId: string) => boolean): string[] {
+  const byId = new Map(steps.map((step) => [step.id, step]));
+  const states = evaluateSteps(steps, isDoneById);
+  const out = new Set<string>();
+  const visit = (id: string) => {
+    for (const req of byId.get(id)?.requires ?? []) {
+      const st = states.get(req);
+      if (out.has(req) || !st || st.isDone || !st.isApplicable) continue;
+      out.add(req);
+      visit(req);
+    }
+  };
+  visit(stepId);
+  return [...out];
+}

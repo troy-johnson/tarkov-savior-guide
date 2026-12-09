@@ -27,9 +27,20 @@ function App() {
     setStatus: (step: StepView, status: StepStatus, playerId?: string) => {
       const target = playerId ?? me;
       const mark = step.squad.find((m) => m.playerId === target);
+      const who = step.squad.length > 1 && mark ? ` (${mark.name})` : '';
+      // Ticking a step whose earlier steps are open offers to mark the whole chain done (catching up on a run).
+      const earlier = status === 'done' && !mark?.isComplete ? p.openPrereqs(step.id, target) : [];
+      if (earlier.length) {
+        const critical = [step.id, ...earlier].filter((id) => noteLevel(allSteps.find((s) => s.id === id)?.notes ?? '') === 'critical').length;
+        void ask({
+          title: 'Mark earlier steps done too?',
+          body: `${step.title}${who}\n\n${earlier.length} earlier step${earlier.length === 1 ? ' in this chain is' : 's in this chain are'} not done. If you finished this step in game, you finished ${earlier.length === 1 ? 'it' : 'them'} too.${critical ? `\n\n${critical} of these steps ${critical === 1 ? 'is a point' : 'are points'} of no return. Mark them only if you did them in game.` : ''}`,
+          okLabel: `Mark ${earlier.length + 1} steps done`, cancelLabel: 'Only this step', danger: critical > 0,
+        }).then((all) => { if (all) p.setStatusMany([step.id, ...earlier], 'done', target); else p.setStatus(step.id, status, target); });
+        return;
+      }
       // Ticking a point of no return asks once.
       if (status === 'done' && !mark?.isComplete && noteLevel(step.notes) === 'critical') {
-        const who = step.squad.length > 1 && mark ? ` (${mark.name})` : '';
         void ask({ title: criticalHeading(step.notes), body: `${step.title}${who}\n\n${step.notes}\n\nDid you do this in game?`, okLabel: 'Yes, mark it done', cancelLabel: 'Not yet', danger: true })
           .then((ok) => { if (ok) p.setStatus(step.id, status, target); });
         return;
@@ -38,7 +49,7 @@ function App() {
     },
     setSubstep: p.setSubstep,
     setNote: (stepId: string, note: string) => p.updateStep(stepId, { current_note: note }),
-  }), [ask, me, p]);
+  }), [allSteps, ask, me, p]);
 
   // Header stats are for this browser's player; "available now" is for the whole squad.
   const evidence = allSteps.filter((s) => s.major_evidence);
@@ -107,6 +118,8 @@ function App() {
       {route.view === 'quests' && !needsPick ? (
         <QuestsView players={players} me={me} progressByPlayer={p.progressByPlayer} mapSlugParam={route.map} taskParam={route.task} go={go}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
+          setTaskStatuses={(taskIds, status, playerId) => p.setStatusMany(taskIds.map(taskKey), status, playerId ?? me)}
+          ask={ask}
           setLevels={(levels) => p.updateStep(LEVELS_KEY, { current_note: JSON.stringify(levels) })} />
       ) : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
