@@ -53,6 +53,11 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   const [routeOpen, setRouteOpenState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-raid-route') === '1');
   const setRouteOpen = (o: boolean) => { window.localStorage.setItem('tarkov-savior-guide-raid-route', o ? '1' : '0'); setRouteOpenState(o); };
   const [showUntaken, setShowUntaken] = useState(false);
+  // Chips under "Quests / Story": show trader quests, story steps, or both (list and map). Saved in this browser.
+  const [listShow, setListShowState] = useState<{ quest: boolean; story: boolean }>(() => {
+    try { return { quest: true, story: true, ...JSON.parse(window.localStorage.getItem('tarkov-savior-guide-raid-show') ?? '{}') }; } catch { return { quest: true, story: true }; }
+  });
+  const setListShow = (k: 'quest' | 'story', on: boolean) => setListShowState((v) => { const n = { ...v, [k]: on }; window.localStorage.setItem('tarkov-savior-guide-raid-show', JSON.stringify(n)); return n; });
   const [openQuest, setOpenQuest] = useState<string | null>(null);
   const [floor, setFloor] = useState<string | null>(null);
   // Rows ticked on this screen stay in the list, so a wrong tick is easy to undo.
@@ -72,7 +77,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   const routeState = useRaidRoute(map, dataMode, routeStops(map, steps.filter((s) => raid.hasPin(s) && !s.isComplete), raid.activeQuests), routeOpen);
   const routed = routeOnMap(routeOpen ? routeState.plan : null);
   const numbers = routed.route ? routed.numbers : new Map(steps.filter(raid.hasPin).map((s, i) => [s.id, i + 1]));
-  const pins: PinItem[] = steps.flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
+  const pins: PinItem[] = (listShow.story ? steps : []).flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
   const raidActions: StepActions = { ...actions, setStatus: (step, status, playerId) => { keep(step.id); actions.setStatus(step, status, playerId); } };
 
   const statusOf = (taskId: string, playerId: string) => progressByPlayer[playerId]?.[taskKey(taskId)]?.status ?? 'not_started';
@@ -150,9 +155,9 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
       <div className="raidbody">
         <div className="raidmap">
           <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={openStep} mode={dataMode} overlays={overlays} floor={floor} onFloor={setFloor}
-            questZones={raid.zonesFor(showUntaken ? [...active, ...untaken] : active)} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} />
+            questZones={listShow.quest ? raid.zonesFor(showUntaken ? [...active, ...untaken] : active) : []} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} />
         </div>
-        <aside className="raidlist" aria-label="Do this raid">
+        <aside className="raidlist" aria-label="Quests and story steps">
           {raid.bringCount ? (
             <section>
               <button type="button" className="raidlist__fold" aria-expanded={bringOpen} onClick={() => setBringOpen((o) => !o)}>Bring <Chip>{raid.bringCount}</Chip> {bringOpen ? '▴' : '▾'}</button>
@@ -163,13 +168,19 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
             <button type="button" className="raidlist__fold" aria-expanded={routeOpen} onClick={() => setRouteOpen(!routeOpen)}>Route: spawn to extract {routeState.plan ? <Chip>{routeState.plan.stops.length} stop{routeState.plan.stops.length === 1 ? '' : 's'}</Chip> : null} {routeOpen ? '▴' : '▾'}</button>
             {routeOpen ? <RoutePanel r={routeState} map={map} onOpen={(st) => (st.kind === 'step' ? openStep(st.id) : setOpenQuest(st.id.split(':')[0]))} /> : null}
           </section>
-                    <h2 className="h2">Do this raid <span className="count">{raid.available.length + raid.activeQuests.length}</span>{dataMode === 'pve' ? <span className="small muted modenote"> · PvE quest list</span> : null}</h2>
-          <div className="rows">
-            {active.map((t) => questRow(t, true))}
-            {steps.map((s) => <StepRow key={s.id} step={s} number={numbers.get(s.id)} pinned={raid.hasPin(s)} selected={s.id === selected?.id} actions={raidActions} onOpen={() => openStep(s.id)} showKeys />)}
-            {!active.length && !steps.length ? <p className="muted">No story step or active trader quest on {map}.</p> : null}
+          <h2 className="h2">Quests / Story <span className="count">{(listShow.quest ? active.length : 0) + (listShow.story ? steps.length : 0)}</span>{dataMode === 'pve' ? <span className="small muted modenote"> · PvE quest list</span> : null}</h2>
+          <div className="bringfilter" role="group" aria-label="Show in the list and on the map">
+            {([['quest', 'Quests', active.length], ['story', 'Story', steps.length]] as const).map(([k, label, n]) => (
+              <button key={k} type="button" className={`lootchip${listShow[k] ? ' on' : ''}`} aria-pressed={listShow[k]} onClick={() => setListShow(k, !listShow[k])}>{label} <span className="muted">{n}</span></button>
+            ))}
           </div>
-          {untaken.length ? (
+          <div className="rows">
+            {listShow.quest ? active.map((t) => questRow(t, true)) : null}
+            {listShow.story ? steps.map((s) => <StepRow key={s.id} step={s} number={numbers.get(s.id)} pinned={raid.hasPin(s)} selected={s.id === selected?.id} actions={raidActions} onOpen={() => openStep(s.id)} showKeys />) : null}
+            {!active.length && !steps.length ? <p className="muted">No story step or active trader quest on {map}.</p>
+              : !listShow.quest && !listShow.story ? <p className="small muted">Turn on Quests or Story to see the list.</p> : null}
+          </div>
+          {untaken.length && listShow.quest ? (
             <section>
               <button type="button" className="raidlist__fold" aria-expanded={showUntaken} onClick={() => setShowUntaken((o) => !o)}>Trader quests not marked Active <Chip>{untaken.length}</Chip> {showUntaken ? '▴' : '▾'}</button>
               {showUntaken ? <div className="rows">{untaken.map((t) => questRow(t, false))}</div> : null}
