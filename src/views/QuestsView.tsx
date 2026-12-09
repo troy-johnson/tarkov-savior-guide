@@ -3,7 +3,7 @@ import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { HowToGet } from '../components/HowToGet';
 import { LevelPlan } from '../components/LevelPlan';
 import { Checkbox, Chip, Toggle, type CheckState } from '../components/ui';
-import { buildingsAt, layerAt, mapIntel } from '../data/mapIntel';
+import { buildingsAt, layerAt, mapIntel, type GameMode } from '../data/mapIntel';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
 import type { Player } from '../lib/squad';
@@ -25,6 +25,8 @@ type Props = {
   setTaskStatuses: (taskIds: string[], status: TaskStatus, playerId?: string) => void;
   ask: (o: ConfirmOptions) => Promise<boolean>;
   setLevels: (levels: PlayerLevels) => void;
+  // Quest list: follows the header game mode (Seasonal uses the PvP list).
+  dataMode: GameMode;
 };
 
 type Mark = { playerId: string; name: string; isMe: boolean; status: TaskStatus; isDone: boolean; isAvailable: boolean; isGated: boolean };
@@ -237,8 +239,8 @@ function LevelsPanel({ data, mine, squad, onChange }: {
   );
 }
 
-export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskParam, go, setTaskStatus, setTaskStatuses, ask, setLevels }: Props) {
-  const { data, error } = useTaskData();
+export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskParam, go, setTaskStatus, setTaskStatuses, ask, setLevels, dataMode }: Props) {
+  const { data, error } = useTaskData(dataMode);
   const [filters, setFiltersState] = useState<Filters>(() => {
     try { return { ...defaultFilters, ...JSON.parse(window.localStorage.getItem(FILTER_KEY) ?? '{}') }; } catch { return defaultFilters; }
   });
@@ -368,6 +370,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       <section className="pick">
         <div className="sectionhead">
           <h1 className="h2">Trader quests by map</h1>
+          {dataMode === 'pve' ? <Chip kind="ev">PvE quest list</Chip> : null}
           <span className="small muted">Quests that {players.length > 1 ? 'anyone in the squad' : 'you'} can take now, and their XP. A quest with objectives on more than one map is listed on each map.</span>
         </div>
         <nav className="mapchips" aria-label="Maps">
@@ -434,7 +437,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       ) : null}
 
       <p className="small muted quests__note">
-        PvP quest data from tarkov.dev, as of {data.built_at}. Loyalty tabs from the Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0). If the game offers a quest that shows here as locked, mark it Active.
+        {dataMode === 'pve' ? 'PvE' : 'PvP'} quest data from tarkov.dev, as of {data.built_at}.{dataMode === 'pve' ? ' PvE has its own Arena quests and a few changed quests; switch the game mode in the header for the PvP list.' : ''} Loyalty tabs from the Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0). If the game offers a quest that shows here as locked, mark it Active.
       </p>
     </main>
   );

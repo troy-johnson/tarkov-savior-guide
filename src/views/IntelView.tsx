@@ -1,6 +1,8 @@
+import { GoonsLastSeen } from '../components/GoonsLastSeen';
 import { RaidClocks, TraderRestocks } from '../components/RaidTimers';
 import { currentEvents, eventsBuiltAt, eventsSource, recentEvents, type GameEvent } from '../data/events';
 import { intelBuiltAt, mapIntel, type GameMode } from '../data/mapIntel';
+import { GOONS } from '../lib/goons';
 import { bossesAcrossMaps, pct } from '../lib/intel';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
 
@@ -18,12 +20,14 @@ function EventRow({ e, live }: { e: GameEvent; live: boolean }) {
 // The Intel page (#/intel): every boss with its chance and locations on each map, game-wide events, and trader restocks.
 export function IntelView({ dataMode: mode }: { dataMode: GameMode }) {
   const bosses = bossesAcrossMaps(RAID_MAPS.map((m) => ({ map: m, bosses: mapIntel(m)?.bosses[mode] ?? [], versions: mapIntel(m)?.variants ?? [] })), currentEvents, mode);
+  const firstGoon = bosses.find((b) => GOONS.includes(b.name))?.name;
   return (
     <main className="page intel">
       <div className="sectionhead"><h1 className="h2">Intel</h1><span className="small muted">Bosses on every map, game events, and trader restocks.</span><RaidClocks /></div>
       <div className="intel-grid">
         <section className="card pad">
           <div className="sectionhead"><h3 className="h2">Bosses</h3><span className="count">{bosses.length}</span><span className="small muted">{modeName(mode)} data</span></div>
+          {firstGoon ? null : <GoonsLastSeen mode={mode} />}
           {bosses.map((b) => (
             <div key={b.name} className="bossmaps">
               <div className="t">{b.name}</div>
@@ -39,6 +43,7 @@ export function IntelView({ dataMode: mode }: { dataMode: GameMode }) {
                   </div>
                 );
               })}
+              {b.name === firstGoon ? <GoonsLastSeen mode={mode} /> : null}
             </div>
           ))}
           <p className="small muted">Spawn chances from tarkov.dev (the data eftboss.com shows), as of {intelBuiltAt}. They change with patches and events.</p>

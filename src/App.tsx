@@ -144,7 +144,7 @@ function App() {
         <QuestsView players={players} me={me} progressByPlayer={p.progressByPlayer} mapSlugParam={route.map} taskParam={route.task} go={go}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
           setTaskStatuses={(taskIds, status, playerId) => p.setStatusMany(taskIds.map(taskKey), status, playerId ?? me)}
-          ask={ask}
+          ask={ask} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
           setLevels={(levels) => p.updateStep(LEVELS_KEY, { current_note: JSON.stringify(levels) })} />
       ) : null}
       {route.view === 'hideout' && !needsPick ? (

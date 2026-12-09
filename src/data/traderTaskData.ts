@@ -1,19 +1,32 @@
 import { useEffect, useState } from 'react';
-import type { TraderTaskFile } from '../lib/traderTasks';
+import { applyTaskDiff, type TraderTaskDiff, type TraderTaskFile } from '../lib/traderTasks';
+import type { GameMode } from './mapIntel';
 
-// Loads src/data/trader-tasks.json once (about 60 kB gzip), for the Quests tab and the raid planner.
-let cache: TraderTaskFile | null = null;
-let loading: Promise<TraderTaskFile> | null = null;
+// Loads src/data/trader-tasks.json once (about 60 kB gzip), for the Quests tab and the raid planner. PvE mode also
+// loads trader-tasks-pve.json (about 4 kB gzip: only the quests that differ) and applies it on top.
+// Seasonal uses the PvP list (the caller passes 'regular').
+const cache: Partial<Record<GameMode, TraderTaskFile>> = {};
+const loading: Partial<Record<GameMode, Promise<TraderTaskFile>>> = {};
 
-export function useTaskData(enabled = true) {
-  const [data, setData] = useState<TraderTaskFile | null>(cache);
+const loadBase = () => import('./trader-tasks.json').then((m) => m.default as unknown as TraderTaskFile);
+function load(mode: GameMode): Promise<TraderTaskFile> {
+  loading[mode] ??= (mode === 'pve'
+    ? Promise.all([load('regular'), import('./trader-tasks-pve.json')]).then(([base, d]) => applyTaskDiff(base, d.default as unknown as TraderTaskDiff))
+    : loadBase()).then((d) => (cache[mode] = d));
+  return loading[mode]!;
+}
+
+export function useTaskData(mode: GameMode = 'regular', enabled = true) {
+  const [data, setData] = useState<TraderTaskFile | null>(cache[mode] ?? null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
-    if (!enabled || cache) return;
+    if (!enabled) return;
+    if (cache[mode]) { setData(cache[mode]!); return; }
     let live = true;
-    loading ??= import('./trader-tasks.json').then((m) => (cache = m.default as unknown as TraderTaskFile));
-    loading.then((d) => live && setData(d)).catch(() => { loading = null; if (live) setError('Could not load the quest data. Reload the page to try again.'); });
+    setData(null);
+    load(mode).then((d) => live && setData(d)).catch(() => { delete loading[mode]; if (live) setError('Could not load the quest data. Reload the page to try again.'); });
     return () => { live = false; };
-  }, [enabled]);
-  return { data, error };
+  }, [enabled, mode]);
+  // Right after a mode switch, the state can still hold the other mode's list for one render.
+  return { data: data?.mode === mode ? data : cache[mode] ?? null, error };
 }
