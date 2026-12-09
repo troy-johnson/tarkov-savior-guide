@@ -446,6 +446,8 @@ html, body, #root { min-height: 100%; }
 .pin .floors { position: absolute; left: -10px; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: #fff; color: var(--avail); border: 1.5px solid var(--avail); font-size: 12px; line-height: 17px; text-align: center; font-weight: 700; }
 .floorbar { position: absolute; left: 12px; top: 12px; z-index: 20; display: flex; flex-wrap: wrap; gap: 0; border: 1.5px solid var(--ink); border-radius: var(--r-sm); overflow: hidden; background: var(--card); max-width: calc(100% - 90px); }
 .floorbar button { all: unset; cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 13px; border-right: 1px solid var(--rule); }
+.floormenu { min-height: 44px; padding: 0 8px; font-weight: 600; font-size: 14px; color: var(--ink); cursor: pointer; }
+.floormenu.on { background: var(--ink); color: #F2EFE6; }
 .floorbar button:last-child { border-right: 0; }
 .floorbar button.on { background: var(--ink); color: #F2EFE6; }
 .floorbar button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }

@@ -422,12 +422,20 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
       </div>
 
       {intel?.layers.length ? (
-        <div className="floorbar" role="group" aria-label="Floor">
-          <button type="button" className={floor ? '' : 'on'} onClick={() => onFloor(null)}>Ground</button>
-          {intel.layers.map((l) => (
-            <button key={l.name} type="button" className={floor === l.name ? 'on' : ''} onClick={() => onFloor(l.name)}>{l.name}</button>
-          ))}
-        </div>
+        // A narrow map (pop-out window, phone) has no room for a button per floor: use one menu.
+        frame.w < 700 ? (
+          <select className={`floorbar floormenu${floor ? ' on' : ''}`} aria-label="Floor" value={floor ?? ''} onChange={(e) => onFloor(e.target.value || null)}>
+            <option value="">Ground</option>
+            {intel.layers.map((l) => <option key={l.name} value={l.name}>{l.name}</option>)}
+          </select>
+        ) : (
+          <div className="floorbar" role="group" aria-label="Floor">
+            <button type="button" className={floor ? '' : 'on'} onClick={() => onFloor(null)}>Ground</button>
+            {intel.layers.map((l) => (
+              <button key={l.name} type="button" className={floor === l.name ? 'on' : ''} onClick={() => onFloor(l.name)}>{l.name}</button>
+            ))}
+          </div>
+        )
       ) : null}
       <div className="map-controls">
         <button type="button" className="btn icon" onClick={() => zoomAt(1.4)} aria-label="Zoom in">+</button>
