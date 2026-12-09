@@ -41,7 +41,8 @@ prestige and achievements.
      Still to test in game: a gated quest opens after N quests of that trader on that tab are done.
    - PvE quest list (`json.tarkov.dev/pve/tasks`) for the PvE mode toggle.
    Feature ideas from community sites, ranked: `docs/feature-ideas-2026-12.md`.
-3. **Season levelling planner:** player level, unlocked traders, "next best raid" by XP and quests stacked per map.
+3. **Levelling planner: done** (Quests tab, `src/lib/levelling.ts`). Possible next: count XP from kills and survival,
+   and a "current XP" field for a more exact level forecast.
 4. FIR item checklist, keys needed, spawn-to-extract route (shortest order, avoid high-chance boss zones).
 5. Planned move to a private repo: GitHub Free cannot serve Pages from a private repo. Move hosting to Cloudflare
    Pages, then add the new site origin to `ALLOWED_ORIGINS` in `worker/src/index.ts`.

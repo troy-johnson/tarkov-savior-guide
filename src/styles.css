@@ -614,3 +614,15 @@ html, body, #root { min-height: 100%; }
 .mk-key.qzone { transform: none; }
 .qrow { display: block; text-decoration: none; color: var(--ink); }
 .qrow:hover .t { color: var(--avail); }
+/* Levelling plan */
+.levelplan { margin-bottom: 16px; }
+.levelplan__toggle { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 10px; }
+.levelplan__toggle:focus-visible { outline: 3px solid var(--focus); }
+.lp-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px 24px; margin: 10px 0; }
+.lp-player .t { font-weight: 700; }
+.lp-steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.lp-step { border: 1.5px solid var(--rule); border-radius: var(--r-md); padding: 10px 12px; display: grid; gap: 4px; }
+.lp-step__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lp-step__head a { color: var(--ink); text-decoration: none; }
+.lp-step__head a:hover { color: var(--avail); }
+.lp-step__head .num { font-size: 20px; color: var(--avail); }
