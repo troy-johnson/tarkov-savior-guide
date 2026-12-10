@@ -45,6 +45,9 @@ jobs:
           # old src/data/season2.json stays. Changed values only print a warning (see the script).
           python3 -I scripts/build_season2.py || echo "::warning::build_season2.py failed; kept the old src/data/season2.json"
           python3 -I scripts/test_build_season2.py || echo "::warning::test_build_season2.py failed"
+          # BattlePass document pins (szepiz, CC0). Same rule: a broken parse keeps the old src/data/battlepass.json.
+          python3 -I scripts/build_battlepass.py || echo "::warning::build_battlepass.py failed; kept the old src/data/battlepass.json"
+          python3 -I scripts/test_build_battlepass.py || echo "::warning::test_build_battlepass.py failed"
           python3 -I scripts/build_hideout.py
           python3 -I scripts/build_sources.py
           python3 -I scripts/build_crafts.py

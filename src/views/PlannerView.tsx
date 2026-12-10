@@ -13,6 +13,8 @@ import { keysOnMap, useMapLoot } from '../data/mapLoot';
 import { StepDetail, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, SquadTicks, Toggle, stepCheckState } from '../components/ui';
 import { useOverlays } from '../hooks/useOverlays';
+import { useMapDocs } from '../data/battlepass';
+import { DocsCard, type DocsSquad } from '../components/Documents';
 import { useRaid, type ProgressByPlayer } from '../hooks/useRaid';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapFromSlug, mapSlug, mapsForLabel } from '../lib/maps';
@@ -33,6 +35,8 @@ type Props = {
   progressByPlayer: ProgressByPlayer;
   // Data set for bosses and restocks: follows the header game mode (Seasonal uses PvP data).
   dataMode: GameMode;
+  // BattlePass documents: only in Seasonal mode (null otherwise).
+  docs: DocsSquad | null;
 };
 
 const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplete;
@@ -42,7 +46,7 @@ type RailTab = 'todo' | 'prepare' | 'intel';
 const TAB_KEY = 'tarkov-savior-guide-rail-tab';
 const readTab = (): RailTab => { const t = window.localStorage.getItem(TAB_KEY); return t === 'prepare' || t === 'intel' ? t : 'todo'; };
 
-export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode }: Props) {
+export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, docs }: Props) {
   const summaries = useMemo(() =>
     RAID_MAPS.map((map) => {
       const here = allSteps.filter((s) => pending(s) && mapsForLabel(s.map).includes(map));
@@ -63,6 +67,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const setWide = (w: boolean) => { window.localStorage.setItem('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
   const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-overlays');
   const intel = mapIntel(map);
+  const mapDocs = useMapDocs(Boolean(docs), map);
   const chipTip = useMapChipTip();
   const raid = useRaid(map, allSteps, players, me, progressByPlayer, mode);
   const loot = useMapLoot(overlays.keys || overlays.loot || tab === 'prepare', map);
@@ -136,12 +141,12 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           </div>
           <div className="overlaybar">
             <span className="label">On the map</span>
-            <LayerToggles overlays={overlays} set={setOverlays} intel={intel} />
+            <LayerToggles overlays={overlays} set={setOverlays} intel={intel} docs={mapDocs.length > 0} />
           </div>
           <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide}
-              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} />
+              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} docs={mapDocs} />
           </div>
           {availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
         </section>
@@ -192,6 +197,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
               {raid.quests.length > 8 ? <a className="btn wide" href={`#/quests/${mapSlug(map)}`}>All {raid.quests.length} on the Quests tab</a> : null}
             </section>
           ) : null}
+          {docs ? <DocsCard map={map} docs={mapDocs} squad={docs} on={overlays.docs} /> : null}
             </>
           ) : null}
           {tab === 'prepare' ? (

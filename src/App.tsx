@@ -22,6 +22,8 @@ import { ProfitView } from './views/ProfitView';
 import { IntelView } from './views/IntelView';
 import { SeasonView } from './views/SeasonView';
 import { PERKS_RAW_KEY } from './lib/season2';
+import { DOCS_RAW_KEY } from './lib/battlepass';
+import type { DocsSquad } from './components/Documents';
 import { HIDEOUT_KEY } from './lib/hideout';
 import { LEVELS_KEY, parseLevels, taskKey } from './lib/traderTasks';
 import { PLAY_MODE_KEY, isPlayMode, playModeLabel, rawKey } from './lib/playMode';
@@ -116,6 +118,12 @@ function App() {
       }} />
   );
 
+  // BattlePass documents layer and counter: Seasonal mode only. The counter is the Seasonal record "battlepass-docs".
+  const docs: DocsSquad | null = p.mode === 'seasonal' ? {
+    players, me, rawProgress: p.rawProgress,
+    setCounter: (c, playerId) => p.updateRaw(DOCS_RAW_KEY, { current_note: c.count ? JSON.stringify(c) : '' }, playerId),
+  } : null;
+
   const needsPick = session && !session.me && route.view !== 'join';
   // The raid screen has its own one-line header, and shows the dialog itself (it can be in the pop-out window).
   const inRaid = route.view === 'raid' && !needsPick;
@@ -133,13 +141,13 @@ function App() {
       ) : null}
       {route.view === 'planner' && !needsPick ? (
         <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap="" mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
-          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} />
+          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} docs={docs} />
       ) : null}
       {route.view === 'raid' && !needsPick ? (
         <RaidView storyQuests={storyQuests} allSteps={allSteps} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
           players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
-          syncNote={<><SyncDot sync={sync} /> {playModeLabel(p.mode)}</>} dialog={dialog} />
+          syncNote={<><SyncDot sync={sync} /> {playModeLabel(p.mode)}</>} dialog={dialog} docs={docs} />
       ) : null}
       {route.view === 'journal' && !needsPick ? (
         <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions}
