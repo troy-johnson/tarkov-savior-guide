@@ -31,7 +31,7 @@ export function CraftTrend({ craft, file, mode, intel }: { craft: Craft; file: C
   return (
     <PriceChart weeks={weeks} setWeeks={setWeeks} loading={h.loading}
       lines={[
-        { label: 'Profit', cls: 'profit', points: rows.map((r) => ({ t: r.t, v: r.profit })) },
+        { label: 'Profit', cls: 'gain', points: rows.map((r) => ({ t: r.t, v: r.profit })) },
         { label: 'Sells for', cls: 'value', points: rows.map((r) => ({ t: r.t, v: r.value })) },
         { label: 'Inputs cost', cls: 'cost', points: rows.map((r) => ({ t: r.t, v: r.cost })) },
       ]}

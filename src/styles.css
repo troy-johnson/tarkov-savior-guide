@@ -838,22 +838,56 @@ button.routelist__t:disabled { cursor: default; }
 .profit__controls .bringfilter { margin: 0; align-items: center; }
 /* Price charts (Items and Profit) */
 .trend { margin-top: 8px; }
-.pchart { margin-top: 6px; display: grid; gap: 4px; }
-.pchart svg { width: 100%; height: auto; touch-action: pan-y; }
+.pchart { margin-top: 6px; display: grid; gap: 4px; min-width: 0; }
 .pchart__head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; }
 .pchart__head .bringfilter { margin: 0; }
-.pchart__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; }
-.pchart__key i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: 3px; background: currentColor; }
-.pchart__key b.up { color: var(--done); } .pchart__key b.down { color: var(--critical); }
-.pchart__grid { stroke: var(--rule); stroke-width: 1; }
-.pchart__zero { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
-.pchart__cursor { stroke: var(--ink-3); stroke-width: 1; }
-.pchart__axis { font-size: 11px; fill: var(--ink-3); }
-.pchart__line polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
-.pchart__line circle { fill: currentColor; }
-.pchart__line.price, .pchart__key.price, .pchart__line.profit, .pchart__key.profit { color: var(--avail); }
-.pchart__line.value, .pchart__key.value { color: var(--done); }
-.pchart__line.cost, .pchart__key.cost { color: var(--caution); }
-.pchart__tip { color: var(--ink-2); }
+.pchart__legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: var(--chart-text); }
+.pchart__key i { display: inline-block; width: 10px; height: 3px; margin-right: 4px; vertical-align: 3px; background: var(--key); }
+.pchart__key b.up { color: var(--chart-up); } .pchart__key b.down { color: var(--chart-down); }
+.pchart__key.price, .pchart__key.gain { --key: var(--chart-line-1); }
+.pchart__key.value { --key: var(--chart-line-2); }
+.pchart__key.cost { --key: var(--chart-line-3); }
+.pchart__plot { height: var(--chart-height); min-width: 0; background: var(--chart-bg); border-radius: var(--r-sm); touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.pchart__plot--wait { display: grid; place-items: center; }
+.pchart__plot svg { outline: none; }
+.pchart__plot .recharts-label { paint-order: stroke; stroke: var(--chart-label-halo); stroke-width: 3px; stroke-linejoin: round; }
+.pchart__plot .recharts-surface:focus-visible { outline: 2px solid var(--focus); }
+.pchart__tooltip { background: var(--chart-tooltip-bg); color: var(--chart-tooltip-text); border: 1px solid var(--chart-tooltip-border);
+  border-radius: var(--r-sm); box-shadow: var(--chart-tooltip-shadow); padding: 6px 9px; font: 12px/1.35 var(--chart-font); white-space: nowrap; }
+.pchart__tooltip-date { font-weight: 600; margin-bottom: 2px; }
+.pchart__tooltip-row { display: flex; align-items: center; gap: 6px; }
+.pchart__tooltip-row i { width: 8px; height: 8px; border-radius: 50%; }
+.pchart__tooltip-row b { margin-left: auto; padding-left: 12px; font-family: var(--chart-font-num); font-weight: 500; }
+.pchart__one { display: flex; align-items: center; gap: 8px; color: var(--chart-text); }
+.pchart__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--chart-bg); border: 2.5px solid var(--chart-line-1); }
 .profit__trend { grid-column: 1 / -1; }
 .pchart__key { white-space: nowrap; }
+/* Chart theme. Every chart colour and font comes from here; a theme change edits only these variables. */
+:root {
+  --chart-line-1: var(--avail);
+  --chart-line-2: var(--done);
+  --chart-line-3: var(--caution);
+  --chart-area-top: 0.28;
+  --chart-area-bottom: 0.02;
+  --chart-bg: transparent;
+  --chart-grid: var(--rule);
+  --chart-axis: var(--rule-strong);
+  --chart-axis-text: var(--ink-3);
+  --chart-text: var(--ink-2);
+  --chart-zero: var(--ink-3);
+  --chart-cursor: var(--ink-3);
+  --chart-high: var(--done);
+  --chart-low: var(--critical);
+  --chart-up: var(--done);
+  --chart-down: var(--critical);
+  --chart-label-halo: var(--card);
+  --chart-tooltip-bg: var(--card);
+  --chart-tooltip-text: var(--ink);
+  --chart-tooltip-border: var(--rule-strong);
+  --chart-tooltip-shadow: var(--shadow);
+  --chart-font: var(--f-body);
+  --chart-font-num: var(--f-mono);
+  --chart-font-size: 11px;
+  --chart-height: 210px;
+}
+@media (max-width: 720px) { :root { --chart-height: 250px; } }
