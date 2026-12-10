@@ -21,7 +21,7 @@ import { ItemsView } from './views/ItemsView';
 import { ProfitView } from './views/ProfitView';
 import { IntelView } from './views/IntelView';
 import { SeasonView } from './views/SeasonView';
-import { PERKS_RAW_KEY } from './lib/season2';
+import { CHECKLIST_RAW_KEY, PERKS_RAW_KEY } from './lib/season2';
 import { HIDEOUT_KEY } from './lib/hideout';
 import { LEVELS_KEY, parseLevels, taskKey } from './lib/traderTasks';
 import { PLAY_MODE_KEY, isPlayMode, playModeLabel, rawKey } from './lib/playMode';
@@ -133,11 +133,11 @@ function App() {
       ) : null}
       {route.view === 'planner' && !needsPick ? (
         <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap="" mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
-          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} />
+          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={p.mode === 'seasonal'} />
       ) : null}
       {route.view === 'raid' && !needsPick ? (
         <RaidView storyQuests={storyQuests} allSteps={allSteps} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
-          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
+          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={p.mode === 'seasonal'}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
           syncNote={<><SyncDot sync={sync} /> {playModeLabel(p.mode)}</>} dialog={dialog} />
       ) : null}
@@ -159,7 +159,9 @@ function App() {
       {route.view === 'intel' && !needsPick ? <IntelView dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'season' && !needsPick ? (
         <SeasonView players={players} me={me} rawProgress={p.rawProgress} ask={ask}
-          setPerks={(ids) => p.updateRaw(PERKS_RAW_KEY, { current_note: JSON.stringify(ids) })} />
+          setPerks={(ids) => p.updateRaw(PERKS_RAW_KEY, { current_note: JSON.stringify(ids) })}
+          seasonal={p.mode === 'seasonal'} onSeasonal={() => p.setMode('seasonal')}
+          setChecklist={(ids) => p.updateRaw(CHECKLIST_RAW_KEY, { current_note: JSON.stringify(ids) })} />
       ) : null}
       {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
