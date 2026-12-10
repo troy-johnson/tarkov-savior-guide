@@ -1,0 +1,181 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Chip } from '../components/ui';
+import {
+  RARITY_ORDER, conditionState, conditionText, levelProgress, matchesAchievement, prestigeFor, rarityLabel, tickedAchievements,
+  type AchievementFile, type CondState, type PlayerFacts, type PrestigeFile,
+} from '../lib/goals';
+import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
+import type { Player } from '../lib/squad';
+import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
+import type { StepProgressRecord } from '../types';
+
+// Both files load only when the page opens.
+type GoalsData = { prestige: PrestigeFile; ach: AchievementFile };
+let cache: GoalsData | null = null;
+function useGoalsData() {
+  const [data, setData] = useState<GoalsData | null>(cache);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (cache) return;
+    Promise.all([import('../data/prestige.json'), import('../data/achievements.json')])
+      .then(([p, a]) => { cache = { prestige: p.default as unknown as PrestigeFile, ach: a.default as unknown as AchievementFile }; setData(cache); })
+      .catch(() => setError(true));
+  }, []);
+  return { data, error };
+}
+
+type Props = {
+  players: Player[];
+  me: string;
+  progressByPlayer: Record<string, Record<string, StepProgressRecord>>;
+  dataMode: 'regular' | 'pve';
+  modeLabel: string;
+  setTick: (achievementId: string, done: boolean) => void;
+};
+
+type Filter = 'all' | 'open' | 'done';
+const FILTERS: Array<[Filter, string]> = [['all', 'All'], ['open', 'Not done (you)'], ['done', 'Done (you)']];
+const MARK: Record<CondState, string> = { done: '✓', open: '✗', unknown: '?' };
+const MARK_TITLE: Record<CondState, string> = { done: 'done', open: 'not done', unknown: 'not tracked or not set' };
+
+function AchIcon({ id }: { id: string }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? <span className="achicon missing" /> : (
+    <img className="achicon" src={`https://assets.tarkov.dev/achievement-${id}-icon.webp`} alt="" loading="lazy" onError={() => setFailed(true)} />
+  );
+}
+
+// The Goals page (#/goals): prestige levels with each squad player's progress, and achievements with a tick per player.
+export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, setTick }: Props) {
+  const [filter, setFilter] = useState<Filter>('all');
+  const [rarity, setRarity] = useState<string>('all');
+  const [search, setSearch] = useState('');
+
+  const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => {
+    const recs = progressByPlayer[p.id] ?? {};
+    const facts: PlayerFacts = {
+      level: parseLevels(recs[LEVELS_KEY]?.current_note).level,
+      taskDone: (id) => recs[taskKey(id)]?.status === 'done',
+      hideout: parseHideout(recs[HIDEOUT_KEY]?.current_note),
+    };
+    return { ...p, isMe: p.id === me, facts, ticks: tickedAchievements(recs) };
+  }).sort((a, b) => Number(b.isMe) - Number(a.isMe)), [players, me, progressByPlayer]);
+  const mine = squad.find((p) => p.isMe) ?? squad[0];
+  const multi = squad.length > 1;
+  const { data, error } = useGoalsData();
+  if (error) return <main className="page"><div className="crit" role="alert">Could not load the prestige and achievement data. Reload the page to try again.</div></main>;
+  if (!data) return <main className="page"><p className="muted">Loading…</p></main>;
+  const { prestige: prestigeData, ach: achData } = data;
+
+  const levels = prestigeFor(prestigeData, dataMode);
+  const all = achData.achievements;
+  const shown = all
+    .filter((a) => rarity === 'all' || a.rarity === rarity)
+    .filter((a) => filter === 'all' || (filter === 'done') === mine.ticks.has(a.id))
+    .filter((a) => matchesAchievement(a, search));
+  const rarities = RARITY_ORDER.filter((r) => all.some((a) => a.rarity === r));
+
+  return (
+    <main className="page goals">
+      <div className="sectionhead">
+        <h1 className="h2">Prestige and achievements</h1>
+        <span className="small muted">{modeLabel}. Player level and quests come from the Quests tab, station levels from the Hideout tab. Skills and items are not tracked.</span>
+      </div>
+
+      <section aria-label="Prestige levels">
+        <div className="sectionhead"><h3 className="h3">Prestige</h3><span className="count">{levels.length}</span></div>
+        <div className="prlevels">
+          {levels.map((lv) => (
+            <article key={lv.level} className="card pad prlevel">
+              <div className="sectionhead">
+                <h4 className="h3">{lv.name}</h4>
+                <span className="prwho">
+                  {squad.map((p) => {
+                    const pr = levelProgress(lv, p.facts);
+                    return <Chip key={p.id} kind={pr.ready ? 'done' : pr.open ? 'na' : 'wait'}>{multi ? `${p.name}: ` : ''}{pr.done} of {pr.total}{pr.ready ? ' · all tracked done' : ''}</Chip>;
+                  })}
+                </span>
+              </div>
+              <table className="prconds">
+                {multi ? <thead><tr><th>Needs</th>{squad.map((p) => <th key={p.id} className="n">{p.name}</th>)}</tr></thead> : null}
+                <tbody>
+                  {lv.conditions.map((c, i) => (
+                    <tr key={i}>
+                      <td>{conditionText(c)}</td>
+                      {squad.map((p) => {
+                        const st = conditionState(c, p.facts);
+                        return <td key={p.id} className={`n prmark ${st}`} title={`${p.name}: ${MARK_TITLE[st]}`} aria-label={`${p.name}: ${MARK_TITLE[st]}`}>{MARK[st]}</td>;
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <details className="prrewards">
+                <summary className="small">Rewards and carry-over</summary>
+                <ul className="small">
+                  {lv.rewards.items.map((r) => <li key={r.id}>{r.count > 1 ? `${r.count}× ` : ''}{r.name}</li>)}
+                  {lv.rewards.skills.map((s) => <li key={s.name}>{s.name} skill +{s.level}</li>)}
+                  {lv.rewards.cosmetics.map((c, i) => <li key={i}>{c.type}: {c.name}</li>)}
+                  {lv.carry.grid || lv.carry.skillRate != null ? (
+                    <li>Carry over: {lv.carry.grid ? `${lv.carry.grid[0]}×${lv.carry.grid[1]} stash space` : ''}{lv.carry.grid && lv.carry.skillRate != null ? ', ' : ''}{lv.carry.skillRate != null ? `${Math.round(lv.carry.skillRate * 100)}% of skills and weapon mastering` : ''}</li>
+                  ) : null}
+                </ul>
+              </details>
+            </article>
+          ))}
+        </div>
+        <p className="small muted">✓ done · ✗ not done · ? not tracked by the app, or not set. "All tracked done" means that nothing the app tracks is open; check the ? lines in game. A prestige also resets your character; check the full rules in game.</p>
+      </section>
+
+      <section className="card pad" aria-label="Achievements">
+        <div className="sectionhead">
+          <h3 className="h3">Achievements</h3><span className="count">{shown.length}</span>
+          <span className="small muted">{squad.map((p) => `${p.name}${p.isMe && multi ? ' (you)' : ''}: ${p.ticks.size} of ${all.length}`).join(' · ')}</span>
+        </div>
+        <div className="questfilters s2filters">
+          <span className="status small" role="radiogroup" aria-label="Show">
+            {FILTERS.map(([k, label]) => (
+              <button key={k} type="button" role="radio" aria-checked={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{label}</button>
+            ))}
+          </span>
+          <label className="qf"><span className="label">Rarity</span>
+            <select className="field" value={rarity} onChange={(e) => setRarity(e.target.value)}>
+              {['all', ...rarities].map((r) => <option key={r} value={r}>{r === 'all' ? 'Any rarity' : rarityLabel(r)}</option>)}
+            </select>
+          </label>
+          <label className="qf grow"><span className="label">Search</span>
+            <input className="field" type="search" placeholder="Name or description, for example Shturman" value={search} onChange={(e) => setSearch(e.target.value)} />
+          </label>
+        </div>
+        {shown.length === 0 ? <p className="small muted">No achievements match.</p> : null}
+        <ul className="achlist">
+          {shown.map((a) => {
+            const on = mine.ticks.has(a.id);
+            const also = squad.filter((p) => !p.isMe && p.ticks.has(a.id));
+            return (
+              <li key={a.id} className={`achrow${on ? ' on' : ''}`}>
+                <label className="achpick" title={on ? 'Done (you). Click to clear.' : 'Mark done (you)'}>
+                  <input type="checkbox" checked={on} onChange={() => setTick(a.id, !on)} aria-label={`${a.name}: done (you)`} />
+                </label>
+                <AchIcon id={a.id} />
+                <div className="achbody">
+                  <div className="t">
+                    {a.name}
+                    <span className={`achrar ${a.rarity}`}>{rarityLabel(a.rarity)}</span>
+                    {a.hidden ? <Chip kind="na">Hidden</Chip> : null}
+                    {a.side === 'savage' ? <Chip kind="na">Scav</Chip> : a.side === 'pmc' ? <Chip kind="na">PMC</Chip> : null}
+                    {also.map((p) => <span key={p.id} className="chip done s2also">✓ {p.name}</span>)}
+                  </div>
+                  <div className="s">{a.description}</div>
+                </div>
+                <span className="achpct num" title="Share of players who have it (tarkov.dev)">{a.pct != null ? `${a.pct}%` : '–'}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="small muted">Percent: share of players who have the achievement, from tarkov.dev. Ticks are kept per game mode and sync with the squad.</p>
+      </section>
+      <p className="small muted">{prestigeData.attribution} As of {prestigeData.built_at}.</p>
+    </main>
+  );
+}

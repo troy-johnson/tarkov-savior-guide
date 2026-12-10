@@ -21,6 +21,8 @@ import { ItemsView } from './views/ItemsView';
 import { ProfitView } from './views/ProfitView';
 import { IntelView } from './views/IntelView';
 import { SeasonView } from './views/SeasonView';
+import { GoalsView } from './views/GoalsView';
+import { achKey } from './lib/goals';
 import { CHECKLIST_RAW_KEY, PERKS_RAW_KEY } from './lib/season2';
 import { DOCS_RAW_KEY } from './lib/battlepass';
 import type { DocsSquad } from './components/Documents';
@@ -173,6 +175,8 @@ function App() {
       ) : null}
       {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
+      {route.view === 'goals' && !needsPick ? <GoalsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
+        modeLabel={`${playModeLabel(p.mode)} progress${p.mode === 'seasonal' ? ' (prestige list from PvP)' : ''}`} setTick={(id, done) => p.setStatus(achKey(id), done ? 'done' : 'not_started')} /> : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings}
         ending={p.myEnding} onEnding={p.setTargetEnding} players={players} me={me} targets={p.targets} /> : null}
 
