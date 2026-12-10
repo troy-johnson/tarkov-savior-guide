@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import raw from '../data/season2.json';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { WarnIcon } from '../components/ui';
-import { CREATOR_BUILDS, CREATOR_VIDEOS, MAX_PICKS, MIN_NET_POINTS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, type Modifier, type Season2File } from '../lib/season2';
+import { CHECKLIST_IDS, CHECKLIST_RAW_KEY, STARTER_CHECKLIST, toggleChecked, CREATOR_BUILDS, CREATOR_VIDEOS, MAX_PICKS, MIN_NET_POINTS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, type Modifier, type Season2File } from '../lib/season2';
 import type { Player } from '../lib/squad';
 import type { StepProgressRecord } from '../types';
 
@@ -21,6 +21,10 @@ type Props = {
   me: string;
   rawProgress: Record<string, Record<string, StepProgressRecord>>;
   setPerks: (ids: string[]) => void;
+  // Starter checklist: ticks are saved per player in Seasonal mode only.
+  seasonal: boolean;
+  setChecklist: (ids: string[]) => void;
+  onSeasonal: () => void;
   ask: (o: ConfirmOptions) => Promise<boolean>;
 };
 
@@ -55,12 +59,52 @@ function Build({ name, isMe, picks, onClear }: { name: string; isMe: boolean; pi
   );
 }
 
+type Member = { id: string; name: string; isMe: boolean; picks: string[]; checked: string[] };
+
+// First-days steps for Season 2. Each player ticks their own; the squad's ticks show beside each item.
+function StarterChecklist({ mine, others, seasonal, setChecklist, onSeasonal }: { mine: Member; others: Member[]; seasonal: boolean; setChecklist: (ids: string[]) => void; onSeasonal: () => void }) {
+  const peacekeeper = mine.picks.includes('peacekeepers-insurance');
+  return (
+    <section className="card pad s2check" aria-label="Season 2 starter checklist">
+      <div className="sectionhead">
+        <h3 className="h3">Starter checklist</h3><span className="count">{mine.checked.length}/{STARTER_CHECKLIST.length}</span>
+        <span className="small muted">The first days of Season 2, from the global rules. Our advice, not official.</span>
+        {others.map((p) => <span key={p.id} className="chip na">{p.name}: {p.checked.length}/{STARTER_CHECKLIST.length}</span>)}
+      </div>
+      {seasonal ? null : (
+        <p className="small s2check__mode">Ticks are saved in Seasonal mode only. <button type="button" className="linkish" onClick={onSeasonal}>Switch to Seasonal</button></p>
+      )}
+      <ul className="s2checklist">
+        {STARTER_CHECKLIST.map((c) => {
+          const on = mine.checked.includes(c.id);
+          const also = others.filter((p) => p.checked.includes(c.id));
+          return (
+            <li key={c.id} className={`s2checkrow${on ? ' on' : ''}`}>
+              <label className="s2checkrow__pick">
+                <input type="checkbox" checked={on} disabled={!seasonal} onChange={() => setChecklist(toggleChecked(mine.checked, c.id))} aria-label={`Done: ${c.title}`} />
+              </label>
+              <div style={{ minWidth: 0 }}>
+                <div className="t">{c.title} <span className="small muted">· {c.rule}</span>{also.map((p) => <span key={p.id} className="chip na s2also">{p.name} ✓</span>)}</div>
+                <div className="s">{c.text}</div>
+                {c.id === 'cheap-kits' ? (
+                  <div className="s s2check__pk">{peacekeeper ? "You picked Peacekeeper's Insurance: insure the kits that you care about with Peacekeeper (for euros)." : "Peacekeeper's Insurance (a positive modifier) gives back insurance through Peacekeeper, for euros. You have not picked it."}</div>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 // The Season 2 page (#/season): global modifiers, and a perk planner where each squad player picks personal modifiers.
-export function SeasonView({ players, me, rawProgress, setPerks, ask }: Props) {
+export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setChecklist, onSeasonal, ask }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => ({
     ...p, isMe: p.id === me, picks: parsePerks(rawProgress[p.id]?.[PERKS_RAW_KEY]?.current_note, known),
+    checked: parsePerks(rawProgress[p.id]?.[CHECKLIST_RAW_KEY]?.current_note, CHECKLIST_IDS),
   })), [players, me, rawProgress]);
   const mine = squad.find((p) => p.isMe) ?? squad[0];
   const others = squad.filter((p) => !p.isMe);
@@ -85,6 +129,8 @@ export function SeasonView({ players, me, rawProgress, setPerks, ask }: Props) {
       <div className="s2caveat small" role="note">
         <WarnIcon /> <span>BSG says the values can change before the season starts. BSG has not published a point cap or a pick limit. <b>This planner assumes that your net points must be {MIN_NET_POINTS} or more</b> (negative modifiers pay for positive ones).</span>
       </div>
+
+      <StarterChecklist mine={mine} others={others} seasonal={seasonal} setChecklist={setChecklist} onSeasonal={onSeasonal} />
 
       <div className="s2builds">
         {[mine, ...others].map((p) => (

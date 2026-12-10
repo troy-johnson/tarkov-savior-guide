@@ -4,6 +4,8 @@ import { MapView, type PinItem } from '../components/MapView';
 import { BringList, KeysCard, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { RoutePanel, routeOnMap } from '../components/RoutePanel';
 import { routeStops, useRaidRoute } from '../hooks/useRaidRoute';
+import { useSeasonExtracts } from '../hooks/useSeasonExtracts';
+import { SeasonExtractsCard, SeasonRulesBanner } from '../components/SeasonExtractsCard';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import { RaidClocks } from '../components/RaidTimers';
 import { useMapChipTip } from '../components/MapChipTip';
@@ -33,6 +35,8 @@ type Props = {
   progressByPlayer: ProgressByPlayer;
   // Data set for bosses and restocks: follows the header game mode (Seasonal uses PvP data).
   dataMode: GameMode;
+  // Seasonal mode: Season 2 rules banner and extract reports.
+  seasonal?: boolean;
 };
 
 const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplete;
@@ -42,7 +46,7 @@ type RailTab = 'todo' | 'prepare' | 'intel';
 const TAB_KEY = 'tarkov-savior-guide-rail-tab';
 const readTab = (): RailTab => { const t = window.localStorage.getItem(TAB_KEY); return t === 'prepare' || t === 'intel' ? t : 'todo'; };
 
-export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode }: Props) {
+export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, seasonal = false }: Props) {
   const summaries = useMemo(() =>
     RAID_MAPS.map((map) => {
       const here = allSteps.filter((s) => pending(s) && mapsForLabel(s.map).includes(map));
@@ -85,7 +89,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const availUnpinned = summary.available.filter((s) => !hasPin(s));
   const [routeOpen, setRouteOpenState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-planner-route') === '1');
   const setRouteOpen = (o: boolean) => { window.localStorage.setItem('tarkov-savior-guide-planner-route', o ? '1' : '0'); setRouteOpenState(o); };
-  const routeState = useRaidRoute(map, mode, routeStops(map, availPinned, raid.activeQuests), routeOpen);
+  const season = useSeasonExtracts(map, seasonal, players, me, progressByPlayer, actions.setNote);
+  const routeState = useRaidRoute(map, mode, routeStops(map, availPinned, raid.activeQuests), routeOpen, season);
   // With the route open, step numbers follow the route order.
   const routed = routeOnMap(routeOpen ? routeState.plan : null);
   const numbers = routed.route ? routed.numbers : new Map(availPinned.map((s, i) => [s.id, i + 1]));
@@ -108,6 +113,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
 
   return (
     <main className="page planner">
+      {seasonal ? <SeasonRulesBanner /> : null}
       <section className="pick">
         <div className="sectionhead"><h1 className="h2">Pick a raid</h1><span className="small muted">Story steps and side quests available now on each map. The best raid is selected.</span><RaidClocks /></div>
         <nav className="mapchips" aria-label="Maps">
@@ -141,7 +147,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide}
-              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} />
+              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} season={season} />
           </div>
           {availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
         </section>
@@ -199,8 +205,14 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Bring</h3><span className="count">{raid.bringCount}</span></div>
             <p className="small muted">Keys and special equipment for the story steps, active trader quests, and extracts on {map}.</p>
-            <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} />
+            <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} season={season} />
           </section>
+          {season ? (
+            <section className="card pad">
+              <div className="sectionhead"><h3 className="h2">Season 2 extracts on {map}</h3></div>
+              <SeasonExtractsCard map={map} season={season} />
+            </section>
+          ) : null}
           {keyRows.length ? <KeysCard rows={keyRows} map={map} /> : null}
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Off-raid now</h3><span className="count">{offRaid.length}</span></div>
