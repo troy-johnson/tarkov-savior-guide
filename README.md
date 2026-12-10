@@ -1,6 +1,7 @@
-# Tarkov Savior Guide
+# Exfil
 
-A dashboard that tracks progress through the Escape from Tarkov story chapters toward the Savior ending.
+A squad planner for Escape from Tarkov: the story chapters, trader quests, raid planning, hideout, items, crafts, intel,
+and Season 2 perks. The repo and site address keep the old name, `tarkov-savior-guide`.
 
 ## What the app does
 
