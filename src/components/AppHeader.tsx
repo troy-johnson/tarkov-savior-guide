@@ -87,7 +87,7 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
 // Main tabs: route view, link, label.
 const TABS: Array<[Route['view'], string, string]> = [
   ['planner', '#/planner', 'Raid planner'], ['journal', '#/journal', 'Journal'], ['quests', '#/quests', 'Quests'], ['intel', '#/intel', 'Intel'],
-  ['hideout', '#/hideout', 'Hideout'], ['items', '#/items', 'Items'], ['profit', '#/profit', 'Profit'], ['season', '#/season', 'Season 2'],
+  ['hideout', '#/hideout', 'Hideout'], ['items', '#/items', 'Items'], ['profit', '#/profit', 'Profit'], ['circle', '#/circle', 'Circle'], ['season', '#/season', 'Season 2'],
   ['goals', '#/goals', 'Goals'],
 ];
 
