@@ -55,7 +55,7 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
 
   return (
     <div className="profile" ref={ref}>
-      <button type="button" className="btn dark" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="btn dark profile__btn" aria-expanded={open} aria-label={`Profile and squad: ${runId}`} title={runId} onClick={() => setOpen((o) => !o)}>
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
         <span className="profile__name">{runId}</span>
         <SyncDot sync={sync} />
