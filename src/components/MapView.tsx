@@ -518,7 +518,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
         {onWide ? <button type="button" className="btn icon" onClick={() => onWide(!wide)} aria-pressed={wide}
           aria-label={wide ? 'Show the map next to the steps' : 'Expand the map to full width'} title={wide ? 'Collapse map' : 'Expand map'}>{wide ? '⤡' : '⤢'}</button> : null}
       </div>
-      <div className="map-credit">Map: tarkov.dev (CC BY-NC-SA 4.0) · Pins: szepiz/tarkov-quest-data (CC0)</div>
+      <div className="map-credit">Map: tarkov.dev (CC BY-NC-SA 4.0) · Pins and position fixes: <a href="https://github.com/szepiz/tarkov-quest-data" target="_blank" rel="noreferrer">szepiz/tarkov-quest-data</a> (CC0)</div>
     </div>
     {onWide ? <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} seasonal={Boolean(season)} /> : null}
     </>
