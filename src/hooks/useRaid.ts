@@ -1,10 +1,9 @@
 import { useMemo } from 'react';
 import type { QuestZone } from '../components/MapView';
-import { stepField } from '../data/fieldData';
+import { stepField, stepMaps } from '../data/fieldData';
 import { useTaskData } from '../data/traderTaskData';
 import { bringList } from '../lib/bring';
 import { conditionsOnly } from '../lib/extractNeeds';
-import { mapsForLabel } from '../lib/maps';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import type { Player } from '../lib/squad';
 import { isArenaTask, squadAvailability, type TraderTask } from '../lib/traderTasks';
@@ -21,7 +20,7 @@ export function useRaid(map: string, allSteps: StepView[], players: Player[], me
   const avail = useMemo(() => (taskData ? squadAvailability(taskData.tasks, squad, (p, k) => progressByPlayer[p]?.[k], (id) => taskData.traders[id]?.name ?? 'Trader') : null),
     [taskData, squad, progressByPlayer]);
 
-  const here = allSteps.filter((s) => pending(s) && mapsForLabel(s.map).includes(map));
+  const here = allSteps.filter((s) => pending(s) && stepMaps(s).includes(map));
   const available = here.filter((s) => s.isAvailable);
   const locked = here.filter((s) => !s.isAvailable);
   const hasPin = (s: StepView) => (stepField(s.id).pins ?? []).some((p) => p.map === map);

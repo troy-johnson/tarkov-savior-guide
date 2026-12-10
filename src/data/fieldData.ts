@@ -1,4 +1,5 @@
 import type { MapInfo } from '../lib/mapProjection';
+import { stepRaidMaps } from '../lib/maps';
 import raw from './field-data.json';
 
 // Built by scripts/build_field_data.py. Sources and licences are in `attribution`.
@@ -20,4 +21,6 @@ type FieldData = {
 
 export const fieldData = raw as unknown as FieldData;
 export const stepField = (stepId: string): StepField => fieldData.steps[stepId] ?? {};
+// Raid maps of a step: the maps in its label and the maps where it has a pin.
+export const stepMaps = (step: { id: string; map: string }): string[] => stepRaidMaps(step.map, (stepField(step.id).pins ?? []).map((p) => p.map));
 export const itemRefs = (label: string): ItemRef[] => fieldData.items[label] ?? [];

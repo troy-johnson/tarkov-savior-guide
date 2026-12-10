@@ -10,9 +10,13 @@ import { stepField } from '../data/fieldData';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import { useMapLoot } from '../data/mapLoot';
 import { useOverlays } from '../hooks/useOverlays';
+import { useMapDocs } from '../data/battlepass';
+import { DocTypes, DocsChip, DocsCounter, SEASON_NOTE, type DocsSquad } from '../components/Documents';
 import { usePopOut } from '../hooks/usePopOut';
 import { useRaid, type ProgressByPlayer } from '../hooks/useRaid';
 import { routeStops, useRaidRoute } from '../hooks/useRaidRoute';
+import { useSeasonExtracts } from '../hooks/useSeasonExtracts';
+import { SeasonExtractsCard } from '../components/SeasonExtractsCard';
 import type { Route } from '../hooks/useRoute';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { questKeys } from '../lib/bring';
@@ -33,23 +37,29 @@ type Props = {
   me: string;
   progressByPlayer: ProgressByPlayer;
   dataMode: GameMode;
+  // Seasonal mode: Season 2 extract reports.
+  seasonal?: boolean;
   setTaskStatus: (taskId: string, status: TaskStatus, playerId?: string) => void;
   // Sync state, and the app's confirm dialog: both must show inside the pop-out window too.
   syncNote: ReactNode;
   dialog: ReactNode;
+  // BattlePass documents: only in Seasonal mode (null otherwise).
+  docs: DocsSquad | null;
 };
 
 // The screen to use while you play: one map and one list, on a second monitor, a phone, or an always-on-top window.
-export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, setTaskStatus, syncNote, dialog }: Props) {
+export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, seasonal = false, setTaskStatus, syncNote, dialog, docs }: Props) {
   const map = mapFromSlug(mapSlugParam) ?? 'Woods';
   const raid = useRaid(map, allSteps, players, me, progressByPlayer, dataMode);
   // The pop-out window is small: it starts with your objectives only, and keeps its own layer choices.
   const popOut = usePopOut();
   const full = useOverlays('tarkov-savior-guide-raid-overlays', { extracts: true });
-  const small = useOverlays('tarkov-savior-guide-popout-overlays', { callouts: false, bosses: false, buildings: false });
+  const small = useOverlays('tarkov-savior-guide-popout-overlays', { callouts: false, bosses: false, buildings: false, docs: false });
   const [overlays, setOverlays] = popOut.container ? small : full;
   const [layersOpen, setLayersOpen] = useState(false);
   const [bringOpen, setBringOpen] = useState(false);
+  const [docsOpen, setDocsOpen] = useState(false);
+  const [s2Open, setS2Open] = useState(false);
   const [routeOpen, setRouteOpenState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-raid-route') === '1');
   const setRouteOpen = (o: boolean) => { window.localStorage.setItem('tarkov-savior-guide-raid-route', o ? '1' : '0'); setRouteOpenState(o); };
   const [showUntaken, setShowUntaken] = useState(false);
@@ -67,6 +77,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   useEffect(() => { setFloor(null); setTicked(new Set()); setOpenQuest(null); setShowUntaken(false); }, [map]);
 
   const intel = mapIntel(map);
+  const mapDocs = useMapDocs(Boolean(docs), map);
   const loot = useMapLoot(overlays.loot || overlays.keys, map);
   const availIds = new Set(raid.available.map((s) => s.id));
   // Steps that only the squadmate still needs go last. A step ticked just now keeps its place.
@@ -74,7 +85,8 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   const steps = allSteps.filter((s) => availIds.has(s.id) || ticked.has(s.id))
     .sort((a, b) => Number(onlyOthers(a)) - Number(onlyOthers(b)) || Number(raid.hasPin(b)) - Number(raid.hasPin(a)));
   // With the route open, step numbers follow the route order.
-  const routeState = useRaidRoute(map, dataMode, routeStops(map, steps.filter((s) => raid.hasPin(s) && !s.isComplete), raid.activeQuests), routeOpen);
+  const season = useSeasonExtracts(map, seasonal, players, me, progressByPlayer, actions.setNote);
+  const routeState = useRaidRoute(map, dataMode, routeStops(map, steps.filter((s) => raid.hasPin(s) && !s.isComplete), raid.activeQuests), routeOpen, season);
   const routed = routeOnMap(routeOpen ? routeState.plan : null);
   const numbers = routed.route ? routed.numbers : new Map(steps.filter(raid.hasPin).map((s, i) => [s.id, i + 1]));
   const pins: PinItem[] = (listShow.story ? steps : []).flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
@@ -147,21 +159,40 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
       </header>
       {layersOpen ? (
         <section className="raidlayers" aria-label="Map layers">
-          <div className="overlaybar"><LayerToggles overlays={overlays} set={setOverlays} intel={intel} all /></div>
+          <div className="overlaybar"><LayerToggles overlays={overlays} set={setOverlays} intel={intel} all docs={mapDocs.length > 0} /></div>
+          {mapDocs.length ? <p className="small muted raidlayers__note">{SEASON_NOTE}</p> : null}
           <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
-          <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} />
+          <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} seasonal={seasonal} docs={mapDocs} />
         </section>
       ) : null}
       <div className="raidbody">
         <div className="raidmap">
           <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={openStep} mode={dataMode} overlays={overlays} floor={floor} onFloor={setFloor}
-            questZones={listShow.quest ? raid.zonesFor(showUntaken ? [...active, ...untaken] : active) : []} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} />
+            questZones={listShow.quest ? raid.zonesFor(showUntaken ? [...active, ...untaken] : active) : []} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} season={season} docs={mapDocs} />
         </div>
         <aside className="raidlist" aria-label="Quests and story steps">
           {raid.bringCount ? (
             <section>
               <button type="button" className="raidlist__fold" aria-expanded={bringOpen} onClick={() => setBringOpen((o) => !o)}>Bring <Chip>{raid.bringCount}</Chip> {bringOpen ? '▴' : '▾'}</button>
-              {bringOpen ? <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} /> : null}
+              {bringOpen ? <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} season={season} /> : null}
+            </section>
+          ) : null}
+          {season ? (
+            <section>
+              <button type="button" className="raidlist__fold" aria-expanded={s2Open} onClick={() => setS2Open((o) => !o)}>Season 2 extracts {s2Open ? '▴' : '▾'}</button>
+              {s2Open ? <SeasonExtractsCard map={map} season={season} /> : null}
+            </section>
+          ) : null}
+          {docs ? (
+            <section>
+              <button type="button" className="raidlist__fold" aria-expanded={docsOpen} onClick={() => setDocsOpen((o) => !o)}>Documents today <DocsChip squad={docs} /> {docsOpen ? '▴' : '▾'}</button>
+              {docsOpen ? (
+                <div className="raiddocs">
+                  <DocTypes map={map} docs={mapDocs} />
+                  <p className="small muted">{SEASON_NOTE}</p>
+                  <DocsCounter squad={docs} />
+                </div>
+              ) : null}
             </section>
           ) : null}
           <section>

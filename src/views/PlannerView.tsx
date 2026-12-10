@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
-import { stepField } from '../data/fieldData';
+import { stepField, stepMaps } from '../data/fieldData';
 import { MapView, type PinItem } from '../components/MapView';
 import { BringList, KeysCard, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { RoutePanel, routeOnMap } from '../components/RoutePanel';
 import { routeStops, useRaidRoute } from '../hooks/useRaidRoute';
+import { useSeasonExtracts } from '../hooks/useSeasonExtracts';
+import { SeasonExtractsCard, SeasonRulesBanner } from '../components/SeasonExtractsCard';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import { RaidClocks } from '../components/RaidTimers';
 import { useMapChipTip } from '../components/MapChipTip';
@@ -13,7 +15,11 @@ import { keysOnMap, useMapLoot } from '../data/mapLoot';
 import { StepDetail, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, SquadTicks, Toggle, stepCheckState } from '../components/ui';
 import { useOverlays } from '../hooks/useOverlays';
+import { useMapDocs } from '../data/battlepass';
+import { DocsCard, type DocsSquad } from '../components/Documents';
 import { useRaid, type ProgressByPlayer } from '../hooks/useRaid';
+import { TopBlockersLine } from '../components/QuestBlockers';
+import { LEVELS_KEY, parseLevels, taskKey, type TaskStatus } from '../lib/traderTasks';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapFromSlug, mapSlug, mapsForLabel } from '../lib/maps';
 import type { StepView, StoryQuestView } from '../types';
@@ -33,6 +39,10 @@ type Props = {
   progressByPlayer: ProgressByPlayer;
   // Data set for bosses and restocks: follows the header game mode (Seasonal uses PvP data).
   dataMode: GameMode;
+  // BattlePass documents: only in Seasonal mode (null otherwise).
+  docs: DocsSquad | null;
+  // Seasonal mode: Season 2 rules banner and extract reports.
+  seasonal?: boolean;
 };
 
 const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplete;
@@ -42,10 +52,10 @@ type RailTab = 'todo' | 'prepare' | 'intel';
 const TAB_KEY = 'tarkov-savior-guide-rail-tab';
 const readTab = (): RailTab => { const t = window.localStorage.getItem(TAB_KEY); return t === 'prepare' || t === 'intel' ? t : 'todo'; };
 
-export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode }: Props) {
+export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, docs, seasonal = false }: Props) {
   const summaries = useMemo(() =>
     RAID_MAPS.map((map) => {
-      const here = allSteps.filter((s) => pending(s) && mapsForLabel(s.map).includes(map));
+      const here = allSteps.filter((s) => pending(s) && stepMaps(s).includes(map));
       return { map, available: here.filter((s) => s.isAvailable), locked: here.filter((s) => !s.isAvailable) };
     }).filter((s) => s.available.length + s.locked.length > 0)
       .sort((a, b) => b.available.length - a.available.length || b.locked.length - a.locked.length),
@@ -63,8 +73,14 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const setWide = (w: boolean) => { window.localStorage.setItem('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
   const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-overlays');
   const intel = mapIntel(map);
+  const mapDocs = useMapDocs(Boolean(docs), map);
   const chipTip = useMapChipTip();
   const raid = useRaid(map, allSteps, players, me, progressByPlayer, mode);
+  const blockPlayers = useMemo(() => raid.squad.map((p) => ({
+    id: p.id, name: p.name,
+    statusOf: (id: string) => (progressByPlayer[p.id]?.[taskKey(id)]?.status ?? 'not_started') as TaskStatus,
+    levels: parseLevels(progressByPlayer[p.id]?.[LEVELS_KEY]?.current_note),
+  })), [raid.squad, progressByPlayer]);
   const loot = useMapLoot(overlays.keys || overlays.loot || tab === 'prepare', map);
   const keyRows = keysOnMap(loot, new Set(raid.bring.filter((l) => l.kind === 'key' && l.from.some((f) => f.src !== 'extract')).map((l) => l.item.toLowerCase())));
   // Intel tab: only the bosses that can spawn now and the live events on this map. The Intel page has the rest.
@@ -85,11 +101,12 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const availUnpinned = summary.available.filter((s) => !hasPin(s));
   const [routeOpen, setRouteOpenState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-planner-route') === '1');
   const setRouteOpen = (o: boolean) => { window.localStorage.setItem('tarkov-savior-guide-planner-route', o ? '1' : '0'); setRouteOpenState(o); };
-  const routeState = useRaidRoute(map, mode, routeStops(map, availPinned, raid.activeQuests), routeOpen);
+  const season = useSeasonExtracts(map, seasonal, players, me, progressByPlayer, actions.setNote);
+  const routeState = useRaidRoute(map, mode, routeStops(map, availPinned, raid.activeQuests), routeOpen, season);
   // With the route open, step numbers follow the route order.
   const routed = routeOnMap(routeOpen ? routeState.plan : null);
   const numbers = routed.route ? routed.numbers : new Map(availPinned.map((s, i) => [s.id, i + 1]));
-  const doneHere = allSteps.filter((s) => s.is_required && s.isComplete && mapsForLabel(s.map).includes(map));
+  const doneHere = allSteps.filter((s) => s.is_required && s.isComplete && stepMaps(s).includes(map));
   const listed = [...availPinned, ...availUnpinned, ...(showLocked ? summary.locked : []), ...(showDone ? doneHere : [])];
   const pins: PinItem[] = listed.flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
 
@@ -108,6 +125,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
 
   return (
     <main className="page planner">
+      {seasonal ? <SeasonRulesBanner /> : null}
       <section className="pick">
         <div className="sectionhead"><h1 className="h2">Pick a raid</h1><span className="small muted">Story steps and side quests available now on each map. The best raid is selected.</span><RaidClocks /></div>
         <nav className="mapchips" aria-label="Maps">
@@ -136,12 +154,12 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           </div>
           <div className="overlaybar">
             <span className="label">On the map</span>
-            <LayerToggles overlays={overlays} set={setOverlays} intel={intel} />
+            <LayerToggles overlays={overlays} set={setOverlays} intel={intel} docs={mapDocs.length > 0} />
           </div>
           <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide}
-              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} />
+              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} season={season} docs={mapDocs} />
           </div>
           {availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
         </section>
@@ -181,6 +199,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <section className="card pad">
               <div className="sectionhead"><h3 className="h2">Trader quests on {map}</h3><span className="count">{raid.quests.length}</span></div>
               <p className="small muted">Quests {raid.squad.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP.{overlays.quests ? ' Q markers show their objective zones.' : ''}{mode === 'pve' ? ' PvE quest list.' : ''}</p>
+              {raid.taskData && tab === 'todo' ? <TopBlockersLine data={raid.taskData} players={blockPlayers} map={map} /> : null}
               <div className="rows">
                 {raid.quests.slice(0, 8).map((t) => (
                   <a key={t.id} className="keyrow qrow" href={`#/quests/${mapSlug(map)}/${t.id}`}>
@@ -192,6 +211,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
               {raid.quests.length > 8 ? <a className="btn wide" href={`#/quests/${mapSlug(map)}`}>All {raid.quests.length} on the Quests tab</a> : null}
             </section>
           ) : null}
+          {docs ? <DocsCard map={map} docs={mapDocs} squad={docs} on={overlays.docs} /> : null}
             </>
           ) : null}
           {tab === 'prepare' ? (
@@ -199,8 +219,14 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Bring</h3><span className="count">{raid.bringCount}</span></div>
             <p className="small muted">Keys and special equipment for the story steps, active trader quests, and extracts on {map}.</p>
-            <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} />
+            <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} season={season} />
           </section>
+          {season ? (
+            <section className="card pad">
+              <div className="sectionhead"><h3 className="h2">Season 2 extracts on {map}</h3></div>
+              <SeasonExtractsCard map={map} season={season} />
+            </section>
+          ) : null}
           {keyRows.length ? <KeysCard rows={keyRows} map={map} /> : null}
           <section className="card pad">
             <div className="sectionhead"><h3 className="h2">Off-raid now</h3><span className="count">{offRaid.length}</span></div>

@@ -15,7 +15,7 @@ export function routeOnMap(plan: RoutePlan | null): { route: MapRoute | null; nu
       marks: [
         { ...plan.spawn, label: 'S', kind: 'spawn', title: `Spawn: ${plan.spawnName}` },
         ...plan.stops.map((s, i) => ({ ...s.point, label: String(i + 1), kind: s.stop.kind, title: s.stop.sub ? `${s.stop.label}: ${s.stop.sub}` : s.stop.label })),
-        { x: plan.extract.x, z: plan.extract.z, label: 'E', kind: 'extract', title: `Extract: ${plan.extract.name}${plan.extract.needs ? ` (${plan.extract.needs})` : ''}` },
+        { x: plan.extract.x, z: plan.extract.z, label: 'E', kind: 'extract', title: `Extract: ${plan.extract.name}${plan.extract.needs ? ` (${plan.extract.needs})` : ''}${plan.extract.seasonNote ? `. ${plan.extract.seasonNote}` : ''}` },
       ],
     },
   };
@@ -55,10 +55,19 @@ export function RoutePanel({ r, map, onOpen }: { r: RouteState; map: string; onO
             })}
             <li>
               <span className="rnum r-extract">E</span>
-              <span className="routelist__t">Extract: {plan.extract.name}{plan.extract.needs ? <span className="routelist__need"> · needs {plan.extract.needs}</span> : null}</span>
+              <span className="routelist__t">Extract: {plan.extract.name}{plan.extract.needs ? <span className="routelist__need"> · needs {plan.extract.needs}</span> : null}
+                {plan.extract.seasonNote ? <span className={`routelist__s s2x ${plan.extract.season ?? ''}`}>{plan.extract.seasonNote}</span> : null}</span>
               {boss(plan.endNearBoss)}
             </li>
           </ol>
+          {r.seasonBasis ? (
+            <p className="small s2routenote">
+              {r.allClosed ? `Every extract on ${map} is marked closed, so the route ignores the marks. `
+                : r.seasonBasis === 'open' ? 'Season 2: the route ends only at extracts that the squad saw open. '
+                : `Season 2: no usable extract on ${map} is confirmed open yet (Tough Times limits extracts). `}
+              Mark extracts after each raid under Season 2 extracts.
+            </p>
+          ) : null}
           {!plan.stops.length ? <p className="small muted">No story step pin or active quest zone on {map}: straight to the extract.</p> : null}
           <p className="small muted">About {plan.length.toLocaleString()} m in straight lines. Keeps away from bosses with a 50% or higher spawn chance. Only story steps with a pin and Active quests.</p>
         </>

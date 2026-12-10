@@ -6,7 +6,9 @@ export type Pt = { x: number; z: number };
 // One place to go. `points` are alternatives ("mark any one of these"): the route uses one of them.
 export type Stop = { id: string; label: string; sub?: string; kind: 'step' | 'quest'; points: Pt[] };
 export type Danger = Pt & { name: string; chance: number };
-export type Extract = Pt & { name: string; needs?: string };
+// `season`: in Seasonal mode, what the squad saw of the extract in Season 2 (lib/seasonExtracts.ts).
+export type SeasonState = 'open' | 'closed' | 'unconfirmed';
+export type Extract = Pt & { name: string; needs?: string; season?: SeasonState; seasonNote?: string };
 export type SpawnArea = { name: string; points: Pt[] };
 export type RouteStop = { stop: Stop; point: Pt; nearBoss: string[] };
 export type RoutePlan = { spawn: Pt; spawnName: string; stops: RouteStop[]; extract: Extract; cost: number; length: number; endNearBoss: string[] };
@@ -159,6 +161,26 @@ export function planRoute(stopsIn: Stop[], spawns: SpawnArea[], extracts: Extrac
     length: Math.round(length),
     endNearBoss: near(chain[chain.length - 2], extract),
   };
+}
+
+// The extracts the route may end at. Extracts that need an item, a fee, or a player Scav ("restricted") are left out
+// unless `allowNeeds` is on or nothing else is left. In Seasonal mode, extracts that the squad saw closed are left out,
+// and extracts that the squad saw open come first: when one of them is left, the route uses only those.
+// `basis` says which set the route used: 'open' (seen open in Season 2), 'unconfirmed', or null (not Seasonal).
+export type ExtractChoice<T> = { extracts: T[]; basis: 'open' | 'unconfirmed' | null; allClosed: boolean };
+export function chooseExtracts<T extends Extract & { restricted: boolean }>(all: T[], allowNeeds: boolean, seasonal: boolean): ExtractChoice<T> {
+  let base = all;
+  let allClosed = false;
+  if (seasonal) {
+    const notClosed = all.filter((e) => e.season !== 'closed');
+    allClosed = all.length > 0 && !notClosed.length;
+    if (notClosed.length) base = notClosed;
+  }
+  const free = base.filter((e) => !e.restricted);
+  const pool = allowNeeds || !free.length ? base : free;
+  if (!seasonal) return { extracts: pool, basis: null, allClosed };
+  const open = pool.filter((e) => e.season === 'open');
+  return open.length ? { extracts: open, basis: 'open', allClosed } : { extracts: pool, basis: 'unconfirmed', allClosed };
 }
 
 // Group spawn points by their nearest callout, so the user can pick "Near Dorms" instead of one of 120 points.
