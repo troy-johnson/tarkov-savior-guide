@@ -1,5 +1,7 @@
 export type StepStatus = 'not_started' | 'in_progress' | 'blocked' | 'done';
 export type StepType = 'raid' | 'trader' | 'hideout' | 'handover' | 'wait' | 'intel';
+// The four story endings of The Ticket. Each player picks one as their target (src/lib/endings.ts).
+export type Ending = 'savior' | 'fallen' | 'debtor' | 'survivor';
 
 export interface StoryQuestDefinition {
   id: string;
@@ -35,6 +37,10 @@ export interface QuestStepDefinition {
   // Steps that the game completes together. A status change is copied to them.
   linked_step_ids?: string[];
   major_evidence?: boolean;
+  // The endings whose path has this step. No field: every ending.
+  endings?: Ending[];
+  // Notes for a player whose target is that ending, in place of `notes`.
+  notes_by_ending?: Partial<Record<Ending, string>>;
 }
 
 export interface RunRecord {
@@ -61,7 +67,7 @@ export interface StoryQuestView extends StoryQuestDefinition {
   completedSteps: number;
   requiredSteps: number;
   // Each squad member's own count (required steps that apply to that player).
-  perPlayer: Array<{ playerId: string; name: string; isMe: boolean; done: number; required: number }>;
+  perPlayer: Array<{ playerId: string; name: string; isMe: boolean; done: number; required: number; ending: Ending }>;
   isComplete: boolean;
 }
 
@@ -74,12 +80,16 @@ export interface SquadMark {
   isComplete: boolean;
   isAvailable: boolean;
   isApplicable: boolean;
+  // The step is on this player's target path, and that target.
+  onPath: boolean;
+  ending: Ending;
 }
 
 // Fields below are merged over all players: available if anyone can do it, complete if everyone has.
 // `me` and `progress` are this browser's player.
 export interface StepView extends QuestStepDefinition {
-  me: { isComplete: boolean; isAvailable: boolean; isApplicable: boolean };
+  // `notes` are the notes for this player's target ending.
+  me: { isComplete: boolean; isAvailable: boolean; isApplicable: boolean; onPath: boolean; ending: Ending };
   squad: SquadMark[];
   quest: StoryQuestDefinition;
   progress: StepProgressRecord;
@@ -87,8 +97,10 @@ export interface StepView extends QuestStepDefinition {
   isActive: boolean;
   // Applies, is not done, and every requirement is satisfied.
   isAvailable: boolean;
-  // False when a branch choice rules the step out.
+  // False when a branch choice or the target endings rule the step out for every player.
   isApplicable: boolean;
+  // On the target path of at least one player. The Journal hides the other steps.
+  onPath: boolean;
   isComplete: boolean;
   // Titles of the unmet requirements, for display.
   waitingFor: string[];

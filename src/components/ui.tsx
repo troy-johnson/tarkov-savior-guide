@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { itemRefs, type StepImage } from '../data/fieldData';
+import { endingLabel, pathVerdict } from '../lib/endings';
 import type { StepStatus, StepView } from '../types';
 
 // ---------- Checkbox: native input, drawn box, 44 px hit area ----------
@@ -46,7 +47,8 @@ export function SquadTicks({ step, onToggle }: { step: StepView; onToggle: (play
     <span className="squadticks" aria-label="Squad progress">
       {step.squad.map((m) => {
         const state = !m.isApplicable ? 'na' : m.isComplete ? 'done' : m.isAvailable ? 'avail' : 'locked';
-        const label = `${m.name}${m.isMe ? ' (you)' : ''}: ${state === 'done' ? 'done' : state === 'na' ? 'does not apply' : state === 'avail' ? 'available' : 'locked'}`;
+        const na = m.onPath ? 'does not apply' : `not on the ${endingLabel(m.ending)} path`;
+        const label = `${m.name}${m.isMe ? ' (you)' : ''}: ${state === 'done' ? 'done' : state === 'na' ? na : state === 'avail' ? 'available' : 'locked'}`;
         return (
           <button key={m.playerId} type="button" className={`sq ${state}${m.isMe ? ' me' : ''}`} title={`${label}. Click to ${m.isComplete ? 'untick' : 'tick'}.`} aria-label={label}
             disabled={!m.isApplicable} onClick={(e) => { e.stopPropagation(); onToggle(m.playerId, !m.isComplete); }}>
@@ -78,13 +80,19 @@ export function criticalHeading(notes: string) {
   return 'Warning';
 }
 
-export function CriticalWarning({ notes }: { notes: string }) {
+// The point-of-no-return text, with a line on what the choice means for this player's target ending (none for a
+// Savior target on the Savior path).
+export const stepVerdict = (step: StepView) => pathVerdict(step, step.me.ending);
+
+export function CriticalWarning({ notes, step }: { notes: string; step?: StepView }) {
   const body = notes.replace(/^POINT OF NO RETURN\.?\s*/i, '');
+  const verdict = step ? stepVerdict(step) : null;
   return (
     <div className="crit" role="alert">
       <WarnIcon />
       <div>
         <div className="k">{criticalHeading(notes).toUpperCase()}</div>
+        {verdict ? <div className={`verdict ${verdict.keeps ? 'keeps' : 'breaks'}`}><b>{verdict.text}</b></div> : null}
         <div>{body}</div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 import { stepField } from '../data/fieldData';
+import { endingLabel } from '../lib/endings';
 import type { StepStatus, StepView } from '../types';
 import { Caution, Checkbox, Chip, CriticalWarning, ItemChecklist, PhotoGrid, SquadTicks, StatusSegmented, noteLevel, stepCheckState } from './ui';
 
@@ -9,7 +10,9 @@ export type StepActions = {
 };
 
 // Optional steps right after a required step are its sub-objectives, as the game indents them.
-export function subObjectives(step: StepView, questSteps: StepView[]) {
+// Steps on nobody's target path are skipped.
+export function subObjectives(step: StepView, allQuestSteps: StepView[]) {
+  const questSteps = allQuestSteps.filter((s) => s.onPath);
   const i = questSteps.findIndex((s) => s.id === step.id);
   const subs: StepView[] = [];
   for (let j = i + 1; j < questSteps.length && !questSteps[j].is_required && questSteps[j].title.startsWith('(Optional)'); j += 1) {
@@ -26,7 +29,8 @@ export function StepChips({ step, showChapter }: { step: StepView; showChapter?:
       {showChapter ? <Chip>{step.quest.title}</Chip> : null}
       {step.major_evidence ? <Chip kind="ev">Major evidence</Chip> : null}
       {step.time_gate ? <Chip kind="wait">Wait {step.time_gate}</Chip> : null}
-      {!step.me.isApplicable ? <Chip kind="na">Does not apply (branch choice)</Chip> : null}
+      {!step.me.onPath ? <Chip kind="na">Not on your path ({(step.endings ?? []).map(endingLabel).join(', ')})</Chip>
+        : !step.me.isApplicable ? <Chip kind="na">Does not apply (branch choice)</Chip> : null}
       {step.isApplicable && step.progress.status === 'in_progress' ? <Chip kind="prog">In progress</Chip> : null}
       {step.isComplete ? <Chip kind="done">Done</Chip> : null}
       {step.isApplicable && !step.isComplete && !step.isAvailable ? <Chip kind="locked">Locked</Chip> : null}
@@ -108,7 +112,7 @@ export function StepDetail({ step, questSteps, allSteps, actions }: { step: Step
   const level = noteLevel(step.notes);
   return (
     <article className="step-detail">
-      {level === 'critical' && !step.isComplete ? <CriticalWarning notes={step.notes} /> : null}
+      {level === 'critical' && !step.isComplete ? <CriticalWarning notes={step.notes} step={step} /> : null}
       <div className="step-title">
         <Checkbox state={stepCheckState(step)} label={`Mark done: ${step.title}`} onChange={(c) => actions.setStatus(step, c ? 'done' : 'not_started')} />
         <h2 className="h2">{step.title}</h2>

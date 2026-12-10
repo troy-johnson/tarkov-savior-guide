@@ -1,4 +1,4 @@
-import type { QuestStepDefinition } from '../types';
+import type { Ending, QuestStepDefinition } from '../types';
 
 export type StepState = {
   isApplicable: boolean;
@@ -7,14 +7,18 @@ export type StepState = {
   waitingFor: string[];
 };
 
+// True when the step is on the path to `ending` (a step without `endings` is on every path).
+export const isOnPath = (step: Pick<QuestStepDefinition, 'endings'>, ending: Ending) => !step.endings || step.endings.includes(ending);
+
 // Works out, for every step, whether it applies, whether it is done, and whether its requirements are met.
 // `isDone` reads the saved status; a step that does not apply counts as satisfied for the steps that require it.
-export function evaluateSteps(steps: QuestStepDefinition[], isDoneById: (stepId: string) => boolean): Map<string, StepState> {
+// `ending` is the player's target ending: steps of the other endings do not apply.
+export function evaluateSteps(steps: QuestStepDefinition[], isDoneById: (stepId: string) => boolean, ending: Ending = 'savior'): Map<string, StepState> {
   const byId = new Map(steps.map((step) => [step.id, step]));
   const done = (id: string) => isDoneById(id);
 
   const applicable = (step: QuestStepDefinition) =>
-    !(step.skip_if_done ?? []).some(done) && (step.only_if_done ?? []).every(done);
+    isOnPath(step, ending) && !(step.skip_if_done ?? []).some(done) && (step.only_if_done ?? []).every(done);
 
   const satisfied = (id: string) => {
     const step = byId.get(id);
@@ -62,9 +66,9 @@ export function linkedStepIds(steps: QuestStepDefinition[], stepId: string): str
 // Steps that must be done before `stepId` and are not done yet, following `requires` links back through the chain.
 // Steps that do not apply (the other side of a branch choice) are left out. "Any N of" links (requires_min) are
 // not followed, because the player chose which ones to do.
-export function openPrerequisites(steps: QuestStepDefinition[], stepId: string, isDoneById: (stepId: string) => boolean): string[] {
+export function openPrerequisites(steps: QuestStepDefinition[], stepId: string, isDoneById: (stepId: string) => boolean, ending: Ending = 'savior'): string[] {
   const byId = new Map(steps.map((step) => [step.id, step]));
-  const states = evaluateSteps(steps, isDoneById);
+  const states = evaluateSteps(steps, isDoneById, ending);
   const out = new Set<string>();
   const visit = (id: string) => {
     for (const req of byId.get(id)?.requires ?? []) {

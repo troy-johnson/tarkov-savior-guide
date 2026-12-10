@@ -3,7 +3,8 @@ import { AppHeader, type RunStats } from './components/AppHeader';
 import { useConfirm } from './components/ConfirmDialog';
 import { SquadPanel, SyncDot } from './components/SquadPanel';
 import type { StepActions } from './components/StepDetail';
-import { criticalHeading, noteLevel } from './components/ui';
+import { criticalHeading, noteLevel, stepVerdict } from './components/ui';
+import { TARGET_ENDING_KEY, endingLabel, evidenceNeed, parseEnding } from './lib/endings';
 import { fieldData } from './data/fieldData';
 import { questDataGamePatch, questDataVerifiedOn } from './data/tasks';
 import { useProgress } from './hooks/useProgress';
@@ -50,7 +51,8 @@ function App() {
       }
       // Ticking a point of no return asks once.
       if (status === 'done' && !mark?.isComplete && noteLevel(step.notes) === 'critical') {
-        void ask({ title: criticalHeading(step.notes), body: `${step.title}${who}\n\n${step.notes}\n\nDid you do this in game?`, okLabel: 'Yes, mark it done', cancelLabel: 'Not yet', danger: true })
+        const verdict = stepVerdict(step);
+        void ask({ title: criticalHeading(step.notes), body: `${step.title}${who}\n\n${verdict ? `${verdict.text}\n\n` : ''}${step.notes}\n\nDid you do this in game?`, okLabel: 'Yes, mark it done', cancelLabel: 'Not yet', danger: true })
           .then((ok) => { if (ok) p.setStatus(step.id, status, target); });
         return;
       }
@@ -70,7 +72,7 @@ function App() {
     chaptersTotal: storyQuests.length,
     evidenceDone: evidence.filter((s) => s.me.isComplete).length,
     evidenceTotal: evidence.length,
-    evidenceNeed: 8,
+    evidenceNeed: evidenceNeed(p.myEnding),
     availableNow: allSteps.filter((s) => s.isActive).length,
     warningsAhead: warnings.length,
   };
@@ -104,7 +106,8 @@ function App() {
         const m = raw[PLAY_MODE_KEY]?.current_note;
         const pm = isPlayMode(m) ? m : 'regular';
         const l = parseLevels(raw[rawKey(pm, LEVELS_KEY)]?.current_note);
-        return [isPlayMode(m) ? playModeLabel(m) : 'mode not shared yet', l.side, l.level ? `level ${l.level}` : null].filter(Boolean).join(' · ');
+        const target = endingLabel(parseEnding(raw[rawKey(pm, TARGET_ENDING_KEY)]?.current_note));
+        return [isPlayMode(m) ? playModeLabel(m) : 'mode not shared yet', l.side, l.level ? `level ${l.level}` : null, `target ${target}`].filter(Boolean).join(' · ');
       }}
       onStart={async (name, upload) => { await p.startSquad(name, upload); }}
       onChooseMe={p.chooseMe}
@@ -139,7 +142,8 @@ function App() {
           syncNote={<><SyncDot sync={sync} /> {playModeLabel(p.mode)}</>} dialog={dialog} />
       ) : null}
       {route.view === 'journal' && !needsPick ? (
-        <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions} />
+        <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions}
+          ending={p.myEnding} onEnding={p.setTargetEnding} />
       ) : null}
       {route.view === 'quests' && !needsPick ? (
         <QuestsView players={players} me={me} progressByPlayer={p.progressByPlayer} mapSlugParam={route.map} taskParam={route.task} go={go}
@@ -159,7 +163,8 @@ function App() {
       ) : null}
       {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
-      {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings} /> : null}
+      {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings}
+        ending={p.myEnding} onEnding={p.setTargetEnding} players={players} me={me} targets={p.targets} /> : null}
 
       {inRaid ? null : dialog}
       {inRaid ? null : <footer className="credits small">

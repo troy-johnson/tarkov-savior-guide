@@ -29,6 +29,12 @@ Market prices: done (Items tab, nightly price files). If a day is too old, move 
 (hourly). Deferred from `docs/feature-ideas-2026-12.md`: goon last-seen panel (tarkov.dev GraphQL was down), Season 2 checklist (wait for BSG's confirmed rules),
 prestige and achievements.
 
+## Target ending (2026-12-09)
+
+Each player picks a target ending (Savior, Fallen, Debtor, Survivor) on the Run overview or The Ticket banner. The
+Ticket's steps carry an `endings` field; research and the open questions are in `docs/story-endings.md`. Next: check
+the Fallen, Debtor, and Survivor steps in game, and add map pins for them when szepiz or the wiki has positions.
+
 ## Open work, in order
 
 1. **Community survey: done.** Report: `docs/community-survey-2026-12.md`. Top picks: squad raid bundle by map and

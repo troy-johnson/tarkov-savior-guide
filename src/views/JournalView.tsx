@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { EndingPicker } from '../components/EndingPicker';
 import { StepBody, StepChips, subObjectives, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, CriticalWarning, SquadTicks, noteLevel, stepCheckState } from '../components/ui';
 import type { Route } from '../hooks/useRoute';
 import { squadDelta, stepDiffers } from '../lib/squadDelta';
-import type { StepView, StoryQuestView } from '../types';
+import { endingLabel } from '../lib/endings';
+import type { Ending, StepView, StoryQuestView } from '../types';
 
 type Stage = { key: string; steps: StepView[] };
 
 // A stage is a run of steps with the same requirements: the game shows them together.
+// Steps that are on nobody's target path (another ending) are left out.
 function stagesOf(quest: StoryQuestView): Stage[] {
   const stages: Stage[] = [];
   let prev = '';
-  for (const step of quest.steps) {
+  for (const step of quest.steps.filter((s) => s.onPath)) {
     const key = JSON.stringify([step.requires ?? [], step.requires_min ?? null]);
     if (key !== prev || stages.length === 0) {
       stages.push({ key: `${quest.id}:${stages.length}`, steps: [] });
@@ -33,7 +36,7 @@ function JournalStep({ step, quest, allSteps, actions, open, onToggle, optional 
   const critical = noteLevel(step.notes) === 'critical' && !step.isComplete && step.isApplicable;
   return (
     <div ref={ref} id={`step-${step.id}`} className={`jstep${open ? ' open' : ''}${optional ? ' optional' : ''}${step.isComplete ? ' done' : ''}${critical ? ' critical' : ''}${stepDiffers(step) ? ' differs' : ''}`}>
-      {critical && open ? <CriticalWarning notes={step.notes} /> : null}
+      {critical && open ? <CriticalWarning notes={step.notes} step={step} /> : null}
       <div className="jstep__head">
         <Checkbox state={stepCheckState(step)} label={`Mark done: ${step.title}`} onChange={(c) => actions.setStatus(step, c ? 'done' : 'not_started')} />
         <button type="button" className="jstep__title" aria-expanded={open} onClick={onToggle}>
@@ -47,7 +50,7 @@ function JournalStep({ step, quest, allSteps, actions, open, onToggle, optional 
         </div>
         <button type="button" className="chev" aria-label={open ? 'Collapse' : 'Expand'} onClick={onToggle}>{open ? '▾' : '▸'}</button>
       </div>
-      {open ? <div className="jstep__body"><StepBody step={step} questSteps={quest.steps} allSteps={allSteps} actions={actions} /></div> : null}
+      {open ? <div className="jstep__body"><StepBody step={step} questSteps={quest.steps.filter((s) => s.onPath)} allSteps={allSteps} actions={actions} /></div> : null}
     </div>
   );
 }
@@ -95,8 +98,9 @@ function StageGroup({ stage, quest, allSteps, actions, openIds, toggle, kind }: 
   );
 }
 
-export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, actions }: {
+export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, actions, ending, onEnding }: {
   storyQuests: StoryQuestView[]; allSteps: StepView[]; chapterParam?: string; stepParam?: string; go: (r: Route) => void; actions: StepActions;
+  ending: Ending; onEnding: (e: Ending) => void;
 }) {
   const fallback = storyQuests.find((q) => !q.isComplete && q.activeSteps.length) ?? storyQuests[0];
   const quest = storyQuests.find((q) => q.id === chapterParam) ?? fallback;
@@ -115,7 +119,8 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
   const later = stages.filter((st) => !isOpenStage(st) && !isDoneStage(st));
 
   // Current stage steps: required ones first; optional steps nested under a required step are shown inside it.
-  const nested = new Set(current.flatMap((st) => st.steps.filter((s) => s.is_required).flatMap((s) => subObjectives(s, quest.steps).map((x) => x.id))));
+  const pathSteps = quest.steps.filter((s) => s.onPath);
+  const nested = new Set(current.flatMap((st) => st.steps.filter((s) => s.is_required).flatMap((s) => subObjectives(s, pathSteps).map((x) => x.id))));
   const currentMain = current.flatMap((st) => st.steps.filter((s) => s.is_required));
   const currentOptional = current.flatMap((st) => st.steps.filter((s) => !s.is_required && !nested.has(s.id) && s.isApplicable));
   const delta = squadDelta(quest.steps);
@@ -154,11 +159,17 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
           <div className="banner__meta"><span className={`chip ${quest.isComplete ? 'done' : 'avail'}`}>{quest.isComplete ? 'Complete' : 'Active'}</span><span className="small">Chapter {quest.sort_order} of {storyQuests.length}</span></div>
           <h1 className="display">{quest.title}</h1>
           <p>{quest.summary}</p>
+          {quest.steps.some((s) => s.endings) ? (
+            <div className="banner__ending">
+              <span className="label">Your target ending</span>
+              <EndingPicker value={ending} onChange={onEnding} />
+            </div>
+          ) : null}
           {quest.perPlayer.length > 1 ? (
             <div className="banner__squad">
               {quest.perPlayer.map((pp) => (
                 <div key={pp.playerId} className="banner__prog">
-                  <span className="banner__who">{pp.name}{pp.isMe ? ' (you)' : ''}</span>
+                  <span className="banner__who">{pp.name}{pp.isMe ? ' (you)' : ''}{quest.perPlayer.some((x) => x.ending !== 'savior') ? <span className="small muted"> · {endingLabel(pp.ending)}</span> : null}</span>
                   <span className="bar"><i style={{ width: `${pp.required ? (100 * pp.done) / pp.required : 100}%` }} /></span>
                   <b>{pp.done} of {pp.required} required done</b>
                 </div>
