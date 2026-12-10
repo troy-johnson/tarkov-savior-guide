@@ -88,6 +88,7 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
 const TABS: Array<[Route['view'], string, string]> = [
   ['planner', '#/planner', 'Raid planner'], ['journal', '#/journal', 'Journal'], ['quests', '#/quests', 'Quests'], ['intel', '#/intel', 'Intel'],
   ['hideout', '#/hideout', 'Hideout'], ['items', '#/items', 'Items'], ['profit', '#/profit', 'Profit'], ['season', '#/season', 'Season 2'],
+  ['goals', '#/goals', 'Goals'],
 ];
 
 export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImport, importMessage, squadPanel, sync, isSquad, mode, onMode }: {
