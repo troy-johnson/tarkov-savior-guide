@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { filterBring, stepKeys, type BringLine, type BringSource } from '../lib/bring';
 import { conditionsOnly, needFor, type ExtractNeed } from '../lib/extractNeeds';
 import type { StepView } from '../types';
+import type { SeasonExtracts } from '../hooks/useSeasonExtracts';
 
 // Parts that the raid planner and the raid screen share.
 
@@ -43,7 +44,8 @@ const readShow = (): Record<BringSource, boolean> => {
 };
 
 // `needs`: the map's extract needs, for the extract conditions (no armor vest, co-op, pull a lever).
-export function BringList({ lines, runId, map, needs = [] }: { lines: BringLine[]; runId: string; map: string; needs?: ExtractNeed[] }) {
+// `season` (Seasonal mode): each extract line also says whether the extract is confirmed for Season 2.
+export function BringList({ lines, runId, map, needs = [], season }: { lines: BringLine[]; runId: string; map: string; needs?: ExtractNeed[]; season?: SeasonExtracts | null }) {
   const { packed, toggle } = usePacked(runId, map);
   const [show, setShowState] = useState(readShow);
   const setShow = (src: BringSource, on: boolean) => setShowState((s) => { const n = { ...s, [src]: on }; window.localStorage.setItem(SHOW_KEY, JSON.stringify(n)); return n; });
@@ -74,6 +76,7 @@ export function BringList({ lines, runId, map, needs = [] }: { lines: BringLine[
               <div className="t">{n > 1 ? `${n}× ` : ''}{l.item}</div>
               <div className="s">For: {why.slice(0, 3).join(', ')}{why.length > 3 ? ` +${why.length - 3}` : ''}</div>
               {show.extract ? conds(l).map((x) => <div key={x.name} className="s xcond">{x.name}: {x.c.join(' · ')}</div>) : null}
+              {show.extract && season ? l.from.filter((f) => f.src === 'extract').map((f) => <div key={`s2${f.name}`} className={`s s2x ${season.statusOf(f.name)?.status ?? 'unconfirmed'}`}>{f.name}: {season.lineOf(f.name)}</div>) : null}
             </div>
           </div>
         );
@@ -81,7 +84,7 @@ export function BringList({ lines, runId, map, needs = [] }: { lines: BringLine[
       {show.extract && rulesOnly.length ? (
         <div className="xrules">
           <div className="label">Extracts with conditions, nothing to bring</div>
-          {rulesOnly.map((n) => <div key={n.extract} className="s xcond"><b>{n.extract}</b>: {n.conditions!.join(' · ')}</div>)}
+          {rulesOnly.map((n) => <div key={n.extract} className="s xcond"><b>{n.extract}</b>: {n.conditions!.join(' · ')}{season ? <span className={`s2x ${season.statusOf(n.extract)?.status ?? 'unconfirmed'}`}> · {season.lineOf(n.extract)}</span> : null}</div>)}
         </div>
       ) : null}
     </div>

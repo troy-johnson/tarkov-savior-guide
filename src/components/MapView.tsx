@@ -7,6 +7,7 @@ import { needFor, needParts } from '../lib/extractNeeds';
 import { imageBox, tileGrid, toImageFraction, type MapInfo } from '../lib/mapProjection';
 import { pinchView, type Pt, type View } from '../lib/pinch';
 import type { StepView } from '../types';
+import type { SeasonExtracts } from '../hooks/useSeasonExtracts';
 import { Chip, ItemIcon } from './ui';
 
 export type PinItem = { step: StepView; pin: StepPin; number?: number };
@@ -127,7 +128,7 @@ function Tiles({ info, path }: { info: MapInfo; path: string }) {
 
 // Explains every symbol that is on the map now. It sits below the map, so it never hides part of it.
 // `docs`: the BattlePass document pins on the map (Seasonal mode only; empty otherwise).
-export function MapLegend({ overlays, hasFloors, intel, docs = [] }: { overlays: Overlays; hasFloors: boolean; intel: MapIntel | null; docs?: MapDoc[] }) {
+export function MapLegend({ overlays, hasFloors, intel, seasonal, docs = [] }: { overlays: Overlays; hasFloors: boolean; intel: MapIntel | null; seasonal?: boolean; docs?: MapDoc[] }) {
   const docTypes = [...new Map(docs.map((d) => [d.t, d.type])).entries()];
   const hz = new Set((intel?.hazards ?? []).map((h) => h.type));
   const [open, setOpen] = useState(() => window.localStorage.getItem('tarkov-savior-guide-legend') !== 'closed');
@@ -150,6 +151,13 @@ export function MapLegend({ overlays, hasFloors, intel, docs = [] }: { overlays:
               <span><i className="mk-key extract shared">⇱</i> Shared extract</span>
               <span><i className="mk-key extract transit">⇄</i> Transit to another map</span>
               <span><i className="mk-key extract pmc has-need">⇱<b className="xneed-dot">!</b></i> Extract needs an item or a condition (hover)</span>
+              {seasonal ? (
+                <>
+                  <span><i className="mk-key extract pmc s2-unconfirmed">⇱</i> Season 2: not confirmed</span>
+                  <span><i className="mk-key extract pmc s2-open">⇱</i> Season 2: seen open</span>
+                  <span><i className="mk-key extract pmc s2-closed">⇱</i> Season 2: closed</span>
+                </>
+              ) : null}
             </>
           ) : null}
           {overlays.bosses ? (
@@ -185,7 +193,7 @@ export type QuestZone = { taskId: string; quest: string; text: string; who: stri
 export type RouteMark = { x: number; z: number; label: string; kind: 'spawn' | 'step' | 'quest' | 'extract'; title: string };
 export type MapRoute = { marks: RouteMark[] };
 
-export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor, wide, onWide, questZones = [], onQuest, route, docs = [] }: {
+export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor, wide, onWide, questZones = [], onQuest, route, season, docs = [] }: {
   map: string; pins: PinItem[]; selectedId: string | null; onSelect: (id: string) => void;
   mode: GameMode; overlays: Overlays; floor: string | null; onFloor: (f: string | null) => void;
   // Full-width layout: the map spans the page and the step cards move below it.
@@ -193,6 +201,8 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
   wide?: boolean; onWide?: (wide: boolean) => void;
   questZones?: QuestZone[]; onQuest?: (taskId: string) => void;
   route?: MapRoute | null;
+  // Seasonal mode: Season 2 extract reports. Each PMC and shared extract hover says whether it is confirmed.
+  season?: SeasonExtracts | null;
   docs?: MapDoc[];
 }) {
   const info = fieldData.maps[map];
@@ -436,11 +446,12 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
           const floorName = layerAt(intel, x.x, x.y, x.z);
           const need = x.kind === 'transit' || x.kind === 'scav' ? null : needFor(intel?.extractNeeds, x.name ?? '');
           const parts = need ? needParts(need) : [];
+          const s2 = season && x.kind !== 'transit' && x.kind !== 'scav' ? { st: season.statusOf(x.name ?? '')?.status ?? 'unconfirmed', line: season.lineOf(x.name ?? '') } : null;
           return (
-            <span key={`x${i}`} tabIndex={0} className={`mk extract ${x.kind}${parts.length ? ' has-need' : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
-              aria-label={`${x.kind === 'transit' ? 'Transit' : `Extract (${x.kind})`}: ${x.name}${floorName ? `, ${floorName}` : ''}${parts.length ? `. Needs: ${parts.join(', ')}` : ''}`}>
+            <span key={`x${i}`} tabIndex={0} className={`mk extract ${x.kind}${parts.length ? ' has-need' : ''}${s2 ? ` s2-${s2.st}` : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
+              aria-label={`${x.kind === 'transit' ? 'Transit' : `Extract (${x.kind})`}: ${x.name}${floorName ? `, ${floorName}` : ''}${parts.length ? `. Needs: ${parts.join(', ')}` : ''}${s2 ? `. ${s2.line}` : ''}`}>
               {x.kind === 'transit' ? '⇄' : '⇱'}{parts.length ? <b className="xneed-dot" aria-hidden>!</b> : null}
-              <em>{x.name}{floorName ? ` · ${floorName}` : ''}{parts.length ? <small className="xneed">Needs: {parts.join(' · ')}</small> : null}</em>
+              <em>{x.name}{floorName ? ` · ${floorName}` : ''}{parts.length ? <small className="xneed">Needs: {parts.join(' · ')}</small> : null}{s2 ? <small className={`xs2 ${s2.st}`}>{s2.line}</small> : null}</em>
             </span>
           );
         }) : null}
@@ -522,9 +533,9 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
         {onWide ? <button type="button" className="btn icon" onClick={() => onWide(!wide)} aria-pressed={wide}
           aria-label={wide ? 'Show the map next to the steps' : 'Expand the map to full width'} title={wide ? 'Collapse map' : 'Expand map'}>{wide ? '⤡' : '⤢'}</button> : null}
       </div>
-      <div className="map-credit">Map: tarkov.dev (CC BY-NC-SA 4.0) · Pins{docs.length && overlays.docs ? ' and document spots' : ''}: szepiz/tarkov-quest-data (CC0)</div>
+      <div className="map-credit">Map: tarkov.dev (CC BY-NC-SA 4.0) · Pins, position fixes{docs.length && overlays.docs ? ', and document spots' : ''}: <a href="https://github.com/szepiz/tarkov-quest-data" target="_blank" rel="noreferrer">szepiz/tarkov-quest-data</a> (CC0)</div>
     </div>
-    {onWide ? <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} docs={docs} /> : null}
+    {onWide ? <MapLegend overlays={overlays} hasFloors={Boolean(intel?.layers.length)} intel={intel} seasonal={Boolean(season)} docs={docs} /> : null}
     </>
   );
 }

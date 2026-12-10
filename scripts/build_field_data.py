@@ -2,8 +2,11 @@
 
 Sources (fetched at build time):
 - Map projections and image paths: tarkov.dev src/data/maps.json (MIT), https://github.com/the-hideout/tarkov-dev
-- Story objective pins: szepiz/tarkov-quest-data mapdata/story.json (pins are CC0),
-  https://github.com/szepiz/tarkov-quest-data
+- Story objective pins: szepiz/tarkov-quest-data api/firstparty/story-marks.json (CC0), at a fixed commit
+  (scripts/szepiz.py). Its objective IDs are matched to our steps by title, through the objective wording in
+  mapdata/story.json (from tarkov-data-overlay; used only to match, not copied). STORY_MARKS below holds the matches
+  that were checked by hand. The Terminal electric panels (mapdata.json interactables) are pins of the pumping
+  station step.
 - Guide text, location images, item icons: Escape from Tarkov Wiki (CC BY-NC-SA),
   https://escapefromtarkov.fandom.com
 
@@ -11,15 +14,63 @@ Run from the repo root:  python3 -I scripts/build_field_data.py
 """
 import difflib
 import json
+import os
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import szepiz  # noqa: E402
+
 UA = {"User-Agent": "tarkov-savior-guide-build/1.0"}
 WIKI_API = "https://escapefromtarkov.fandom.com/api.php"
 TDEV_MAPS = "https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/src/data/maps.json"
-SZEPIZ_STORY = "https://raw.githubusercontent.com/szepiz/tarkov-quest-data/main/mapdata/story.json"
+# szepiz objective ID -> our step ID (or a list), for objectives whose title does not match a step (checked by hand on 2026-12-09
+# against the szepiz chapter order, our step notes, and the wiki). An indented szepiz objective joins its parent's step
+# without an entry here.
+STORY_MARKS = {
+    # The search happens at the outpost, so both steps get its pin.
+    "68cd423a99a8769285aa4a30": ["batya--locate-the-gnezdo-outpost", "batya--search-the-gnezdo-outpost"],
+    # Our step covers finding and handing over: the pins show where the item is.
+    "67e560b517db48126aa3489b": "the-unheard--locate-rzhevsky-s-service-vehicle-and-obtain-his-personal-be",
+    # Optional parts of "Locate the traces of the traitors" (same szepiz sub-task).
+    "68dbed2b5268b9d311f2d2d2": "batya--locate-the-traces-of-the-traitors",
+    "68dbed28d01c49f4ed397cea": "batya--locate-the-traces-of-the-traitors",
+    "68dbed24038b894e38a30aa1": "batya--locate-the-traces-of-the-traitors",
+    # Our data has no own step for the Shoreline circle; it is part of this step.
+    "68fac653495c7aedaef6cd69": "batya--figure-out-how-the-cultists-are-connected-to-the-general",
+    # The Ticket, "if you gave the case to Prapor" block.
+    "the-ticket-opt-1": "the-ticket--if-you-gave-the-case-to-prapor-find-prapor-s-camp-and-get-th",
+    "the-ticket-opt-4": "the-ticket--if-you-gave-the-case-to-prapor-bring-3-terragroup-blue-folde",
+    "the-ticket-main-29": "the-ticket--if-you-gave-the-case-to-prapor-bring-3-terragroup-blue-folde",
+    "the-ticket-opt-9": "the-ticket--if-you-gave-the-case-to-prapor-fire-a-yellow-flare-at-the-ul",
+    # Boreas: our steps are coarser than the game's objectives.
+    "69aaf8f00bd9f1f0803617c6": "boreas--read-the-paradigm-shipping-directive",
+    "69b2b143b6449f7050b302ed": "boreas--arrange-transport-with-prapor",
+    "wiki-boreas-r4c5j1": "boreas--optional-arrange-transport-with-the-btr-driver-instead",
+    "wiki-boreas-1f52l8y": "boreas--optional-arrange-transport-with-the-btr-driver-instead",
+    "wiki-boreas-7w3mam": "boreas--optional-arrange-transport-with-the-btr-driver-instead",
+    "69ba8d651b499fbada0cd5ae": "boreas--board-the-icebreaker",
+    "69d4f17c837544d785bbd4ac": "boreas--talk-to-the-scientist-and-obtain-the-engine-room-keycard",
+    "69ba8edc64dd474d456ab839": "boreas--talk-to-the-scientist-and-obtain-the-engine-room-keycard",
+    "69bab5121a15490f84594dcb": "boreas--talk-to-the-scientist-and-obtain-the-engine-room-keycard",
+    "69ba8ef59b8dfa643e494308": "boreas--enter-the-superstructure-and-fight-wedge-s-squad-in-the-crew",
+    "69bab557f31c7fb31a72591e": "boreas--break-the-chain-on-the-engine-room-roof-door",
+    "69bbfae89ce356593c0e2f47": "boreas--break-the-chain-on-the-engine-room-roof-door",
+    "69bbfae89ce356593c0e2f4c": "boreas--open-compartment-c-1",
+    "69bbfe405997a15939caf7c4": "boreas--open-compartment-c-1",
+    "69bbfeb12980c03df915aa69": "boreas--thaw-the-bridge-hatch",
+    "69bbd7d580a1ca5ec83a0da5": "boreas--stash-the-local-network-hacking-device-in-the-lab-server-roo",
+    "69ca6719ce155703cfb50cd7": "boreas--talk-to-the-scientist-and-the-btr-driver-to-evacuate-the-sci",
+    "wiki-boreas-5zmovy": "boreas--talk-to-the-scientist-and-the-btr-driver-to-evacuate-the-sci",
+}
+# szepiz interactables (map, label) -> our step ID.
+INTERACTABLE_STEPS = {
+    ("Terminal", "Repair the Electric Panel"): "the-ticket--optional-figure-out-how-to-restore-power-to-the-pumping-stat",
+}
 WIKI_PAGES = {
     "tour": "Tour", "falling-skies": "Falling_Skies", "accidental-witness": "Accidental_Witness", "batya": "Batya",
     "blue-fire": "Blue_Fire", "boreas": "Boreas", "the-unheard": "The_Unheard",
@@ -188,17 +239,44 @@ def main():
             "maxZoom": entry.get("maxZoom"),
         }
 
-    # Pins: match our steps to szepiz objectives (same chapter) by title.
-    story = json.loads(get(SZEPIZ_STORY))
-    chapters = {c["id"]: c for c in story["chapters"]}
+    # Pins: szepiz story marks, matched to our steps (scripts/szepiz.py match_story).
+    story = json.loads(get(szepiz.STORY_TEXT))
+    marks = {m["objectiveId"]: m for m in json.loads(get(szepiz.STORY_MARKS))["marks"]}
+    mapdata = json.loads(get(szepiz.MAPDATA))
+    by_chapter = {}
+    for s in steps:
+        by_chapter.setdefault(s["quest_id"], []).append(s)
+    chapters = [c for c in story["chapters"] if c["id"] in WIKI_PAGES]
+    known = {o["id"] for c in chapters for o in c["objectives"]}
+    for oid, sids in STORY_MARKS.items():
+        for sid in [sids] if isinstance(sids, str) else sids:
+            if oid not in known or sid not in {s["id"] for s in steps}:
+                print(f"STORY_MARKS entry no longer matches: {oid} -> {sid}")
+    found, how = szepiz.match_story(chapters, by_chapter, ratio, STORY_MARKS)
     pins = {}
-    for qid in WIKI_PAGES:
-        objs = [o for o in chapters.get(qid, {}).get("objectives", []) if o.get("points")]
-        for s in [s for s in steps if s["quest_id"] == qid]:
-            best = max(objs, key=lambda o: ratio(s["title"], o["description"]), default=None)
-            if best and ratio(s["title"], best["description"]) >= 0.8:
-                pins[s["id"]] = [{"map": p["map"], "floor": p.get("floor"), "x": pt["x"], "z": pt["z"]}
-                                 for p in best["points"] for pt in p.get("pts", [])[:1] if p.get("map") in maps]
+    for sid, oids in found.items():
+        pts = [p for oid in oids if oid in marks for p in szepiz.mark_pins(marks[oid]) if p["map"] in maps]
+        if pts:
+            pins[sid] = szepiz.dedupe_pins(pts)
+    for (m, label), sid in INTERACTABLE_STEPS.items():
+        pts = [{"map": m, "floor": i.get("floor"), "x": i["pts"][0]["x"], "z": i["pts"][0]["z"]}
+               for i in mapdata.get("added", {}).get("interactables", []) if i["map"] == m and i["label"] == label and i.get("pts")]
+        if pts:
+            pins[sid] = szepiz.dedupe_pins(pins.get(sid, []) + pts)
+    step_by_id = {s["id"]: s for s in steps}
+    titles = {o["id"]: (c["id"], o["description"]) for c in chapters for o in c["objectives"]}
+    unmatched = [oid for oid in marks if oid not in how]
+    print(f"szepiz story marks {len(marks)}: matched {len(marks) - len(unmatched)} "
+          f"(title {sum(1 for o in marks if how.get(o) == 'title')}, parent {sum(1 for o in marks if how.get(o) == 'parent')}, "
+          f"by hand {sum(1 for o in marks if how.get(o) == 'manual')}); no step for {len(unmatched)}:")
+    for oid in unmatched:
+        print(f"  {titles.get(oid, ('?', oid))[0]}: {titles.get(oid, ('?', oid))[1]} ({oid})")
+    raid_maps = set(maps)
+    for sid, pts in pins.items():
+        own = szepiz.step_maps(step_by_id[sid].get("map")) & raid_maps
+        other = sorted({p["map"] for p in pts} - own)
+        if own and other:
+            print(f"  pin map differs from the step map: {sid} ({step_by_id[sid].get('map')}) has pins on {', '.join(other)}")
 
     # Guide text and images per step.
     guide = {}
@@ -255,7 +333,7 @@ def main():
         "built_at": time.strftime("%Y-%m-%d"),
         "attribution": {
             "maps": "Map images and projections: tarkov.dev (map images CC BY-NC-SA 4.0, code MIT).",
-            "pins": "Story pin positions: szepiz/tarkov-quest-data (CC0).",
+            "pins": f"Story pin positions: szepiz/tarkov-quest-data api/firstparty (CC0-1.0), commit {szepiz.REV[:7]} of {szepiz.REV_DATE}.",
             "wiki": "Guide text, location images, and item icons: Escape from Tarkov Wiki contributors, CC BY-NC-SA (fandom.com/licensing).",
         },
         "maps": maps,

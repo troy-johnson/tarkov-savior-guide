@@ -38,6 +38,8 @@ jobs:
 
       - name: Rebuild data
         run: |
+          # Shared szepiz code (position fixes, story pins); its tests are offline.
+          python3 -I scripts/test_szepiz.py
           python3 -I scripts/build_map_intel.py
           python3 -I scripts/build_trader_tasks.py
           python3 -I scripts/build_events.py

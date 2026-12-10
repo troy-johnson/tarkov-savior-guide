@@ -122,3 +122,36 @@ export const CREATOR_VIDEOS: CreatorVideo[] = [
   { by: 'LVNDMARK', title: 'Modifiers Picked (Twitch clip)', url: 'https://www.twitch.tv/lvndmark/clip/ObedientIncredulousCougarWholeWheat-1QQMU5QLqHMW7dNv', date: '2026-08-03',
     note: 'His Season 1 (Kord Breach) picks. He has not shown Season 2 picks yet.' },
 ];
+
+// Season 2 starter checklist: what to do in the first days, in our own words, from the global modifiers. Each player
+// ticks their own items. The ticks are saved as JSON (a list of item ids) in the note of the Seasonal record
+// "s2-start" (raw key "seasonal--s2-start"), so they sync with the squad. The page lets you tick only in Seasonal mode.
+export type ChecklistItem = { id: string; title: string; text: string; rule: string };
+export const CHECKLIST_KEY = 's2-start';
+export const CHECKLIST_RAW_KEY = rawKey('seasonal', CHECKLIST_KEY);
+export const STARTER_CHECKLIST: ChecklistItem[] = [
+  { id: 'pick-perks', rule: 'Personal modifiers', title: 'Pick your perks before the first raid',
+    text: 'Use the perk planner on this page. Agree on a build with your squad, so you do not both pay for the same thing.' },
+  { id: 'keep-fir', rule: 'Peace Market', title: 'Keep found-in-raid items',
+    text: 'The flea market stays closed until the new global task is done. Quest and hideout items must come from raids, so do not sell FIR items that you still need.' },
+  { id: 'buy-traders', rule: 'Peace Market', title: 'Buy from traders',
+    text: 'Without the flea market, traders are the only shop. Buy ammo, armor, and meds at each restock, and check barters.' },
+  { id: 'cheap-kits', rule: 'No Insurance', title: 'Run cheap kits',
+    text: 'Insurance is off, so gear that you lose does not come back. Take kits that you can lose until your stash can pay for better ones.' },
+  { id: 'stock-meds', rule: 'Supply Shortage', title: 'Stock meds and food',
+    text: 'Food, meds, large backpacks, and explosives are scarce. Keep spare meds, food, and water, and do not sell them early.' },
+  { id: 'scav-cooldown', rule: 'Tough Times', title: 'Plan for a long Scav cooldown',
+    text: 'At the start of the season, the player Scav cooldown is much longer. Do not count on Scav runs for money or loot in the first days.' },
+  { id: 'check-extracts', rule: 'Tough Times', title: 'Check extracts in every raid',
+    text: 'Access to extracts is limited. After a raid, mark each extract that you saw open or closed (raid planner, Prepare tab, in Seasonal mode). The squad sees your marks.' },
+  { id: 'un-troops', rule: 'UNTAR Control', title: 'Watch for UN troops',
+    text: 'UN troops control areas on the maps. They shoot all Scavs and the PMCs who break the rules. Note where they are and keep clear until you know the rules.' },
+];
+export const CHECKLIST_IDS = new Set(STARTER_CHECKLIST.map((c) => c.id));
+
+// Adds or removes one checklist item. Unknown ids are dropped.
+export function toggleChecked(list: readonly string[], id: string): string[] {
+  const clean = list.filter((x) => CHECKLIST_IDS.has(x));
+  if (clean.includes(id)) return clean.filter((x) => x !== id);
+  return CHECKLIST_IDS.has(id) ? [...clean, id] : clean;
+}
