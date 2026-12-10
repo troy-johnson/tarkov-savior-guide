@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { HowToGet } from '../components/HowToGet';
 import { LevelPlan } from '../components/LevelPlan';
+import { QuestBlockers } from '../components/QuestBlockers';
 import { Checkbox, Chip, Toggle, type CheckState } from '../components/ui';
 import { buildingsAt, layerAt, mapIntel, type GameMode } from '../data/mapIntel';
 import type { Route } from '../hooks/useRoute';
@@ -386,6 +387,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
 
       <LevelsPanel data={data} mine={myLevels} squad={squadLevels} onChange={setLevels} />
       <LevelPlan data={data} players={planPlayers} />
+      <QuestBlockers data={data} players={planPlayers} />
 
       <section className="questfilters card pad" aria-label="Filters">
         <label className="qf"><span className="label">Trader</span>

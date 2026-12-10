@@ -14,6 +14,8 @@ import { StepDetail, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, SquadTicks, Toggle, stepCheckState } from '../components/ui';
 import { useOverlays } from '../hooks/useOverlays';
 import { useRaid, type ProgressByPlayer } from '../hooks/useRaid';
+import { TopBlockersLine } from '../components/QuestBlockers';
+import { LEVELS_KEY, parseLevels, taskKey, type TaskStatus } from '../lib/traderTasks';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapFromSlug, mapSlug, mapsForLabel } from '../lib/maps';
 import type { StepView, StoryQuestView } from '../types';
@@ -65,6 +67,11 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const intel = mapIntel(map);
   const chipTip = useMapChipTip();
   const raid = useRaid(map, allSteps, players, me, progressByPlayer, mode);
+  const blockPlayers = useMemo(() => raid.squad.map((p) => ({
+    id: p.id, name: p.name,
+    statusOf: (id: string) => (progressByPlayer[p.id]?.[taskKey(id)]?.status ?? 'not_started') as TaskStatus,
+    levels: parseLevels(progressByPlayer[p.id]?.[LEVELS_KEY]?.current_note),
+  })), [raid.squad, progressByPlayer]);
   const loot = useMapLoot(overlays.keys || overlays.loot || tab === 'prepare', map);
   const keyRows = keysOnMap(loot, new Set(raid.bring.filter((l) => l.kind === 'key' && l.from.some((f) => f.src !== 'extract')).map((l) => l.item.toLowerCase())));
   // Intel tab: only the bosses that can spawn now and the live events on this map. The Intel page has the rest.
@@ -181,6 +188,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <section className="card pad">
               <div className="sectionhead"><h3 className="h2">Trader quests on {map}</h3><span className="count">{raid.quests.length}</span></div>
               <p className="small muted">Quests {raid.squad.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP.{overlays.quests ? ' Q markers show their objective zones.' : ''}{mode === 'pve' ? ' PvE quest list.' : ''}</p>
+              {raid.taskData && tab === 'todo' ? <TopBlockersLine data={raid.taskData} players={blockPlayers} map={map} /> : null}
               <div className="rows">
                 {raid.quests.slice(0, 8).map((t) => (
                   <a key={t.id} className="keyrow qrow" href={`#/quests/${mapSlug(map)}/${t.id}`}>
