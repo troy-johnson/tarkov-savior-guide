@@ -8,6 +8,11 @@ Sources (fetched at build time), all tarkov.dev data files (json.tarkov.dev):
 - regular/maps: map IDs to map names. regular/traders_en: trader names. regular/items_en: key names.
 - szepiz/tarkov-quest-data api/firstparty/quests.json (CC0): the loyalty tab each quest card sits on in game,
   read from screenshots (game 1.1.0, matched to tarkov.dev IDs by szepiz).
+- szepiz/tarkov-quest-data api/firstparty/mapdata.json (CC0): hand-placed corrections to objective positions, and
+  positions that szepiz found false in game (removed). Both files are read at a fixed commit (scripts/szepiz.py).
+
+Objective markers ("zones") are the tarkov.dev objective zones, plus the possible item positions of "find quest item"
+objectives (`possibleLocations`).
 - Escape from Tarkov Wiki quest infoboxes (CC BY-NC-SA): "LL requirement" (the loyalty tab) and "LL quests" (the
   gate count). The wiki is kept up to date by players, so it is the first source for the tab.
 
@@ -24,10 +29,16 @@ Tasks with no map are in the "Any map" group in the app.
 Run from the repo root:  python3 -I scripts/build_trader_tasks.py
 """
 import json
+import os
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import szepiz  # noqa: E402
 
 UA = {"User-Agent": "tarkov-savior-guide-build/1.0"}
 API = "https://json.tarkov.dev"
@@ -35,7 +46,6 @@ JSON_API = f"{API}/regular"
 OUT = "src/data/trader-tasks.json"
 PVE_OUT = "src/data/trader-tasks-pve.json"
 WIKI_API = "https://escapefromtarkov.fandom.com/api.php"
-SZEPIZ_TABS = "https://raw.githubusercontent.com/szepiz/tarkov-quest-data/main/api/firstparty/quests.json"
 
 # Game map normalizedName -> raid map name used in the app (src/lib/maps.ts). Variants join their base map.
 MAP_NAMES = {
@@ -110,7 +120,8 @@ def main():
     traders = get_json(f"{JSON_API}/traders")["data"]
     pve_traders = get_json(f"{API}/pve/traders")["data"]
     wiki = wiki_loyalty(raw.values())
-    seen_tab = {r["questId"]: r["availableAtLoyalty"] for r in get_json(SZEPIZ_TABS)["quests"]
+    fixes = szepiz.objective_fixes(get_json(szepiz.MAPDATA))
+    seen_tab = {r["questId"]: r["availableAtLoyalty"] for r in get_json(szepiz.QUESTS)["quests"]
                 if r.get("questId") and isinstance(r.get("availableAtLoyalty"), int)}
 
     # Counter ID -> loyalty tab.
@@ -170,8 +181,9 @@ def main():
         for tid, t in traders.items()
     }
 
-    def build(raw, en):
-        """Task records for one game mode."""
+    def build(raw, en, stats=None):
+        """Task records for one game mode. `stats` (a dict) collects marker counts and szepiz fixes."""
+        stats = stats if stats is not None else {}
         text = lambda key: en.get(key) or ""
         tasks = []
         for t in raw.values():
@@ -185,10 +197,11 @@ def main():
                 # Only a variant (for example night Factory) counts when the base map is not also allowed.
                 base_allowed = any(norm.get(m) in MAP_NAMES and norm.get(m) not in MAP_VARIANTS for m in o.get("maps") or [])
                 task_maps.update(omaps)
-                zones, seen = [], set()
-                for z in o.get("zones") or []:
-                    zm = map_name(z.get("map"))
-                    p = z.get("position")
+                points, seen = [], set()
+                places = [(z.get("map"), z.get("position")) for z in o.get("zones") or []]
+                places += [(pl.get("map"), p) for pl in o.get("possibleLocations") or [] for p in pl.get("positions") or []]
+                for zmap, p in places:
+                    zm = map_name(zmap)
                     if not zm or not p:
                         continue
                     key = (zm, r1(p["x"]), r1(p["z"]))
@@ -196,7 +209,14 @@ def main():
                         continue
                     seen.add(key)
                     # Zone names are internal IDs (for example "TerragroupBOX_2"), so they are not kept.
-                    zones.append({"map": zm, "x": r1(p["x"]), "y": r1(p["y"]), "z": r1(p["z"])})
+                    points.append({"map": zm, "x": p["x"], "y": p["y"], "z": p["z"]})
+                stats["before"] = stats.get("before", 0) + len(points)
+                if o["id"] in fixes:
+                    points, moved, hidden, stale = szepiz.fix_points(points, fixes[o["id"]])
+                    for k, v in (("moved", moved), ("hidden", hidden), ("stale", stale)):
+                        stats.setdefault(k, []).extend((t["id"], o["id"], e) for e in v)
+                stats["after"] = stats.get("after", 0) + len(points)
+                zones = [{"map": q["map"], "x": r1(q["x"]), "y": r1(q["y"]), "z": r1(q["z"])} for q in points]
                 obj = {"type": o["type"], "text": text(o["description"]) or o["type"]}
                 if o.get("optional"):
                     obj["optional"] = True
@@ -276,19 +296,29 @@ def main():
         tasks.sort(key=lambda r: (r["minLevel"], r["name"]))
         return tasks
 
-    tasks = build(*feeds["regular"])
+    stats = {}
+    tasks = build(*feeds["regular"], stats)
     # XP needed for each player level (the XP for that level alone; the totals add up). From regular/items.
     player_levels = [lv["exp"] for lv in sorted(get_json(f"{JSON_API}/items")["data"]["playerLevels"], key=lambda x: x["level"])]
     out = {
         "playerLevelXp": player_levels,
         "built_at": time.strftime("%Y-%m-%d", time.gmtime()),
         "mode": "regular",
-        "attribution": "Trader quests: tarkov.dev (json.tarkov.dev). Loyalty tabs: Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0).",
+        "attribution": "Trader quests: tarkov.dev (json.tarkov.dev). Loyalty tabs: Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0). "
+                       f"Marker fixes: szepiz/tarkov-quest-data api/firstparty (CC0-1.0), commit {szepiz.REV[:7]} of {szepiz.REV_DATE}.",
         "traders": trader_out,
         "tasks": tasks,
     }
     write(OUT, out)
     print(f"Wrote {OUT}: {len(tasks)} tasks, {sum(1 for t in tasks if not t['maps'])} with no map.")
+    print(f"Objective markers (PvP): {stats.get('before', 0)} from tarkov.dev, {stats.get('after', 0)} after szepiz fixes "
+          f"({len(stats.get('moved', []))} moved, {len(stats.get('hidden', []))} removed as false).")
+    gone = sorted(set(fixes) - {o["id"] for t in feeds["regular"][0].values() for o in t.get("objectives", [])})
+    if gone:
+        print(f"  szepiz fixes for {len(gone)} objective IDs that tarkov.dev no longer has: {', '.join(gone)}")
+    for tid, oid, e in stats.get("stale", []):
+        # The tarkov.dev point moved since szepiz placed the fix, or the objective changed: check the fix by hand.
+        print(f"  szepiz fix not applied (no tarkov.dev point near {e[1]:g}, {e[2]:g} on {e[0]}): {raw[tid].get('normalizedName')} objective {oid}")
 
     # PvE: only the difference from the PvP file, so the app loads a small second file on top of the first.
     pve = build(*feeds["pve"])

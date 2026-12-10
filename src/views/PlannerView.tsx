@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { stepField } from '../data/fieldData';
+import { stepField, stepMaps } from '../data/fieldData';
 import { MapView, type PinItem } from '../components/MapView';
 import { BringList, KeysCard, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { RoutePanel, routeOnMap } from '../components/RoutePanel';
@@ -47,7 +47,7 @@ const readTab = (): RailTab => { const t = window.localStorage.getItem(TAB_KEY);
 export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode }: Props) {
   const summaries = useMemo(() =>
     RAID_MAPS.map((map) => {
-      const here = allSteps.filter((s) => pending(s) && mapsForLabel(s.map).includes(map));
+      const here = allSteps.filter((s) => pending(s) && stepMaps(s).includes(map));
       return { map, available: here.filter((s) => s.isAvailable), locked: here.filter((s) => !s.isAvailable) };
     }).filter((s) => s.available.length + s.locked.length > 0)
       .sort((a, b) => b.available.length - a.available.length || b.locked.length - a.locked.length),
@@ -96,7 +96,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   // With the route open, step numbers follow the route order.
   const routed = routeOnMap(routeOpen ? routeState.plan : null);
   const numbers = routed.route ? routed.numbers : new Map(availPinned.map((s, i) => [s.id, i + 1]));
-  const doneHere = allSteps.filter((s) => s.is_required && s.isComplete && mapsForLabel(s.map).includes(map));
+  const doneHere = allSteps.filter((s) => s.is_required && s.isComplete && stepMaps(s).includes(map));
   const listed = [...availPinned, ...availUnpinned, ...(showLocked ? summary.locked : []), ...(showDone ? doneHere : [])];
   const pins: PinItem[] = listed.flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
 

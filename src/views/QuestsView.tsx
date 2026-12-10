@@ -439,7 +439,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       ) : null}
 
       <p className="small muted quests__note">
-        {dataMode === 'pve' ? 'PvE' : 'PvP'} quest data from tarkov.dev, as of {data.built_at}.{dataMode === 'pve' ? ' PvE has its own Arena quests and a few changed quests; switch the game mode in the header for the PvP list.' : ''} Loyalty tabs from the Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0). If the game offers a quest that shows here as locked, mark it Active.
+        {dataMode === 'pve' ? 'PvE' : 'PvP'} quest data from tarkov.dev, as of {data.built_at}.{dataMode === 'pve' ? ' PvE has its own Arena quests and a few changed quests; switch the game mode in the header for the PvP list.' : ''} Loyalty tabs from the Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0). Objective markers: tarkov.dev, with position fixes and false markers removed by szepiz/tarkov-quest-data (CC0). If the game offers a quest that shows here as locked, mark it Active.
       </p>
     </main>
   );

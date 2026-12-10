@@ -35,5 +35,12 @@ export function mapsForLabel(label: string): string[] {
   return RAID_MAPS.filter((m) => found.has(m));
 }
 
+// Raid maps of a story step: the maps in its label, plus the raid maps where it has a pin. A trader step ("Prapor")
+// with a pin where you get the item, or a step with a pin on a map that its label does not name, then also shows there.
+export function stepRaidMaps(label: string, pinMaps: string[] = []): string[] {
+  const found = new Set([...mapsForLabel(label), ...pinMaps]);
+  return RAID_MAPS.filter((m) => found.has(m));
+}
+
 export const mapSlug = (map: string) => map.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
 export const mapFromSlug = (slug: string) => RAID_MAPS.find((m) => mapSlug(m) === slug) ?? null;
