@@ -14,7 +14,7 @@ export function usePopOut() {
     if (!pip) return;
     const w = await pip.requestWindow({ width: 440, height: 720 });
     win.current = w;
-    w.document.title = 'Savior Guide · In raid';
+    w.document.title = 'Exfil · In raid';
     w.document.documentElement.lang = 'en';
     // Same styles as the page. Absolute URLs, because the new document has no address of its own.
     document.querySelectorAll<HTMLElement>('link[rel="stylesheet"], style').forEach((el) => {

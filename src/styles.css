@@ -1,4 +1,4 @@
-/* Tarkov Savior Guide — "Field map" tokens and components */
+/* Exfil (repo: tarkov-savior-guide) — "Field map" tokens and components */
 :root {
   --paper: #F2EFE6;
   --paper-2: #E7E2D3;
@@ -593,8 +593,7 @@ html, body, #root { min-height: 100%; }
 /* Six tabs: keep labels on one line; scroll the tab row on narrow screens. */
 .tab { white-space: nowrap; }
 @media (max-width: 720px) {
-  .tabs { overflow-x: auto; scrollbar-width: none; }
-  .tabs .tab { flex: 1 0 auto; padding: 0 10px; font-size: 14px; }
+  .tabs { overflow-x: visible; }
 }
 .items .shop td:first-child { min-width: 260px; }
 .items .shop .hitem { display: inline-flex; align-items: center; gap: 8px; }
@@ -903,3 +902,22 @@ button.routelist__t:disabled { cursor: default; }
 .banner__ending .status button.on { background: #F2EFE6; color: var(--ink); }
 .crit .verdict { margin: 2px 0 4px; }
 .warnrow .verdict { margin-top: 2px; }
+/* App bar: menu button and the current page beside the app name (phones only) */
+.menubtn { display: none; }
+.brand__page { display: none; }
+@media (max-width: 720px) {
+  .appbar__inner { gap: 10px 12px; }
+  .menubtn { display: inline-flex; align-items: center; justify-content: center; order: 0; width: 44px; height: 44px; margin-left: -6px; border: 0; border-radius: var(--r-sm); background: transparent; color: #F2EFE6; cursor: pointer; }
+  .menubtn[aria-expanded="true"] { background: #2A2E2A; }
+  .menubtn:focus-visible { outline: 3px solid #7EA2FF; }
+  /* The name and page label shrink first, so the profile button never wraps to a second row. */
+  .brand { order: 0; flex: 1 1 0; gap: 10px; font-size: 22px; min-width: 0; overflow: hidden; }
+  .brand svg { width: 26px; height: 26px; flex: none; }
+  .brand__page { display: inline; font-family: var(--f-body, inherit); font-weight: 600; font-size: 14px; letter-spacing: 0; color: #CFCBBF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .profile { order: 1; margin-left: auto; flex: none; }
+  .profile__name { display: none; }
+  .profile__btn { width: 52px; height: 44px; padding: 0; justify-content: center; gap: 6px; }
+  .tabs { display: none; order: 2; width: 100%; flex-direction: column; gap: 2px; padding: 4px 0 8px; border-bottom: 1px solid #3A3E3A; }
+  .tabs.open { display: flex; }
+  .tabs .tab { flex: none; justify-content: flex-start; height: 48px; padding: 0 14px; font-size: 17px; }
+}

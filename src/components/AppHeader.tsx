@@ -55,7 +55,7 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
 
   return (
     <div className="profile" ref={ref}>
-      <button type="button" className="btn dark" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="btn dark profile__btn" aria-expanded={open} aria-label={`Profile and squad: ${runId}`} title={runId} onClick={() => setOpen((o) => !o)}>
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
         <span className="profile__name">{runId}</span>
         <SyncDot sync={sync} />
@@ -84,6 +84,12 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
   );
 }
 
+// Main tabs: route view, link, label.
+const TABS: Array<[Route['view'], string, string]> = [
+  ['planner', '#/planner', 'Raid planner'], ['journal', '#/journal', 'Journal'], ['quests', '#/quests', 'Quests'], ['intel', '#/intel', 'Intel'],
+  ['hideout', '#/hideout', 'Hideout'], ['items', '#/items', 'Items'], ['profit', '#/profit', 'Profit'], ['season', '#/season', 'Season 2'],
+];
+
 export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImport, importMessage, squadPanel, sync, isSquad, mode, onMode }: {
   mode: PlayMode;
   onMode: (m: PlayMode) => void;
@@ -99,22 +105,34 @@ export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImpo
   onImport: (file: File) => void;
   importMessage: string | null;
 }) {
+  // Phones: the tabs fold into a menu button beside the app name. The menu closes when the page changes.
+  const [menu, setMenu] = useState(false);
+  const routeKey = JSON.stringify(route);
+  useEffect(() => { setMenu(false); }, [routeKey]);
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menu]);
+  const current = TABS.find(([view]) => view === route.view)?.[2];
   return (
     <header className="appbar">
       <div className="appbar__inner">
+        <button type="button" className="menubtn" aria-expanded={menu} aria-controls="main-tabs" aria-label={menu ? 'Close the menu' : 'Open the menu'} onClick={() => setMenu(!menu)}>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">{menu
+            ? <path d="M5 5l12 12M17 5L5 17" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+            : <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />}</svg>
+        </button>
         <a className="brand" href="#/planner">
           <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#F2EFE6" strokeWidth="2" /><path d="M15 4v6M15 20v6M4 15h6M20 15h6" stroke="#F2EFE6" strokeWidth="2" /><circle cx="15" cy="15" r="3" fill="#7EA2FF" /></svg>
-          <span>Savior Guide</span>
+          <span>Exfil</span>
+          {current ? <span className="brand__page">{current}</span> : null}
         </a>
-        <nav className="tabs" aria-label="Main">
-          <a className="tab" href="#/planner" aria-current={route.view === 'planner' ? 'page' : undefined}>Raid planner</a>
-          <a className="tab" href="#/journal" aria-current={route.view === 'journal' ? 'page' : undefined}>Journal</a>
-          <a className="tab" href="#/quests" aria-current={route.view === 'quests' ? 'page' : undefined}>Quests</a>
-          <a className="tab" href="#/intel" aria-current={route.view === 'intel' ? 'page' : undefined}>Intel</a>
-          <a className="tab" href="#/hideout" aria-current={route.view === 'hideout' ? 'page' : undefined}>Hideout</a>
-          <a className="tab" href="#/items" aria-current={route.view === 'items' ? 'page' : undefined}>Items</a>
-          <a className="tab" href="#/profit" aria-current={route.view === 'profit' ? 'page' : undefined}>Profit</a>
-          <a className="tab" href="#/season" aria-current={route.view === 'season' ? 'page' : undefined}>Season 2</a>
+        <nav id="main-tabs" className={`tabs${menu ? ' open' : ''}`} aria-label="Main">
+          {TABS.map(([view, href, label]) => (
+            <a key={view} className="tab" href={href} aria-current={route.view === view ? 'page' : undefined} onClick={() => setMenu(false)}>{label}</a>
+          ))}
         </nav>
         <button type="button" className="runstats" onClick={() => go({ view: 'overview' })} aria-label="Open run overview">
           <span className="stat"><span className="v">{stats.requiredPct}%</span><span className="k">Required steps</span></span>
