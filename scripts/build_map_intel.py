@@ -4,7 +4,9 @@ Sources (fetched at build time):
 - https://json.tarkov.dev/{regular,pve}/maps and maps_en: bosses (spawn chances, zones, positions), extracts,
   transits, spawns. tarkov.dev data (same data eftboss.com shows).
 - tarkov.dev src/data/maps.json (MIT): floor layers with building outlines and height ranges, callout labels.
-- szepiz/tarkov-quest-data mapdata (CC0): extra hand-placed labels with floors.
+- szepiz/tarkov-quest-data api/firstparty/mapdata.json (CC0, at a fixed commit, scripts/szepiz.py): extra hand-placed
+  labels with floors, corrected positions for callouts, extracts, and transits, and callouts and extracts that szepiz
+  found false in game (removed).
 
 Hazards (minefields, sniper zones, traps), artillery zones, and BTR stops also come from json.tarkov.dev maps.
 Event versions of a map (for example Infected Factory or The Lab (Dark)) are stored as "variants" of the base map,
@@ -23,14 +25,19 @@ Key notes come from the "Behind the Lock" section of each key's wiki page, or el
 Run from the repo root:  python3 -I scripts/build_map_intel.py
 """
 import json
+import os
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
 
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import szepiz  # noqa: E402
+
 UA = {"User-Agent": "tarkov-savior-guide-build/1.0"}
 TDEV_MAPS = "https://raw.githubusercontent.com/the-hideout/tarkov-dev/main/src/data/maps.json"
-SZEPIZ_MAPS = "https://raw.githubusercontent.com/szepiz/tarkov-quest-data/main/api/maps.json"
 JSON_API = "https://json.tarkov.dev"
 # Other versions of a map: game normalizedName -> (base map name in the app, kind).
 # "permanent": always in the game (Night Factory, Ground Zero for level 21+).
@@ -208,7 +215,8 @@ def boss_summary(gm, t):
 
 def main():
     tdev = get_json(TDEV_MAPS)
-    szepiz = get_json(SZEPIZ_MAPS)
+    mapdata = get_json(szepiz.MAPDATA)
+    fixed = {"labels": [0, 0, 0], "extracts": [0, 0, 0], "transits": [0, 0]}
     game = {mode: get_json(f"{JSON_API}/{mode}/maps")["data"] for mode in ("regular", "pve")}
     en = get_json(f"{JSON_API}/regular/maps_en")["data"]
     t = lambda key: en.get(key) or en.get(f"{key} Name") or key
@@ -229,7 +237,9 @@ def main():
             for lab in tm.get("labels", []):
                 pos = lab.get("position") or [0, 0]
                 entry["labels"].append({"x": pos[0], "z": pos[1], "text": lab["text"], "size": lab.get("size"), "rotation": lab.get("rotation"), "src": "tarkov.dev"})
-        for lab in szepiz.get("additions", {}).get("labels", []):
+        entry["labels"], *n = szepiz.fix_labels(entry["labels"], name, mapdata)
+        fixed["labels"] = [a + b for a, b in zip(fixed["labels"], n)]
+        for lab in mapdata.get("added", {}).get("labels", []):
             if lab.get("map") == name:
                 entry["labels"].append({"x": lab["x"], "z": lab["z"], "text": lab["text"], "floor": lab.get("floor"), "src": "szepiz"})
 
@@ -251,6 +261,10 @@ def main():
                                      for x in gm.get("extracts", []) if x.get("position")]
                 entry["transits"] = [{"name": t(x.get("description", "")), "x": r1(x["position"]["x"]), "y": r1(x["position"]["y"]), "z": r1(x["position"]["z"])}
                                      for x in gm.get("transits", []) if x.get("position")]
+                entry["extracts"], *n = szepiz.fix_extracts(entry["extracts"], name, mapdata)
+                fixed["extracts"] = [a + b for a, b in zip(fixed["extracts"], n)]
+                entry["transits"], *n = szepiz.fix_transits(entry["transits"], name, mapdata)
+                fixed["transits"] = [a + b for a, b in zip(fixed["transits"], n)]
                 entry["hazards"] = [{"type": h["hazardType"], "outline": outline(h.get("outline")), "x": r1(h["position"]["x"]), "z": r1(h["position"]["z"])}
                                     for h in gm.get("hazards") or [] if h.get("position")]
                 entry["artillery"] = [outline(z.get("outline")) for z in (gm.get("artillery") or {}).get("zones", []) if z.get("outline")]
@@ -396,10 +410,13 @@ def main():
 
     intel = {
         "built_at": time.strftime("%Y-%m-%d"),
-        "attribution": "Bosses, extracts, transits, and spawns: tarkov.dev (json.tarkov.dev). Floors and callouts: tarkov.dev maps (MIT) and szepiz/tarkov-quest-data (CC0).",
+        "attribution": "Bosses, extracts, transits, and spawns: tarkov.dev (json.tarkov.dev). Floors and callouts: tarkov.dev maps (MIT) and szepiz/tarkov-quest-data (CC0). "
+                       f"Position fixes: szepiz/tarkov-quest-data api/firstparty (CC0-1.0), commit {szepiz.REV[:7]} of {szepiz.REV_DATE}.",
         "maps": out,
     }
     json.dump(intel, open("src/data/map-intel.json", "w"), separators=(",", ":"), ensure_ascii=False)
+    print("szepiz fixes: callouts {} moved, {} removed, {} not found; extracts {} moved, {} removed, {} not found; transits {} moved, {} not found".format(
+        *fixed["labels"], *fixed["extracts"], *fixed["transits"]))
     for name, e in out.items():
         print(f"{name:18} layers {len(e['layers'])} labels {len(e['labels']):3} bosses pvp {len(e['bosses'].get('regular', [])):2} pve {len(e['bosses'].get('pve', [])):2} extracts {len(e['extracts']):2} transits {len(e['transits'])} pmc spawns {len(e['pmcSpawns'])}")
 

@@ -2,7 +2,7 @@
  "built_at": "2026-12-09",
  "attribution": {
   "maps": "Map images and projections: tarkov.dev (map images CC BY-NC-SA 4.0, code MIT).",
-  "pins": "Story pin positions: szepiz/tarkov-quest-data (CC0).",
+  "pins": "Story pin positions: szepiz/tarkov-quest-data api/firstparty (CC0-1.0), commit 26e334a of 2026-08-26.",
   "wiki": "Guide text, location images, and item icons: Escape from Tarkov Wiki contributors, CC BY-NC-SA (fandom.com/licensing)."
  },
  "maps": {
@@ -397,8 +397,8 @@
     {
      "map": "The Lab",
      "floor": 0,
-     "x": -181.17,
-     "z": -368.2
+     "x": -173.33,
+     "z": -363.16
     }
    ],
    "guide": {
@@ -424,8 +424,8 @@
     {
      "map": "The Lab",
      "floor": -1,
-     "x": -139.63,
-     "z": -329.71
+     "x": -129.3,
+     "z": -313.32
     }
    ],
    "guide": {
@@ -636,6 +636,26 @@
     "images": []
    }
   },
+  "falling-skies--hand-over-the-flight-crew-s-transcript-to-prapor": {
+   "pins": [
+    {
+     "map": "Shoreline",
+     "floor": -1,
+     "x": 401.74,
+     "z": -44.32
+    }
+   ]
+  },
+  "falling-skies--hand-over-elektronik-s-secure-flash-drive-to-prapor": {
+   "pins": [
+    {
+     "map": "Shoreline",
+     "floor": -1,
+     "x": 401.76,
+     "z": -42.14
+    }
+   ]
+  },
   "falling-skies--wait-for-information-from-prapor-3": {
    "guide": {
     "section": "Wait for the information from Prapor",
@@ -691,14 +711,6 @@
    }
   },
   "falling-skies--keep-the-armored-case": {
-   "pins": [
-    {
-     "map": "Woods",
-     "floor": -1,
-     "x": -247.29,
-     "z": -21.26
-    }
-   ],
    "guide": {
     "section": "Retrieve the armored case/Find any additional clues",
     "text": "The Armored case can be found behind the cockpit of the fallen plane, and the optional Note from Mr. Kerman is located on the pilot seat.",
@@ -722,8 +734,8 @@
     {
      "map": "Customs",
      "floor": -1,
-     "x": 236.1,
-     "z": 126.27
+     "x": 231.93,
+     "z": 143.75
     }
    ],
    "guide": {
@@ -795,8 +807,8 @@
     {
      "map": "Streets of Tarkov",
      "floor": -1,
-     "x": 100.3,
-     "z": 143.63
+     "x": 103.13,
+     "z": 137.06
     }
    ],
    "guide": {
@@ -949,8 +961,8 @@
     {
      "map": "Streets of Tarkov",
      "floor": -1,
-     "x": 243.57,
-     "z": 222.49
+     "x": 230.09,
+     "z": 229.07
     }
    ],
    "guide": {
@@ -1019,8 +1031,8 @@
     {
      "map": "Customs",
      "floor": -1,
-     "x": 267.99,
-     "z": 123.26
+     "x": 262.58,
+     "z": 137.9
     }
    ],
    "guide": {
@@ -1075,8 +1087,8 @@
     {
      "map": "Customs",
      "floor": -1,
-     "x": 110.16,
-     "z": -130.85
+     "x": 86.94,
+     "z": -117.73
     }
    ]
   },
@@ -1111,26 +1123,26 @@
     {
      "map": "Customs",
      "floor": -1,
-     "x": 196.93,
-     "z": -159.48
+     "x": 201.68,
+     "z": -133.8
     },
     {
      "map": "Reserve",
      "floor": -1,
-     "x": 2.93,
-     "z": 163.83
+     "x": -5.49,
+     "z": 172.1
     },
     {
      "map": "Shoreline",
      "floor": -1,
-     "x": -147.97,
-     "z": -308.23
+     "x": -152.42,
+     "z": -301.85
     },
     {
      "map": "Woods",
      "floor": -1,
-     "x": 297.83,
-     "z": -474.91
+     "x": 275.08,
+     "z": -448.43
     }
    ],
    "guide": {
@@ -1163,7 +1175,7 @@
     {
      "map": "Lighthouse",
      "floor": -1,
-     "x": 78,
+     "x": 78.0,
      "z": 164.47
     }
    ]
@@ -1242,8 +1254,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": 91.53,
-     "z": -304.92
+     "x": 74.1,
+     "z": -296.34
     }
    ],
    "guide": {
@@ -1299,8 +1311,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": 92.12,
-     "z": -304.63
+     "x": 74.34,
+     "z": -296.45
     }
    ]
   },
@@ -1309,8 +1321,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": 92.13,
-     "z": -283.42
+     "x": 74.18,
+     "z": -292.1
     }
    ]
   },
@@ -1319,8 +1331,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": 92.15,
-     "z": -304.77
+     "x": 74.22,
+     "z": -296.4
     }
    ]
   },
@@ -1329,8 +1341,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": 92.31,
-     "z": -305.15
+     "x": 74.41,
+     "z": -296.64
     }
    ]
   },
@@ -1339,8 +1351,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": 92.52,
-     "z": -305.14
+     "x": 74.42,
+     "z": -296.47
     }
    ]
   },
@@ -1349,8 +1361,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": 92.67,
-     "z": -305.15
+     "x": 74.33,
+     "z": -296.49
     }
    ]
   },
@@ -1359,8 +1371,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": -327.09,
-     "z": -71.96
+     "x": -332.01,
+     "z": -53.98
     }
    ],
    "guide": {
@@ -1386,8 +1398,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": -327.09,
-     "z": -71.96
+     "x": -332.01,
+     "z": -53.98
     }
    ],
    "guide": {
@@ -1433,8 +1445,8 @@
     {
      "map": "Interchange",
      "floor": 0,
-     "x": -312.35,
-     "z": -53.15
+     "x": -331.86,
+     "z": -51.39
     }
    ]
   },
@@ -1451,8 +1463,8 @@
     {
      "map": "Woods",
      "floor": -1,
-     "x": -449.55,
-     "z": -64.55
+     "x": -434.0,
+     "z": -36.62
     }
    ],
    "guide": {
@@ -1496,16 +1508,6 @@
      }
     ]
    }
-  },
-  "batya--optional-locate-and-obtain-a-dogtag-of-one-of-the-bogatyrs": {
-   "pins": [
-    {
-     "map": "Woods",
-     "floor": -1,
-     "x": 40.38,
-     "z": -319.52
-    }
-   ]
   },
   "batya--retrieve-more-information-about-the-ambush-from-moreman-s-ph": {
    "guide": {
@@ -1639,6 +1641,26 @@
    }
   },
   "batya--locate-the-traces-of-the-traitors": {
+   "pins": [
+    {
+     "map": "Reserve",
+     "floor": 0,
+     "x": -117.2,
+     "z": 35.06
+    },
+    {
+     "map": "Lighthouse",
+     "floor": -1,
+     "x": 78.73,
+     "z": 163.37
+    },
+    {
+     "map": "Interchange",
+     "floor": -1,
+     "x": -333.98,
+     "z": -54.39
+    }
+   ],
    "guide": {
     "section": "Locate the traces of the traitors",
     "text": "The Note mentioning Prapor to pick up and read to fulfill this objective can be found at the BEAR camp on Lighthouse.",
@@ -1671,6 +1693,14 @@
    }
   },
   "batya--figure-out-how-the-cultists-are-connected-to-the-general": {
+   "pins": [
+    {
+     "map": "Shoreline",
+     "floor": -1,
+     "x": 245.23,
+     "z": 428.35
+    }
+   ],
    "guide": {
     "section": "Figure out how the cultists are connected to the General",
     "text": "Not all spawn locations for the quest item require this key. It is not entirely needed to complete the objective.\nTo fulfill this objective, you have to pick up and read 2 notes from Shoreline and either Woods or Customs.",
@@ -1683,18 +1713,8 @@
     {
      "map": "Customs",
      "floor": 2,
-     "x": 171.86,
-     "z": 188.76
-    }
-   ]
-  },
-  "batya--optional-investigate-the-cultist-circle-on-reserve": {
-   "pins": [
-    {
-     "map": "Shoreline",
-     "floor": -1,
-     "x": 249.44,
-     "z": 422.08
+     "x": 177.29,
+     "z": 181.71
     }
    ]
   },
@@ -1743,14 +1763,14 @@
     {
      "map": "Streets of Tarkov",
      "floor": 1,
-     "x": 70.51,
-     "z": 301.77
+     "x": 66.49,
+     "z": 311.26
     },
     {
      "map": "Streets of Tarkov",
      "floor": -1,
-     "x": 190.3,
-     "z": 224.13
+     "x": 188.48,
+     "z": 226.6
     }
    ],
    "guide": {
@@ -1824,20 +1844,20 @@
     {
      "map": "The Lab",
      "floor": 0,
-     "x": -140.61,
-     "z": -410.92
+     "x": -148.52,
+     "z": -403.28
     },
     {
      "map": "Lighthouse",
      "floor": -1,
-     "x": -73.15,
-     "z": -98.98
+     "x": -80.17,
+     "z": -77.41
     },
     {
      "map": "Ground Zero",
      "floor": 1,
-     "x": -20.01,
-     "z": 58.72
+     "x": -14.31,
+     "z": 50.92
     }
    ],
    "guide": {
@@ -1852,8 +1872,8 @@
     {
      "map": "Streets of Tarkov",
      "floor": -1,
-     "x": 42.83,
-     "z": 127.15
+     "x": 38.78,
+     "z": 118.33
     }
    ],
    "guide": {
@@ -1983,13 +2003,135 @@
     "images": []
    }
   },
+  "boreas--read-the-paradigm-shipping-directive": {
+   "pins": [
+    {
+     "map": "Lighthouse",
+     "floor": -1,
+     "x": 38.16,
+     "z": -855.76
+    }
+   ]
+  },
+  "boreas--arrange-transport-with-prapor": {
+   "pins": [
+    {
+     "map": "Reserve",
+     "floor": -1,
+     "x": -147.22,
+     "z": -10.06
+    },
+    {
+     "map": "Reserve",
+     "floor": -1,
+     "x": -125.15,
+     "z": 36.33
+    },
+    {
+     "map": "Reserve",
+     "floor": -1,
+     "x": -118.85,
+     "z": 49.29
+    }
+   ]
+  },
+  "boreas--optional-arrange-transport-with-the-btr-driver-instead": {
+   "pins": [
+    {
+     "map": "Customs",
+     "floor": -1,
+     "x": 128.97,
+     "z": -153.08
+    },
+    {
+     "map": "Customs",
+     "floor": -1,
+     "x": 204.87,
+     "z": -121.16
+    },
+    {
+     "map": "Shoreline",
+     "floor": -1,
+     "x": -624.13,
+     "z": -218.97
+    }
+   ]
+  },
+  "boreas--board-the-icebreaker": {
+   "pins": [
+    {
+     "map": "Shoreline",
+     "floor": -1,
+     "x": -309.83,
+     "z": 530.87
+    }
+   ]
+  },
+  "boreas--talk-to-the-scientist-and-obtain-the-engine-room-keycard": {
+   "pins": [
+    {
+     "map": "Icebreaker",
+     "floor": 5,
+     "x": 7.41,
+     "z": 32.05
+    },
+    {
+     "map": "Icebreaker",
+     "floor": 5,
+     "x": -2.47,
+     "z": 19.24
+    }
+   ]
+  },
+  "boreas--break-the-chain-on-the-engine-room-roof-door": {
+   "pins": [
+    {
+     "map": "Icebreaker",
+     "floor": 7,
+     "x": -9.46,
+     "z": 15.57
+    }
+   ]
+  },
+  "boreas--enter-the-superstructure-and-fight-wedge-s-squad-in-the-crew": {
+   "pins": [
+    {
+     "map": "Icebreaker",
+     "floor": 7,
+     "x": -9.43,
+     "z": 15.59
+    }
+   ]
+  },
+  "boreas--stash-the-local-network-hacking-device-in-the-lab-server-roo": {
+   "pins": [
+    {
+     "map": "The Lab",
+     "floor": -1,
+     "x": -121.89,
+     "z": -328.89
+    }
+   ]
+  },
   "boreas--open-compartment-c-1": {
    "pins": [
+    {
+     "map": "Icebreaker",
+     "floor": 9,
+     "x": -6.37,
+     "z": 17.61
+    },
     {
      "map": "Icebreaker",
      "floor": 11,
      "x": -5.49,
      "z": 22.93
+    },
+    {
+     "map": "Icebreaker",
+     "floor": 13,
+     "x": -4.65,
+     "z": 30.45
     }
    ],
    "guide": {
@@ -2009,6 +2151,22 @@
      }
     ]
    }
+  },
+  "boreas--thaw-the-bridge-hatch": {
+   "pins": [
+    {
+     "map": "Icebreaker",
+     "floor": 14,
+     "x": -2.62,
+     "z": 28.14
+    },
+    {
+     "map": "Icebreaker",
+     "floor": 7,
+     "x": -0.72,
+     "z": 32.97
+    }
+   ]
   },
   "boreas--rescue-the-icebreaker-captain": {
    "pins": [
@@ -2032,13 +2190,23 @@
     ]
    }
   },
+  "boreas--talk-to-the-scientist-and-the-btr-driver-to-evacuate-the-sci": {
+   "pins": [
+    {
+     "map": "Icebreaker",
+     "floor": 5,
+     "x": 7.43,
+     "z": 32.08
+    }
+   ]
+  },
   "the-unheard--learn-more-about-terragroup-s-activities": {
    "pins": [
     {
      "map": "Ground Zero",
      "floor": 1,
-     "x": -20.1,
-     "z": 57.77
+     "x": -14.77,
+     "z": 50.49
     }
    ],
    "guide": {
@@ -2074,14 +2242,14 @@
     {
      "map": "The Lab",
      "floor": -1,
-     "x": -165.91,
-     "z": -377.17
+     "x": -161.37,
+     "z": -374.86
     },
     {
      "map": "The Lab",
      "floor": 0,
-     "x": -160.19,
-     "z": -411.43
+     "x": -152.49,
+     "z": -403.37
     }
    ],
    "guide": {
@@ -2140,6 +2308,14 @@
    }
   },
   "the-unheard--locate-rzhevsky-s-service-vehicle-and-obtain-his-personal-be": {
+   "pins": [
+    {
+     "map": "Streets of Tarkov",
+     "floor": -1,
+     "x": 21.33,
+     "z": 356.24
+    }
+   ],
    "guide": {
     "section": "Locate Rzhevsky's service vehicle and obtain his personal belongings",
     "text": "The wanted car can be found near the LexOs car dealership on Streets of Tarkov. The Hard drive from Rzhevsky's car is located on the center console in the car.",
@@ -2184,8 +2360,8 @@
     {
      "map": "Factory",
      "floor": 2,
-     "x": -17.54,
-     "z": 49.61
+     "x": -20.57,
+     "z": 47.24
     }
    ],
    "guide": {
@@ -2266,14 +2442,6 @@
    }
   },
   "the-unheard--learn-more-about-a-p-s-activities": {
-   "pins": [
-    {
-     "map": "Ground Zero",
-     "floor": 1,
-     "x": -20.1,
-     "z": 57.77
-    }
-   ],
    "guide": {
     "section": "Search for any mention of A.P. in The Lab/Learn more about A.P.'s role and activities",
     "text": "To fulfill this objective, you have to locate 1 of 2 whiteboards and pick up and listen to 2 audio tapes located in The Lab.",
@@ -2346,20 +2514,20 @@
     {
      "map": "The Lab",
      "floor": -1,
-     "x": -220.56,
-     "z": -311.24
+     "x": -212.46,
+     "z": -305.96
     },
     {
      "map": "The Lab",
      "floor": 0,
-     "x": -160.43,
-     "z": -411.25
+     "x": -152.5,
+     "z": -403.4
     },
     {
      "map": "The Lab",
      "floor": 0,
-     "x": -272.52,
-     "z": -371.35
+     "x": -263.16,
+     "z": -366.4
     }
    ],
    "guide": {
@@ -2400,14 +2568,14 @@
     {
      "map": "Shoreline",
      "floor": 2,
-     "x": -268.75,
-     "z": -105.83
+     "x": -303.89,
+     "z": -90.99
     },
     {
      "map": "Shoreline",
      "floor": -1,
-     "x": -188.29,
-     "z": -92.91
+     "x": -194.53,
+     "z": -84.99
     }
    ],
    "guide": {
@@ -2480,8 +2648,8 @@
     {
      "map": "Streets of Tarkov",
      "floor": 1,
-     "x": 133.79,
-     "z": -15.36
+     "x": 128.66,
+     "z": -43.09
     }
    ]
   },
@@ -2514,20 +2682,6 @@
    }
   },
   "the-unheard--learn-more-about-the-unheard-s-protocol": {
-   "pins": [
-    {
-     "map": "Streets of Tarkov",
-     "floor": -1,
-     "x": 69.68,
-     "z": -77.98
-    },
-    {
-     "map": "Streets of Tarkov",
-     "floor": -1,
-     "x": -25.7,
-     "z": -121.02
-    }
-   ],
    "guide": {
     "section": "Learn more about The Unheard's protocol",
     "text": "",
@@ -2735,8 +2889,8 @@
     {
      "map": "Streets of Tarkov",
      "floor": -1,
-     "x": -48.69,
-     "z": -152.73
+     "x": -57.1,
+     "z": -148.19
     }
    ]
   },
@@ -2769,8 +2923,8 @@
     {
      "map": "Lighthouse",
      "floor": -1,
-     "x": -71.37,
-     "z": -97.93
+     "x": -79.35,
+     "z": -76.58
     }
    ],
    "guide": {
@@ -2825,8 +2979,8 @@
     {
      "map": "Lighthouse",
      "floor": -1,
-     "x": -71.2,
-     "z": -97.89
+     "x": -79.28,
+     "z": -76.52
     }
    ]
   },
@@ -2977,6 +3131,14 @@
    }
   },
   "they-are-already-here--restore-arshavin-s-keycard": {
+   "pins": [
+    {
+     "map": "Lighthouse",
+     "floor": -1,
+     "x": -93.53,
+     "z": -10.16
+    }
+   ],
    "guide": {
     "section": "Restore Arshavin's keycard",
     "text": "Craft the Station 14-4 KORD Arshavin K. pass (Restored) at the Intelligence Center level 1 in the Hideout. Electricity is required during the entire process, otherwise it will be interrupted.",
@@ -2989,8 +3151,8 @@
     {
      "map": "Interchange",
      "floor": -1,
-     "x": -140.08,
-     "z": -363.61
+     "x": -177.28,
+     "z": -353.85
     }
    ],
    "guide": {
@@ -3059,8 +3221,8 @@
     {
      "map": "Interchange",
      "floor": -1,
-     "x": -141.09,
-     "z": -365.57
+     "x": -179.2,
+     "z": -356.44
     }
    ],
    "guide": {
@@ -3103,8 +3265,8 @@
     {
      "map": "Interchange",
      "floor": -1,
-     "x": -137.62,
-     "z": -337.14
+     "x": -175.03,
+     "z": -347.48
     }
    ],
    "guide": {
@@ -3227,8 +3389,8 @@
     {
      "map": "The Labyrinth",
      "floor": -1,
-     "x": -12.3,
-     "z": 20.88
+     "x": -8.78,
+     "z": 27.22
     }
    ],
    "guide": {
@@ -3249,8 +3411,8 @@
     {
      "map": "The Labyrinth",
      "floor": -1,
-     "x": 17.82,
-     "z": 3.87
+     "x": 20.23,
+     "z": 6.04
     }
    ],
    "guide": {
@@ -3323,8 +3485,8 @@
     {
      "map": "The Labyrinth",
      "floor": -1,
-     "x": 6.35,
-     "z": 1.57
+     "x": 9.19,
+     "z": 3.96
     },
     {
      "map": "The Labyrinth",
@@ -3426,14 +3588,6 @@
    }
   },
   "the-labyrinth--read-the-labyrinth-facility-research-report": {
-   "pins": [
-    {
-     "map": "Shoreline",
-     "floor": -1,
-     "x": -275.94,
-     "z": 474.2
-    }
-   ],
    "guide": {
     "section": "Obtain and read the Labyrinth facility research report",
     "text": "The report is located at the drain pipe next to the pier on Shoreline.",
@@ -3489,6 +3643,42 @@
     ]
    }
   },
+  "the-ticket--if-you-gave-the-case-to-prapor-find-prapor-s-camp-and-get-th": {
+   "pins": [
+    {
+     "map": "Lighthouse",
+     "floor": -1,
+     "x": 78.06,
+     "z": 164.55
+    }
+   ]
+  },
+  "the-ticket--if-you-gave-the-case-to-prapor-bring-3-terragroup-blue-folde": {
+   "pins": [
+    {
+     "map": "Lighthouse",
+     "floor": -1,
+     "x": 444.33,
+     "z": 463.68
+    },
+    {
+     "map": "Lighthouse",
+     "floor": -1,
+     "x": 445.45,
+     "z": 463.96
+    }
+   ]
+  },
+  "the-ticket--if-you-gave-the-case-to-prapor-fire-a-yellow-flare-at-the-ul": {
+   "pins": [
+    {
+     "map": "Interchange",
+     "floor": -1,
+     "x": 162.03,
+     "z": -6.8
+    }
+   ]
+  },
   "the-ticket--obtain-the-experimental-signal-jammer": {
    "pins": [
     {
@@ -3496,6 +3686,64 @@
      "floor": -1,
      "x": -93.4,
      "z": -432.71
+    }
+   ]
+  },
+  "the-ticket--optional-figure-out-how-to-restore-power-to-the-pumping-stat": {
+   "pins": [
+    {
+     "map": "Terminal",
+     "floor": -1,
+     "x": 91.58,
+     "z": -389.9
+    },
+    {
+     "map": "Terminal",
+     "floor": -1,
+     "x": 56.25,
+     "z": -263.91
+    },
+    {
+     "map": "Terminal",
+     "floor": -1,
+     "x": 67.43,
+     "z": -189.68
+    },
+    {
+     "map": "Terminal",
+     "floor": -1,
+     "x": 102.34,
+     "z": -242.36
+    },
+    {
+     "map": "Terminal",
+     "floor": -1,
+     "x": 147.73,
+     "z": -249.34
+    },
+    {
+     "map": "Terminal",
+     "floor": -1,
+     "x": 83.81,
+     "z": -110.73
+    },
+    {
+     "map": "Terminal",
+     "floor": -1,
+     "x": 86.56,
+     "z": -35.49
+    },
+    {
+     "map": "Terminal",
+     "floor": -1,
+     "x": 175.71,
+     "z": -39.57
+    },
+    {
+     "map": "Terminal",
+     "floor": -1,
+     "x": 162.38,
+     "z": 14.7
     }
    ]
   }
