@@ -81,7 +81,7 @@ for (const [name, choice, other] of [['kept', keep, give], ['gave', give, keep]]
 }
 
 test('the Prapor recovery steps apply only when you gave the case to Prapor', () => {
-  const recovery = steps.filter((s) => s.only_if_done?.includes(give));
+  const recovery = steps.filter((s) => s.only_if_done?.includes(give) && !(s as { endings?: string[] }).endings);
   assert.equal(recovery.length, 4);
   const kept = evaluate(new Set([keep]));
   const gave = evaluate(new Set([give]));

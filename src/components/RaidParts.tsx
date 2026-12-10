@@ -15,7 +15,8 @@ export function StepRow({ step, number, pinned, selected, actions, onOpen, showK
   step: StepView; number?: number; pinned: boolean; selected: boolean; actions: StepActions; onOpen: () => void; showKeys?: boolean;
 }) {
   const cls = step.isComplete ? 'done' : !step.isApplicable ? 'na' : step.isAvailable ? '' : 'locked';
-  const meta = [step.quest.title, step.progress.status === 'in_progress' && !step.isComplete ? 'In progress' : null].filter(Boolean).join(' · ');
+  const meta = [step.quest.title, step.progress.status === 'in_progress' && !step.isComplete ? 'In progress' : null,
+    step.me.onPath ? null : 'Not on your path'].filter(Boolean).join(' · ');
   const keys = showKeys ? stepKeys(step) : [];
   return (
     <div className={`row ${cls}${selected ? ' selected' : ''}`}>

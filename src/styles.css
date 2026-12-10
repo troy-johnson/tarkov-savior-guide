@@ -891,3 +891,15 @@ button.routelist__t:disabled { cursor: default; }
   --chart-height: 210px;
 }
 @media (max-width: 720px) { :root { --chart-height: 250px; } }
+/* Target ending picker (Run overview, The Ticket banner) */
+.target-ending { display: grid; gap: 8px; margin-bottom: 20px; padding: 16px 18px; }
+.target-ending p { margin: 0; }
+.endingpick { display: grid; gap: 6px; justify-items: start; }
+.endingpick .status { flex-wrap: wrap; max-width: 100%; }
+.banner__ending { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0 8px; }
+.banner__ending .label { color: #CFCBBF; }
+.banner__ending .status { border-color: #6E6B62; }
+.banner__ending .status button { color: #CFCBBF; min-height: 36px; padding: 0 12px; }
+.banner__ending .status button.on { background: #F2EFE6; color: var(--ink); }
+.crit .verdict { margin: 2px 0 4px; }
+.warnrow .verdict { margin-top: 2px; }

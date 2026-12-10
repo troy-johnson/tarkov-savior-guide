@@ -6,7 +6,8 @@ import { LEVELS_KEY, TASK_KEY } from '../lib/traderTasks';
 import { PLAY_MODE_KEY, isPlayMode, modeView, rawKey, replaceMode, type PlayMode } from '../lib/playMode';
 import { HIDEOUT_KEY } from '../lib/hideout';
 import { PERKS_KEY } from '../lib/season2';
-import type { QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
+import { TARGET_ENDING_KEY, notesFor, parseEnding } from '../lib/endings';
+import type { Ending, QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
 
 // Two modes:
 // - solo: progress for one player, saved in this browser's localStorage (per run profile).
@@ -58,39 +59,48 @@ const quests: StoryQuestDefinition[] = seedStoryQuests;
 const steps: QuestStepDefinition[] = seedQuestSteps.map(normalizeQuestStep);
 const knownIds = new Set(steps.map((s) => s.id));
 // Story step IDs, plus trader quest keys ("task-<id>") and the player's levels from the quest log.
-const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY || id === HIDEOUT_KEY || id === PERKS_KEY;
+const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY || id === HIDEOUT_KEY || id === PERKS_KEY || id === TARGET_ENDING_KEY;
 const VALID_STATUSES = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
 
-// One player's view of every step.
-function playerViews(progress: ProgressMap, runId: string) {
+// A player's target ending, from their records in the current mode (Savior when not set).
+export const targetEndingOf = (progress: ProgressMap | undefined): Ending => parseEnding(progress?.[TARGET_ENDING_KEY]?.current_note);
+
+// One player's view of every step, for that player's target ending.
+function playerViews(progress: ProgressMap, runId: string, ending: Ending) {
   const progressFor = (id: string) => progress[id] ?? createDefaultProgress(runId, id);
-  const states = evaluateSteps(steps, (id) => progressFor(id).status === 'done');
+  const states = evaluateSteps(steps, (id) => progressFor(id).status === 'done', ending);
   return new Map(steps.map((step) => {
     const st = states.get(step.id)!;
-    return [step.id, { progress: progressFor(step.id), isAvailable: st.isAvailable, isApplicable: st.isApplicable, isComplete: st.isDone, waitingFor: st.waitingFor }];
+    const onPath = !step.endings || step.endings.includes(ending);
+    return [step.id, { progress: progressFor(step.id), isAvailable: st.isAvailable, isApplicable: st.isApplicable, isComplete: st.isDone, waitingFor: st.waitingFor, onPath }];
   }));
 }
 
 function buildViews(players: Player[], progressByPlayer: Record<string, ProgressMap>, me: string, runId: string) {
   const questById = Object.fromEntries(quests.map((q) => [q.id, q]));
-  const per = players.map((p) => ({ player: p, views: playerViews(progressByPlayer[p.id] ?? {}, runId) }));
+  const per = players.map((p) => {
+    const ending = targetEndingOf(progressByPlayer[p.id]);
+    return { player: p, ending, views: playerViews(progressByPlayer[p.id] ?? {}, runId, ending) };
+  });
   const mine = per.find((p) => p.player.id === me) ?? per[0];
 
   const allSteps: StepView[] = [...steps].sort((a, b) => a.sort_order - b.sort_order).map((step) => {
     const m = mine.views.get(step.id)!;
-    const squad: SquadMark[] = per.map(({ player, views }) => {
+    const squad: SquadMark[] = per.map(({ player, views, ending }) => {
       const v = views.get(step.id)!;
-      return { playerId: player.id, name: player.name, isMe: player.id === mine.player.id, status: v.progress.status, isComplete: v.isComplete, isAvailable: v.isAvailable, isApplicable: v.isApplicable };
+      return { playerId: player.id, name: player.name, isMe: player.id === mine.player.id, status: v.progress.status, isComplete: v.isComplete, isAvailable: v.isAvailable, isApplicable: v.isApplicable, onPath: v.onPath, ending };
     });
     const applicable = squad.filter((s) => s.isApplicable);
     const isAvailable = squad.some((s) => s.isAvailable);
     return {
       ...step,
+      notes: notesFor(step, mine.ending),
       quest: questById[step.quest_id],
       progress: m.progress,
-      me: { isComplete: m.isComplete, isAvailable: m.isAvailable, isApplicable: m.isApplicable },
+      me: { isComplete: m.isComplete, isAvailable: m.isAvailable, isApplicable: m.isApplicable, onPath: m.onPath, ending: mine.ending },
       squad,
       isApplicable: applicable.length > 0,
+      onPath: squad.some((s) => s.onPath),
       isComplete: applicable.length > 0 ? applicable.every((s) => s.isComplete) : m.isComplete,
       isAvailable,
       isActive: isAvailable && step.is_required,
@@ -105,9 +115,9 @@ function buildViews(players: Player[], progressByPlayer: Record<string, Progress
     const qs = byQuest.get(q.id) ?? [];
     const counted = qs.filter((s) => s.is_required && s.isApplicable);
     const completedSteps = counted.filter((s) => s.isComplete).length;
-    const perPlayer = per.map(({ player }) => {
+    const perPlayer = per.map(({ player, ending }) => {
       const marks = qs.filter((s) => s.is_required).map((s) => s.squad.find((m) => m.playerId === player.id)).filter((m) => m && m.isApplicable);
-      return { playerId: player.id, name: player.name, isMe: player.id === mine.player.id, done: marks.filter((m) => m!.isComplete).length, required: marks.length };
+      return { playerId: player.id, name: player.name, isMe: player.id === mine.player.id, done: marks.filter((m) => m!.isComplete).length, required: marks.length, ending };
     }).sort((a, b) => Number(b.isMe) - Number(a.isMe));
     return {
       ...q, steps: qs, activeSteps: qs.filter((s) => s.isActive), availableSteps: qs.filter((s) => s.isAvailable),
@@ -251,7 +261,8 @@ export function useProgress() {
 
   // Story steps before `stepId` in its chain that this player has not done.
   const openPrereqs = useCallback((stepId: string, player = me) =>
-    openPrerequisites(steps, stepId, (id) => ref.current[player]?.[rawKey(modeRef.current, id)]?.status === 'done'), [me]);
+    openPrerequisites(steps, stepId, (id) => ref.current[player]?.[rawKey(modeRef.current, id)]?.status === 'done',
+      parseEnding(ref.current[player]?.[rawKey(modeRef.current, TARGET_ENDING_KEY)]?.current_note)), [me]);
 
   const setSubstep = useCallback((stepId: string, key: string, checked: boolean) => {
     const k = rawKey(modeRef.current, stepId);
@@ -377,8 +388,13 @@ export function useProgress() {
     return buildViews(list, modeProgress, me, runId);
   }, [players, modeProgress, me, runId]);
 
+  // Each player's target ending in the current mode, and a setter for mine.
+  const targets = useMemo(() => Object.fromEntries((players.length ? players : [{ id: me || SOLO_PLAYER, name: 'Me' }])
+    .map((pl) => [pl.id, targetEndingOf(modeProgress[pl.id])])) as Record<string, Ending>, [players, modeProgress, me]);
+  const setTargetEnding = useCallback((e: Ending) => updateStep(TARGET_ENDING_KEY, { current_note: e }), [updateStep]);
+
   return {
-    allSteps, storyQuests, error, lastSavedAt, runId,
+    allSteps, storyQuests, error, lastSavedAt, runId, targets, myEnding: targets[me] ?? targetEndingOf(modeProgress[me]), setTargetEnding,
     // progressByPlayer: the current mode's records. rawProgress: every mode, raw keys (for the squad panel).
     progressByPlayer: modeProgress, rawProgress: progressByPlayer, mode, setMode,
     run: { id: session ? (players.find((p) => p.id === me)?.name ?? 'Squad') : runId },

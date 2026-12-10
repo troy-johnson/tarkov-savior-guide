@@ -4742,11 +4742,387 @@
           "notes": "POINT OF NO RETURN. Refusing sends you to the Survivor ending.",
           "requires": [
             "the-ticket--contact-mr-kerman"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--refuse-mr-kerman-s-offer",
+          "sort_order": 20,
+          "title": "Refuse Mr. Kerman's offer",
+          "details": "Refuse Mr. Kerman's offer",
+          "step_type": "hideout",
+          "map": "Intelligence Center",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "POINT OF NO RETURN. Refuse Mr. Kerman's offer to help activate the keycard. Accepting ends the Survivor route.",
+          "requires": [
+            "the-ticket--contact-mr-kerman"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-arrive-at-the-entrance-pathway-to-the-port-terminal",
+          "sort_order": 21,
+          "title": "Arrive at the entrance pathway to the port Terminal",
+          "details": "Arrive at the entrance pathway to the port Terminal",
+          "step_type": "raid",
+          "map": "Shoreline",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--refuse-mr-kerman-s-offer"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-swipe-the-keycard-at-the-intercom-reader",
+          "sort_order": 22,
+          "title": "Swipe the keycard at the intercom reader",
+          "details": "Swipe the keycard at the intercom reader",
+          "step_type": "raid",
+          "map": "Shoreline",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Kruglov's RFID keycard"
+          ],
+          "items_to_obtain": [],
+          "notes": "Intercom at the south-east watchtower. The guard refuses the card; then talk to Prapor. NOT VERIFIED: the wiki objective says the Activated Kruglov's RFID keycard, but the wiki guide and the endings flowchart say Kruglov's RFID keycard.",
+          "requires": [
+            "the-ticket--survivor-arrive-at-the-entrance-pathway-to-the-port-terminal"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-talk-to-prapor",
+          "sort_order": 23,
+          "title": "Talk to Prapor",
+          "details": "Talk to Prapor",
+          "step_type": "trader",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "Gives the 'Easy Way' achievement. Prapor asks for 300,000,000 RUB if you gave him the case, 500,000,000 RUB if you kept it.",
+          "requires": [
+            "the-ticket--survivor-swipe-the-keycard-at-the-intercom-reader"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-hand-over-300-000-000-roubles-to-prapor",
+          "sort_order": 24,
+          "title": "Hand over the cash to Prapor (300,000,000 RUB)",
+          "details": "Hand over the cash to Prapor (300,000,000 RUB)",
+          "step_type": "handover",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "300,000,000 Roubles"
+          ],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--survivor-talk-to-prapor"
+          ],
+          "only_if_done": [
+            "falling-skies--give-the-armored-case-to-prapor"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-hand-over-500-000-000-roubles-to-prapor",
+          "sort_order": 25,
+          "title": "Hand over the cash to Prapor (500,000,000 RUB)",
+          "details": "Hand over the cash to Prapor (500,000,000 RUB)",
+          "step_type": "handover",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "500,000,000 Roubles"
+          ],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--survivor-talk-to-prapor"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-complete-all-prapor-s-tasks-in-time",
+          "sort_order": 26,
+          "title": "Complete all Prapor's tasks in time",
+          "details": "Complete all Prapor's tasks in time",
+          "step_type": "trader",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "WARNING: do the 3 tasks in this order within 72 hours. Done in time gives the 'I am Speed' achievement.",
+          "requires": [
+            "the-ticket--survivor-hand-over-500-000-000-roubles-to-prapor"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-optional-hand-over-secure-container-kappa-to-prapor",
+          "sort_order": 27,
+          "title": "(Optional) Hand over Secure container Kappa to Prapor",
+          "details": "(Optional) Hand over Secure container Kappa to Prapor",
+          "step_type": "handover",
+          "map": "Prapor",
+          "is_required": false,
+          "time_gate": "",
+          "required_items": [
+            "Secure container Kappa"
+          ],
+          "items_to_obtain": [],
+          "notes": "Only if you miss the 72-hour limit for Prapor's tasks.",
+          "requires": [
+            "the-ticket--survivor-hand-over-500-000-000-roubles-to-prapor"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-obtain-the-folder-with-terragroup-labs-evidence-reports",
+          "sort_order": 28,
+          "title": "Obtain the item: Folder with TerraGroup Labs evidence (Reports)",
+          "details": "Obtain the item: Folder with TerraGroup Labs evidence (Reports)",
+          "step_type": "raid",
+          "map": "The Lab",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [
+            "Folder with TerraGroup Labs evidence (Reports)"
+          ],
+          "notes": "Red keycard room R23 desk, office G21 shelf by Cargo Elevator, or Dark Offices O23. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: whether the folders must be found in raid.",
+          "requires": [
+            "the-ticket--survivor-hand-over-500-000-000-roubles-to-prapor"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-obtain-the-folder-with-terragroup-evidence-staff",
+          "sort_order": 29,
+          "title": "Obtain the item: Folder with TerraGroup evidence (Staff)",
+          "details": "Obtain the item: Folder with TerraGroup evidence (Staff)",
+          "step_type": "raid",
+          "map": "The Lab",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [
+            "Folder with TerraGroup evidence (Staff)"
+          ],
+          "notes": "Glass room R22 shelf next to Kruglov's office, parking gate button room Y21, or round table in O11. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: whether the folders must be found in raid.",
+          "requires": [
+            "the-ticket--survivor-hand-over-500-000-000-roubles-to-prapor"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-obtain-the-folder-with-terragroup-labs-evidence-developments",
+          "sort_order": 30,
+          "title": "Obtain the item: Folder with TerraGroup Labs evidence (Developments)",
+          "details": "Obtain the item: Folder with TerraGroup Labs evidence (Developments)",
+          "step_type": "raid",
+          "map": "The Lab",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [
+            "Folder with TerraGroup Labs evidence (Developments)"
+          ],
+          "notes": "Lecture hall R16 last row, residential unit keycard room, or under the conference table near O21. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: whether the folders must be found in raid.",
+          "requires": [
+            "the-ticket--survivor-hand-over-500-000-000-roubles-to-prapor"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-obtain-the-folder-with-terragroup-evidence-finances",
+          "sort_order": 31,
+          "title": "Obtain the item: Folder with TerraGroup evidence (Finances)",
+          "details": "Obtain the item: Folder with TerraGroup evidence (Finances)",
+          "step_type": "raid",
+          "map": "The Lab",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [
+            "Folder with TerraGroup evidence (Finances)"
+          ],
+          "notes": "Desk next to R23, manager's office O21 by the printer, or server room B22 desk. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: whether the folders must be found in raid.",
+          "requires": [
+            "the-ticket--survivor-hand-over-500-000-000-roubles-to-prapor"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-convert-the-evidence-folders-to-an-ssd",
+          "sort_order": 32,
+          "title": "Convert the evidence folders to digital format and save them to an SSD",
+          "details": "Convert the evidence folders to digital format and save them to an SSD",
+          "step_type": "hideout",
+          "map": "Intelligence Center",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Folder with TerraGroup Labs evidence (Reports)",
+            "Folder with TerraGroup evidence (Staff)",
+            "Folder with TerraGroup Labs evidence (Developments)",
+            "Folder with TerraGroup evidence (Finances)"
+          ],
+          "items_to_obtain": [
+            "SSD with TerraGroup evidence"
+          ],
+          "notes": "Craft the SSD with TerraGroup evidence at Intelligence Center level 1.",
+          "requires": [
+            "the-ticket--survivor-obtain-the-folder-with-terragroup-labs-evidence-reports",
+            "the-ticket--survivor-obtain-the-folder-with-terragroup-evidence-staff",
+            "the-ticket--survivor-obtain-the-folder-with-terragroup-labs-evidence-developments",
+            "the-ticket--survivor-obtain-the-folder-with-terragroup-evidence-finances"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-eliminate-any-50-targets-on-streets-of-tarkov",
+          "sort_order": 33,
+          "title": "Eliminate any 50 targets on Streets of Tarkov",
+          "details": "Eliminate any 50 targets on Streets of Tarkov",
+          "step_type": "raid",
+          "map": "Streets of Tarkov",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "Over any number of raids.",
+          "requires": [
+            "the-ticket--survivor-convert-the-evidence-folders-to-an-ssd"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-eliminate-4-pmc-operatives-in-one-raid",
+          "sort_order": 34,
+          "title": "Eliminate 4 PMC operatives in one raid",
+          "details": "Eliminate 4 PMC operatives in one raid",
+          "step_type": "raid",
+          "map": "Any map",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "Any map. Transits are allowed.",
+          "requires": [
+            "the-ticket--survivor-eliminate-any-50-targets-on-streets-of-tarkov"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--survivor-report-to-prapor",
+          "sort_order": 35,
+          "title": "Report to Prapor",
+          "details": "Report to Prapor",
+          "step_type": "trader",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [
+            "Prapor's letter for the port checkpoint"
+          ],
+          "notes": "Reward: Prapor's letter for the port checkpoint. Prapor then sells more letters for 5,000,000 RUB, 2 per reset.",
+          "requires": [
+            "the-ticket--survivor-talk-to-prapor",
+            "the-ticket--survivor-hand-over-300-000-000-roubles-to-prapor",
+            "the-ticket--survivor-hand-over-500-000-000-roubles-to-prapor",
+            "the-ticket--survivor-complete-all-prapor-s-tasks-in-time",
+            "the-ticket--survivor-convert-the-evidence-folders-to-an-ssd",
+            "the-ticket--survivor-eliminate-any-50-targets-on-streets-of-tarkov",
+            "the-ticket--survivor-eliminate-4-pmc-operatives-in-one-raid"
+          ],
+          "endings": [
+            "survivor"
           ]
         },
         {
           "id": "the-ticket--obtain-the-laboratory-master-pass",
-          "sort_order": 20,
+          "sort_order": 36,
           "title": "Obtain the Laboratory master pass",
           "details": "Obtain the Laboratory master pass",
           "step_type": "raid",
@@ -4763,11 +5139,16 @@
           "notes": "Safe in Kruglov's office R22. Black keycard needs 2+ uses. Must be found in raid; move it to the quest inventory.",
           "requires": [
             "the-ticket--accept-mr-kerman-s-offer"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--optional-gain-access-to-the-lab-2",
-          "sort_order": 21,
+          "sort_order": 37,
           "title": "(Optional) Gain access to The Lab",
           "details": "(Optional) Gain access to The Lab",
           "step_type": "raid",
@@ -4779,11 +5160,16 @@
           "notes": "",
           "requires": [
             "the-ticket--accept-mr-kerman-s-offer"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--obtain-an-rfid-card-encryption-device",
-          "sort_order": 22,
+          "sort_order": 38,
           "title": "Obtain an RFID card encryption device",
           "details": "Obtain an RFID card encryption device",
           "step_type": "raid",
@@ -4795,11 +5181,16 @@
           "notes": "Designed to fail. Spend 30+ min total in The Lab, then Kerman contacts you.",
           "requires": [
             "the-ticket--accept-mr-kerman-s-offer"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--talk-to-mr-kerman-3",
-          "sort_order": 23,
+          "sort_order": 39,
           "title": "Talk to Mr. Kerman",
           "details": "Talk to Mr. Kerman",
           "step_type": "hideout",
@@ -4812,11 +5203,16 @@
           "requires": [
             "the-ticket--obtain-the-laboratory-master-pass",
             "the-ticket--obtain-an-rfid-card-encryption-device"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--talk-to-mechanic",
-          "sort_order": 24,
+          "sort_order": 40,
           "title": "Talk to Mechanic",
           "details": "Talk to Mechanic",
           "step_type": "trader",
@@ -4828,11 +5224,16 @@
           "notes": "",
           "requires": [
             "the-ticket--talk-to-mr-kerman-3"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--wait-for-a-response-from-mechanic",
-          "sort_order": 25,
+          "sort_order": 41,
           "title": "Wait for a response from Mechanic",
           "details": "Wait for a response from Mechanic",
           "step_type": "wait",
@@ -4844,11 +5245,16 @@
           "notes": "",
           "requires": [
             "the-ticket--talk-to-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--hand-over-40-physical-bitcoins-to-mechanic",
-          "sort_order": 26,
+          "sort_order": 42,
           "title": "Hand over 40 Physical Bitcoins to Mechanic",
           "details": "Hand over 40 Physical Bitcoins to Mechanic",
           "step_type": "handover",
@@ -4864,11 +5270,16 @@
           "notes": "",
           "requires": [
             "the-ticket--wait-for-a-response-from-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--optional-obtain-bitcoin-farm-level-1",
-          "sort_order": 27,
+          "sort_order": 43,
           "title": "(Optional) Obtain Bitcoin Farm level 1",
           "details": "(Optional) Obtain Bitcoin Farm level 1",
           "step_type": "hideout",
@@ -4880,11 +5291,16 @@
           "notes": "",
           "requires": [
             "the-ticket--wait-for-a-response-from-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--optional-obtain-40-physical-bitcoins-to-pay-for-elektronik-s",
-          "sort_order": 28,
+          "sort_order": 44,
           "title": "(Optional) Obtain 40 Physical Bitcoins to pay for Elektronik's services",
           "details": "(Optional) Obtain 40 Physical Bitcoins to pay for Elektronik's services",
           "step_type": "trader",
@@ -4896,11 +5312,16 @@
           "notes": "",
           "requires": [
             "the-ticket--wait-for-a-response-from-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--collect-the-rfid-card-encryption-device-to-activate-kruglov-",
-          "sort_order": 29,
+          "sort_order": 45,
           "title": "Collect the RFID card encryption device to activate Kruglov's keycard",
           "details": "Collect the RFID card encryption device to activate Kruglov's keycard",
           "step_type": "raid",
@@ -4914,11 +5335,16 @@
           "notes": "Elektronik's apartment, under the living room coffee table. Must be found in raid.",
           "requires": [
             "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--optional-gain-access-to-streets-of-tarkov",
-          "sort_order": 30,
+          "sort_order": 46,
           "title": "(Optional) Gain access to Streets of Tarkov",
           "details": "(Optional) Gain access to Streets of Tarkov",
           "step_type": "raid",
@@ -4930,11 +5356,16 @@
           "notes": "",
           "requires": [
             "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--optional-access-kruglov-s-apartment-on-streets-of-tarkov",
-          "sort_order": 31,
+          "sort_order": 47,
           "title": "(Optional) Access Kruglov's apartment on Streets of Tarkov",
           "details": "(Optional) Access Kruglov's apartment on Streets of Tarkov",
           "step_type": "raid",
@@ -4946,11 +5377,16 @@
           "notes": "",
           "requires": [
             "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--use-the-laboratory-master-pass-to-activate-kruglov-s-keycard",
-          "sort_order": 32,
+          "sort_order": 48,
           "title": "Use the Laboratory master pass to activate Kruglov's keycard",
           "details": "Use the Laboratory master pass to activate Kruglov's keycard",
           "step_type": "hideout",
@@ -4962,11 +5398,16 @@
           "notes": "",
           "requires": [
             "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--activate-the-rfid-card-from-the-case",
-          "sort_order": 33,
+          "sort_order": 49,
           "title": "Activate the RFID card from the case",
           "details": "Activate the RFID card from the case",
           "step_type": "hideout",
@@ -4978,11 +5419,16 @@
           "notes": "Craft at Intelligence Center level 1. In game this stays open until you have the encryption device and the master pass.",
           "requires": [
             "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--optional-obtain-solar-power-level-1",
-          "sort_order": 34,
+          "sort_order": 50,
           "title": "(Optional) Obtain Solar Power level 1",
           "details": "(Optional) Obtain Solar Power level 1",
           "step_type": "hideout",
@@ -4994,11 +5440,16 @@
           "notes": "",
           "requires": [
             "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--optional-obtain-a-blank-rfid-keycard",
-          "sort_order": 35,
+          "sort_order": 51,
           "title": "(Optional) Obtain a Blank RFID keycard",
           "details": "(Optional) Obtain a Blank RFID keycard",
           "step_type": "trader",
@@ -5010,11 +5461,16 @@
           "notes": "",
           "requires": [
             "the-ticket--hand-over-40-physical-bitcoins-to-mechanic"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal",
-          "sort_order": 36,
+          "sort_order": 52,
           "title": "Arrive at the entrance pathway to the port Terminal",
           "details": "Arrive at the entrance pathway to the port Terminal",
           "step_type": "raid",
@@ -5030,11 +5486,16 @@
             "the-ticket--collect-the-rfid-card-encryption-device-to-activate-kruglov-",
             "the-ticket--use-the-laboratory-master-pass-to-activate-kruglov-s-keycard",
             "the-ticket--activate-the-rfid-card-from-the-case"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--swipe-the-keycard-at-the-intercom-reader",
-          "sort_order": 37,
+          "sort_order": 53,
           "title": "Swipe the keycard at the intercom reader",
           "details": "Swipe the keycard at the intercom reader",
           "step_type": "raid",
@@ -5046,11 +5507,16 @@
           "notes": "Intercom at the south-east watchtower.",
           "requires": [
             "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal"
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--talk-to-mr-kerman-4",
-          "sort_order": 38,
+          "sort_order": 54,
           "title": "Talk to Mr. Kerman",
           "details": "Talk to Mr. Kerman",
           "step_type": "hideout",
@@ -5062,11 +5528,19 @@
           "notes": "You MUST say yes to helping Mr. Kerman",
           "requires": [
             "the-ticket--swipe-the-keycard-at-the-intercom-reader"
-          ]
+          ],
+          "endings": [
+            "savior",
+            "debtor",
+            "fallen"
+          ],
+          "notes_by_ending": {
+            "fallen": "Say NO when Mr. Kerman asks you to find dirt on TerraGroup (the next step). Saying yes ends the Fallen route."
+          }
         },
         {
           "id": "the-ticket--agree-to-find-dirt-on-terragroup-for-mr-kerman",
-          "sort_order": 39,
+          "sort_order": 55,
           "title": "Agree to find dirt on TerraGroup for Mr. Kerman",
           "details": "Agree to find dirt on TerraGroup for Mr. Kerman",
           "step_type": "hideout",
@@ -5078,11 +5552,316 @@
           "notes": "POINT OF NO RETURN. Refusing sends you to the Fallen ending.",
           "requires": [
             "the-ticket--talk-to-mr-kerman-4"
+          ],
+          "endings": [
+            "savior",
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--refuse-to-find-dirt-on-terragroup-for-mr-kerman",
+          "sort_order": 56,
+          "title": "Refuse to find dirt on TerraGroup for Mr. Kerman",
+          "details": "Refuse to find dirt on TerraGroup for Mr. Kerman",
+          "step_type": "hideout",
+          "map": "Intelligence Center",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "POINT OF NO RETURN. Say no when Mr. Kerman asks you to find dirt on TerraGroup. Agreeing ends the Fallen route. Gives the 'Enough of Your Games!' achievement. NOT VERIFIED: the wiki lists only 'Talk to Mr. Kerman' here, so the game may not show this as its own objective.",
+          "requires": [
+            "the-ticket--talk-to-mr-kerman-4"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-ask-the-traders-how-to-leave-tarkov",
+          "sort_order": 57,
+          "title": "Ask the traders how to leave Tarkov",
+          "details": "Ask the traders how to leave Tarkov",
+          "step_type": "trader",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "Talk to Prapor.",
+          "requires": [
+            "the-ticket--refuse-to-find-dirt-on-terragroup-for-mr-kerman"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-complete-prapor-s-tasks",
+          "sort_order": 58,
+          "title": "Complete Prapor's tasks",
+          "details": "Complete Prapor's tasks",
+          "step_type": "trader",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "Only if you kept the armored case in Falling Skies.",
+          "requires": [
+            "the-ticket--fallen-ask-the-traders-how-to-leave-tarkov"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-hand-over-50-military-or-advanced-electronics-to-prapor",
+          "sort_order": 59,
+          "title": "Hand over any 50 military or advanced electronics to Prapor",
+          "details": "Hand over any 50 military or advanced electronics to Prapor",
+          "step_type": "handover",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "50 military or advanced electronics"
+          ],
+          "items_to_obtain": [],
+          "notes": "Not found in raid. Any mix of: Iridium military thermal vision module, Military cable, Advanced current converter, Far-forward GPS Signal Amplifier Unit, Microcontroller board, Military circuit board, Military COFDM Wireless Signal Transmitter, Military gyrotachometer, Military power filter, Phased array element, UHF RFID Reader, Virtex programmable processor.",
+          "requires": [
+            "the-ticket--fallen-ask-the-traders-how-to-leave-tarkov"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-hand-over-secure-container-theta-epsilon-or-kappa",
+          "sort_order": 60,
+          "title": "Hand over Secure container Theta, Epsilon or Kappa to Prapor",
+          "details": "Hand over Secure container Theta, Epsilon or Kappa to Prapor",
+          "step_type": "handover",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Secure container Theta, Epsilon or Kappa"
+          ],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--fallen-ask-the-traders-how-to-leave-tarkov"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-hand-over-40-repair-kits-to-prapor",
+          "sort_order": 61,
+          "title": "Hand over 40 weapon and armor repair kits to Prapor",
+          "details": "Hand over 40 weapon and armor repair kits to Prapor",
+          "step_type": "handover",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "40 Body armor or Weapon repair kits"
+          ],
+          "items_to_obtain": [],
+          "notes": "Not found in raid. Any mix of armor and weapon repair kits. The wiki says they do not need full durability.",
+          "requires": [
+            "the-ticket--fallen-ask-the-traders-how-to-leave-tarkov"
+          ],
+          "only_if_done": [
+            "falling-skies--keep-the-armored-case"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-locate-and-obtain-the-case-with-dangerous-cargo",
+          "sort_order": 62,
+          "title": "Locate and obtain the Case with dangerous cargo",
+          "details": "Locate and obtain the Case with dangerous cargo",
+          "step_type": "raid",
+          "map": "Reserve",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "RB-PKPTS key"
+          ],
+          "items_to_obtain": [
+            "Case with dangerous cargo"
+          ],
+          "notes": "Must be found in raid. Room RB-PKPTS on Reserve: left shelf by a jerrycan, back shelf behind a yellow can, or the chair on the right. The game shows this as an optional objective; here it is required because the next step needs the item.",
+          "requires": [
+            "the-ticket--fallen-ask-the-traders-how-to-leave-tarkov",
+            "the-ticket--fallen-complete-prapor-s-tasks",
+            "the-ticket--fallen-hand-over-50-military-or-advanced-electronics-to-prapor",
+            "the-ticket--fallen-hand-over-secure-container-theta-epsilon-or-kappa",
+            "the-ticket--fallen-hand-over-40-repair-kits-to-prapor"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-hand-over-case-with-dangerous-cargo-to-prapor",
+          "sort_order": 63,
+          "title": "Hand over Case with dangerous cargo to Prapor",
+          "details": "Hand over Case with dangerous cargo to Prapor",
+          "step_type": "handover",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Case with dangerous cargo"
+          ],
+          "items_to_obtain": [],
+          "notes": "Must be found in raid.",
+          "requires": [
+            "the-ticket--fallen-locate-and-obtain-the-case-with-dangerous-cargo"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-report-to-prapor",
+          "sort_order": 64,
+          "title": "Report to Prapor",
+          "details": "Report to Prapor",
+          "step_type": "trader",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--fallen-hand-over-case-with-dangerous-cargo-to-prapor"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-hand-over-1-000-000-usd-to-prapor",
+          "sort_order": 65,
+          "title": "Hand over 1,000,000 Dollars to Prapor",
+          "details": "Hand over 1,000,000 Dollars to Prapor",
+          "step_type": "handover",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "1,000,000 USD"
+          ],
+          "items_to_obtain": [],
+          "notes": "All at once. Gives the 'Will It Blow?' achievement.",
+          "requires": [
+            "the-ticket--fallen-report-to-prapor"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-wait-for-the-info-from-prapor",
+          "sort_order": 66,
+          "title": "Wait for the info from Prapor",
+          "details": "Wait for the info from Prapor",
+          "step_type": "wait",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "18-24 hours",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--fallen-hand-over-1-000-000-usd-to-prapor"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-collect-the-updated-hash-codes-from-prapor",
+          "sort_order": 67,
+          "title": "Collect the updated hash codes from Prapor",
+          "details": "Collect the updated hash codes from Prapor",
+          "step_type": "trader",
+          "map": "Prapor",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [
+            "Flash drive with Prapor's hash codes"
+          ],
+          "notes": "Unlocks the craft for the Reprogrammed RFID keycard with Prapor's hash codes (Intelligence Center level 1).",
+          "requires": [
+            "the-ticket--fallen-wait-for-the-info-from-prapor"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-obtain-solar-power-level-1",
+          "sort_order": 68,
+          "title": "Obtain Solar Power level 1",
+          "details": "Obtain Solar Power level 1",
+          "step_type": "hideout",
+          "map": "Solar Power",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--fallen-collect-the-updated-hash-codes-from-prapor"
+          ],
+          "endings": [
+            "fallen"
+          ]
+        },
+        {
+          "id": "the-ticket--fallen-craft-the-reprogrammed-rfid-keycard-with-prapor-s-hash-codes",
+          "sort_order": 69,
+          "title": "Craft the Reprogrammed RFID keycard with Prapor's hash codes",
+          "details": "Craft the Reprogrammed RFID keycard with Prapor's hash codes",
+          "step_type": "hideout",
+          "map": "Intelligence Center",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Flash drive with Prapor's hash codes",
+            "Solar Power level 1"
+          ],
+          "items_to_obtain": [],
+          "notes": "NOT VERIFIED: not a game objective in the wiki list. The endings flowchart says each craft needs a new Blank RFID keycard.",
+          "requires": [
+            "the-ticket--fallen-obtain-solar-power-level-1"
+          ],
+          "endings": [
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--obtain-intelligence-center-level-3",
-          "sort_order": 40,
+          "sort_order": 70,
           "title": "Obtain Intelligence Center level 3",
           "details": "Obtain Intelligence Center level 3",
           "step_type": "hideout",
@@ -5094,11 +5873,15 @@
           "notes": "",
           "requires": [
             "the-ticket--agree-to-find-dirt-on-terragroup-for-mr-kerman"
+          ],
+          "endings": [
+            "savior",
+            "debtor"
           ]
         },
         {
           "id": "the-ticket--optional-obtain-folder-with-intelligence-on-norvinsk-region-",
-          "sort_order": 41,
+          "sort_order": 71,
           "title": "(Optional) Obtain Folder with intelligence on Norvinsk region facilities",
           "details": "(Optional) Obtain Folder with intelligence on Norvinsk region facilities",
           "step_type": "raid",
@@ -5113,11 +5896,15 @@
           "notes": "NOT VERIFIED: this step is not in the current wiki text for The Ticket (checked 2026-12-07).",
           "requires": [
             "the-ticket--agree-to-find-dirt-on-terragroup-for-mr-kerman"
+          ],
+          "endings": [
+            "savior",
+            "debtor"
           ]
         },
         {
           "id": "the-ticket--obtain-transcript-of-conversation-with-ms-a",
-          "sort_order": 42,
+          "sort_order": 72,
           "title": "Obtain Transcript of conversation with Ms. A.",
           "details": "Obtain Transcript of conversation with Ms. A.",
           "step_type": "raid",
@@ -5132,11 +5919,18 @@
           "requires": [
             "the-ticket--agree-to-find-dirt-on-terragroup-for-mr-kerman"
           ],
-          "major_evidence": true
+          "major_evidence": true,
+          "endings": [
+            "savior",
+            "debtor"
+          ],
+          "notes_by_ending": {
+            "debtor": "Cardinal apartment bedroom safe. Black keycard use is not consumed. An easy second major evidence for the Debtor route, which hands in 2."
+          }
         },
         {
           "id": "the-ticket--deliver-8-of-the-9-major-terragroup-evidence-to-mr-kerman",
-          "sort_order": 43,
+          "sort_order": 73,
           "title": "Deliver 8 of the 9 major TerraGroup evidence to Mr. Kerman",
           "details": "Deliver 8 of the 9 major TerraGroup evidence to Mr. Kerman",
           "step_type": "hideout",
@@ -5164,11 +5958,14 @@
               "they-are-already-here--read-the-arrs-station-specifications",
               "the-ticket--obtain-transcript-of-conversation-with-ms-a"
             ]
-          }
+          },
+          "endings": [
+            "savior"
+          ]
         },
         {
           "id": "the-ticket--optional-deliver-the-36-minor-terragroup-evidence-to-mr-kerm",
-          "sort_order": 44,
+          "sort_order": 74,
           "title": "(Optional) Deliver the 36 minor TerraGroup evidence to Mr. Kerman",
           "details": "(Optional) Deliver the 36 minor TerraGroup evidence to Mr. Kerman",
           "step_type": "hideout",
@@ -5181,11 +5978,588 @@
           "requires": [
             "the-ticket--obtain-intelligence-center-level-3",
             "the-ticket--obtain-transcript-of-conversation-with-ms-a"
+          ],
+          "endings": [
+            "savior",
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-deliver-2-major-evidence-then-refuse-to-hand-in-more",
+          "sort_order": 75,
+          "title": "Deliver 2 major TerraGroup evidence to Mr. Kerman, then refuse to hand in more",
+          "details": "Deliver 2 major TerraGroup evidence to Mr. Kerman, then refuse to hand in more",
+          "step_type": "hideout",
+          "map": "Intelligence Center",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "POINT OF NO RETURN. After 2 major evidence, Mr. Kerman asks if you want to continue. Say no. Agreeing to hand in more ends the Debtor route. Gives the 'U-Turn' achievement and unlocks the quest To the Light - Getting Acquainted.",
+          "requires": [
+            "the-ticket--obtain-intelligence-center-level-3"
+          ],
+          "requires_min": {
+            "min": 2,
+            "step_ids": [
+              "accidental-witness--locate-and-obtain-kozlov-s-evidence",
+              "batya--wait-for-lightkeeper-to-prepare-the-documents-on-the-unheard",
+              "blue-fire--obtain-the-item-1156-specification",
+              "boreas--ask-mechanic-to-decode-the-hard-drives",
+              "the-labyrinth--read-the-labyrinth-facility-research-report",
+              "the-unheard--study-the-terragroup-documentation-in-a-p-s-office",
+              "the-unheard--locate-and-obtain-the-documents-on-the-blue-ice-fuel-catalys",
+              "they-are-already-here--read-the-arrs-station-specifications",
+              "the-ticket--obtain-transcript-of-conversation-with-ms-a"
+            ]
+          },
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-ask-the-traders-how-to-leave-tarkov",
+          "sort_order": 76,
+          "title": "Ask the traders how to leave Tarkov",
+          "details": "Ask the traders how to leave Tarkov",
+          "step_type": "trader",
+          "map": "Every trader, Lightkeeper last",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "Ask every trader, and Lightkeeper last (you need access to Lightkeeper). Unlocks the craft for the Military flash drive with topographic intel (Intelligence Center level 1).",
+          "requires": [
+            "the-ticket--debtor-deliver-2-major-evidence-then-refuse-to-hand-in-more"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-topographic-intel-documents-on-lighthouse",
+          "sort_order": 77,
+          "title": "Obtain the topographic intel documents on Lighthouse",
+          "details": "Obtain the topographic intel documents on Lighthouse",
+          "step_type": "raid",
+          "map": "Lighthouse",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [
+            "Lighthouse topographic intel maps"
+          ],
+          "notes": "Must be found in raid. Black chalet (basement chair by the fireplace, far left bedroom) or blue chalet (3rd floor bedroom, left bedroom). The game shows this as an optional objective; here it is required because the next step needs the item.",
+          "requires": [
+            "the-ticket--debtor-ask-the-traders-how-to-leave-tarkov"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-topographic-intel-documents-on-woods",
+          "sort_order": 78,
+          "title": "Obtain the topographic intel documents on Woods",
+          "details": "Obtain the topographic intel documents on Woods",
+          "step_type": "raid",
+          "map": "Woods",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [
+            "Nature reserve topographic intel maps"
+          ],
+          "notes": "Must be found in raid. Black SUV at the USEC checkpoint, the sawmill, or the USEC camp (close the door to pick it up). The game shows this as an optional objective; here it is required because the next step needs the item.",
+          "requires": [
+            "the-ticket--debtor-ask-the-traders-how-to-leave-tarkov"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-topographic-intel-documents-on-customs",
+          "sort_order": 79,
+          "title": "Obtain the topographic intel documents on Customs",
+          "details": "Obtain the topographic intel documents on Customs",
+          "step_type": "raid",
+          "map": "Customs",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Company director's room key"
+          ],
+          "items_to_obtain": [
+            "Customs topographic intel maps"
+          ],
+          "notes": "Must be found in raid. In the Company director's room: shelf, furniture, or desk. The game shows this as an optional objective; here it is required because the next step needs the item.",
+          "requires": [
+            "the-ticket--debtor-ask-the-traders-how-to-leave-tarkov"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-topographic-intel-documents-on-ground-zero",
+          "sort_order": 80,
+          "title": "Obtain the topographic intel documents on Ground Zero",
+          "details": "Obtain the topographic intel documents on Ground Zero",
+          "step_type": "raid",
+          "map": "Ground Zero",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "TerraGroup science office key"
+          ],
+          "items_to_obtain": [
+            "City topographic intel maps"
+          ],
+          "notes": "Must be found in raid. In the TerraGroup science office: desks, flipped shelf, or behind a printer. The game shows this as an optional objective; here it is required because the next step needs the item.",
+          "requires": [
+            "the-ticket--debtor-ask-the-traders-how-to-leave-tarkov"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-topographic-intel-documents-on-factory",
+          "sort_order": 81,
+          "title": "Obtain the topographic intel documents on Factory",
+          "details": "Obtain the topographic intel documents on Factory",
+          "step_type": "raid",
+          "map": "Factory",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "TerraGroup storage room keycard"
+          ],
+          "items_to_obtain": [
+            "Factory plant topographic intel maps"
+          ],
+          "notes": "Must be found in raid. In the TerraGroup storage room: shelves behind the door, or the table. The game shows this as an optional objective; here it is required because the next step needs the item.",
+          "requires": [
+            "the-ticket--debtor-ask-the-traders-how-to-leave-tarkov"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-record-the-compiled-data-to-a-military-flash-drive",
+          "sort_order": 82,
+          "title": "Record the compiled data to a military flash drive",
+          "details": "Record the compiled data to a military flash drive",
+          "step_type": "hideout",
+          "map": "Intelligence Center",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Military flash drive",
+            "Lighthouse topographic intel maps",
+            "Nature reserve topographic intel maps",
+            "Customs topographic intel maps",
+            "City topographic intel maps",
+            "Factory plant topographic intel maps"
+          ],
+          "items_to_obtain": [
+            "Military flash drive with topographic intel"
+          ],
+          "notes": "Craft at Intelligence Center level 1. The game shows this as an optional objective; here it is required because the next step needs the item.",
+          "requires": [
+            "the-ticket--debtor-obtain-the-topographic-intel-documents-on-lighthouse",
+            "the-ticket--debtor-obtain-the-topographic-intel-documents-on-woods",
+            "the-ticket--debtor-obtain-the-topographic-intel-documents-on-customs",
+            "the-ticket--debtor-obtain-the-topographic-intel-documents-on-ground-zero",
+            "the-ticket--debtor-obtain-the-topographic-intel-documents-on-factory"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-hand-over-the-military-flash-drive-with-compiled-data-to-lightkeeper",
+          "sort_order": 83,
+          "title": "Hand over the military flash drive with compiled data to Lightkeeper",
+          "details": "Hand over the military flash drive with compiled data to Lightkeeper",
+          "step_type": "handover",
+          "map": "Lightkeeper",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Military flash drive with topographic intel"
+          ],
+          "items_to_obtain": [],
+          "notes": "If you die with the flash drive, craft it again.",
+          "requires": [
+            "the-ticket--debtor-record-the-compiled-data-to-a-military-flash-drive"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-eliminate-30-pmcs-on-woods",
+          "sort_order": 84,
+          "title": "Eliminate 30 PMCs on Woods",
+          "details": "Eliminate 30 PMCs on Woods",
+          "step_type": "raid",
+          "map": "Woods",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--debtor-hand-over-the-military-flash-drive-with-compiled-data-to-lightkeeper"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-hand-over-100-pmc-dogtags-to-lightkeeper",
+          "sort_order": 85,
+          "title": "Hand over 100 PMC dogtags to Lightkeeper",
+          "details": "Hand over 100 PMC dogtags to Lightkeeper",
+          "step_type": "handover",
+          "map": "Lightkeeper",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "100 PMC dogtags"
+          ],
+          "items_to_obtain": [],
+          "notes": "Not found in raid. All 100 at once.",
+          "requires": [
+            "the-ticket--debtor-eliminate-30-pmcs-on-woods"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-optional-obtain-100-pmc-dogtags",
+          "sort_order": 86,
+          "title": "(Optional) Obtain 100 PMC dogtags",
+          "details": "(Optional) Obtain 100 PMC dogtags",
+          "step_type": "trader",
+          "map": "Any map",
+          "is_required": false,
+          "time_gate": "",
+          "required_items": [
+            "100 PMC dogtags"
+          ],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--debtor-eliminate-30-pmcs-on-woods"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-first-amulet",
+          "sort_order": 87,
+          "title": "Obtain the amulet from the marked room on Customs",
+          "details": "Obtain the amulet from the marked room on Customs",
+          "step_type": "raid",
+          "map": "Customs",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Dorm room 314 marked key"
+          ],
+          "items_to_obtain": [
+            "Sacred Amulet from room 314"
+          ],
+          "notes": "Sacred Amulet from room 314. Must be found in raid. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: the order of the amulet objectives; this guide opens all 6 together.",
+          "requires": [
+            "the-ticket--debtor-hand-over-100-pmc-dogtags-to-lightkeeper"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-second-amulet",
+          "sort_order": 88,
+          "title": "Obtain the amulet from the first marked room on Streets of Tarkov",
+          "details": "Obtain the amulet from the first marked room on Streets of Tarkov",
+          "step_type": "raid",
+          "map": "Streets of Tarkov",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Abandoned factory marked key"
+          ],
+          "items_to_obtain": [
+            "Sacred Amulet from the mysterious room"
+          ],
+          "notes": "Sacred Amulet from the mysterious room. Must be found in raid. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: the order of the amulet objectives; this guide opens all 6 together.",
+          "requires": [
+            "the-ticket--debtor-hand-over-100-pmc-dogtags-to-lightkeeper"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-third-amulet",
+          "sort_order": 89,
+          "title": "Obtain the amulet from the second marked room on Streets of Tarkov",
+          "details": "Obtain the amulet from the second marked room on Streets of Tarkov",
+          "step_type": "raid",
+          "map": "Streets of Tarkov",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Mysterious room marked key"
+          ],
+          "items_to_obtain": [
+            "Sacred Amulet from the abandoned factory"
+          ],
+          "notes": "Sacred Amulet from the abandoned factory. Must be found in raid. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: the order of the amulet objectives; this guide opens all 6 together.",
+          "requires": [
+            "the-ticket--debtor-hand-over-100-pmc-dogtags-to-lightkeeper"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-fourth-amulet",
+          "sort_order": 90,
+          "title": "Obtain the amulet from the first marked room on Reserve",
+          "details": "Obtain the amulet from the first marked room on Reserve",
+          "step_type": "raid",
+          "map": "Reserve",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "RB-VO marked key"
+          ],
+          "items_to_obtain": [
+            "Sacred Amulet from RB-VO"
+          ],
+          "notes": "Sacred Amulet from RB-VO. Must be found in raid. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: the order of the amulet objectives; this guide opens all 6 together.",
+          "requires": [
+            "the-ticket--debtor-hand-over-100-pmc-dogtags-to-lightkeeper"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-fifth-amulet",
+          "sort_order": 91,
+          "title": "Obtain the amulet from the second marked room on Reserve",
+          "details": "Obtain the amulet from the second marked room on Reserve",
+          "step_type": "raid",
+          "map": "Reserve",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "RB-PKPM marked key"
+          ],
+          "items_to_obtain": [
+            "Sacred Amulet from RB-PKPM"
+          ],
+          "notes": "Sacred Amulet from RB-PKPM. Must be found in raid. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: the order of the amulet objectives; this guide opens all 6 together.",
+          "requires": [
+            "the-ticket--debtor-hand-over-100-pmc-dogtags-to-lightkeeper"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-obtain-the-sixth-amulet",
+          "sort_order": 92,
+          "title": "Obtain the amulet from the third marked room on Reserve",
+          "details": "Obtain the amulet from the third marked room on Reserve",
+          "step_type": "raid",
+          "map": "Reserve",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "RB-BK marked key"
+          ],
+          "items_to_obtain": [
+            "Sacred Amulet from RB-BK"
+          ],
+          "notes": "Sacred Amulet from RB-BK. Must be found in raid. The game shows this as an optional objective; here it is required because the next step needs the item. NOT VERIFIED: the order of the amulet objectives; this guide opens all 6 together.",
+          "requires": [
+            "the-ticket--debtor-hand-over-100-pmc-dogtags-to-lightkeeper"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-stash-the-first-amulet",
+          "sort_order": 93,
+          "title": "Stash the first amulet in Lightkeeper's stash room on Lighthouse",
+          "details": "Stash the first amulet in Lightkeeper's stash room on Lighthouse",
+          "step_type": "raid",
+          "map": "Lighthouse",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Lighthouse island stash key",
+            "Sacred Amulet from room 314"
+          ],
+          "items_to_obtain": [],
+          "notes": "Sacred Amulet from room 314. The stash room is on the 2nd floor (Lighthouse island stash key).",
+          "requires": [
+            "the-ticket--debtor-obtain-the-first-amulet"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-stash-the-second-amulet",
+          "sort_order": 94,
+          "title": "Stash the second amulet in Lightkeeper's stash room on Lighthouse",
+          "details": "Stash the second amulet in Lightkeeper's stash room on Lighthouse",
+          "step_type": "raid",
+          "map": "Lighthouse",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Lighthouse island stash key",
+            "Sacred Amulet from the mysterious room"
+          ],
+          "items_to_obtain": [],
+          "notes": "Sacred Amulet from the mysterious room. The stash room is on the 2nd floor (Lighthouse island stash key).",
+          "requires": [
+            "the-ticket--debtor-obtain-the-second-amulet"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-stash-the-third-amulet",
+          "sort_order": 95,
+          "title": "Stash the third amulet in Lightkeeper's stash room on Lighthouse",
+          "details": "Stash the third amulet in Lightkeeper's stash room on Lighthouse",
+          "step_type": "raid",
+          "map": "Lighthouse",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Lighthouse island stash key",
+            "Sacred Amulet from the abandoned factory"
+          ],
+          "items_to_obtain": [],
+          "notes": "Sacred Amulet from the abandoned factory. The stash room is on the 2nd floor (Lighthouse island stash key).",
+          "requires": [
+            "the-ticket--debtor-obtain-the-third-amulet"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-stash-the-fourth-amulet",
+          "sort_order": 96,
+          "title": "Stash the fourth amulet in Lightkeeper's stash room on Lighthouse",
+          "details": "Stash the fourth amulet in Lightkeeper's stash room on Lighthouse",
+          "step_type": "raid",
+          "map": "Lighthouse",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Lighthouse island stash key",
+            "Sacred Amulet from RB-VO"
+          ],
+          "items_to_obtain": [],
+          "notes": "Sacred Amulet from RB-VO. The stash room is on the 2nd floor (Lighthouse island stash key).",
+          "requires": [
+            "the-ticket--debtor-obtain-the-fourth-amulet"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-stash-the-fifth-amulet",
+          "sort_order": 97,
+          "title": "Stash the fifth amulet in Lightkeeper's stash room on Lighthouse",
+          "details": "Stash the fifth amulet in Lightkeeper's stash room on Lighthouse",
+          "step_type": "raid",
+          "map": "Lighthouse",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Lighthouse island stash key",
+            "Sacred Amulet from RB-PKPM"
+          ],
+          "items_to_obtain": [],
+          "notes": "Sacred Amulet from RB-PKPM. The stash room is on the 2nd floor (Lighthouse island stash key).",
+          "requires": [
+            "the-ticket--debtor-obtain-the-fifth-amulet"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-stash-the-sixth-amulet",
+          "sort_order": 98,
+          "title": "Stash the sixth amulet in Lightkeeper's stash room on Lighthouse",
+          "details": "Stash the sixth amulet in Lightkeeper's stash room on Lighthouse",
+          "step_type": "raid",
+          "map": "Lighthouse",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [
+            "Lighthouse island stash key",
+            "Sacred Amulet from RB-BK"
+          ],
+          "items_to_obtain": [],
+          "notes": "Sacred Amulet from RB-BK. The stash room is on the 2nd floor (Lighthouse island stash key).",
+          "requires": [
+            "the-ticket--debtor-obtain-the-sixth-amulet"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--debtor-report-to-lightkeeper",
+          "sort_order": 99,
+          "title": "Report to Lightkeeper",
+          "details": "Report to Lightkeeper",
+          "step_type": "trader",
+          "map": "Lightkeeper",
+          "is_required": true,
+          "time_gate": "",
+          "required_items": [],
+          "items_to_obtain": [
+            "RFID keycard with unknown name"
+          ],
+          "notes": "Reward: RFID keycard with unknown name. Lightkeeper then sells another for 1 TerraGroup 'Blue Folders' materials, once per raid (needs a free special slot).",
+          "requires": [
+            "the-ticket--debtor-stash-the-first-amulet",
+            "the-ticket--debtor-stash-the-second-amulet",
+            "the-ticket--debtor-stash-the-third-amulet",
+            "the-ticket--debtor-stash-the-fourth-amulet",
+            "the-ticket--debtor-stash-the-fifth-amulet",
+            "the-ticket--debtor-stash-the-sixth-amulet"
+          ],
+          "endings": [
+            "debtor"
           ]
         },
         {
           "id": "the-ticket--negotiate-with-mr-kerman",
-          "sort_order": 45,
+          "sort_order": 100,
           "title": "Negotiate with Mr. Kerman",
           "details": "Negotiate with Mr. Kerman",
           "step_type": "hideout",
@@ -5197,11 +6571,14 @@
           "notes": "",
           "requires": [
             "the-ticket--deliver-8-of-the-9-major-terragroup-evidence-to-mr-kerman"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--confirm-with-mr-kerman-that-all-the-evidence-has-been-delive",
-          "sort_order": 46,
+          "sort_order": 101,
           "title": "Confirm with Mr. Kerman that all the evidence has been delivered",
           "details": "Confirm with Mr. Kerman that all the evidence has been delivered",
           "step_type": "hideout",
@@ -5215,11 +6592,14 @@
           "notes": "",
           "requires": [
             "the-ticket--negotiate-with-mr-kerman"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--wait-for-mr-kerman-s-trusted-contact-to-get-in-touch",
-          "sort_order": 47,
+          "sort_order": 102,
           "title": "Wait for Mr. Kerman's trusted contact to get in touch",
           "details": "Wait for Mr. Kerman's trusted contact to get in touch",
           "step_type": "wait",
@@ -5231,11 +6611,14 @@
           "notes": "",
           "requires": [
             "the-ticket--confirm-with-mr-kerman-that-all-the-evidence-has-been-delive"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--talk-to-fence",
-          "sort_order": 48,
+          "sort_order": 103,
           "title": "Talk to Fence",
           "details": "Talk to Fence",
           "step_type": "trader",
@@ -5247,11 +6630,14 @@
           "notes": "",
           "requires": [
             "the-ticket--wait-for-mr-kerman-s-trusted-contact-to-get-in-touch"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--complete-fence-s-assignments",
-          "sort_order": 49,
+          "sort_order": 104,
           "title": "Complete Fence's assignments",
           "details": "Complete Fence's assignments",
           "step_type": "trader",
@@ -5263,11 +6649,14 @@
           "notes": "",
           "requires": [
             "the-ticket--talk-to-fence"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--keep-the-standing-with-fence-above-4-0",
-          "sort_order": 50,
+          "sort_order": 105,
           "title": "Keep the standing with Fence above 4.0",
           "details": "Keep the standing with Fence above 4.0",
           "step_type": "trader",
@@ -5279,11 +6668,14 @@
           "notes": "Do not kill Scavs or the Goons during Fence's assignments.",
           "requires": [
             "the-ticket--talk-to-fence"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--extract-through-the-friendship-bridge-co-op-on-woods",
-          "sort_order": 51,
+          "sort_order": 106,
           "title": "Extract through the Friendship Bridge (Co-Op) on Woods",
           "details": "Extract through the Friendship Bridge (Co-Op) on Woods",
           "step_type": "raid",
@@ -5295,11 +6687,14 @@
           "notes": "PvP only.",
           "requires": [
             "the-ticket--talk-to-fence"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--extract-through-the-scav-lands-co-op-on-reserve",
-          "sort_order": 52,
+          "sort_order": 107,
           "title": "Extract through the Scav Lands (Co-Op) on Reserve",
           "details": "Extract through the Scav Lands (Co-Op) on Reserve",
           "step_type": "raid",
@@ -5311,11 +6706,14 @@
           "notes": "PvP only.",
           "requires": [
             "the-ticket--talk-to-fence"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--optional-pve-eliminate-5-pmcs-on-interchange-in-one-raid-wit",
-          "sort_order": 53,
+          "sort_order": 108,
           "title": "(Optional) PvE: Eliminate 5 PMCs on Interchange in one raid without killing Scavs",
           "details": "(Optional) PvE: Eliminate 5 PMCs on Interchange in one raid without killing Scavs",
           "step_type": "raid",
@@ -5327,11 +6725,14 @@
           "notes": "PvE replacement for the Woods co-op extract.",
           "requires": [
             "the-ticket--talk-to-fence"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--optional-pve-eliminate-5-pmcs-on-shoreline-in-one-raid-witho",
-          "sort_order": 54,
+          "sort_order": 109,
           "title": "(Optional) PvE: Eliminate 5 PMCs on Shoreline in one raid without killing Scavs",
           "details": "(Optional) PvE: Eliminate 5 PMCs on Shoreline in one raid without killing Scavs",
           "step_type": "raid",
@@ -5343,11 +6744,14 @@
           "notes": "PvE replacement for the Reserve co-op extract.",
           "requires": [
             "the-ticket--talk-to-fence"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--reach-0-4-standing-with-btr-driver",
-          "sort_order": 55,
+          "sort_order": 110,
           "title": "Reach 0.4 standing with BTR Driver",
           "details": "Reach 0.4 standing with BTR Driver",
           "step_type": "trader",
@@ -5359,11 +6763,14 @@
           "notes": "Complete 'The Price of Independence'. Completing 'Choose Your Friends Wisely' ENDS the Savior route.",
           "requires": [
             "the-ticket--talk-to-fence"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--tell-fence-the-assignment-is-complete",
-          "sort_order": 56,
+          "sort_order": 111,
           "title": "Tell Fence the assignment is complete",
           "details": "Tell Fence the assignment is complete",
           "step_type": "trader",
@@ -5381,11 +6788,14 @@
             "the-ticket--extract-through-the-friendship-bridge-co-op-on-woods",
             "the-ticket--extract-through-the-scav-lands-co-op-on-reserve",
             "the-ticket--reach-0-4-standing-with-btr-driver"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--obtain-solar-power-level-1",
-          "sort_order": 57,
+          "sort_order": 112,
           "title": "Obtain Solar Power level 1",
           "details": "Obtain Solar Power level 1",
           "step_type": "hideout",
@@ -5397,11 +6807,14 @@
           "notes": "",
           "requires": [
             "the-ticket--tell-fence-the-assignment-is-complete"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co",
-          "sort_order": 58,
+          "sort_order": 113,
           "title": "Craft the Reprogrammed RFID keycard with Mr. Kerman's hash codes",
           "details": "Craft the Reprogrammed RFID keycard with Mr. Kerman's hash codes",
           "step_type": "hideout",
@@ -5416,11 +6829,14 @@
           "notes": "",
           "requires": [
             "the-ticket--obtain-solar-power-level-1"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal-2",
-          "sort_order": 59,
+          "sort_order": 114,
           "title": "Arrive at the entrance pathway to the port Terminal",
           "details": "Arrive at the entrance pathway to the port Terminal",
           "step_type": "raid",
@@ -5431,12 +6847,15 @@
           "items_to_obtain": [],
           "notes": "",
           "requires": [
-            "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co"
+            "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co",
+            "the-ticket--debtor-report-to-lightkeeper",
+            "the-ticket--survivor-report-to-prapor",
+            "the-ticket--fallen-craft-the-reprogrammed-rfid-keycard-with-prapor-s-hash-codes"
           ]
         },
         {
           "id": "the-ticket--optional-bring-the-reprogrammed-rfid-keycard-with-mr-kerman-",
-          "sort_order": 60,
+          "sort_order": 115,
           "title": "(Optional) Bring the Reprogrammed RFID keycard with Mr. Kerman's hash codes",
           "details": "(Optional) Bring the Reprogrammed RFID keycard with Mr. Kerman's hash codes",
           "step_type": "raid",
@@ -5447,12 +6866,90 @@
           "items_to_obtain": [],
           "notes": "",
           "requires": [
-            "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co"
+            "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co",
+            "the-ticket--debtor-report-to-lightkeeper",
+            "the-ticket--survivor-report-to-prapor",
+            "the-ticket--fallen-craft-the-reprogrammed-rfid-keycard-with-prapor-s-hash-codes"
+          ],
+          "endings": [
+            "savior"
+          ]
+        },
+        {
+          "id": "the-ticket--optional-bring-the-rfid-keycard-with-unknown-name",
+          "sort_order": 116,
+          "title": "(Optional) Bring the RFID keycard with unknown name",
+          "details": "(Optional) Bring the RFID keycard with unknown name",
+          "step_type": "raid",
+          "map": "Shoreline",
+          "is_required": false,
+          "time_gate": "",
+          "required_items": [
+            "RFID keycard with unknown name"
+          ],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co",
+            "the-ticket--debtor-report-to-lightkeeper",
+            "the-ticket--survivor-report-to-prapor",
+            "the-ticket--fallen-craft-the-reprogrammed-rfid-keycard-with-prapor-s-hash-codes"
+          ],
+          "endings": [
+            "debtor"
+          ]
+        },
+        {
+          "id": "the-ticket--optional-bring-the-prapor-s-letter-for-the-port-checkpoint",
+          "sort_order": 117,
+          "title": "(Optional) Bring the Prapor's letter for the port checkpoint",
+          "details": "(Optional) Bring the Prapor's letter for the port checkpoint",
+          "step_type": "raid",
+          "map": "Shoreline",
+          "is_required": false,
+          "time_gate": "",
+          "required_items": [
+            "Prapor's letter for the port checkpoint"
+          ],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co",
+            "the-ticket--debtor-report-to-lightkeeper",
+            "the-ticket--survivor-report-to-prapor",
+            "the-ticket--fallen-craft-the-reprogrammed-rfid-keycard-with-prapor-s-hash-codes"
+          ],
+          "endings": [
+            "survivor"
+          ]
+        },
+        {
+          "id": "the-ticket--optional-bring-the-reprogrammed-rfid-keycard-with-prapor-s-hash-codes",
+          "sort_order": 118,
+          "title": "(Optional) Bring the Reprogrammed RFID keycard with Prapor's hash codes",
+          "details": "(Optional) Bring the Reprogrammed RFID keycard with Prapor's hash codes",
+          "step_type": "raid",
+          "map": "Shoreline",
+          "is_required": false,
+          "time_gate": "",
+          "required_items": [
+            "Reprogrammed RFID keycard with Prapor's hash codes"
+          ],
+          "items_to_obtain": [],
+          "notes": "",
+          "requires": [
+            "the-ticket--craft-the-reprogrammed-rfid-keycard-with-mr-kerman-s-hash-co",
+            "the-ticket--debtor-report-to-lightkeeper",
+            "the-ticket--survivor-report-to-prapor",
+            "the-ticket--fallen-craft-the-reprogrammed-rfid-keycard-with-prapor-s-hash-codes"
+          ],
+          "endings": [
+            "fallen"
           ]
         },
         {
           "id": "the-ticket--swipe-the-keycard-at-the-intercom-reader-2",
-          "sort_order": 61,
+          "sort_order": 119,
           "title": "Swipe the keycard at the intercom reader",
           "details": "Swipe the keycard at the intercom reader",
           "step_type": "raid",
@@ -5467,11 +6964,16 @@
           "notes": "Between 21:00 and 06:00. Take the left road; do not draw a weapon or leave the road.",
           "requires": [
             "the-ticket--arrive-at-the-entrance-pathway-to-the-port-terminal-2"
-          ]
+          ],
+          "notes_by_ending": {
+            "debtor": "Between 21:00 and 06:00. Swipe the RFID keycard with unknown name. Take the left road; do not draw a weapon or leave the road.",
+            "fallen": "Between 21:00 and 06:00. Swipe the Reprogrammed RFID keycard with Prapor's hash codes. Take the left road; do not draw a weapon or leave the road.",
+            "survivor": "Between 21:00 and 06:00. Press the intercom call button and bring Prapor's letter for the port checkpoint. Take the left road; do not draw a weapon or leave the road."
+          }
         },
         {
           "id": "the-ticket--access-the-port-terminal",
-          "sort_order": 62,
+          "sort_order": 120,
           "title": "Access the port Terminal",
           "details": "Access the port Terminal",
           "step_type": "raid",
@@ -5487,7 +6989,7 @@
         },
         {
           "id": "the-ticket--optional-bring-the-secure-container-alpha-1-with-terragroup-",
-          "sort_order": 63,
+          "sort_order": 121,
           "title": "(Optional) Bring the Secure container Alpha-1 with TerraGroup evidence",
           "details": "(Optional) Bring the Secure container Alpha-1 with TerraGroup evidence",
           "step_type": "raid",
@@ -5499,11 +7001,14 @@
           "notes": "",
           "requires": [
             "the-ticket--swipe-the-keycard-at-the-intercom-reader-2"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--pass-the-security-check",
-          "sort_order": 64,
+          "sort_order": 122,
           "title": "Pass the security check",
           "details": "Pass the security check",
           "step_type": "raid",
@@ -5519,7 +7024,7 @@
         },
         {
           "id": "the-ticket--escape-from-tarkov",
-          "sort_order": 65,
+          "sort_order": 123,
           "title": "Escape from Tarkov",
           "details": "Escape from Tarkov",
           "step_type": "raid",
@@ -5531,11 +7036,16 @@
           "notes": "Dying on Terminal reverts you to before Terminal; Kerman mails a new Alpha-1.",
           "requires": [
             "the-ticket--pass-the-security-check"
-          ]
+          ],
+          "notes_by_ending": {
+            "debtor": "Dying on Terminal reverts you to before Terminal. Only the access item is consumed.",
+            "fallen": "Dying on Terminal reverts you to before Terminal. Only the access item is consumed.",
+            "survivor": "Dying on Terminal reverts you to before Terminal. Only the access item is consumed."
+          }
         },
         {
           "id": "the-ticket--optional-locate-the-armory-with-the-confiscated-equipment",
-          "sort_order": 66,
+          "sort_order": 124,
           "title": "(Optional) Locate the armory with the confiscated equipment",
           "details": "(Optional) Locate the armory with the confiscated equipment",
           "step_type": "raid",
@@ -5553,7 +7063,7 @@
         },
         {
           "id": "the-ticket--optional-retrieve-the-secure-container-alpha-1",
-          "sort_order": 67,
+          "sort_order": 125,
           "title": "(Optional) Retrieve the Secure container Alpha-1",
           "details": "(Optional) Retrieve the Secure container Alpha-1",
           "step_type": "raid",
@@ -5565,11 +7075,14 @@
           "notes": "",
           "requires": [
             "the-ticket--escape-from-tarkov"
+          ],
+          "endings": [
+            "savior"
           ]
         },
         {
           "id": "the-ticket--optional-obtain-the-keycard-to-unlock-the-service-passage",
-          "sort_order": 68,
+          "sort_order": 126,
           "title": "(Optional) Obtain the keycard to unlock the service passage",
           "details": "(Optional) Obtain the keycard to unlock the service passage",
           "step_type": "raid",
@@ -5585,7 +7098,7 @@
         },
         {
           "id": "the-ticket--optional-locate-the-exit-leading-to-the-terminal-loading-zon",
-          "sort_order": 69,
+          "sort_order": 127,
           "title": "(Optional) Locate the exit leading to the Terminal loading zone",
           "details": "(Optional) Locate the exit leading to the Terminal loading zone",
           "step_type": "raid",
@@ -5601,7 +7114,7 @@
         },
         {
           "id": "the-ticket--optional-unlock-the-service-passage-inside-the-seaport-build",
-          "sort_order": 70,
+          "sort_order": 128,
           "title": "(Optional) Unlock the service passage inside the seaport building",
           "details": "(Optional) Unlock the service passage inside the seaport building",
           "step_type": "raid",
@@ -5617,7 +7130,7 @@
         },
         {
           "id": "the-ticket--optional-access-the-terminal-loading-zone",
-          "sort_order": 71,
+          "sort_order": 129,
           "title": "(Optional) Access the Terminal loading zone",
           "details": "(Optional) Access the Terminal loading zone",
           "step_type": "raid",
@@ -5635,7 +7148,7 @@
         },
         {
           "id": "the-ticket--optional-locate-the-way-into-the-fuel-depot",
-          "sort_order": 72,
+          "sort_order": 130,
           "title": "(Optional) Locate the way into the fuel depot",
           "details": "(Optional) Locate the way into the fuel depot",
           "step_type": "raid",
@@ -5653,7 +7166,7 @@
         },
         {
           "id": "the-ticket--optional-figure-out-how-to-restore-power-to-the-pumping-stat",
-          "sort_order": 73,
+          "sort_order": 131,
           "title": "(Optional) Figure out how to restore power to the pumping station",
           "details": "(Optional) Figure out how to restore power to the pumping station",
           "step_type": "raid",
@@ -5669,7 +7182,7 @@
         },
         {
           "id": "the-ticket--optional-obtain-the-diagram-of-the-electrical-panels",
-          "sort_order": 74,
+          "sort_order": 132,
           "title": "(Optional) Obtain the diagram of the electrical panels",
           "details": "(Optional) Obtain the diagram of the electrical panels",
           "step_type": "raid",
@@ -5685,7 +7198,7 @@
         },
         {
           "id": "the-ticket--optional-drain-the-water-in-the-pumping-station",
-          "sort_order": 75,
+          "sort_order": 133,
           "title": "(Optional) Drain the water in the pumping station",
           "details": "(Optional) Drain the water in the pumping station",
           "step_type": "raid",
@@ -5703,7 +7216,7 @@
         },
         {
           "id": "the-ticket--optional-obtain-the-key-to-the-gate-blocking-the-road-to-the",
-          "sort_order": 76,
+          "sort_order": 134,
           "title": "(Optional) Obtain the key to the gate blocking the road to the pier",
           "details": "(Optional) Obtain the key to the gate blocking the road to the pier",
           "step_type": "raid",
@@ -5721,7 +7234,7 @@
         },
         {
           "id": "the-ticket--optional-locate-the-exit-leading-to-the-pier",
-          "sort_order": 77,
+          "sort_order": 135,
           "title": "(Optional) Locate the exit leading to the pier",
           "details": "(Optional) Locate the exit leading to the pier",
           "step_type": "raid",
@@ -5737,7 +7250,7 @@
         },
         {
           "id": "the-ticket--optional-reach-the-evacuation-area-at-the-pier",
-          "sort_order": 78,
+          "sort_order": 136,
           "title": "(Optional) Reach the evacuation area at the pier",
           "details": "(Optional) Reach the evacuation area at the pier",
           "step_type": "raid",
