@@ -4,6 +4,7 @@ import { buildingsAt, layerAt, mapIntel, type GameMode, type Layer, type MapInte
 import { DEFAULT_LOOT, useMapLoot } from '../data/mapLoot';
 import { needFor, needParts } from '../lib/extractNeeds';
 import { imageBox, tileGrid, toImageFraction, type MapInfo } from '../lib/mapProjection';
+import { pinchView, type Pt, type View } from '../lib/pinch';
 import type { StepView } from '../types';
 import { Chip, ItemIcon } from './ui';
 
@@ -196,6 +197,11 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
   const [view, setView] = useState({ scale: 1, x: 0, y: 0 });
   const [hover, setHover] = useState<string | null>(null);
   const drag = useRef<{ x: number; y: number; vx: number; vy: number } | null>(null);
+  // Touch: every finger on the map, and the start of a two-finger pinch.
+  const fingers = useRef(new Map<number, Pt>());
+  const pinch = useRef<{ v: View; a: Pt; b: Pt } | null>(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
 
   const box = info ? imageBox(info) : null;
   const baseTiles = info && !info.svg && info.tiles ? info.tiles : null;
@@ -221,6 +227,20 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
   }, []);
   // Fit again when the map changes or the frame changes size (for example the full-width layout).
   useEffect(() => { fit(); }, [map, fit]);
+
+  // A finger lifts: after a pinch, the finger that stays down drags from where it is.
+  const endPointer = (id: number) => {
+    fingers.current.delete(id);
+    if (pinch.current && fingers.current.size < 2) {
+      pinch.current = null;
+      const left = [...fingers.current.values()][0];
+      const r = frameRef.current?.getBoundingClientRect();
+      const v = viewRef.current;
+      drag.current = left && r ? { x: left.x + r.left, y: left.y + r.top, vx: v.x, vy: v.y } : null;
+      return;
+    }
+    drag.current = null;
+  };
 
   const zoomAt = (factor: number, cx = frame.w / 2, cy = frame.h / 2) =>
     setView((v) => {
@@ -292,18 +312,41 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
     <>
     <div className="map" ref={frameRef}
       onPointerDown={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const p = { x: e.clientX - r.left, y: e.clientY - r.top };
+        if (e.pointerType === 'touch') {
+          fingers.current.set(e.pointerId, p);
+          if (fingers.current.size === 2) {
+            // Two fingers: pinch zoom. It works on markers too, and it ends any drag.
+            const [a, b] = [...fingers.current.values()];
+            pinch.current = { v: view, a, b };
+            drag.current = null;
+            for (const id of fingers.current.keys()) { try { (e.currentTarget as HTMLElement).setPointerCapture(id); } catch { /* already gone */ } }
+            return;
+          }
+        }
         // Callouts do not block dragging; the other markers open on hover, tap, or focus.
         if ((e.target as HTMLElement).closest('.pin, .hovercard, .map-controls, .floorbar, .map-legend, .mk:not(.callout), .outline-hit')) return;
         drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       }}
       onPointerMove={(e) => {
+        if (e.pointerType === 'touch' && fingers.current.has(e.pointerId)) {
+          const r = e.currentTarget.getBoundingClientRect();
+          fingers.current.set(e.pointerId, { x: e.clientX - r.left, y: e.clientY - r.top });
+          const pz = pinch.current;
+          if (pz && fingers.current.size >= 2) {
+            const [a, b] = [...fingers.current.values()];
+            setView(pinchView(pz.v, pz.a, pz.b, a, b));
+            return;
+          }
+        }
         const d = drag.current;
         if (!d) return;
         setView((v) => ({ ...v, x: d.vx + e.clientX - d.x, y: d.vy + e.clientY - d.y }));
       }}
-      onPointerUp={() => { drag.current = null; }}
-      onPointerCancel={() => { drag.current = null; }}
+      onPointerUp={(e) => endPointer(e.pointerId)}
+      onPointerCancel={(e) => endPointer(e.pointerId)}
     >
       <div className="map-layer" style={{ width: base.w, height: base.h, transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`, ['--inv' as string]: 1 / view.scale }}>
         {info.svg ? <SvgMap url={info.svg} layers={intel?.layers ?? []} groundLayer={intel?.groundLayer} floor={floor} /> : null}
