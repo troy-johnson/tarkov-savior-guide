@@ -93,7 +93,8 @@ export function BringList({ lines, runId, map, needs = [], season }: { lines: Br
 
 // Map layer toggles. A layer shows only when the map has that data.
 // `all` adds the story step pins and the building outlines, which the planner always shows.
-export function LayerToggles({ overlays, set, intel, all }: { overlays: Overlays; set: (patch: Partial<Overlays>) => void; intel: MapIntel | null; all?: boolean }) {
+// `docs`: offer the BattlePass documents layer (Seasonal mode, on a map with document spots).
+export function LayerToggles({ overlays, set, intel, all, docs }: { overlays: Overlays; set: (patch: Partial<Overlays>) => void; intel: MapIntel | null; all?: boolean; docs?: boolean }) {
   return (
     <>
       {all ? <Toggle on={overlays.steps} label="Story steps" onChange={(v) => set({ steps: v })} /> : null}
@@ -108,6 +109,7 @@ export function LayerToggles({ overlays, set, intel, all }: { overlays: Overlays
       <Toggle on={overlays.quests} label="Trader quests" onChange={(v) => set({ quests: v })} />
       <Toggle on={overlays.keys} label="Locked doors" onChange={(v) => set({ keys: v })} />
       <Toggle on={overlays.loot} label="Loot" onChange={(v) => set({ loot: v })} />
+      {docs ? <Toggle on={overlays.docs} label="Documents" onChange={(v) => set({ docs: v })} /> : null}
     </>
   );
 }

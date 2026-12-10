@@ -7,6 +7,7 @@ import { PLAY_MODE_KEY, isPlayMode, modeView, rawKey, replaceMode, type PlayMode
 import { HIDEOUT_KEY } from '../lib/hideout';
 import { CHECKLIST_KEY, PERKS_KEY } from '../lib/season2';
 import { isExtractsRecordId } from '../lib/seasonExtracts';
+import { DOCS_KEY } from '../lib/battlepass';
 import { TARGET_ENDING_KEY, notesFor, parseEnding } from '../lib/endings';
 import type { Ending, QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
 
@@ -60,7 +61,7 @@ const quests: StoryQuestDefinition[] = seedStoryQuests;
 const steps: QuestStepDefinition[] = seedQuestSteps.map(normalizeQuestStep);
 const knownIds = new Set(steps.map((s) => s.id));
 // Story step IDs, plus trader quest keys ("task-<id>") and the player's levels from the quest log.
-const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY || id === HIDEOUT_KEY || id === PERKS_KEY || id === CHECKLIST_KEY || isExtractsRecordId(id) || id === TARGET_ENDING_KEY;
+const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY || id === HIDEOUT_KEY || id === PERKS_KEY || id === CHECKLIST_KEY || isExtractsRecordId(id) || id === DOCS_KEY || id === TARGET_ENDING_KEY;
 const VALID_STATUSES = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
 
 // A player's target ending, from their records in the current mode (Savior when not set).
