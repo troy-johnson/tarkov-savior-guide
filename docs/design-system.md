@@ -5,6 +5,18 @@ The planner, In raid list and item card use sample data. The map illustrates the
 
 [Dark preview](design-system/preview-dark.png) · [Light preview](design-system/preview-light.png) · [CSS tokens](../src/design/tokens.css)
 
+## Option A vs B
+
+**A · Smoke and tags** uses rounded panels and larger gaps. **[B · Night ops](design-system/option-b.md)** uses thin frames, condensed headings and small green signals.
+
+| Where | A | B |
+|---|---|---|
+| Second monitor | Filled buttons and separate cards are easier to find from a distance. | Aligned numbers help you compare prices and timers. Fine dividers are harder to see from a distance. |
+| Phone | More space separates adjacent tasks. | More rows fit above the fold. Keep the same 44 px touch targets. |
+| Pop out beside the game | The panels separate the map from the list. | The near-black background emits less light. Small status labels need a closer look. |
+
+Compare B in [dark](design-system/preview-b-dark.png) and [light](design-system/preview-b-light.png). The rest of this page describes A.
+
 ## Decisions
 
 1. **Start in the dark.** Use the charcoal square from the [logo](../public/favicon.svg) as the canvas. Put the off-white tags in the foreground as text.
