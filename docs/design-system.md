@@ -20,43 +20,81 @@ Dark is the default. Set `data-theme="light"` on the root of each window for lig
 The canvas and text take their dark values from the logo. Orange and pink distinguish the two players.
 
 **Green is a signal.** Reserve `--go` for Connected, In raid, available counts and one primary action per screen. Keep the smoke in the logo and tray icon.
-Use neutral colours for selection, navigation, completion, filters, links and map pins. Keep the signed change separate from the price line.
+Use neutral selection marks. Let each section keep its own colour whether it is selected or not.
 
-The dark planner went from 3.72% to **0.71%** green. The full preview went from 1.65% to 0.34%.
-I counted pixels with HSV hue 100–160°, saturation ≥25% and value ≥40%, including photos and the logo.
-The planner covers the top 680 rows of the 1400 × 1950 screenshot. The full preview includes the palette.
+### Field kit · Domains
+
+| Section | Hue | Token stem | Where it appears |
+|---|---|---|---|
+| Story and Journal | Coyote tan | `story` | Chapter frame, story pins and photo captions |
+| Trader quests | Oxidised teal | `quest` | Quest strip, trader tag and square Q zone |
+| Items, Bring and Keys | Brass | `gear` | Item tile, key glyph, Keep tag and loot markers |
+| Intel and bosses | Rust | `intel` | Boss frame, Intel label and hazard outlines |
+| Hideout, Profit and Crafts | Olive drab | `craft` | Station tag, profit strip and gain line |
+| Maps, In raid and extracts | Steel blue | `maps` | Map frame, extract card and map chip count |
+| Season 2 | Oxblood | `season` | Checklist strip, rules and document types |
+| Major evidence | Muted violet | `proof` | Evidence tag, count and evidence pins |
+| Squad | Khaki, orange and pink | `well`, `self`, `mate` | Warm rail with player outlines and labelled positions |
+
+Use one main hue per panel. Give short panels a tint and a 3 px accent bar. On long lists, tint only the header strip.
+Keep normal text on the neutral panel. Repeat a second hue only for a named object, such as an extract inside Intel.
+
+Set `data-domain` to a token stem, for example `data-domain="gear"`. The nearest domain supplies three roles:
+
+- `--tint` uses `--gear-bg` for the strip or dog-tag fill.
+- `--accent` uses `--gear-mid` for bars and borders. Never use a mid colour for text.
+- `--label` uses `--gear` for section labels, glyphs and strong icons. Keep photos and item art in full colour.
+
+### Swatches and contrast
+
+The table gives the tint, mid and strong hex values. **Text** compares strong with its own tint. **Edge** gives the lowest mid contrast across all 11 surfaces in that theme.
+
+| Stem | Dark tint | Mid | Strong | Text | Edge | Light tint | Mid | Strong | Text | Edge |
+|---|---|---|---|---:|---:|---|---|---|---:|---:|
+| `story` | #382e25 | #ba936d | #eec59d | 8.27 | 4.15 | #f4e6d5 | #966338 | #70411e | 6.95 | 3.90 |
+| `quest` | #193634 | #48a99f | #79d8cc | 7.73 | 4.13 | #d8efea | #23857c | #005852 | 6.93 | 3.42 |
+| `gear` | #38311e | #c59842 | #f6ca69 | 8.34 | 4.40 | #f8ebc7 | #996b0a | #704602 | 6.90 | 3.61 |
+| `intel` | #3e2923 | #ce7952 | #ffa27a | 6.92 | 3.59 | #fae2d6 | #b35732 | #8a3415 | 6.55 | 3.73 |
+| `craft` | #31351f | #97a356 | #c8d77f | 8.12 | 4.26 | #e8edcf | #717e31 | #48560e | 6.68 | 3.41 |
+| `maps` | #213140 | #659ac9 | #9acbfa | 7.79 | 3.89 | #dfeaf6 | #4679a7 | #204d78 | 7.20 | 3.54 |
+| `season` | #3e2431 | #c87592 | #f5a1ba | 7.12 | 3.56 | #f5dfe6 | #a74e70 | #7d2347 | 7.52 | 4.06 |
+| `proof` | #322b41 | #a28ace | #d2b8ff | 7.73 | 3.91 | #ede5f8 | #7959a7 | #5d3986 | 7.17 | 4.24 |
 
 | Surface | Dark | Light | Use |
 |---|---|---|---|
-| C · `--canvas` | #1c1f1c | #eef1ec | Page, app bar and map labels |
-| P · `--panel` | #252a26 | #fcfdf9 | Cards, table groups, plot and tooltip |
-| W · `--well` | #323a34 | #dfe6de | Hover, item tile and inactive control |
+| C · `--canvas` | #1c1f1c | #f2efe6 | Logo charcoal or tag paper |
+| P · `--panel` | #292a26 | #fffdf6 | Neutral lists, charts and tooltips |
+| W · `--well` | #3a392e | #e5e2d0 | Khaki squad rail, secondary controls and hover |
 
-The cells give [WCAG 2.2 contrast](https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio) to 1. I used linear sRGB luminance and `(lighter + 0.05) / (darker + 0.05)`.
-I checked each pair before rounding. Use only these pairs at full opacity. The final row is for control edges, not text.
+I calculated [WCAG 2.2 contrast](https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio) from linear sRGB luminance: `(lighter + 0.05) / (darker + 0.05)`.
+I checked each ratio before rounding. **T min** gives the lowest ratio across the eight tinted backgrounds. The edge row covers controls only.
 
-| Foreground | Dark hex | C | P | W | Light hex | C | P | W |
-|---|---|---:|---:|---:|---|---:|---:|---:|
-| `--text` | #f2efe6 | 14.47 | 12.70 | 10.20 | #1c1f1c | 14.60 | 16.29 | 13.08 |
-| `--secondary` | #cdd4cc | 11.00 | 9.66 | 7.76 | #393e38 | 9.60 | 10.71 | 8.60 |
-| `--quiet` | #b0bab1 | 8.32 | 7.31 | 5.87 | #525951 | 6.34 | 7.07 | 5.68 |
-| `--go` | #83dea1 | 10.24 | 8.99 | 7.22 | #145332 | 7.97 | 8.89 | 7.14 |
-| `--inactive` | #abb4ac | 7.81 | 6.85 | 5.50 | #545951 | 6.30 | 7.03 | 5.65 |
-| `--complete` | #bec2b9 | 9.20 | 8.07 | 6.48 | #50544c | 6.79 | 7.58 | 6.08 |
-| `--danger` | #ff9385 | 7.74 | 6.79 | 5.45 | #932c23 | 7.02 | 7.83 | 6.29 |
-| `--warning` | #e8bf79 | 9.63 | 8.46 | 6.79 | #704602 | 7.18 | 8.01 | 6.43 |
-| `--info` | #9bc6de | 9.13 | 8.02 | 6.44 | #224e69 | 7.80 | 8.70 | 6.99 |
-| `--proof` | #c7b0df | 8.48 | 7.44 | 5.98 | #603d79 | 7.55 | 8.42 | 6.76 |
-| `--quest` | #78c6bc | 8.40 | 7.37 | 5.92 | #07564f | 7.51 | 8.38 | 6.73 |
-| `--self` | #eca56a | 8.05 | 7.06 | 5.67 | #863b10 | 6.96 | 7.77 | 6.24 |
-| `--mate` | #e99dbb | 7.93 | 6.96 | 5.59 | #882549 | 7.65 | 8.54 | 6.86 |
-| `--edge` | #89968b | 5.39 | 4.73 | 3.80 | #697064 | 4.49 | 5.01 | 4.02 |
+| Foreground | Dark hex | C | P | W | T min | Light hex | C | P | W | T min |
+|---|---|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| `--text` | #f2efe6 | 14.47 | 12.57 | 10.12 | 11.01 | #1c1f1c | 14.47 | 16.35 | 12.77 | 13.14 |
+| `--secondary` | #cdd4cc | 11.00 | 9.55 | 7.69 | 8.37 | #393e38 | 9.51 | 10.75 | 8.40 | 8.63 |
+| `--quiet` | #b0bab1 | 8.32 | 7.23 | 5.82 | 6.33 | #525951 | 6.28 | 7.10 | 5.55 | 5.70 |
+| `--go` | #83dea1 | 10.24 | 8.89 | 7.16 | 7.79 | #145332 | 7.90 | 8.92 | 6.97 | 7.17 |
+| `--inactive` | #abb4ac | 7.81 | 6.78 | 5.46 | 5.94 | #545951 | 6.24 | 7.05 | 5.51 | 5.67 |
+| `--complete` | #bec2b9 | 9.20 | 7.99 | 6.43 | 6.99 | #50544c | 6.73 | 7.60 | 5.94 | 6.11 |
+| `--danger` | #ff9385 | 7.74 | 6.72 | 5.41 | 5.88 | #932c23 | 6.96 | 7.86 | 6.14 | 6.32 |
+| `--self` | #eca56a | 8.05 | 6.99 | 5.63 | 6.12 | #863b10 | 6.90 | 7.80 | 6.09 | 6.26 |
+| `--mate` | #e99dbb | 7.93 | 6.88 | 5.54 | 6.03 | #882549 | 7.59 | 8.57 | 6.70 | 6.89 |
+| `--edge` | #89968b | 5.39 | 4.68 | 3.77 | 4.10 | #697064 | 4.45 | 5.03 | 3.93 | 4.04 |
+| `--story` | #eec59d | 10.39 | 9.02 | 7.26 | 7.90 | #70411e | 7.41 | 8.37 | 6.54 | 6.73 |
+| `--quest` | #79d8cc | 9.91 | 8.61 | 6.93 | 7.54 | #005852 | 7.25 | 8.20 | 6.40 | 6.59 |
+| `--gear` | #f6ca69 | 10.75 | 9.34 | 7.52 | 8.18 | #704602 | 7.12 | 8.04 | 6.28 | 6.46 |
+| `--intel` | #ffa27a | 8.48 | 7.36 | 5.93 | 6.45 | #8a3415 | 7.07 | 7.99 | 6.24 | 6.42 |
+| `--craft` | #c8d77f | 10.68 | 9.28 | 7.47 | 8.12 | #48560e | 6.99 | 7.90 | 6.17 | 6.35 |
+| `--maps` | #9acbfa | 9.74 | 8.46 | 6.81 | 7.41 | #204d78 | 7.63 | 8.62 | 6.73 | 6.93 |
+| `--season` | #f5a1ba | 8.47 | 7.35 | 5.92 | 6.44 | #7d2347 | 8.29 | 9.36 | 7.32 | 7.52 |
+| `--proof` | #d2b8ff | 9.54 | 8.28 | 6.67 | 7.25 | #5d3986 | 7.63 | 8.62 | 6.73 | 6.92 |
 
-All 78 text pairs pass AA for normal text. The minimum is **5.45:1** for danger on the dark well.
-Control edges reach 3.80:1 and focus reaches 6.44:1 or more. Both exceed 3:1.
-`--on-solid` equals canvas. Read C in reverse for filled controls. `--selected` equals `--text`, so selected labels reach 14.47:1 and 14.60:1.
-Start raid uses `--on-solid` on `--go` at 10.24:1 and 7.97:1.
-These checks cover tokens, not text over arbitrary images.
+All **374 text pairs** pass AA: 17 foregrounds × 11 surfaces × 2 themes. The minimum is **5.41:1** for danger on the dark well.
+Control edges reach 3.77:1, domain accents 3.41:1 and focus 6.73:1 or more. All exceed 3:1.
+`--warning` uses brass. `--info` uses steel. `--on-solid` equals canvas. Read C in reverse for filled controls.
+`--selected` equals `--text`, so selected labels reach 14.47:1 in both themes. Start raid reaches 10.24:1 in dark and 7.90:1 in light.
+These checks cover solid token pairs. Put text on opaque strips outside photos.
 
 ## Type, space and motion
 
@@ -87,12 +125,13 @@ Keep solid fills on hover and press. Underline their labels on hover. Use `--ina
 |---|---|---|
 | Button | `--text` on `--panel`, `--boundary` | Only Start raid gets a `--go` fill. Use `--danger` for destructive confirmation. Both use `--on-solid`. |
 | Status tag | Use `--tag-end` (2 / 14 / 14 / 2 px) and a left hole. | Use a `--go` dot and label on `--well` for Connected, In raid and available counts. Use an empty ring and `--inactive` for offline. |
-| Warning | Use `--warning` for caution, waits and keys. Use `--proof` for major evidence. | Label every point of no return with `--danger`. Keep the confirmation before completion. |
-| Card | `--panel`, `--corner`, `--divider` | Fill the selected label with `--selected`. Use `--on-solid` for its text. Keep long descriptions on panel. |
+| Domain tag | Use `--label` on `--tint` with a 1 px `--accent` edge. | Keep the hole and the text. Use a check or an underline for selection. |
+| Warning | Use `--warning` for caution and waits. Give major evidence a violet tag. | Label every point of no return with `--danger`. Keep the confirmation before completion. |
+| Card | Use `--panel` for long lists and `--tint` for short cards. | Give the header a 3 px `--accent` bar. Keep long descriptions neutral. |
 | App bar | Logo, page, run counts and squad status on `--canvas` | Keep the current page beside the logo on phones. Show connecting in `--warning`, offline in `--inactive` and sync failure in `--danger`. |
 | Page tabs | `--secondary` on canvas | Underline the current page with 2 px of `--selected`. Keep the underline when focus moves. |
-| Rail tabs | To do, Prepare and Intel on `--panel` | Use `--well` and a 2 px `--selected` underline. Keep the label and count in `--text`. |
-| Squad ticks | Show both names in fixed columns. | For available tasks, outline the open circle and name in `--self` or `--mate` on `--well`. Use a muted tick for done and a dash for locked. |
+| Rail tabs | To do, Prepare and Intel on `--panel` | Use brass for Prepare and rust for Intel. Use `--well` and a 2 px neutral underline for the active tab. |
+| Squad ticks | Show both names in fixed columns on the khaki rail. | Outline the open circle and name in `--self` or `--mate` on `--panel`. Use a muted tick for done and a dash for locked. |
 | Checkbox | Empty with `--edge` | Fill with `--complete` and use `--on-solid` for the tick. Strike through excluded branches. |
 | Toggle | Left knob on `--well` with `--edge` | Move the knob right for on. Use `--text` for the knob and outline. Keep the label in place. |
 | Input | `--text` on panel with a visible label and `--quiet` hint | Add `--ring` on focus. Pair a `--danger` edge with an error message. |
@@ -150,7 +189,7 @@ Sizes are CSS pixels. Square sizes give the length of one side. The phone column
 ### Loading and access
 
 1. Reserve each slot before download with dimensions or `aspect-ratio`. Use `--photo-frame` and `--corner`. Keep labels outside the image on opaque surfaces.
-2. Keep recognition photos and icons in full colour. Contain item art. Crop decorative banners only if the landmark remains visible. Mute decorative art only.
+2. Keep recognition photos and icons in full colour. Contain item art. Crop decorative banners only if the landmark remains visible. Fade the lower third of map banners into `--maps-bg` at up to 52% opacity.
 3. Load visible images first. Lazy-load later rows. Use thumbnails in lists. Fetch the full photo only when the viewer opens. Apply `no-referrer` to external images.
 4. For missing art, show the step number or item initials on `--well`. For download errors, show grey Exfil tags in the same slot. Keep the task usable offline.
 5. Describe useful visual details, for example “110 is painted to the right of the metal door.” Use empty alt text for decorative or repeated images.
@@ -159,25 +198,25 @@ Sizes are CSS pixels. Square sizes give the length of one side. The phone column
 ## Maps and data
 
 Use `--map-land`, `--map-block`, `--map-road`, `--map-water` and `--map-park` for schematic terrain only.
-Leave supplied tiles and SVG art intact. Put labels and outlined markers on opaque canvas. Use `--on-solid` for filled markers.
+Leave supplied tiles and SVG art intact. Put labels on opaque canvas and outlined markers on their own tints. Use `--on-solid` on strong fills.
 Show the same detail on focus and hover. Tap opens the detail sheet.
 
 | Layer | Colour and second cue |
 |---|---|
-| Story | Numbered `--text` circle. Use a dashed panel with `--inactive` for locked and a `--complete` tick for done. Ring the active pin. |
-| Trader quests and doors | Use `--on-solid` on a square `--text` pin for Q. Keep `--quest` teal in lists. Show a key glyph for doors. |
+| Story | Numbered `--story` circle on `--story-bg`. Use a dashed edge for locked and a `--complete` tick for done. Ring the active pin. |
+| Trader quests and doors | Use `--on-solid` on a square `--quest` pin for Q. Use a `--quest-mid` zone outline and a brass key for locks. |
 | Squad and route | Label `--self` and `--mate` with names and age. Use a dashed `--route` (`--text`) over a wider panel stroke. |
-| Extracts | Use neutral pins with distinct letters for PMC, Scav, shared and transit. Add ! for a requirement and × for closed. |
+| Extracts | Use steel pins with distinct letters for PMC, Scav, shared and transit. Add ! for a requirement and × for closed. |
 | Spawn, BTR and callouts | Use a `--text` circle, `--info` bus and `--text` on panel for place names. |
-| Boss and hazards | `--danger` boss label. Use solid danger for mines, short warning dashes for sniper zones and long warning dashes for artillery. Mark traps with ×. |
-| Loot and documents | Use neutral symbols and type labels. Reserve orange and pink for player positions. Keep the type in the legend and detail. |
+| Boss and hazards | Use rust for bosses and `--intel-mid` for zone edges. Use solid danger for mines, short dashes for sniper zones and long dashes for artillery. Mark traps with ×. |
+| Loot and documents | Use brass for loot, oxblood for seasonal documents and violet for major evidence. Keep the type symbol and name in the legend. |
 
 **Boss chance:** Show the exact percent or range. Below 50%, use `--text` on `--chance`.
 When the upper bound reaches 50%, use `--on-solid` on `--chance-high`. This matches `IntelCards.tsx` and `IntelView.tsx`.
 Show missing data as “Unknown”, never 0%.
 
 **Price charts:** Use neutral `--chart-line-1` for the price. Show the signed percentage in blue (`--chart-up`) or red (`--chart-down`).
-Inside `.profit__trend`, line 1 uses `--chart-gain` (teal). Line 2 shows value in blue. Line 3 shows cost in amber.
+Inside `.profit__trend`, line 1 uses `--chart-gain` (solid olive). Line 2 shows value in dashed steel. Line 3 shows cost in dotted rust.
 Keep the series names and values in the tooltip.
 The area fades from 5% to zero. Use the opaque `--chart-label-halo` behind labels.
 Keep axis text outside the plot. Use `--chart-high/up` for gains and `--chart-low/down` for losses.
@@ -191,30 +230,33 @@ The table omits the `--` prefix. Names in each row correspond in order.
 
 | Old | New |
 |---|---|
-| paper, paper-2, card | canvas, well, panel |
+| paper, paper-2, card | canvas, well, panel. Use tint on short domain cards. |
 | ink, ink-2, ink-3 | text, secondary, quiet |
 | rule, rule-strong | line, edge |
-| avail | go for live labels, available counts and Start raid; selected for selection; text for pins and underlined links |
+| avail | go for live labels, available counts and Start raid; selected for selection; domain label for pins; text for underlined links |
 | avail-ink, locked, done | on-solid, inactive, complete |
 | critical, critical-ink, caution, evidence | danger, on-solid, warning, proof |
-| avail-soft | well with go for available counts; well with self or mate for squad ticks |
-| locked-soft, done-soft, critical-soft, caution-soft, evidence-soft | well for all five; keep the state colour on the label |
+| avail-soft | well with go for available counts; panel with self or mate for squad ticks |
+| locked-soft, done-soft, critical-soft | well with inactive, complete or danger text |
+| caution-soft, evidence-soft | gear-bg with warning, proof-bg with proof |
 | focus | info for the colour, or ring for the full outline |
 | r-sm, r-md, r-lg, shadow | corner, round, badge, float |
 | f-display, f-body, f-mono | display, body, mono |
 | map-land, map-block, map-road, map-water, map-park | Keep each name. |
-| chart-line-1 | Keep the name. Use text for prices and chart-gain inside `.profit__trend`. |
+| chart-line-1, chart-line-2, chart-line-3 | text for prices, craft for gain inside `.profit__trend`, maps for value and intel for cost |
 | Other chart-* names, including height and fonts | Keep each name. Keep the local legend variable `--key` and map scale `--inv`. |
 
 The variable map alone cannot change literal colours. Make these selector changes in the same CSS pass:
 
 1. Split `background: var(--ink)` from text. Use canvas for `.appbar` and `.raidbar`, panel for `.banner` and well for selected rows.
 2. Replace cream and white labels on solid colours with `--on-solid`. Use `--text` for links and `--ring` for focus.
-3. Give `.qzone` a neutral fill. Use the layer table for `.livepos`, hazards and extracts. Remove opacity from labels and locked rows.
+3. Give `.qzone` a quest fill. Use the layer table for `.livepos`, hazards and extracts. Remove opacity from labels and locked rows.
 4. Underline active tabs with `--selected`. Fill only the selected map label with `--selected` and `--on-solid`. Use `--tag-end` for chips.
-5. Check the eight views at 1400 and 390 px in both themes. Check keyboard focus and Pop out separately.
+5. Map `.keytag` to gear, `.profit__num .gain` to craft and `.s2mod.on` to season-bg. Retain the selected check.
+6. Check the eight views at 1400 and 390 px in both themes. Check keyboard focus and Pop out separately.
 
 CSS can switch the default theme. A saved user choice needs the same root attribute in the main window and Pop out.
+For a CSS-only change, use the named tokens directly on existing selectors. New markup can use `data-domain` instead.
 New image slots need data and markup. Keep the preview assets out of the app bundle.
 
 ## Option A vs B

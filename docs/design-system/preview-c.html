@@ -29,7 +29,7 @@
   .up { color:var(--chart-up) }
   .offline { color:var(--inactive) }
   .quest { color:var(--quest) }
-  .proof { color:var(--proof) }
+  .tag[data-domain] { background:var(--tint); color:var(--label); border-color:var(--accent) }
   .warn { color:var(--warning) }
   .danger { color:var(--danger) }
   button,a,input { min-height:var(--control); border:var(--boundary); background:none; color:var(--text); padding:0 16px; border-radius:var(--corner) }
@@ -55,6 +55,11 @@
   article:before { top:-1px; left:-1px; border-left:var(--boundary); border-top:var(--boundary) }
   article:after { bottom:-1px; right:-1px; border-right:var(--boundary); border-bottom:var(--boundary) }
   article:before,article:after { border-color:var(--secondary) }
+  article[data-domain] { background:var(--tint); border-top:3px solid var(--accent) }
+  article.strip { background:var(--panel) }
+  .strip > .eyebrow { margin:-16px -16px 12px; padding:10px 16px; background:var(--tint) }
+  article[data-domain]:before,article[data-domain]:after { display:none }
+  article[data-domain] .eyebrow,article[data-domain] .eyebrow:before { color:var(--label) }
   .eyebrow { display:block; letter-spacing:var(--tracking); text-transform:uppercase; margin-bottom:6px }
   article .eyebrow:before { content:counter(unit,decimal-leading-zero) " / "; color:var(--secondary) }
   .map { position:relative; background:var(--map-land); height:266px; margin-top:12px; overflow:hidden }
@@ -62,7 +67,10 @@
   .map:after { content:""; position:absolute; inset:0; background:linear-gradient(var(--edge) 1px,transparent 1px),linear-gradient(90deg,var(--edge) 1px,transparent 1px); background-size:48px 48px; opacity:.28 }
   .pin,.place { position:absolute; z-index:1; background:var(--canvas); color:var(--text); font:var(--caption); text-transform:uppercase; padding:3px 6px }
   .pin { width:32px; height:32px; border-radius:50%; transform:translate(-50%,-50%); display:grid; place-content:center; font:var(--amount); border:2px solid; box-shadow:0 0 0 2px var(--canvas) }
-  .q { border-radius:var(--corner); background:var(--text); color:var(--on-solid); border-color:var(--text) }
+  .pin { color:var(--story); background:var(--story-bg) }
+  .q { border-radius:var(--corner); background:var(--quest); color:var(--on-solid); border-color:var(--quest) }
+  .legend .tag { gap:4px; padding:3px 8px }
+  .legend .tag:before { display:none }
   .legend { font:var(--caption); margin-top:10px; text-transform:uppercase }
   .rail { margin:8px 0 0; gap:0; border:var(--divider); color:var(--secondary) }
   .rail span { padding:8px 12px; flex:1; text-align:center; white-space:nowrap }
@@ -88,13 +96,16 @@
   td,th { padding:5px 0; border-bottom:var(--divider) }
   .plot { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center }
   .plot code { color:var(--chart-axis-text); font-size:var(--chart-font-size); line-height:46px }
-  .swatches { display:grid; grid-template-columns:repeat(10,1fr); gap:12px }
-  .swatches i { display:block; background:var(--sample); border:var(--divider); height:22px }
+  .swatches { display:grid; grid-template-columns:repeat(4,1fr); gap:12px }
+  .swatches div { background:var(--tint); color:var(--label); padding:12px; border-left:4px solid var(--accent) }
   .swatches b { text-transform:uppercase }
-  .swatches code { display:block }
+  .swatches code { display:flex; gap:12px; margin-top:6px }
+  .swatches i { flex:1; height:12px; background:var(--sample); border:var(--divider) }
   article img,.maps img { display:block; object-fit:cover; border-radius:var(--corner); background:var(--well); border:var(--photo-frame) }
   .maps { display:grid; grid-template-columns:repeat(4,1fr); gap:16px }
-  .maps div { background:var(--panel); border:var(--divider); border-radius:var(--corner); overflow:hidden }
+  .maps div { background:var(--maps-bg); border:var(--divider); border-radius:var(--corner); overflow:hidden; position:relative }
+  .maps div:after { content:""; position:absolute; inset:0 0 42px; background:linear-gradient(transparent 65%,var(--maps-bg)); opacity:.52 }
+  .maps div:not(.chosen) code { color:var(--maps) }
   .maps .chosen { background:var(--selected); border-color:var(--selected) }
   .maps img { width:100%; aspect-ratio:3 / 1; border:0 }
   .maps b { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; text-transform:uppercase; font:var(--subhead) }
@@ -104,8 +115,8 @@
   .compact img { width:64px }
   .gear { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px }
   .gear div,.person,.product,.journal { display:flex; align-items:center; gap:12px }
-  .gear div { background:var(--well); font:var(--detail); padding:10px; flex-direction:column; text-align:center; gap:6px }
-  .gear img { width:var(--gear-size); height:var(--gear-size); object-fit:contain; border:0 }
+  .gear div { background:var(--panel); border:var(--divider); font:var(--detail); padding:10px; flex-direction:column; text-align:center; gap:6px }
+  .gear img { width:var(--gear-size); height:var(--gear-size); object-fit:contain; border:0; background:transparent }
   .person img { width:var(--portrait-size); height:var(--portrait-size) }
   .product img { width:var(--item-size); height:var(--item-size); object-fit:contain; padding:6px }
   .product div { flex:1 }
@@ -113,7 +124,7 @@
   .journal img { width:50%; aspect-ratio:2 / 1; object-position:35% center }
   .journal { gap:16px }
   .boss { display:grid; grid-template-columns:88px 1fr auto; align-items:center; gap:12px }
-  .exit { grid-column:1 / -1; display:flex; align-items:center; gap:12px; border-top:var(--divider); padding-top:10px }
+  .exit { grid-column:1 / -1; display:flex; align-items:center; gap:12px; border-left:3px solid var(--maps-mid); padding:8px; background:var(--maps-bg) }
   .exit img { width:88px; height:auto; aspect-ratio:var(--photo-ratio) }
   .chance { padding:6px 10px; background:var(--chance-high); color:var(--on-solid); font:var(--amount) }
   .quests .task { grid-template-columns:128px 1fr }
@@ -122,7 +133,7 @@
   .quests .person img { aspect-ratio:1 }
   .credits { border-top:var(--divider); margin-top:16px; padding-top:12px; font:var(--caption); color:var(--quiet) }
   .credits a { display:inline; font:inherit; text-transform:none; border:0; padding:0; text-decoration:underline; color:var(--info) }
-  .pin-card { position:absolute; bottom:8px; left:10px; z-index:2; width:152px; padding:6px; background:var(--panel); border:var(--boundary); box-shadow:var(--float); font:var(--detail) }
+  .pin-card { position:absolute; bottom:8px; left:10px; z-index:2; width:152px; padding:6px; background:var(--story-bg); border:1px solid var(--story-mid); box-shadow:var(--float); font:var(--detail); color:var(--story) }
   .pin-card img { width:100%; aspect-ratio:var(--photo-ratio); margin-bottom:4px }
   .compact .task { padding:13px 0 }
   .compact .row { margin-bottom:4px }
@@ -131,8 +142,24 @@
   .task .ticks { column-gap:4px }
   .task .ticks .offline { padding-left:0; padding-right:0 }
   .maps img.failed,article img.failed { object-fit:contain; padding:4px; background:var(--well); filter:grayscale(1) }
-  .gear img,.boss > img,.product img { background:var(--well) }
-  @media(max-width:1080px) { .swatches { grid-template-columns:repeat(5,1fr) } }
+  .product img { background:var(--gear-bg) }
+  .series { margin-top:10px; font:var(--caption) }
+  .series span { display:flex; gap:6px; align-items:center }
+  .series span:before { content:""; width:20px; border-top:2px solid var(--chart-line-1) }
+  .series span:nth-child(2):before { border-top:2px dashed var(--chart-line-2) }
+  .series span:last-child:before { border-top:2px dotted var(--chart-line-3) }
+  .checklist .task { grid-template-columns:20px 1fr }
+  .checklist .task small { color:var(--season) }
+  .task .box.checked { border-color:var(--complete) }
+  .squad { background:var(--well) }
+  .squad .rail span:nth-child(2) { color:var(--gear) }
+  .squad .rail span:last-child { color:var(--intel) }
+  .squad .rail { background:var(--panel) }
+  .squad .rail span.current { background:var(--well) }
+  .squad .ticks .open,.squad .missing { background:var(--panel) }
+  .exit small { color:var(--maps) }
+  .plot { background:var(--chart-bg); padding:0 8px; margin-top:6px }
+  @media(max-width:1080px) { .swatches { grid-template-columns:repeat(2,1fr) } }
   @media(max-width:1000px) {
     main { padding:16px }
     .grid { grid-template-columns:1fr }
@@ -147,7 +174,10 @@
     .row { gap:8px }
     button,a { padding:0 10px }
     .map { height:190px }
-    .swatches { grid-template-columns:repeat(4,1fr) }
+    .swatches div { padding:8px }
+    .maps div:after { bottom:38px }
+    .legend .tag { font-size:11px; padding:3px 6px }
+    .swatches code { gap:4px }
     .maps { grid-template-columns:1fr 1fr; gap:8px }
     .maps img { aspect-ratio:2.5 / 1 }
     .maps b { padding:6px 8px; font-size:18px }
@@ -188,7 +218,7 @@
     <div><img src="img/shoreline.webp" alt=""><b>Shoreline <code>01</code></b></div>
   </section>
   <section class="grid planner">
-    <article>
+    <article data-domain="maps">
       <div class="row">
         <div><span class="eyebrow">Raid planner</span><h2>Customs</h2></div>
         <span class="tag signal">3 available</span>
@@ -214,9 +244,9 @@
         <span class="place" style="left:35%;bottom:8%">Construction</span>
         <div class="pin-card"><img src="img/room.webp" alt="Door to room 110">Kozlov · Room 110</div>
       </div>
-      <div class="row legend"><b>1 · 2 &nbsp; Story</b><b>Q &nbsp; Trader quest</b><small class="end">Sample route</small></div>
+      <div class="row legend"><span class="tag" data-domain="story">1 · 2 &nbsp; Story</span><span class="tag" data-domain="quest">Q &nbsp; Trader quest</span><small class="end">Sample route</small></div>
     </article>
-    <article>
+    <article class="squad">
       <div class="row"><div><span class="eyebrow">Raid planner</span><h2>Squad</h2></div><span class="tag signal end">Connected</span></div>
       <div class="rail"><span class="current">To do <code>03</code></span><span>Prepare</span><span>Intel</span></div>
       <div class="task"><span class="box checked">✓</span><img src="img/room.webp" alt="Room 110 in the two-storey dorms"><div><b>Find Kozlov’s home</b><div class="ticks"><span class="done">✓ Troy</span><span class="open">○ Brendan</span></div></div></div>
@@ -225,17 +255,17 @@
     </article>
   </section>
   <section class="grid">
-    <article class="compact">
+    <article class="compact strip" data-domain="maps">
       <span class="eyebrow">In raid · Pop out</span>
       <div class="row"><h2>Customs</h2><small class="end">PvP · <span class="timer">12 min</span></small><span class="tag signal">In raid</span></div>
       <div class="task"><span class="box"></span><img src="img/cargo.webp" alt=""><div><b>Abandoned Cargo</b><br><small><b class="quest">Q</b> &nbsp; Therapist</small></div></div>
       <div class="task"><span class="box"></span><img src="img/check.webp" alt=""><div><b>Background Check</b><br><small><b class="quest">Q</b> &nbsp; Prapor · <b class="warn">Machinery key</b></small></div></div>
       <div class="task"><span class="box checked">✓</span><img src="img/evidence.webp" alt=""><div><b class="done">Bad Rep Evidence</b><br><small>Prapor · Done</small></div></div>
     </article>
-    <article>
+    <article class="strip" data-domain="gear">
       <span class="eyebrow">Items · Keep or sell</span>
       <div class="product"><img src="img/analyzer.webp" alt=""><div>
-      <div class="row"><h2>Gas analyzer</h2><span class="tag warn end">Keep · FIR</span></div>
+      <div class="row"><h2>Gas analyzer</h2><span class="tag end" data-domain="gear">Keep · FIR</span></div>
       <p>Therapist · Sanitary Standards – Part 1</p>
       <table><tr><th>Flea · 24 h average</th><td>34,800 ₽</td></tr><tr><th>Trader</th><td>12,600 ₽</td></tr></table>
       </div></div>
@@ -247,12 +277,12 @@
     </article>
   </section>
   <section class="grid">
-    <article class="quests">
+    <article class="quests strip" data-domain="quest">
       <span class="eyebrow">Quests · Customs</span>
       <div class="task"><img src="img/cargo.webp" alt="" loading="lazy"><div><h3>Abandoned Cargo</h3><div class="person"><img src="img/therapist.webp" alt="" loading="lazy">Therapist</div></div></div>
       <div class="task"><img src="img/check.webp" alt="" loading="lazy"><div><h3>Background Check</h3><div class="person"><img src="img/prapor.webp" alt="" loading="lazy">Prapor</div></div></div>
     </article>
-    <article>
+    <article data-domain="gear">
       <span class="eyebrow">Bring · Keys</span>
       <h2>Customs</h2>
       <div class="gear">
@@ -261,15 +291,34 @@
         <div><img src="img/bunkhouse.webp" alt="" loading="lazy">Portable bunkhouse key</div>
       </div>
     </article>
-    <article class="journal">
+    <article class="journal" data-domain="story">
       <img src="img/dorms.webp" alt="A desk beside the window in room 110" loading="lazy">
       <div><span class="eyebrow">Journal · Chapter 03</span><h2>Accidental Witness</h2><p>Find Kozlov’s home in the two-storey dorms.</p></div>
     </article>
-    <article class="boss">
+    <article class="boss" data-domain="intel">
       <img src="img/reshala.webp" alt="" loading="lazy">
       <div><span class="eyebrow">Intel · Boss</span><h2>Reshala</h2><p>Customs · Dorms</p></div>
       <span class="chance">60%</span>
       <div class="exit"><img src="img/exit.webp" alt="The road barrier outside the dorms" loading="lazy"><div><small>EXTRACT</small><h3>Dorms V-Ex</h3></div></div>
+    </article>
+    <article class="strip profit__trend" data-domain="craft">
+      <span class="eyebrow">Hideout · Craft profit</span>
+      <div class="row"><h3>Gas analyzer</h3><span class="tag end" data-domain="craft">Workbench 01</span></div>
+      <div class="row series"><span>Gain</span><span>Value</span><span>Cost</span></div>
+      <svg width="100%" height="80" viewBox="0 0 500 80" preserveAspectRatio="none" role="img" aria-label="Sample: over seven days, value rises faster than cost. Gain increases.">
+        <path stroke="var(--chart-grid)" d="M0 12H500M0 40H500M0 68H500"/>
+        <g fill="none" stroke-width="2.5">
+          <path stroke="var(--chart-line-2)" stroke-dasharray="9 5" d="M2 25L84 18 167 22 250 12 333 17 416 6 498 9"/>
+          <path stroke="var(--chart-line-3)" stroke-dasharray="3 4" d="M2 41L84 39 167 42 250 38 333 42 416 36 498 37"/>
+          <path stroke="var(--chart-line-1)" d="M2 64L84 59 167 60 250 54 333 55 416 50 498 52"/>
+        </g>
+      </svg>
+    </article>
+    <article class="strip checklist" data-domain="season">
+      <span class="eyebrow">Season 2 · UNTAR Control</span>
+      <div class="row"><h3>Starter checklist</h3><span class="tag end" data-domain="season">01 / 08</span></div>
+      <div class="task"><span class="box checked">✓</span><div><b class="done">Pick your perks before the first raid</b><br><small>Personal modifiers</small></div></div>
+      <div class="task"><span class="box"></span><div><b>Keep found-in-raid items</b><br><small>Peace Market</small></div></div>
     </article>
   </section>
   <footer class="credits">
@@ -278,7 +327,7 @@
     Sample data and route. Exfil is not affiliated with Battlestate Games.
   </footer>
   <section>
-    <span class="eyebrow">Palette · Surface and signal</span>
+    <span class="eyebrow">Field kit · Section colours</span>
     <div class="swatches"></div>
   </section>
   <section class="grid">
@@ -291,7 +340,7 @@
       <span class="eyebrow">Controls and states</span>
       <div class="row"><button>Pop out</button><button>Layers</button><label><i class="switch"></i>Show done</label></div>
       <div class="row" style="margin:16px 0"><input class="focus" size="12" aria-label="Item search" value="Gas analyzer" readonly><span class="tag offline">Offline</span></div>
-      <div class="row"><span class="tag proof">Major evidence</span><span class="tag danger">Point of no return</span></div>
+      <div class="row"><span class="tag" data-domain="proof">Major evidence</span><span class="tag danger">Point of no return</span></div>
     </article>
   </section>
 </main>
@@ -305,13 +354,17 @@
     if (photo.complete && !photo.naturalWidth) fallback()
     else photo.addEventListener('error', fallback, { once: true })
   }
-  const root = getComputedStyle(document.documentElement)
-  for (const name of ['canvas','panel','well','text','go','inactive','complete','quest','quiet','secondary','line','edge','map-land','map-park','self','mate','info','proof','warning','danger']) {
-    const hex = root.getPropertyValue('--' + name).trim()
+  const sections = {
+    maps: 'Steel / Maps', quest: 'Teal / Quests', story: 'Coyote / Story', gear: 'Brass / Items',
+    craft: 'Olive / Hideout', intel: 'Rust / Intel', season: 'Oxblood / Season 2', proof: 'Violet / Evidence'
+  }
+  for (const [name, label] of Object.entries(sections)) {
     const tile = document.createElement('div')
-    tile.style.setProperty('--sample', hex)
-    tile.innerHTML = `<i></i><b>${name}</b><code>${hex}</code>`
+    tile.dataset.domain = name
     document.querySelector('.swatches').append(tile)
+    const style = getComputedStyle(tile)
+    const scale = ['--tint','--accent','--label'].map(key => style.getPropertyValue(key).trim())
+    tile.innerHTML = `<b>${label}</b><code>${scale.map(hex=>`<i style="--sample:${hex}" title="${hex}"></i>`).join('')}</code>`
   }
 </script>
 </html>
