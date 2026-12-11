@@ -24,6 +24,8 @@ import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapFromSlug, mapSlug, mapsForLabel } from '../lib/maps';
 import type { StepView, StoryQuestView } from '../types';
 import type { Player } from '../lib/squad';
+import { useFollowRaid, type LivePlayer } from '../hooks/useLiveRaid';
+import { FollowToggle, LiveChips } from '../components/LiveRaid';
 
 type Props = {
   storyQuests: StoryQuestView[];
@@ -43,6 +45,9 @@ type Props = {
   docs: DocsSquad | null;
   // Seasonal mode: Season 2 rules banner and extract reports.
   seasonal?: boolean;
+  // Squad players' live raid state from the Exfil tray app (null in solo mode), and whether the app's dialog is open.
+  live?: LivePlayer[] | null;
+  dialogOpen?: boolean;
 };
 
 const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplete;
@@ -52,7 +57,7 @@ type RailTab = 'todo' | 'prepare' | 'intel';
 const TAB_KEY = 'tarkov-savior-guide-rail-tab';
 const readTab = (): RailTab => { const t = window.localStorage.getItem(TAB_KEY); return t === 'prepare' || t === 'intel' ? t : 'todo'; };
 
-export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, docs, seasonal = false }: Props) {
+export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, docs, seasonal = false, live = null, dialogOpen = false }: Props) {
   const summaries = useMemo(() =>
     RAID_MAPS.map((map) => {
       const here = allSteps.filter((s) => pending(s) && stepMaps(s).includes(map));
@@ -115,6 +120,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const selected = stepParam ? allSteps.find((s) => s.id === stepParam) ?? null : null;
   const selectedQuest = selected ? storyQuests.find((q) => q.id === selected.quest_id) : null;
   const open = (id: string | null) => go({ view: 'planner', map: mapSlug(map), step: id ?? undefined });
+  // Follow my raid: switch to the map of my live raid, but not while a step sheet or dialog is open.
+  const follow = useFollowRaid(live?.find((l) => l.isMe)?.live ?? null, map, Boolean(selected) || dialogOpen, (m) => go({ view: 'planner', map: mapSlug(m) }));
 
   useEffect(() => {
     if (!selected) return;
@@ -148,6 +155,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <h2 className="h1">{map}</h2>
             <span className="chip avail">{summary.available.length} step{summary.available.length === 1 ? '' : 's'} available · {availPinned.length} with pins</span>
             <a className="btn primary" href={`#/raid/${mapSlug(map)}`}>Start raid</a>
+            {live ? <FollowToggle on={follow.on} onChange={follow.setOn} /> : null}
+            <LiveChips live={live} />
             <span className="spacer" />
             <Toggle on={showLocked} label="Show locked" onChange={setShowLocked} />
             <Toggle on={showDone} label="Show done" onChange={setShowDone} />
@@ -159,7 +168,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide}
-              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} season={season} docs={mapDocs} />
+              questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} season={season} docs={mapDocs} live={live} />
           </div>
           {availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
         </section>

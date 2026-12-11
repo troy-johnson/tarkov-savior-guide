@@ -9,6 +9,8 @@ import { pinchView, type Pt, type View } from '../lib/pinch';
 import type { StepView } from '../types';
 import type { SeasonExtracts } from '../hooks/useSeasonExtracts';
 import { Chip, ItemIcon } from './ui';
+import { LiveMarkers } from './LiveRaid';
+import type { LivePlayer } from '../hooks/useLiveRaid';
 
 export type PinItem = { step: StepView; pin: StepPin; number?: number };
 type Cluster = { key: string; fx: number; fy: number; items: PinItem[] };
@@ -193,7 +195,7 @@ export type QuestZone = { taskId: string; quest: string; text: string; who: stri
 export type RouteMark = { x: number; z: number; label: string; kind: 'spawn' | 'step' | 'quest' | 'extract'; title: string };
 export type MapRoute = { marks: RouteMark[] };
 
-export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor, wide, onWide, questZones = [], onQuest, route, season, docs = [] }: {
+export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor, onFloor, wide, onWide, questZones = [], onQuest, route, season, docs = [], live }: {
   map: string; pins: PinItem[]; selectedId: string | null; onSelect: (id: string) => void;
   mode: GameMode; overlays: Overlays; floor: string | null; onFloor: (f: string | null) => void;
   // Full-width layout: the map spans the page and the step cards move below it.
@@ -204,6 +206,8 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
   // Seasonal mode: Season 2 extract reports. Each PMC and shared extract hover says whether it is confirmed.
   season?: SeasonExtracts | null;
   docs?: MapDoc[];
+  // Squad players' live state from the Exfil tray app: positions from screenshots show as markers.
+  live?: LivePlayer[] | null;
 }) {
   const info = fieldData.maps[map];
   const intel = mapIntel(map);
@@ -508,6 +512,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
             </div>
           );
         })}
+        {live?.length ? <LiveMarkers live={live} map={map} intel={intel} floor={floor} frac={frac} /> : null}
       </div>
 
       {intel?.layers.length ? (

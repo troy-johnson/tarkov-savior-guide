@@ -29,6 +29,10 @@ import type { DocsSquad } from './components/Documents';
 import { HIDEOUT_KEY } from './lib/hideout';
 import { LEVELS_KEY, parseLevels, taskKey } from './lib/traderTasks';
 import { PLAY_MODE_KEY, isPlayMode, playModeLabel, rawKey } from './lib/playMode';
+import { LIVE_RAID_KEY, parseLiveRaid } from './lib/liveRaid';
+import { LOCATION_IDS } from './data/locationIds';
+import type { LivePlayer } from './hooks/useLiveRaid';
+import { TrayView } from './views/TrayView';
 
 function App() {
   const p = useProgress();
@@ -103,8 +107,13 @@ function App() {
     }
   }, [ask, p, run.id, session]);
 
+  // Each squad player's live raid state from the Exfil tray app (record "live-raid", no mode). Null in solo mode.
+  const live = useMemo<LivePlayer[] | null>(() => (session ? players.map((pl) => ({
+    id: pl.id, name: pl.name, isMe: pl.id === me, live: parseLiveRaid(p.rawProgress[pl.id]?.[LIVE_RAID_KEY], LOCATION_IDS),
+  })) : null), [session, players, me, p.rawProgress]);
+
   const squadPanel = (
-    <SquadPanel session={session} players={players} me={me} sync={sync}
+    <SquadPanel session={session} players={players} me={me} sync={sync} live={live}
       describe={(id) => {
         const raw = p.rawProgress[id] ?? {};
         const m = raw[PLAY_MODE_KEY]?.current_note;
@@ -143,13 +152,14 @@ function App() {
       ) : null}
       {route.view === 'planner' && !needsPick ? (
         <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap="" mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
-          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={p.mode === 'seasonal'} docs={docs} />
+          players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={p.mode === 'seasonal'} docs={docs}
+          live={live} dialogOpen={Boolean(dialog)} />
       ) : null}
       {route.view === 'raid' && !needsPick ? (
         <RaidView storyQuests={storyQuests} allSteps={allSteps} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
           players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={p.mode === 'seasonal'}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
-          syncNote={<><SyncDot sync={sync} /> {playModeLabel(p.mode)}</>} dialog={dialog} docs={docs} />
+          syncNote={<><SyncDot sync={sync} /> {playModeLabel(p.mode)}</>} dialog={dialog} docs={docs} live={live} />
       ) : null}
       {route.view === 'journal' && !needsPick ? (
         <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions}
@@ -177,6 +187,7 @@ function App() {
       {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'goals' && !needsPick ? <GoalsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
         modeLabel={`${playModeLabel(p.mode)} progress${p.mode === 'seasonal' ? ' (prestige list from PvP)' : ''}`} setTick={(id, done) => p.setStatus(achKey(id), done ? 'done' : 'not_started')} /> : null}
+      {route.view === 'tray' && !needsPick ? <TrayView live={live} /> : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings}
         ending={p.myEnding} onEnding={p.setTargetEnding} players={players} me={me} targets={p.targets} /> : null}
 

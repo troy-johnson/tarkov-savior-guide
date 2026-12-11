@@ -16,6 +16,10 @@ It also writes src/data/map-loot.json, which the app loads only when a loot or k
 trunks with their key (and the trader quests that list that key), and loot containers by type. Key names come from
 regular/items_en, quest names from regular/tasks and tasks_en.
 
+It also writes src/data/location-ids.json: game location ids (nameId, for example bigmap, factory4_night,
+Sandbox_high) and normalizedNames, lower case, to our map names. The site uses it for the Exfil tray app's
+"live-raid" records, which hold the raw id from the game log.
+
 Extract needs (cash, flares, keys, items, conditions) come from the tarkov.dev extract `transferItem` and from the
 Requirements column of each map's Extractions table on the Escape from Tarkov Wiki (CC BY-NC-SA). Each need has
 `bring` (items and fees) and `conditions` (short phrases: no armor vest, co-op with a player Scav, pull a lever).
@@ -213,11 +217,44 @@ def boss_summary(gm, t):
     return sorted(rows.values(), key=lambda r: (-r["hi"], -r["groups"], r["name"]))
 
 
+def location_ids(game):
+    """Game location ids (log "nameId", for example factory4_night or Sandbox_high) and tarkov.dev normalizedNames,
+    lower case, to our map names. The Exfil tray app sends the raw id from the game log; the site maps it."""
+    by_norm = {norm: name for name, (_, norm) in MAPS.items()}
+    ids, skipped = {}, set()
+    for data in game.values():
+        for m in data["maps"].values():
+            norm = m.get("normalizedName") or ""
+            base = by_norm.get(norm) or VARIANTS.get(norm, (None,))[0]
+            if not base:
+                # Other versions with the base map's name in front, for example ground-zero-tutorial.
+                base = next((by_norm[n] for n in sorted(by_norm, key=len, reverse=True) if norm.startswith(n + "-")), None)
+            if not base:
+                skipped.add(f"{m.get('nameId')} ({norm})")
+                continue
+            for key in (m.get("nameId"), norm):
+                if key:
+                    ids[key.lower()] = base
+    if skipped:
+        print("location ids without a map in the app:", ", ".join(sorted(skipped)))
+    return dict(sorted(ids.items()))
+
+
+def write_location_ids(game):
+    ids = location_ids(game)
+    with open("src/data/location-ids.json", "w", encoding="utf-8") as f:
+        json.dump({"built_at": time.strftime("%Y-%m-%d"), "source": "json.tarkov.dev regular/maps and pve/maps (nameId, normalizedName)", "ids": ids},
+                  f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    print(f"location ids: {len(ids)}")
+
+
 def main():
     tdev = get_json(TDEV_MAPS)
     mapdata = get_json(szepiz.MAPDATA)
     fixed = {"labels": [0, 0, 0], "extracts": [0, 0, 0], "transits": [0, 0]}
     game = {mode: get_json(f"{JSON_API}/{mode}/maps")["data"] for mode in ("regular", "pve")}
+    write_location_ids(game)
     en = get_json(f"{JSON_API}/regular/maps_en")["data"]
     t = lambda key: en.get(key) or en.get(f"{key} Name") or key
 
