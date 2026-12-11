@@ -187,13 +187,11 @@ func (a *App) handleEventLocked(e logparse.Event) {
 		a.formatError++
 	case logparse.SessionMode:
 		if _, ok := squad.ModePrefix(e.Mode); !ok {
-			text += ": quests and level are not sent in this mode"
+			text += ": quests are not sent in this mode"
 		}
 	case logparse.TaskChanged:
 		text = fmt.Sprintf("Quest %s: %s", e.Status, tasks.Name(e.TaskID))
 		text += a.queueTaskLocked(e)
-	case logparse.MemberReady:
-		text += a.queueLevelLocked(e)
 	}
 	a.show(e.Time, text)
 	if a.tracker.Apply(e) {
@@ -205,7 +203,7 @@ func (a *App) queueTaskLocked(e logparse.Event) string {
 	target := squad.TaskTarget(e.Status)
 	switch {
 	case target == "":
-		return " (not sent: the site has no failed status)"
+		return ""
 	case !tasks.Known(e.TaskID):
 		return " (not sent: not in the site's quest list)"
 	}
@@ -218,19 +216,6 @@ func (a *App) queueTaskLocked(e logparse.Event) string {
 	}
 	a.client.QueueTask(key, target)
 	return ""
-}
-
-// The log has the levels of other group members. Only a name that matches the player's own nickname counts.
-func (a *App) queueLevelLocked(e logparse.Event) string {
-	if a.cfg.Nickname == "" || !strings.EqualFold(strings.TrimSpace(a.cfg.Nickname), e.Nickname) {
-		return ""
-	}
-	prefix, ok := squad.ModePrefix(a.tracker.Mode)
-	if !ok || a.client == nil || a.cfg.Player == "" {
-		return ""
-	}
-	a.client.QueueLevel(prefix+squad.LevelsKey, e.Level)
-	return " (your level)"
 }
 
 func (a *App) sendLiveLocked() {

@@ -14,7 +14,6 @@ type Config struct {
 	Player         string `json:"player"`
 	PlayerName     string `json:"playerName"`
 	LogsDir        string `json:"logsDir"`
-	Nickname       string `json:"nickname"` // in-game name, only to find the player's own level in the log
 	SharePositions bool   `json:"sharePositions"`
 	ScreenshotsDir string `json:"screenshotsDir"`
 	StartWithOS    bool   `json:"startWithWindows"`

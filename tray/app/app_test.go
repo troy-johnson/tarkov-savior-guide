@@ -103,7 +103,7 @@ func TestEndToEnd(t *testing.T) {
 	appendLog(t, notif, h+"push-notifications|Got notification | ChatMessageReceived\n{\n  \"message\": {\"type\": 12, \"templateId\": \"5936d90786f7742b1420ba5b x\"}\n}\n")
 
 	cfgPath := filepath.Join(t.TempDir(), "config.json")
-	a := New(cfgPath, config.Config{LogsDir: logs, Server: "ws" + strings.TrimPrefix(srv.URL, "http"), Nickname: "Troy"})
+	a := New(cfgPath, config.Config{LogsDir: logs, Server: "ws" + strings.TrimPrefix(srv.URL, "http")})
 	a.watch.Interval = 50 * time.Millisecond
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -126,9 +126,9 @@ func TestEndToEnd(t *testing.T) {
 		resp.Body.Close()
 		return resp
 	}
-	post(url.Values{"invite": {"https://troy-johnson.github.io/tarkov-savior-guide/#/join/" + testSquad}, "nickname": {"Troy"}})
+	post(url.Values{"invite": {"https://troy-johnson.github.io/tarkov-savior-guide/#/join/" + testSquad}})
 	wait(t, "players", func() bool { return len(a.Status().Squad.Players) == 2 })
-	post(url.Values{"invite": {testSquad}, "player": {"p1"}, "nickname": {"Troy"}})
+	post(url.Values{"invite": {testSquad}, "player": {"p1"}})
 	if c := a.Config(); c.Player != "p1" || c.PlayerName != "Troy" || c.Squad != testSquad {
 		t.Fatalf("config %+v", c)
 	}
@@ -140,12 +140,13 @@ func TestEndToEnd(t *testing.T) {
 	appendLog(t, app, h+"application|scene preset path:maps/woods_preset.bundle rcid:x\n")
 	appendLog(t, notif, h+"push-notifications|Got notification | ChatMessageReceived\n{\n  \"message\": {\"type\": 10, \"templateId\": \"59674cd986f7744ab26e32f2 description\"}\n}\n")
 	appendLog(t, notif, h+"push-notifications|Got notification | ChatMessageReceived\n{\n  \"message\": {\"type\": 12, \"templateId\": \"000000000000000000000000 x\"}\n}\n")
+	appendLog(t, notif, h+"push-notifications|Got notification | ChatMessageReceived\n{\n  \"message\": {\"type\": 10, \"templateId\": \"5936da9e86f7742d65037edf description\"}\n}\n")
+	appendLog(t, notif, h+"push-notifications|Got notification | ChatMessageReceived\n{\n  \"message\": {\"type\": 11, \"templateId\": \"5936da9e86f7742d65037edf failMessageText\"}\n}\n")
 	appendLog(t, notif, h+"push-notifications|Got notification | GroupMatchRaidReady\n{\n  \"extendedProfile\": {\"Info\": {\"Nickname\": \"Mate\", \"Level\": 50}}\n}\n")
-	appendLog(t, notif, h+"push-notifications|Got notification | GroupMatchRaidReady\n{\n  \"extendedProfile\": {\"Info\": {\"Nickname\": \"troy\", \"Level\": 31}}\n}\n")
 	wait(t, "quest and live raid", func() bool {
 		return wk.get("p1/seasonal--task-59674cd986f7744ab26e32f2").Status == "in_progress" &&
 			strings.Contains(wk.get("p1/live-raid").Note, `"map":"Woods"`) &&
-			strings.Contains(wk.get("p1/seasonal--levels").Note, `"level":31`)
+			wk.get("p1/seasonal--task-5936da9e86f7742d65037edf").Status == "blocked"
 	})
 	if r := wk.get("p1/live-raid"); r.Status != "in_progress" || !strings.Contains(r.Note, `"mode":"seasonal"`) {
 		t.Fatalf("live raid %+v", r)
@@ -153,8 +154,8 @@ func TestEndToEnd(t *testing.T) {
 	if wk.get("p1/seasonal--task-5936d90786f7742b1420ba5b").Status != "" || wk.get("p1/seasonal--task-000000000000000000000000").Status != "" {
 		t.Fatal("sent an old or unknown quest")
 	}
-	if wk.get("p1/levels").Status != "" {
-		t.Fatal("wrote PvP levels in seasonal mode")
+	if wk.get("p1/levels").Status != "" || wk.get("p1/seasonal--levels").Status != "" {
+		t.Fatal("wrote a levels record")
 	}
 
 	// The status page shows parsed events, never raw lines, and needs the token.

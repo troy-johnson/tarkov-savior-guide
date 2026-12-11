@@ -23,7 +23,6 @@ const (
 	MatchOver       Kind = "match_over"       // notification UserMatchOver: the raid is over
 	BackToMenu      Kind = "back_to_menu"     // "Init: pstrGameVersion": the game shows the main menu
 	TaskChanged     Kind = "task"             // notification ChatMessageReceived with message.type 10, 11 or 12
-	MemberReady     Kind = "member_ready"     // notification GroupMatchRaidReady
 	FormatError     Kind = "format_error"     // a known entry with a body that the parser could not read
 )
 
@@ -36,18 +35,15 @@ const (
 
 // Event is one parsed event. It holds no raw log text and no profile or account ids.
 type Event struct {
-	Kind     Kind
-	Time     time.Time
-	Mode     string // SessionMode: "regular", "pve", "seasonal" or "unknown"
-	RawMode  string // SessionMode: the value from the log, for the status page
-	Map      string // game location id, for example "bigmap"
-	Exit     string // MatchOver: exit status when the log has one
-	TaskID   string // TaskChanged
-	Status   string // TaskChanged: started, failed or finished
-	Nickname string // MemberReady: in-game name of the player who is ready
-	Level    int    // MemberReady
-	Side     string // MemberReady
-	Detail   string // FormatError: which entry failed
+	Kind    Kind
+	Time    time.Time
+	Mode    string // SessionMode: "regular", "pve", "seasonal" or "unknown"
+	RawMode string // SessionMode: the value from the log, for the status page
+	Map     string // game location id, for example "bigmap"
+	Exit    string // MatchOver: exit status when the log has one
+	TaskID  string // TaskChanged
+	Status  string // TaskChanged: started, failed or finished
+	Detail  string // FormatError: which entry failed
 }
 
 // ModeFromLog maps a "Session mode:" value to a play mode.
@@ -152,35 +148,6 @@ func parseNotification(name, body string, ev Event) []Event {
 		}
 		ev.Kind, ev.Exit = MatchOver, exitFrom(v)
 		return []Event{ev}
-	case "GroupMatchRaidReady":
-		type info struct {
-			Nickname string `json:"Nickname"`
-			Level    int    `json:"Level"`
-			Side     string `json:"Side"`
-		}
-		var v struct {
-			ExtendedProfile struct {
-				Info info `json:"Info"`
-				PVR  struct {
-					Info info `json:"Info"`
-				} `json:"PlayerVisualRepresentation"`
-			} `json:"extendedProfile"`
-		}
-		if json.Unmarshal([]byte(body), &v) != nil {
-			return fail()
-		}
-		i := v.ExtendedProfile.Info
-		if i.Level == 0 {
-			i.Level = v.ExtendedProfile.PVR.Info.Level
-		}
-		if i.Nickname == "" {
-			i.Nickname = v.ExtendedProfile.PVR.Info.Nickname
-		}
-		if i.Level < 1 || i.Level > 100 {
-			return fail()
-		}
-		ev.Kind, ev.Nickname, ev.Level, ev.Side = MemberReady, i.Nickname, i.Level, i.Side
-		return []Event{ev}
 	}
 	return nil
 }
@@ -230,8 +197,6 @@ func (e Event) String() string {
 		return "Back in the main menu"
 	case TaskChanged:
 		return fmt.Sprintf("Quest %s: %s", e.Status, e.TaskID)
-	case MemberReady:
-		return fmt.Sprintf("Group member ready: %s, level %d", e.Nickname, e.Level)
 	case FormatError:
 		return "Could not read a " + e.Detail + " entry (the log format may have changed)"
 	}

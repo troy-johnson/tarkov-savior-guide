@@ -38,8 +38,9 @@ func TestAllowTask(t *testing.T) {
 		want        bool
 	}{
 		{"", "in_progress", true}, {"not_started", "in_progress", true}, {"in_progress", "in_progress", false},
-		{"done", "in_progress", false}, {"blocked", "in_progress", false},
+		{"done", "in_progress", false}, {"blocked", "in_progress", true},
 		{"", "done", true}, {"in_progress", "done", true}, {"blocked", "done", true}, {"done", "done", false},
+		{"in_progress", "blocked", true}, {"", "blocked", false}, {"not_started", "blocked", false}, {"done", "blocked", false}, {"blocked", "blocked", false},
 		{"in_progress", "", false},
 	}
 	for _, tc := range tests {
@@ -47,7 +48,7 @@ func TestAllowTask(t *testing.T) {
 			t.Errorf("AllowTask(%q, %q) = %v", tc.cur, tc.target, got)
 		}
 	}
-	if TaskTarget("failed") != "" || TaskTarget("started") != "in_progress" || TaskTarget("finished") != "done" {
+	if TaskTarget("failed") != "blocked" || TaskTarget("other") != "" || TaskTarget("started") != "in_progress" || TaskTarget("finished") != "done" {
 		t.Error("TaskTarget")
 	}
 }
@@ -61,37 +62,6 @@ func TestKeys(t *testing.T) {
 	if _, ok := TaskKey("unknown", "5ae4493d86f7744b8e15aa8f"); ok {
 		t.Error("unknown mode must give no key")
 	}
-}
-
-func TestMergeLevel(t *testing.T) {
-	tests := []struct {
-		note  string
-		level int
-		want  string
-		ok    bool
-	}{
-		{"", 12, `{"level":12}`, true},
-		{`{"level":10,"ll":{"t1":2},"side":"USEC"}`, 12, `{"level":12,"ll":{"t1":2},"side":"USEC"}`, true},
-		{`{"level":15,"ll":{}}`, 12, `{"level":15,"ll":{}}`, false},
-		{`{"level":12}`, 12, `{"level":12}`, false},
-		{`not json`, 12, `not json`, false},
-		{`{"ll":{"t1":3}}`, 0, `{"ll":{"t1":3}}`, false},
-	}
-	for _, tc := range tests {
-		got, ok := MergeLevel(tc.note, tc.level)
-		if ok != tc.ok || (ok && !sameJSON(got, tc.want)) || (!ok && got != tc.note) {
-			t.Errorf("MergeLevel(%q, %d) = %q, %v", tc.note, tc.level, got, ok)
-		}
-	}
-}
-
-func sameJSON(a, b string) bool {
-	var x, y any
-	json.Unmarshal([]byte(a), &x)
-	json.Unmarshal([]byte(b), &y)
-	xa, _ := json.Marshal(x)
-	ya, _ := json.Marshal(y)
-	return string(xa) == string(ya)
 }
 
 func TestAllowedServer(t *testing.T) {
@@ -208,7 +178,8 @@ func TestClientAgainstFakeWorker(t *testing.T) {
 			"p1": {
 				"task-aaaaaaaaaaaaaaaaaaaaaaaa": {Status: "done", Note: "keep", UpdatedAt: "2026-01-01T00:00:00.000Z"},
 				"task-bbbbbbbbbbbbbbbbbbbbbbbb": {Status: "in_progress", Note: "my note", UpdatedAt: "2026-01-01T00:00:00.000Z", Substeps: map[string]bool{"a": true}},
-				"levels":                        {Status: "not_started", Note: `{"level":20,"ll":{"t":2},"side":"USEC"}`},
+				"task-ffffffffffffffffffffffff": {Status: "in_progress"},
+				"task-999999999999999999999999": {Status: "done"},
 			},
 		},
 	}
@@ -226,18 +197,18 @@ func TestClientAgainstFakeWorker(t *testing.T) {
 	// No player chosen: nothing is queued.
 	c.QueueTask("task-cccccccccccccccccccccccc", "done")
 	c.SetPlayer("p1")
-	waitFor(t, "snapshot after player change", func() bool { _, ok := c.Record("levels"); return ok || c.Info().Player == "p1" })
+	waitFor(t, "snapshot after player change", func() bool { _, ok := c.Record("task-aaaaaaaaaaaaaaaaaaaaaaaa"); return ok })
 
 	c.QueueTask("task-aaaaaaaaaaaaaaaaaaaaaaaa", "in_progress") // done -> in_progress: never
 	c.QueueTask("task-bbbbbbbbbbbbbbbbbbbbbbbb", "done")        // keeps note and substeps
 	c.QueueTask("task-dddddddddddddddddddddddd", "in_progress") // new record
-	c.QueueLevel("levels", 18)                                  // lower: no write
-	c.QueueLevel("levels", 22)
+	c.QueueTask("task-ffffffffffffffffffffffff", "blocked")     // failed: in_progress -> blocked
+	c.QueueTask("task-999999999999999999999999", "blocked")     // never over done
 	c.QueueLive("in_progress", `{"v":1,"state":"matching"}`)
 
 	waitFor(t, "writes", func() bool {
 		return f.rec("p1", "task-bbbbbbbbbbbbbbbbbbbbbbbb").Status == "done" && f.rec("p1", "live-raid").Status == "in_progress" &&
-			f.rec("p1", "task-dddddddddddddddddddddddd").Status == "in_progress" && strings.Contains(f.rec("p1", "levels").Note, "22")
+			f.rec("p1", "task-dddddddddddddddddddddddd").Status == "in_progress" && f.rec("p1", "task-ffffffffffffffffffffffff").Status == "blocked"
 	})
 	if r := f.rec("p1", "task-aaaaaaaaaaaaaaaaaaaaaaaa"); r.Status != "done" || r.Note != "keep" {
 		t.Fatalf("downgraded: %+v", r)
@@ -245,8 +216,8 @@ func TestClientAgainstFakeWorker(t *testing.T) {
 	if r := f.rec("p1", "task-bbbbbbbbbbbbbbbbbbbbbbbb"); r.Note != "my note" || !r.Substeps["a"] || r.UpdatedAt == "2026-01-01T00:00:00.000Z" {
 		t.Fatalf("lost fields: %+v", r)
 	}
-	if !sameJSON(f.rec("p1", "levels").Note, `{"level":22,"ll":{"t":2},"side":"USEC"}`) {
-		t.Fatalf("levels %q", f.rec("p1", "levels").Note)
+	if f.rec("p1", "task-999999999999999999999999").Status != "done" {
+		t.Fatal("a failed event replaced done")
 	}
 	if f.rec("p2", "live-raid").Status != "" || f.rec("p1", "task-cccccccccccccccccccccccc").Status != "" {
 		t.Fatal("wrote for the wrong player or before a player was chosen")
@@ -296,10 +267,44 @@ func TestManyRecordsAreSplit(t *testing.T) {
 	c := New("ws://127.0.0.1:1", "TestSquadAAAAAAAAAAAAAAA")
 	c.player, c.players, c.snapshot = "p1", []Player{{ID: "p1"}}, true
 	for i := 0; i < 45; i++ {
-		c.tasks["task-"+strings.Repeat(string(rune('a'+i%26)), 12)+strings.Repeat(string(rune('a'+i/26)), 12)] = "done"
+		c.tasks["task-"+strings.Repeat(string(rune('a'+i%26)), 12)+strings.Repeat(string(rune('a'+i/26)), 12)] = []string{"done"}
 	}
 	msgs, sent, _ := c.plan()
 	if len(sent) != 45 || len(msgs) != 3 {
 		t.Fatalf("sent %d in %d messages", len(sent), len(msgs))
+	}
+}
+
+// Quest changes that come in one poll are applied in order to the newest record.
+func TestTaskChangesInOrder(t *testing.T) {
+	tests := []struct {
+		cur     string
+		targets []string
+		want    string // "" = no write
+	}{
+		{"", []string{"in_progress", "blocked"}, "blocked"},
+		{"not_started", []string{"in_progress", "done"}, "done"},
+		{"blocked", []string{"in_progress", "blocked"}, ""}, // started again, failed again: same
+		{"blocked", []string{"in_progress"}, "in_progress"}, // a failed quest started again
+		{"done", []string{"in_progress", "blocked"}, ""},
+		{"", []string{"blocked"}, ""},
+		{"blocked", []string{"blocked"}, ""},
+	}
+	for _, tc := range tests {
+		c := New("ws://127.0.0.1:1", "TestSquadAAAAAAAAAAAAAAA")
+		c.player, c.players, c.snapshot = "p1", []Player{{ID: "p1"}}, true
+		if tc.cur != "" {
+			c.mine("p1")["task-x"] = Rec{Status: tc.cur, Note: "n"}
+		}
+		for _, tg := range tc.targets {
+			c.QueueTask("task-x", tg)
+		}
+		_, sent, _ := c.plan()
+		if got := sent["task-x"].Status; got != tc.want {
+			t.Errorf("%s + %v: wrote %q, want %q", tc.cur, tc.targets, got, tc.want)
+		}
+		if tc.want != "" && tc.cur != "" && sent["task-x"].Note != "n" {
+			t.Errorf("note lost")
+		}
 	}
 }

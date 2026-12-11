@@ -5,7 +5,6 @@ to your private squad on the Exfil site:
 
 - your raid state (queuing, loading, in raid, raid over) and the map,
 - trader quests that you start or finish,
-- your player level (only if you enter your in-game name),
 - your position from a screenshot file name (only if you turn this on).
 
 Exfil is not affiliated with or approved by Battlestate Games. Use it at your own risk.
@@ -45,8 +44,10 @@ Exfil connects only to the Exfil squad server (`tarkov-savior-sync.troyjohnson.w
 to your own player in your private squad:
 
 - `live-raid`: raid state, map id, game mode, raid start and end time, and your position if you turned it on.
-- `task-<quest id>`: a quest moves to "in progress" or "done". Exfil never moves a quest back.
-- `levels`: your level goes up. Exfil keeps your trader loyalty levels and side as they are.
+- `task-<quest id>`: a quest moves to "in progress" or "done". A failed quest becomes "blocked" (the site's
+  status for failed), but only when it was "in progress". Exfil never changes a quest that is "done".
+
+Exfil does not send your player level. The game logs have no line with your own level.
 
 Exfil never sends raw log lines, profile ids, account ids, tokens, or server addresses.
 
@@ -77,6 +78,32 @@ Exfil never sends raw log lines, profile ids, account ids, tokens, or server add
 12. No game login, no trader or flea or hideout automation, and no "Tarkov" in the app name.
 
 No one can promise that a third-party tool is safe to use with the game. Exfil makes no such claim.
+
+## What the exe imports
+
+You can check this with any PE viewer. The import table of `exfil-tray.exe` lists only `kernel32.dll`, with
+the functions that the Go runtime needs: `GetProcAddress`, `LoadLibraryExW`, `CreateThread`, `VirtualAlloc`,
+`VirtualFree`, `VirtualQuery`, `CreateEventA`, `SetEvent`, `WaitForSingleObject`, `WaitForMultipleObjects`,
+`CreateIoCompletionPort`, `GetQueuedCompletionStatusEx`, `PostQueuedCompletionStatus`, `CreateWaitableTimerExW`,
+`SetWaitableTimer`, `SuspendThread`, `ResumeThread`, `GetThreadContext`, `SetThreadContext`, `DuplicateHandle`,
+`CloseHandle`, `WriteFile`, `WriteConsoleW`, `GetStdHandle`, `GetConsoleMode`, `SetConsoleCtrlHandler`,
+`GetSystemInfo`, `GetSystemDirectoryA`, `GetProcessAffinityMask`, `SetProcessPriorityBoost`,
+`GetEnvironmentStringsW`, `FreeEnvironmentStringsW`, `GetCurrentThreadId`, `QueryPerformanceCounter`,
+`SwitchToThread`, `TlsAlloc`, `SetErrorMode`, `GetErrorMode`, `WerGetFlags`, `WerSetFlags`,
+`RaiseFailFastException`, `RtlLookupFunctionEntry`, `RtlVirtualUnwind`, `AddVectoredExceptionHandler`,
+`AddVectoredContinueHandler`, and `ExitProcess`. The thread-context functions act only on the app's own threads.
+
+Go loads every other Windows function by name when the code first calls it. The exe holds the names of many
+Windows functions as text, for example `ReadProcessMemory`, `WriteProcessMemory`, `VirtualProtectEx`,
+`OpenProcess`, and `Process32First`. These names come from the function tables of Go's `syscall` package and of
+`golang.org/x/sys/windows`, which the tray library `fyne.io/systray` needs. A plain Go "hello world" for
+Windows already holds `OpenProcess` and `Process32First`. Exfil never calls any of these functions. To
+check, search the source in `tray/` for them: only this README names them.
+
+The functions that Exfil itself calls are: `CreateFileW` (read-only, shared), `ReadFile`, `RegOpenKeyExW` and
+`RegQueryValueExW` (uninstall keys), `RegCreateKeyExW`, `RegSetValueExW` and `RegDeleteValueW` (only the
+`Exfil` value in the current user's Run key), `CreateMutexW`, `MessageBoxW`, `ShellExecuteW`, and, through the tray library, the `Shell_NotifyIconW` and menu and window
+functions of `user32.dll` for a hidden message window.
 
 ## Build from source
 

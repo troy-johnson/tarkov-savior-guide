@@ -103,7 +103,6 @@ func (s *Server) save(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	c.Nickname = strings.TrimSpace(r.PostFormValue("nickname"))
 	c.LogsDir = strings.TrimSpace(r.PostFormValue("logsDir"))
 	c.SharePositions = r.PostFormValue("sharePositions") == "on"
 	c.StartWithOS = r.PostFormValue("startWithWindows") == "on"
@@ -171,9 +170,6 @@ td.t{color:#666;white-space:nowrap;width:1%}
 {{else if .S.Config.Squad}}<p class="hint">Connecting to the squad ({{.S.Squad.State}}{{if .S.Squad.Err}}: {{.S.Squad.Err}}{{end}}). <a href="/?t={{.Token}}">Reload</a> to see the players.</p>
 {{if .S.Config.Player}}<input type="hidden" name="player" value="{{.S.Config.Player}}">{{end}}
 {{else}}<p class="hint">Paste the invite link and save first.</p>{{end}}
-<label for="nickname">Your in-game name (optional)</label>
-<input type="text" id="nickname" name="nickname" value="{{.S.Config.Nickname}}" autocomplete="off">
-<p class="hint">Only used on this computer, to find your own level when a group member is ready. It is never sent.</p>
 <label for="logsDir">Game Logs folder</label>
 <input type="text" id="logsDir" name="logsDir" value="{{.S.Config.LogsDir}}" placeholder="C:\Battlestate Games\Escape from Tarkov\Logs">
 <p class="hint">{{if .S.Watcher.Err}}Problem: {{.S.Watcher.Err}}{{else if .S.Watcher.Session}}Reading {{.S.Watcher.Session}}.{{end}}</p>

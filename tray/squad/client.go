@@ -57,8 +57,7 @@ type Client struct {
 	state     string
 	lastErr   string
 	lastWrite time.Time
-	tasks     map[string]string // record key -> target status
-	levels    map[string]int    // record key -> level
+	tasks     map[string][]string // record key -> target statuses in log order
 	live      *Rec
 	liveSent  time.Time
 	inflight  map[string]Rec // written, but the Worker has not echoed it yet
@@ -69,7 +68,7 @@ type Client struct {
 func New(server, squad string) *Client {
 	return &Client{
 		Server: server, Squad: squad, LiveInterval: 3 * time.Second, PingInterval: 30 * time.Second, Now: time.Now,
-		state: StateOff, all: map[string]map[string]Rec{}, tasks: map[string]string{}, levels: map[string]int{}, inflight: map[string]Rec{}, kick: make(chan struct{}, 1),
+		state: StateOff, all: map[string]map[string]Rec{}, tasks: map[string][]string{}, inflight: map[string]Rec{}, kick: make(chan struct{}, 1),
 	}
 }
 
@@ -78,7 +77,7 @@ func (c *Client) SetPlayer(id string) {
 	c.mu.Lock()
 	if id != c.player {
 		c.player = id
-		c.tasks, c.levels, c.live, c.inflight = map[string]string{}, map[string]int{}, nil, map[string]Rec{}
+		c.tasks, c.live, c.inflight = map[string][]string{}, nil, map[string]Rec{}
 	}
 	c.mu.Unlock()
 	c.poke()
@@ -98,7 +97,7 @@ type Info struct {
 func (c *Client) Info() Info {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	n := len(c.tasks) + len(c.levels) + len(c.inflight)
+	n := len(c.tasks) + len(c.inflight)
 	if c.live != nil {
 		n++
 	}
@@ -113,28 +112,16 @@ func (c *Client) Record(key string) (Rec, bool) {
 	return r, ok
 }
 
-// QueueTask asks to move a quest record forward. The never-downgrade rule is checked again just before
-// the write, against the newest data from the Worker.
+// QueueTask asks to move a quest record forward. The changes of one quest are kept in order (for example
+// started, then failed). Just before the write, they are applied one by one to the newest record from the
+// Worker, with the never-downgrade rule.
 func (c *Client) QueueTask(key, target string) {
 	if !ValidRecordID(key) || target == "" {
 		return
 	}
 	c.mu.Lock()
-	if c.player != "" && (c.tasks[key] != "done") {
-		c.tasks[key] = target
-	}
-	c.mu.Unlock()
-	c.poke()
-}
-
-// QueueLevel asks to raise the player level in a levels record.
-func (c *Client) QueueLevel(key string, level int) {
-	if !ValidRecordID(key) {
-		return
-	}
-	c.mu.Lock()
-	if c.player != "" && level > c.levels[key] {
-		c.levels[key] = level
+	if c.player != "" && len(c.tasks[key]) < 20 {
+		c.tasks[key] = append(c.tasks[key], target)
 	}
 	c.mu.Unlock()
 	c.poke()
@@ -346,34 +333,24 @@ func (c *Client) plan() (msgs [][]byte, sent map[string]Rec, retry time.Duration
 	stamp := now.UTC().Format("2006-01-02T15:04:05.000Z")
 	sent = map[string]Rec{}
 
-	for key, target := range c.tasks {
+	for key, targets := range c.tasks {
 		if _, busy := c.inflight[key]; busy {
 			continue
 		}
 		cur, ok := mine[key]
-		if !AllowTask(cur.Status, target) {
+		status := cur.Status
+		for _, t := range targets {
+			if AllowTask(status, t) {
+				status = t
+			}
+		}
+		if status == cur.Status {
 			delete(c.tasks, key)
 			continue
 		}
-		r := Rec{Status: target, UpdatedAt: stamp}
+		r := Rec{Status: status, UpdatedAt: stamp}
 		if ok {
 			r.Note, r.Substeps = cur.Note, cur.Substeps
-		}
-		sent[key] = r
-	}
-	for key, level := range c.levels {
-		if _, busy := c.inflight[key]; busy {
-			continue
-		}
-		cur, ok := mine[key]
-		note, changed := MergeLevel(cur.Note, level)
-		if !changed {
-			delete(c.levels, key)
-			continue
-		}
-		r := Rec{Status: "not_started", Note: note, UpdatedAt: stamp}
-		if ok {
-			r.Status, r.Substeps = cur.Status, cur.Substeps
 		}
 		sent[key] = r
 	}

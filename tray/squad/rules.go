@@ -2,7 +2,6 @@
 package squad
 
 import (
-	"encoding/json"
 	"errors"
 	"net/url"
 	"regexp"
@@ -28,7 +27,6 @@ const (
 	MaxRecordsPerSet = 20
 	MaxNote          = 4000
 	LiveRaidKey      = "live-raid"
-	LevelsKey        = "levels"
 )
 
 var (
@@ -82,54 +80,31 @@ func TaskKey(mode, taskID string) (string, bool) {
 	return k, ValidRecordID(k)
 }
 
-// TaskTarget maps a quest event status to the record status. The Worker has no "failed" status, so a failed
-// quest gives no write.
+// TaskTarget maps a quest event status to the record status. The site stores a failed quest as "blocked"
+// (src/lib/traderTasks.ts).
 func TaskTarget(event string) string {
 	switch event {
 	case "started":
 		return "in_progress"
+	case "failed":
+		return "blocked"
 	case "finished":
 		return "done"
 	}
 	return ""
 }
 
-// AllowTask applies the never-downgrade rule: not_started -> in_progress -> done. A "blocked" record was
-// set by the player, so only "done" can replace it.
+// AllowTask applies the never-downgrade rule: not_started -> in_progress -> done, and in_progress -> blocked
+// (failed). A failed quest that the player starts again goes from blocked back to in_progress. Nothing
+// replaces done.
 func AllowTask(current, target string) bool {
 	switch target {
 	case "in_progress":
-		return current == "" || current == "not_started"
+		return current == "" || current == "not_started" || current == "blocked"
+	case "blocked":
+		return current == "in_progress"
 	case "done":
 		return current != "done"
 	}
 	return false
-}
-
-// MergeLevel puts a new player level into the levels note. It keeps every other field (ll, side) and
-// only raises the level. ok is false when nothing changes.
-func MergeLevel(note string, level int) (string, bool) {
-	if level < 1 || level > 100 {
-		return note, false
-	}
-	v := map[string]json.RawMessage{}
-	if strings.TrimSpace(note) != "" {
-		if err := json.Unmarshal([]byte(note), &v); err != nil || v == nil {
-			// Not a JSON object: never replace data that we cannot read.
-			return note, false
-		}
-	}
-	var cur float64
-	if raw, ok := v["level"]; ok {
-		_ = json.Unmarshal(raw, &cur)
-	}
-	if float64(level) <= cur {
-		return note, false
-	}
-	v["level"], _ = json.Marshal(level)
-	b, err := json.Marshal(v)
-	if err != nil || len(b) > MaxNote {
-		return note, false
-	}
-	return string(b), true
 }
