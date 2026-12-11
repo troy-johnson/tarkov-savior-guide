@@ -110,7 +110,7 @@ Use these fills for the schematic map. Keep supplied map art intact.
 - Show the same details on focus and hover. Open a sheet on tap. Ring the active pin.
 - Label `--self` and `--mate` with names and ages. Draw `--route` as dashes over a wider panel stroke.
 - Use letters for extracts: PMC `--go`, Scav `--warning`, shared `--quest` and transit `--proof`. Add ! for a requirement and × for closed.
-- Keep the [layer assignments from A](../design-system.md#maps-and-data) for hazards, doors, spawn, BTR, loot and documents. Use B’s values for each role.
+- Keep the [layer assignments from A](option-a.md#maps-and-data) for hazards, doors, spawn, BTR, loot and documents. Use B’s values for each role.
 - Show the exact boss chance or range in `--text` on `--chance`. At an upper bound of 50% or more, use `--on-solid` on `--chance-high`. Show “Unknown” for missing data.
 
 | Recharts token | Series | Night ops | Field paper |

@@ -1,21 +1,10 @@
-# Exfil · Smoke and tags
+# Exfil · C · Chosen design system
 
-Open [the preview](design-system/preview.html) from a local checkout. Use Dark or Light to change the theme.
+Use B’s thin frames and condensed headings with A’s softer panels and filled actions. Use raid images to identify the next place, person or item.
+Open [the preview](design-system/preview-c.html) from a local checkout. Use Dark or Light to change the theme.
 The planner, In raid list and item card use sample data. The map illustrates the colours, not a real route.
 
-[Dark preview](design-system/preview-dark.png) · [Light preview](design-system/preview-light.png) · [CSS tokens](../src/design/tokens.css)
-
-## Option A vs B
-
-**A · Smoke and tags** uses rounded panels and larger gaps. **[B · Night ops](design-system/option-b.md)** uses thin frames, condensed headings and small green signals.
-
-| Where | A | B |
-|---|---|---|
-| Second monitor | Filled buttons and separate cards are easier to find from a distance. | Aligned numbers help you compare prices and timers. Fine dividers are harder to see from a distance. |
-| Phone | More space separates adjacent tasks. | More rows fit above the fold. Keep the same 44 px touch targets. |
-| Pop out beside the game | The panels separate the map from the list. | The near-black background emits less light. Small status labels need a closer look. |
-
-Compare B in [dark](design-system/preview-b-dark.png) and [light](design-system/preview-b-light.png). The rest of this page describes A.
+[Dark](design-system/preview-c-dark.png) · [Light](design-system/preview-c-light.png) · [Phone](design-system/preview-c-phone.png) · [CSS tokens](../src/design/tokens.css) · [Image credits](design-system/img/SOURCES.md)
 
 ## Decisions
 
@@ -23,66 +12,62 @@ Compare B in [dark](design-system/preview-b-dark.png) and [light](design-system/
 2. **Show the squad first.** Put the two players side by side in a fixed order. Distinguish your tick from your teammate’s tick.
 3. **Make the next action clear.** Green smoke means connected, available or go. Use a tick for done. Use an empty ring and a label for offline.
 4. **Keep the map still.** Use smoke as a brief change of shade. Moving decoration competes with the game on a second monitor.
+5. **Show what to recognise.** Lead with the photo. Put the task, key and player states beside it. Keep those facts readable if the photo fails.
 
 ## Colour and contrast
 
-Set `data-theme="light"` on `html` for light mode. Dark is the default.
-The logo supplies charcoal `#1C1F1C`, tag `#F2EFE6` and smoke 300/500/700 `#83DEA1 / #3FBF6A / #236C44`.
-The [offline icon](../tray/icon/exfil-grey.svg) supplies ash 300/500/700 `#A0A69F / #6E736E / #414641`.
-Use these scales for artwork. Use the role tokens below for text. Light mode deepens the green for small labels.
+Dark is the default. Set `data-theme="light"` on the root of each window for light mode.
+The canvas and text take their dark values from the logo. Smoke green marks actions. Orange and pink distinguish the two players.
 
-| Background | Dark | Light | Use |
+| Surface | Dark | Light | Use |
 |---|---|---|---|
-| `--canvas` | #1c1f1c | #eef1ec | Page and header |
-| `--panel` | #252a26 | #fcfdf9 | Card, input, map label and tooltip |
-| `--well` | #323a34 | #dfe6de | Chip, selected row and hover |
+| C · `--canvas` | #1c1f1c | #eef1ec | Page, app bar and map labels |
+| P · `--panel` | #252a26 | #fcfdf9 | Cards, table groups, plot and tooltip |
+| W · `--well` | #323a34 | #dfe6de | Hover, item tile and inactive control |
 
-Each number is a contrast ratio to 1. C, P and W mean canvas, panel and well.
-These are the permitted foreground and background pairs. Use solid colours at full opacity.
+The cells give [WCAG 2.2 contrast](https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio) to 1. I used linear sRGB luminance and `(lighter + 0.05) / (darker + 0.05)`.
+I checked each pair before rounding. Use only these pairs at full opacity. The final row is for control edges, not text.
 
 | Foreground | Dark hex | C | P | W | Light hex | C | P | W |
 |---|---|---:|---:|---:|---|---:|---:|---:|
 | `--text` | #f2efe6 | 14.47 | 12.70 | 10.20 | #1c1f1c | 14.60 | 16.29 | 13.08 |
-| `--secondary` | #cdd4cc | 11.00 | 9.66 | 7.76 | #414641 | 8.46 | 9.44 | 7.58 |
-| `--quiet` | #b0bab1 | 8.32 | 7.31 | 5.87 | #535f56 | 5.87 | 6.55 | 5.26 |
-| `--go` | #83dea1 | 10.24 | 8.99 | 7.22 | #175b36 | 7.13 | 7.95 | 6.38 |
-| `--inactive` | #b0bab1 | 8.32 | 7.31 | 5.87 | #535f56 | 5.87 | 6.55 | 5.26 |
-| `--complete` | #afcfa1 | 9.72 | 8.53 | 6.85 | #435f37 | 6.29 | 7.01 | 5.63 |
-| `--danger` | #ff9991 | 8.10 | 7.11 | 5.71 | #9e302e | 6.32 | 7.05 | 5.66 |
-| `--warning` | #f5c471 | 10.31 | 9.05 | 7.27 | #764900 | 6.77 | 7.55 | 6.06 |
-| `--info` | #94c8ff | 9.48 | 8.32 | 6.68 | #22578c | 6.56 | 7.32 | 5.88 |
-| `--proof` | #cfb2ff | 9.08 | 7.97 | 6.40 | #643c95 | 7.03 | 7.84 | 6.30 |
-| `--quest` | #70dacf | 10.00 | 8.78 | 7.05 | #00615e | 6.42 | 7.16 | 5.75 |
-| `--self` | #ffae72 | 9.15 | 8.03 | 6.45 | #95400a | 6.11 | 6.82 | 5.48 |
-| `--mate` | #ffa6ce | 9.19 | 8.07 | 6.48 | #95265d | 6.79 | 7.58 | 6.09 |
-| `--edge` (non-text) | #89968b | 5.39 | 4.73 | 3.80 | #6e736e | 4.25 | 4.74 | 3.80 |
+| `--secondary` | #cdd4cc | 11.00 | 9.66 | 7.76 | #393e38 | 9.60 | 10.71 | 8.60 |
+| `--quiet` | #b0bab1 | 8.32 | 7.31 | 5.87 | #525951 | 6.34 | 7.07 | 5.68 |
+| `--go` | #83dea1 | 10.24 | 8.99 | 7.22 | #145332 | 7.97 | 8.89 | 7.14 |
+| `--inactive` | #abb4ac | 7.81 | 6.85 | 5.50 | #545951 | 6.30 | 7.03 | 5.65 |
+| `--complete` | #b8c79e | 9.27 | 8.14 | 6.54 | #465331 | 7.25 | 8.09 | 6.50 |
+| `--danger` | #ff9385 | 7.74 | 6.79 | 5.45 | #932c23 | 7.02 | 7.83 | 6.29 |
+| `--warning` | #e8bf79 | 9.63 | 8.46 | 6.79 | #704602 | 7.18 | 8.01 | 6.43 |
+| `--info` | #9bc6de | 9.13 | 8.02 | 6.44 | #224e69 | 7.80 | 8.70 | 6.99 |
+| `--proof` | #c7b0df | 8.48 | 7.44 | 5.98 | #603d79 | 7.55 | 8.42 | 6.76 |
+| `--quest` | #78c6bc | 8.40 | 7.37 | 5.92 | #07564f | 7.51 | 8.38 | 6.73 |
+| `--self` | #eca56a | 8.05 | 7.06 | 5.67 | #863b10 | 6.96 | 7.77 | 6.24 |
+| `--mate` | #e99dbb | 7.93 | 6.96 | 5.59 | #882549 | 7.65 | 8.54 | 6.86 |
+| `--edge` | #89968b | 5.39 | 4.73 | 3.80 | #697064 | 4.49 | 5.01 | 4.02 |
 
-For solid buttons, ticks and markers, reverse the pair. `--on-solid` equals dark C or light P.
-For example, `--on-solid` on `--go` gives 10.24:1 or 7.95:1. The same columns cover all other solid fills.
-
-I calculated [WCAG 2.2 contrast](https://www.w3.org/TR/WCAG22/#dfn-contrast-ratio) from linear sRGB luminance: `(lighter + 0.05) / (darker + 0.05)`.
-I checked the values before rounding. All 78 text pairs exceed AA for normal text (4.5:1). The minimum is 5.26:1.
-Control edges reach at least 3.80:1 against each surface. Focus reaches at least 5.88:1. Both exceed 3:1.
-These results cover the tokens, not the current app or text on images.
+All 78 text pairs pass AA for normal text. The minimum is **5.45:1** for danger on the dark well.
+Control edges reach 3.80:1 and focus reaches 6.44:1 or more. Both exceed 3:1.
+`--on-solid` equals canvas. Read C in reverse for filled controls. `--selected` equals `--go`, so selected labels reach 10.24:1 and 7.97:1.
+These checks cover tokens, not text over arbitrary images.
 
 ## Type, space and motion
 
 | Token | Face and weight | Size / line in px | Use |
 |---|---|---|---|
-| `--title` | Barlow Condensed 700 | 40 / 44 | Page |
-| `--heading` | Barlow Condensed 700 | 28 / 32 | Map or chapter |
-| `--subhead` | Barlow Condensed 600 | 21 / 26 | Group or pin |
-| `--copy` | Barlow 400 | 16 / 24 | Instructions and tasks |
-| `--detail` | Barlow 500 | 14 / 20 | Notes |
-| `--caption` | Barlow 600 | 13 / 18 | Status and axes |
-| `--amount` | IBM Plex Mono 500 | 14 / 20 | Prices, counts and clocks |
+| `--title` | Barlow Condensed 700 | 36 / 38 | Page |
+| `--heading` | Barlow Condensed 700 | 26 / 28 | Map, item or chapter |
+| `--subhead` | Barlow Condensed 600 | 20 / 24 | Group |
+| `--copy` | Barlow 400 | 16 / 22 | Instructions; use 17 px bold for task names |
+| `--detail` | Barlow 500 | 14 / 18 | Notes and table headings |
+| `--caption` | IBM Plex Mono 500 | 12 / 16 | Small capitals; use 13 / 18 for key names |
+| `--amount` | IBM Plex Mono 500 | 15 / 20 | Tabular counts, prices and timers |
 
-- Use `--space-1/2/3/4/6/8` for 4, 8, 12, 16, 24 and 32 px. Leave 8 px between controls and 16 px inside cards.
-- Use `--corner` (6 px) on controls and `--round` (10 px) on nested panels. The outer `--badge` (14 px) echoes the logo.
-- Use `--capsule` for the rounded ends of a dog tag. Keep long warnings rectangular so the text can wrap.
-- Separate flat cards with `--divider`. Its `--line` is decorative. Use `--boundary` for controls. Only floating cards, sheets and menus use `--float`.
-- Apply `--ring` outside controls with `--offset`. Leave the 2 px gap clear. Keep focus visible above sticky bars and inside scroll areas.
-- Change the label and tick immediately. Fade only the background between panel and well with `--fade` (180 ms, ease out). Reduced motion sets it to zero.
+- Use uppercase headings. Use `--tracking` (0.09 em) for short labels. Number related panels in reading order. Keep instructions in sentence case.
+- Use `--space-1/2/3/4/6` for 4, 8, 12, 16 and 24 px. Use 12 px between controls and 16 px inside panels.
+- Use `--corner` (2 px) on controls and images, `--round` (3 px) on nested panels and `--badge` (4 px) on sheets.
+- Use `--divider` for decorative 1 px frames. Use `--boundary` for controls. Only menus, sheets and floating cards use `--float`.
+- Keep the 2 px focus ring outside the control with a clear 3 px gap (`--offset`). Keep it visible in scroll areas.
+- Change the tick and label immediately. Fade only the background or indicator glow with `--fade` (110 ms). Reduced motion sets it to zero.
 
 ## Components
 
@@ -93,13 +78,13 @@ Keep solid fills on hover and press. Underline their labels on hover. Use `--ina
 | Part | Rest | State change |
 |---|---|---|
 | Button | `--text` on `--panel`, `--boundary` | Use `--go` for Start raid and `--danger` for destructive confirmation. Both use `--on-solid`. |
-| Status tag | Put a ring at the left of a `--well` capsule. | Fill the ring for connected or available (`--go`). Use a dashed edge for locked and an empty ring for offline (`--inactive`). |
+| Status tag | Use `--tag-end` (2 / 14 / 14 / 2 px) and a left hole. | Use a `--go` dot on well for connected. Fill available tags with `--go`. Use an empty ring and `--inactive` for offline. |
 | Warning | Use `--warning` for caution, waits and keys. Use `--proof` for major evidence. | Label every point of no return with `--danger`. Keep the confirmation before completion. |
-| Card | `--panel`, `--badge`, `--divider` | Give the selected card a `--go` edge. Show the expanded heading and a chevron. Float details above the map. |
+| Card | `--panel`, `--corner`, `--divider` | Fill the selected label with `--selected`. Use `--on-solid` for its text. Keep long descriptions on panel. |
 | App bar | Logo, page, run counts and squad status on `--canvas` | Keep the current page beside the logo on phones. Show connecting in `--warning`, offline in `--inactive` and sync failure in `--danger`. |
-| Page tabs | `--secondary` on canvas | Use `--text` and a 3 px `--go` underline for the current page. Keep the current state when focus moves. |
-| Rail tabs | To do, Prepare and Intel on `--panel` | Underline the active tab in `--go`. Keep counts visible. Use a labelled dot for new intel. |
-| Squad ticks | Show names in a fixed order. Use a thicker edge for you. | Open circle: `--go`. Tick: solid `--complete`. Dash: locked. Strike through excluded branches. Show both states after a change. |
+| Page tabs | `--secondary` on canvas | Use `--on-solid` on `--selected` for the current page. Keep the current state when focus moves. |
+| Rail tabs | To do, Prepare and Intel on `--panel` | Fill the active tab with `--selected`. Keep counts visible in `--on-solid`. |
+| Squad ticks | Show both names in fixed columns. | Open circle on solid `--go`: available. Tick in `--complete`: done. Dash and “Locked”: inactive. Strike through excluded branches. |
 | Toggle | Left knob on `--well` with `--edge` | Move the knob right for on. Use `--on-solid` on `--go`. Keep the label in place. |
 | Input | `--text` on panel with a visible label and `--quiet` hint | Add `--ring` on focus. Pair a `--danger` edge with an error message. |
 | Table | `--secondary` headings, `--divider` rows and right-aligned `--amount` | Mark sort direction with an arrow. Use signed gains (`--complete`) and losses (`--danger`). Stack by player on phones. |
@@ -108,15 +93,69 @@ Keep solid fills on hover and press. Underline their labels on hover. Use `--ina
 On the planner, put the map beside the rail on desktop. Show the rail first at 390 px.
 In raid, keep the map above the list on phones. Keep the task name and required key visible together.
 
+## Imagery
+
+### Sources and rights
+
+I checked the [public feeds](https://json.tarkov.dev/endpoints), sample files and wiki descriptions. See [the file register](design-system/img/SOURCES.md) for exact URLs, uploaders, changes and terms.
+
+| Content | Source and fields | Current use |
+|---|---|---|
+| Items | [Items](https://json.tarkov.dev/regular/items): `iconLink`, `gridImageLink`, `image512pxLink`. I fetched [icon](https://assets.tarkov.dev/590a3efd86f77437d351a25b-icon.webp), [grid](https://assets.tarkov.dev/590a3efd86f77437d351a25b-grid-image.webp) and [512](https://assets.tarkov.dev/590a3efd86f77437d351a25b-512.webp) samples. | Items, Hideout, Profit and Don’t sell use CDN icons. Large renders are new. |
+| Story items and objectives | [Accidental Witness](https://escapefromtarkov.fandom.com/wiki/Accidental_Witness), `guide.images` and item references in [field data](../src/data/fieldData.ts) | [ItemIcon and PhotoGrid](../src/components/ui.tsx) use wiki data from [the builder](../scripts/build_field_data.py). Row thumbnails are new. |
+| Quests and traders | [Tasks](https://json.tarkov.dev/regular/tasks) `taskImageLink`; use the task’s trader ID to find [trader](https://json.tarkov.dev/regular/traders) `imageLink` | New paired images |
+| Bosses | [Maps](https://json.tarkov.dev/regular/maps) `mobs` entries have `imagePortraitLink` and `imagePosterLink`. [Reshala](https://escapefromtarkov.fandom.com/wiki/Reshala) also has wiki art. | New portrait; prefer the published portrait link |
+| Maps | The `maps` entries had no thumbnail field. [Map metadata](https://github.com/the-hideout/tarkov-dev/blob/main/src/data/maps.json) gives SVG and tile paths. [Customs](https://escapefromtarkov.fandom.com/wiki/Customs) has a separate banner. | Existing maps; new wiki banners |
+| Keys and extracts | [Machinery key](https://escapefromtarkov.fandom.com/wiki/Machinery_key) and [Dorms V-Ex](https://escapefromtarkov.fandom.com/wiki/File:Dorms_V-Ex.png) show the location. | New detail photos; use item art for the key itself |
+
+Use the URLs from the data. Do not assume that every record has art or that every image uses WebP.
+The [SVG map project](https://github.com/the-hideout/tarkov-dev-svg-maps#%EF%B8%8F-license--use-restrictions) states CC BY-NC-SA 4.0 and prohibits use in cheating software.
+Keep each map’s author and source. Do not apply that licence to other CDN files.
+
+**Brand boundary (rule 18).** Keep game art out of the name, logo, header, app icon and tray icon.
+Place it only next to the relevant raid content. State “Exfil is not affiliated with Battlestate Games.”
+The [BSG rules](https://www.escapefromtarkov.com/legals/rules_of_the_game) also restrict website use. This separation does not grant permission.
+
+Use one small credit line per source below each view. Link the detailed credits from the image viewer and Pop out.
+Name the contributor, source, licence and changes where applicable. Keep the BSG copyright notice.
+The [wiki notice](https://escapefromtarkov.fandom.com/api.php?action=query&meta=siteinfo&siprop=rightsinfo&format=json) says CC BY-NC-SA. Check individual file pages.
+The wiki marks some game screenshots as copyrighted. Use the fallback if source rights remain unresolved for production.
+
+### Image components
+
+Sizes are CSS pixels. Square sizes give the length of one side. The phone column also applies to narrow windows.
+
+| Slot | Desktop | Phone | What to show |
+|---|---|---|---|
+| Map chip | Full width, 3:1 | Two columns, 5:2 | Location banner. Put name and count below it. Fill the selected strip, not the photo. |
+| Planner step | 96 × 54 | 64 × 36 | First relevant objective photo. Choose the door or landmark, not a duplicate map. |
+| Pin detail | 16:9, 138 wide | Sheet, full width at 16:9 | Same photo and caption. Open the full view on request. |
+| Quest | 128 × 72 and 40 square | 96 × 54 and 32 square | Task image first. Put the portrait beside the trader name. |
+| Bring and Keys | 64 square | 56 square | One item per tile. Keep names visible. Show the door photo in details. |
+| In raid and Pop out | 64 × 36 | 64 × 36 | One task or objective image per row. Omit the portrait. Keep the key beside the task. |
+| Intel | 88 square; 88 × 50 | 72 square; 72 × 41 | Boss portrait and separate extract photo. Keep the chance beside the name. |
+| Item card | 144 square | 96 square | Large item render beside verdict and prices. Keep the chart below. |
+| Journal | Half width, 2:1 | Full width, 2:1 | Chapter location beside or above the title. Avoid revealing a later objective. |
+| Profit | 40 square | 32 square | Show the output once. Keep the numeric columns aligned. |
+
+### Loading and access
+
+1. Reserve each slot before download with dimensions or `aspect-ratio`. Use `--photo-frame` and `--corner`. Keep labels outside the image on opaque surfaces.
+2. Keep recognition photos and icons in full colour. Contain item art. Crop decorative banners only if the landmark remains visible. Mute decorative art only.
+3. Load visible images first. Lazy-load later rows. Use thumbnails in lists. Fetch the full photo only when the viewer opens. Apply `no-referrer` to external images.
+4. For missing art, show the step number or item initials on `--well`. For download errors, show grey Exfil tags in the same slot. Keep the task usable offline.
+5. Describe useful visual details, for example “110 is painted to the right of the metal door.” Use empty alt text for decorative or repeated images.
+6. Name the enlarge button. Open it with Enter or tap. Return focus on close. Repeat essential clues in the task text.
+
 ## Maps and data
 
 Use `--map-land`, `--map-block`, `--map-road`, `--map-water` and `--map-park` for schematic terrain only.
-Leave supplied tiles and SVG art intact. Put labels on opaque panels. Give markers a panel rim and an outer text rim.
-Use `--on-solid` for glyphs. Show the same detail on focus and hover. Tap opens the detail sheet.
+Leave supplied tiles and SVG art intact. Put labels and outlined markers on opaque canvas. Use `--on-solid` for filled markers.
+Show the same detail on focus and hover. Tap opens the detail sheet.
 
 | Layer | Colour and second cue |
 |---|---|
-| Story | Numbered `--go` drop. Use a dashed panel with `--inactive` for locked and a `--complete` tick for done. Ring the active pin. |
+| Story | Numbered `--go` circle. Use a dashed panel with `--inactive` for locked and a `--complete` tick for done. Ring the active pin. |
 | Trader quests and doors | Square `--quest` Q and `--warning` key. Show the floor when it differs. |
 | Squad and route | Label `--self` and `--mate` with names and age. Use a dashed `--route` over a wider panel stroke. |
 | Extracts | PMC `--go`, Scav `--warning`, shared `--quest`, transit `--proof`. Keep letters. Add ! for a requirement and × for closed. |
@@ -130,7 +169,7 @@ Show missing data as “Unknown”, never 0%.
 
 **Price charts:** Recharts uses `--chart-line-1` for price or gain, `-2` for value and `-3` for cost.
 Use green, blue and amber in that order. Keep the series names and values in the tooltip.
-The area fades from 12% to zero. Use the opaque `--chart-label-halo` behind labels.
+The area fades from 5% to zero. Use the opaque `--chart-label-halo` behind labels.
 Keep axis text outside the plot. Use `--chart-high/up` for gains and `--chart-low/down` for losses.
 Keep the zero line visible. Show one dot for one price and a message for no prices.
 
@@ -147,7 +186,8 @@ The table omits the `--` prefix. Names in each row correspond in order.
 | rule, rule-strong | line, edge |
 | avail, avail-ink, locked, done | go, on-solid, inactive, complete |
 | critical, critical-ink, caution, evidence | danger, on-solid, warning, proof |
-| avail-soft, locked-soft, done-soft, critical-soft, caution-soft, evidence-soft | well for all six; keep the state colour on the label |
+| avail-soft | selected with on-solid for available tags; well for secondary hints |
+| locked-soft, done-soft, critical-soft, caution-soft, evidence-soft | well for all five; keep the state colour on the label |
 | focus | info for the colour, or ring for the full outline |
 | r-sm, r-md, r-lg, shadow | corner, round, badge, float |
 | f-display, f-body, f-mono | display, body, mono |
@@ -159,6 +199,20 @@ The variable map alone cannot change literal colours. Make these selector change
 1. Split `background: var(--ink)` from text. Use canvas for `.appbar` and `.raidbar`, panel for `.banner` and well for selected rows.
 2. Replace cream and white labels on solid colours with `--on-solid`. Replace old blue literals and translucent blue outlines with `--go` or `--ring`.
 3. Replace `.qzone` teal, `.livepos` colours, hazard fills and extract colours from the layer table. Remove opacity from labels and locked rows.
-4. Check the eight views at 1400 and 390 px in both themes. Check keyboard focus and Pop out separately.
+4. Apply `--selected` and `--on-solid` to the current tab, rail tab and map label. Use `--tag-end` for chips.
+5. Check the eight views at 1400 and 390 px in both themes. Check keyboard focus and Pop out separately.
 
 CSS can switch the default theme. A saved user choice needs the same root attribute in the main window and Pop out.
+New image slots need data and markup. Keep the preview assets out of the app bundle.
+
+## Option A vs B
+
+Appendices: [A · Smoke and tags](design-system/option-a.md) uses rounded panels and larger gaps. [B · Night ops](design-system/option-b.md) uses thin frames, condensed headings and small green signals.
+
+| Where | A | B |
+|---|---|---|
+| Second monitor | Filled buttons and separate cards are easier to find from a distance. | Aligned numbers help you compare prices and timers. Fine dividers are harder to see from a distance. |
+| Phone | More space separates adjacent tasks. | More rows fit above the fold. Keep the same 44 px touch targets. |
+| Pop out beside the game | The panels separate the map from the list. | The near-black background emits less light. Small status labels need a closer look. |
+
+Compare A in [dark](design-system/preview-dark.png) and [light](design-system/preview-light.png) with B in [dark](design-system/preview-b-dark.png) and [light](design-system/preview-b-light.png).

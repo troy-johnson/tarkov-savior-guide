@@ -1,104 +1,98 @@
-/* Exfil. Set data-theme on the document root, including in Pop out. */
+/* Exfil · C. Set data-theme on the root of each window. */
 :root {
-  --charcoal: #1c1f1c;
-  --tag: #f2efe6;
-  --smoke-300: #83dea1;
-  --smoke-500: #3fbf6a;
-  --smoke-700: #236c44;
-  --ash-300: #a0a69f;
-  --ash-500: #6e736e;
-  --ash-700: #414641;
-
   color-scheme: dark;
-  --canvas: var(--charcoal);
+  --canvas: #1c1f1c;
   --panel: #252a26;
   --well: #323a34;
-  --text: var(--tag);
+  --text: #f2efe6;
   --secondary: #cdd4cc;
   --quiet: #b0bab1;
-  --line: var(--ash-700);
+  --line: #465048;
   --edge: #89968b;
-  --go: var(--smoke-300);
-  --inactive: var(--quiet);
-  --complete: #afcfa1;
-  --danger: #ff9991;
-  --warning: #f5c471;
-  --info: #94c8ff;
-  --proof: #cfb2ff;
-  --quest: #70dacf;
-  --self: #ffae72;
-  --mate: #ffa6ce;
-  --on-solid: var(--charcoal);
-  --float: 0 8px 24px #0006;
-  --map-land: #29322d;
-  --map-block: #556059;
-  --map-road: #818a83;
-  --map-water: #214557;
-  --map-park: #304c39;
+  --go: #83dea1;
+  --inactive: #abb4ac;
+  --complete: #b8c79e;
+  --danger: #ff9385;
+  --warning: #e8bf79;
+  --info: #9bc6de;
+  --proof: #c7b0df;
+  --quest: #78c6bc;
+  --self: #eca56a;
+  --mate: #e99dbb;
+  --on-solid: var(--canvas);
+  --map-land: #1a2220;
+  --map-block: #4a534b;
+  --map-road: #6a736b;
+  --map-water: #21383f;
+  --map-park: #303e30;
 }
-
 :root[data-theme="light"] {
   color-scheme: light;
   --canvas: #eef1ec;
   --panel: #fcfdf9;
   --well: #dfe6de;
-  --text: var(--charcoal);
-  --secondary: var(--ash-700);
-  --quiet: #535f56;
-  --line: #c6cec5;
-  --edge: var(--ash-500);
-  --go: #175b36;
-  --complete: #435f37;
-  --danger: #9e302e;
-  --warning: #764900;
-  --info: #22578c;
-  --proof: #643c95;
-  --quest: #00615e;
-  --self: #95400a;
-  --mate: #95265d;
-  --on-solid: var(--panel);
-  --float: 0 8px 24px #1c1f1c26;
-  --map-land: #dfe6de;
-  --map-block: #adb8ae;
-  --map-road: #fcfdf9;
-  --map-water: #b6d3e2;
-  --map-park: #bed5bc;
+  --text: #1c1f1c;
+  --secondary: #393e38;
+  --quiet: #525951;
+  --line: #bcc6bb;
+  --edge: #697064;
+  --go: #145332;
+  --inactive: #545951;
+  --complete: #465331;
+  --danger: #932c23;
+  --warning: #704602;
+  --info: #224e69;
+  --proof: #603d79;
+  --quest: #07564f;
+  --self: #863b10;
+  --mate: #882549;
+  --map-land: #d8d9cc;
+  --map-block: #a7ac9e;
+  --map-road: #fbfaf3;
+  --map-water: #adc5c7;
+  --map-park: #bdc9ae;
 }
-
 :root {
+  --selected: var(--go);
+  --photo-frame: 1px solid var(--line);
+  --photo-ratio: 16 / 9;
+  --portrait-size: 40px;
+  --gear-size: 64px;
+  --item-size: 144px;
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --body: Barlow, system-ui, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
-  --title: 700 40px/44px var(--display);
-  --heading: 700 28px/32px var(--display);
-  --subhead: 600 21px/26px var(--display);
-  --copy: 400 16px/24px var(--body);
-  --detail: 500 14px/20px var(--body);
-  --caption: 600 13px/18px var(--body);
-  --amount: 500 14px/20px var(--mono);
+  --title: 700 36px/38px var(--display);
+  --heading: 700 26px/28px var(--display);
+  --subhead: 600 20px/24px var(--display);
+  --copy: 400 16px/22px var(--body);
+  --detail: 500 14px/18px var(--body);
+  --caption: 500 12px/16px var(--mono);
+  --amount: 500 15px/20px var(--mono);
+  --tracking: .09em;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-6: 24px;
-  --space-8: 32px;
   --control: 44px;
-  --corner: 6px;
-  --round: 10px;
-  --badge: 14px;
-  --capsule: 999px;
+  --corner: 2px;
+  --round: 3px;
+  --badge: 4px;
+  --tag-end: 2px 14px 14px 2px;
   --divider: 1px solid var(--line);
   --boundary: 1px solid var(--edge);
-  --ring: 3px solid var(--info);
-  --offset: 2px;
-  --fade: 180ms ease-out;
+  --ring: 2px solid var(--info);
+  --offset: 3px;
+  --float: 0 3px 0 var(--line);
+  --fade: 110ms ease-out;
   --chance: var(--well);
   --chance-high: var(--danger);
   --route: var(--self);
   --chart-line-1: var(--go);
   --chart-line-2: var(--info);
   --chart-line-3: var(--warning);
-  --chart-area-top: .12;
+  --chart-area-top: .05;
   --chart-area-bottom: 0;
   --chart-bg: var(--panel);
   --chart-grid: var(--line);
@@ -123,7 +117,12 @@
 }
 
 @media (max-width: 720px) {
-  :root { --chart-height: 250px; }
+  :root {
+    --chart-height: 250px;
+    --portrait-size: 32px;
+    --gear-size: 56px;
+    --item-size: 96px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   :root { --fade: 0s linear; }

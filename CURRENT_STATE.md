@@ -29,7 +29,7 @@ Last updated: 2026-12-10.
 
 The UI follows the Claude Design canvas in `docs/design/` (redesign of 2026-12-08: light "field map" style, Barlow fonts).
 
-The proposed [Exfil design system](docs/design-system.md) has dark and light previews. The app does not load `src/design/tokens.css` yet.
+The owner chose [Exfil C](docs/design-system.md). Its previews show raid photos, portraits and item images. The app does not load `src/design/tokens.css` yet.
 
 - **Raid planner** (`#/planner/<map>/<step>`): map chips with the best raid marked (each chip shows its story steps and side quests, and locked story steps), both raid clocks beside **Pick a raid**, a pan-and-zoom tarkov.dev map with numbered pins, cluster pins, and hover cards, and a rail with three tabs: **To do** (story steps, trader quests), **Prepare** (Bring list, keys when Locked doors is on, off-raid steps), and **Intel** (only the bosses that can spawn and the live events on the map, with a link to the Intel page). Clicking a pin opens the step in a side sheet. **Start raid** opens the raid screen.
 - **In raid** (`#/raid/<map>/<step>`): for a second monitor, a phone, or alt-tab. One map and one list, **Quests / Story**: active trader quests, then story steps, with the key each one needs. Chips **Quests** and **Story** show or hide each group in the list and on the map (saved in this browser). Map layers are behind one button. It keeps the screen on. **Pop out** (Chrome and Edge on desktop) opens the same screen in an always-on-top browser window (Document Picture-in-Picture); it never touches the game and needs Borderless mode to show over it. The pop-out has its own saved layers: only story step pins and active quest markers are on at first, and each layer can be turned on under **Layers**.

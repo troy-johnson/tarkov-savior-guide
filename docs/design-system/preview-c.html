@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exfil · C / Raid guide</title>
+<script>document.documentElement.dataset.theme = location.search === '?light' ? 'light' : 'dark'</script>
+<link rel="stylesheet" href="../../src/design/tokens.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; font:var(--copy); color:var(--text); background:var(--canvas); font-variant-numeric:tabular-nums }
+  main { max-width:1240px; margin:auto; padding:24px 32px; counter-reset:unit }
+  header,nav,.row,.rail,.ticks,.tag { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+  header { padding-bottom:16px; border-bottom:var(--boundary) }
+  .end { margin-left:auto }
+  nav { gap:0 }
+  h1,h2,h3,p { margin:0 }
+  h1,h2,h3,.pages,.rail,button,a { text-transform:uppercase; letter-spacing:.04em }
+  h1 { font:var(--title) }
+  h2 { font:var(--heading) }
+  h3 { font:var(--subhead) }
+  code,td { font:var(--amount) }
+  small,.eyebrow,.tag,.place,.ticks,.swatches b,.swatches code { font:var(--caption) }
+  p,small,.eyebrow,.swatches code { color:var(--quiet) }
+  .pages,.rail,button,a { font:600 17px var(--display) }
+  .pages { margin-left:40px; gap:28px; color:var(--secondary) }
+  .pages b { padding:12px }
+  .green { color:var(--go) }
+  .done { color:var(--complete) }
+  .offline { color:var(--inactive) }
+  .quest { color:var(--quest) }
+  .proof { color:var(--proof) }
+  .warn { color:var(--warning) }
+  .danger { color:var(--danger) }
+  button,a,input { min-height:var(--control); border:var(--boundary); background:none; color:var(--text); padding:0 16px; border-radius:var(--corner) }
+  input { font:var(--copy); background:var(--panel) }
+  a { display:grid; place-content:center; text-decoration:none; transition:background-color var(--fade) }
+  a:hover { background:var(--well) }
+  :root[data-theme=dark] [href="?dark"],:root[data-theme=light] [href="?light"] { background:var(--text); color:var(--on-solid) }
+  .primary,.pages b,.rail .green,.tag.green,.chosen,.ticks .green { background:var(--selected); color:var(--on-solid); border-color:var(--selected) }
+  .tag.live { background:var(--well); color:var(--go); border-color:var(--well) }
+  :focus-visible,.focus { outline:var(--ring); outline-offset:var(--offset) }
+  .primary:before { content:"▶"; font-size:12px; margin-right:8px }
+  .tag { display:inline-flex; border:1px solid currentColor; border-radius:var(--tag-end); gap:7px; padding:3px 10px 3px 7px; text-transform:uppercase }
+  .tag:before { content:""; width:6px; height:6px; border-radius:50%; border:1px solid }
+  .green.tag:before { background:currentColor }
+  section { margin-top:16px }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+  .planner { grid-template-columns:1.45fr 1fr }
+  article { min-width:0; padding:16px; border:var(--divider); background:var(--panel); position:relative; border-radius:var(--corner); counter-increment:unit }
+  article:before,article:after { content:""; position:absolute; width:16px; height:16px; pointer-events:none }
+  article:before { top:-1px; left:-1px; border-left:var(--boundary); border-top:var(--boundary) }
+  article:after { bottom:-1px; right:-1px; border-right:var(--boundary); border-bottom:var(--boundary) }
+  article:before,article:after { border-color:var(--secondary) }
+  .eyebrow { display:block; letter-spacing:var(--tracking); text-transform:uppercase; margin-bottom:6px }
+  article .eyebrow:before { content:counter(unit,decimal-leading-zero) " / "; color:var(--secondary) }
+  .map { position:relative; background:var(--map-land); height:266px; margin-top:12px; overflow:hidden }
+  .map svg { width:100%; height:100% }
+  .map:after { content:""; position:absolute; inset:0; background:linear-gradient(var(--edge) 1px,transparent 1px),linear-gradient(90deg,var(--edge) 1px,transparent 1px); background-size:48px 48px; opacity:.28 }
+  .pin,.place { position:absolute; z-index:1; background:var(--canvas); color:var(--text); font:var(--caption); text-transform:uppercase; padding:3px 6px }
+  .pin { width:32px; height:32px; border-radius:50%; transform:translate(-50%,-50%); display:grid; place-content:center; font:var(--amount); color:var(--go); border:2px solid; box-shadow:0 0 0 2px var(--canvas) }
+  .q { border-radius:var(--corner); color:var(--quest) }
+  .legend { font:var(--caption); margin-top:10px; text-transform:uppercase }
+  .rail { margin:8px 0 0; gap:0; border:var(--divider); color:var(--secondary) }
+  .rail span { padding:8px 12px; flex:1; text-align:center; white-space:nowrap }
+  .task { display:grid; grid-template-columns:20px 96px 1fr; align-items:center; gap:12px; padding:11px 0; border-bottom:var(--divider) }
+  .task div > b:first-child { font-size:17px }
+  .rail code { margin-left:4px }
+  .timer { font:var(--amount); color:var(--text) }
+  .task small,.ticks { font-size:13px; line-height:18px }
+  .task:last-child { border:none; padding-bottom:0 }
+  .box { height:20px; border:var(--boundary); border-radius:var(--corner); text-align:center; line-height:18px }
+  .checked { background:var(--complete); color:var(--on-solid) }
+  .ticks { margin-top:4px; text-transform:uppercase; gap:8px }
+  .ticks span { padding:2px 8px; border-radius:var(--tag-end); font-size:12px }
+  .ticks span:first-child { min-width:72px }
+  .ticks .offline:before { content:"– " }
+  label,th { font:var(--detail); color:var(--secondary) }
+  .switch { display:inline-block; border:1px solid var(--go); width:32px; padding:3px; vertical-align:middle; margin-right:8px }
+  .switch:after { content:""; display:block; background:var(--go); width:12px; height:12px; margin-left:auto }
+  table { width:100%; text-align:left; border-collapse:collapse; margin:8px 0 }
+  td { text-align:right }
+  td,th { padding:5px 0; border-bottom:var(--divider) }
+  .plot { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center }
+  .plot code { color:var(--chart-axis-text); font-size:var(--chart-font-size); line-height:46px }
+  .swatches { display:grid; grid-template-columns:repeat(10,1fr); gap:12px }
+  .swatches i { display:block; background:var(--sample); border:var(--divider); height:22px }
+  .swatches b { text-transform:uppercase }
+  .swatches code { display:block }
+  article img,.maps img { display:block; object-fit:cover; border-radius:var(--corner); background:var(--well); border:var(--photo-frame) }
+  .maps { display:grid; grid-template-columns:repeat(4,1fr); gap:16px }
+  .maps div { background:var(--panel); border:var(--divider); border-radius:var(--corner); overflow:hidden }
+  .maps .chosen { background:var(--selected); border-color:var(--go) }
+  .maps img { width:100%; aspect-ratio:3 / 1; border:0 }
+  .maps b { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; text-transform:uppercase; font:var(--subhead) }
+  .task > img,.missing { width:96px; aspect-ratio:var(--photo-ratio) }
+  .missing { display:grid; place-content:center; background:var(--well); color:var(--quiet); font:var(--subhead) }
+  .compact .task { grid-template-columns:20px 64px 1fr }
+  .compact img { width:64px }
+  .gear { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px }
+  .gear div,.person,.product,.journal { display:flex; align-items:center; gap:12px }
+  .gear div { background:var(--well); font:var(--detail); padding:10px; flex-direction:column; text-align:center; gap:6px }
+  .gear img { width:var(--gear-size); height:var(--gear-size); object-fit:contain; border:0 }
+  .person img { width:var(--portrait-size); height:var(--portrait-size) }
+  .product img { width:var(--item-size); height:var(--item-size); object-fit:contain; padding:6px }
+  .product div { flex:1 }
+  .boss img { width:88px; height:88px }
+  .journal img { width:50%; aspect-ratio:2 / 1; object-position:35% center }
+  .journal { gap:16px }
+  .boss { display:grid; grid-template-columns:88px 1fr auto; align-items:center; gap:12px }
+  .exit { grid-column:1 / -1; display:flex; align-items:center; gap:12px; border-top:var(--divider); padding-top:10px }
+  .exit img { width:88px; height:auto; aspect-ratio:var(--photo-ratio) }
+  .chance { padding:6px 10px; background:var(--chance-high); color:var(--on-solid); font:var(--amount) }
+  .quests .task { grid-template-columns:128px 1fr }
+  .quests .task > img { width:128px }
+  .quests .person { margin-top:4px; gap:8px }
+  .quests .person img { aspect-ratio:1 }
+  .credits { border-top:var(--divider); margin-top:16px; padding-top:12px; font:var(--caption); color:var(--quiet) }
+  .credits a { display:inline; font:inherit; text-transform:none; border:0; padding:0; text-decoration:underline; color:var(--info) }
+  .pin-card { position:absolute; bottom:8px; left:10px; z-index:2; width:152px; padding:6px; background:var(--panel); border:var(--boundary); box-shadow:var(--float); font:var(--detail) }
+  .pin-card img { width:100%; aspect-ratio:var(--photo-ratio); margin-bottom:4px }
+  .compact .task { padding:13px 0 }
+  .compact .row { margin-bottom:4px }
+  .product { margin:6px 0 12px }
+  .product p { margin-top:6px; font:var(--detail) }
+  .task .ticks { column-gap:4px }
+  .task .ticks .offline { padding-left:0; padding-right:0 }
+  .maps img.failed,article img.failed { object-fit:contain; padding:4px; background:var(--well); filter:grayscale(1) }
+  .gear img,.boss > img,.product img { background:var(--well) }
+  @media(max-width:1080px) { .swatches { grid-template-columns:repeat(5,1fr) } }
+  @media(max-width:1000px) {
+    main { padding:16px }
+    .grid { grid-template-columns:1fr }
+    .planner article:first-child { order:2 }
+    .planner article:first-child .eyebrow:before { content:"02 / " }
+    .planner article:last-child .eyebrow:before { content:"01 / " }
+    .planner article:first-child .row:first-child { display:grid; grid-template-columns:1fr auto }
+    .planner .row:first-child .primary { grid-column:2; grid-row:1 / 3 }
+    .planner article:first-child .tag { justify-self:start }
+    .pages,header small { display:none }
+    header img { width:44px; height:44px }
+    .row { gap:8px }
+    button,a { padding:0 10px }
+    .map { height:190px }
+    .swatches { grid-template-columns:repeat(4,1fr) }
+    .maps { grid-template-columns:1fr 1fr; gap:8px }
+    .maps img { aspect-ratio:2.5 / 1 }
+    .maps b { padding:6px 8px; font-size:18px }
+    .task,.compact .task { grid-template-columns:20px 64px 1fr; gap:8px }
+    .task > img,.missing { width:64px }
+    .pin-card { display:none }
+    .gear div { padding:6px; gap:4px }
+    .ticks { gap:4px }
+    .ticks span { padding:2px 6px }
+    .rail span { padding:8px }
+    .product { align-items:flex-start }
+    .product p,.boss p { font:var(--detail) }
+    .product .tag { margin:0 }
+    .quests .task { grid-template-columns:96px 1fr }
+    .quests .task > img { width:96px }
+    .journal { display:block }
+    .journal img { width:100%; margin-bottom:12px }
+    .boss { grid-template-columns:72px 1fr auto }
+    .boss > img { width:72px; height:72px }
+    .exit img { width:72px }
+    .compact .task { padding:10px 0 }
+    .task .ticks .offline { font-size:12px }
+    .task .ticks span:first-child { min-width:62px }
+    .product table { margin-bottom:0 }
+  }
+</style>
+<main>
+  <header>
+    <img src="../../public/favicon.svg" width="64" height="64" alt="">
+    <div><h1>Exfil</h1><small>C / SQUAD PLANNER</small></div>
+    <div class="row pages"><b>Raid planner</b><span>In raid</span><span>Items</span></div>
+    <nav class="end"><a href="?dark">Dark</a><a href="?light">Light</a></nav>
+  </header>
+  <section class="maps" aria-label="Map choices">
+    <div class="chosen"><img src="img/customs.webp" alt=""><b>Customs <code>✓ 03</code></b></div>
+    <div><img src="img/woods.webp" alt=""><b>Woods <code>02</code></b></div>
+    <div><img src="img/ground-zero.webp" alt=""><b>Ground Zero <code>05</code></b></div>
+    <div><img src="img/shoreline.webp" alt=""><b>Shoreline <code>01</code></b></div>
+  </section>
+  <section class="grid planner">
+    <article>
+      <div class="row">
+        <div><span class="eyebrow">Raid planner</span><h2>Customs</h2></div>
+        <span class="tag green">3 available</span>
+        <button class="primary end">Start raid</button>
+      </div>
+      <div class="map">
+        <svg viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Sample map with two story pins and one trader quest">
+          <path fill="var(--map-park)" d="M0 0H640V82L544 70 493 26 367 76 295 46 0 95Z M300 240L480 174 640 208V240Z"/>
+          <path stroke="var(--map-water)" stroke-width="52" fill="none" d="M118 -10L207 93 215 143 163 266"/>
+          <g stroke="var(--map-road)" fill="none">
+            <path stroke-width="13" d="M-20 172L292 110 408 129 535 91 660 154"/>
+            <path stroke-width="6" d="M37 0L72 151 33 240M246 0L314 111 288 248M451 0L505 101 508 244M390 126L368 240"/>
+          </g>
+          <path fill="var(--map-block)" d="M74 84h68v40H74zM16 192h79v26H16zM313 45h77v48h-77zM413 42h26v52h-26zM326 146h42v53h-42zM413 157h69v21h-69zM535 129h29v52h-29zM578 49h50v22h-50z"/>
+          <path stroke="var(--panel)" stroke-width="7" fill="none" d="M95 107L146 142 296 112 355 67 443 165"/>
+          <path stroke="var(--route)" stroke-dasharray="9 6" stroke-width="3" fill="none" d="M95 107L146 142 296 112 355 67 443 165"/>
+        </svg>
+        <span class="pin" style="left:15%;top:45%">1</span>
+        <span class="pin q" style="left:55%;top:28%">Q</span>
+        <span class="pin" style="left:69%;top:69%">2</span>
+        <span class="place" style="left:5%;top:14%">Big Red</span>
+        <span class="place" style="right:7%;top:10%">Dorms</span>
+        <span class="place" style="left:35%;bottom:8%">Construction</span>
+        <div class="pin-card"><img src="img/room.webp" alt="Door to room 110">Kozlov · Room 110</div>
+      </div>
+      <div class="row legend"><b class="green">1 · 2 &nbsp; Story</b><b class="quest">Q &nbsp; Trader quest</b><small class="end">Sample route</small></div>
+    </article>
+    <article>
+      <div class="row"><div><span class="eyebrow">Raid planner</span><h2>Squad</h2></div><span class="tag green live end">Connected</span></div>
+      <div class="rail"><span class="green">To do <code>03</code></span><span>Prepare</span><span>Intel</span></div>
+      <div class="task"><span class="box checked">✓</span><img src="img/room.webp" alt="Room 110 in the two-storey dorms"><div><b>Find Kozlov’s home</b><div class="ticks"><span class="done">✓ Troy</span><span class="green">○ Brendan</span></div></div></div>
+      <div class="task"><span class="box"></span><span class="missing" aria-hidden="true">02</span><div><b>Locate the BEAR squad</b><div class="ticks"><span class="green">○ Troy</span><span class="offline">Brendan · Locked</span></div></div></div>
+      <div class="task"><span class="box"></span><img src="img/check.webp" alt=""><div><b>Background Check</b><div class="ticks"><span class="green">○ Troy</span><span class="done">✓ Brendan</span></div></div></div>
+    </article>
+  </section>
+  <section class="grid">
+    <article class="compact">
+      <span class="eyebrow">In raid · Pop out</span>
+      <div class="row"><h2>Customs</h2><small class="end">PvP · <span class="timer">12 min</span></small><span class="tag green live">In raid</span></div>
+      <div class="task"><span class="box"></span><img src="img/cargo.webp" alt=""><div><b>Abandoned Cargo</b><br><small><b class="quest">Q</b> &nbsp; Therapist</small></div></div>
+      <div class="task"><span class="box"></span><img src="img/check.webp" alt=""><div><b>Background Check</b><br><small><b class="quest">Q</b> &nbsp; Prapor · <b class="warn">Machinery key</b></small></div></div>
+      <div class="task"><span class="box checked">✓</span><img src="img/evidence.webp" alt=""><div><b class="done">Bad Rep Evidence</b><br><small>Prapor · Done</small></div></div>
+    </article>
+    <article>
+      <span class="eyebrow">Items · Keep or sell</span>
+      <div class="product"><img src="img/analyzer.webp" alt=""><div>
+      <div class="row"><h2>Gas analyzer</h2><span class="tag warn end">Keep · FIR</span></div>
+      <p>Therapist · Sanitary Standards – Part 1</p>
+      <table><tr><th>Flea · 24 h average</th><td>34,800 ₽</td></tr><tr><th>Trader</th><td>12,600 ₽</td></tr></table>
+      </div></div>
+      <div class="row"><b>Price trend</b><small>7 days</small><code class="end done">+8.1%</code></div>
+      <div class="plot"><svg width="100%" height="74" viewBox="0 0 500 74" preserveAspectRatio="none" role="img" aria-label="Sample flea price rose 8.1 percent over seven days">
+        <path stroke="var(--chart-grid)" d="M0 14H500M0 37H500M0 60H500"/>
+        <path stroke="var(--chart-line-1)" stroke-width="3" fill="none" d="M2 58L84 45 167 53 250 28 333 40 416 12 498 21"/>
+      </svg><code>36k ₽<br>32k ₽</code></div>
+    </article>
+  </section>
+  <section class="grid">
+    <article class="quests">
+      <span class="eyebrow">Quests · Customs</span>
+      <div class="task"><img src="img/cargo.webp" alt="" loading="lazy"><div><h3>Abandoned Cargo</h3><div class="person"><img src="img/therapist.webp" alt="" loading="lazy">Therapist</div></div></div>
+      <div class="task"><img src="img/check.webp" alt="" loading="lazy"><div><h3>Background Check</h3><div class="person"><img src="img/prapor.webp" alt="" loading="lazy">Prapor</div></div></div>
+    </article>
+    <article>
+      <span class="eyebrow">Bring · Keys</span>
+      <h2>Customs</h2>
+      <div class="gear">
+        <div><img src="img/machinery.webp" alt="" loading="lazy">Machinery key</div>
+        <div><img src="img/dorm-key.webp" alt="" loading="lazy">Dorm room 110 key</div>
+        <div><img src="img/bunkhouse.webp" alt="" loading="lazy">Portable bunkhouse key</div>
+      </div>
+    </article>
+    <article class="journal">
+      <img src="img/dorms.webp" alt="A desk beside the window in room 110" loading="lazy">
+      <div><span class="eyebrow">Journal · Chapter 03</span><h2>Accidental Witness</h2><p>Find Kozlov’s home in the two-storey dorms.</p></div>
+    </article>
+    <article class="boss">
+      <img src="img/reshala.webp" alt="" loading="lazy">
+      <div><span class="eyebrow">Intel · Boss</span><h2>Reshala</h2><p>Customs · Dorms</p></div>
+      <span class="chance">60%</span>
+      <div class="exit"><img src="img/exit.webp" alt="The road barrier outside the dorms" loading="lazy"><div><small>EXTRACT</small><h3>Dorms V-Ex</h3></div></div>
+    </article>
+  </section>
+  <footer class="credits">
+    Art © Battlestate Games and its licensors · Items, quests and portraits via <a href="https://tarkov.dev/api">tarkov.dev</a><br>
+    Photos: <a href="https://escapefromtarkov.fandom.com/wiki/Accidental_Witness">EFT Wiki</a> · Muhawi and Maskaplovitch · <a href="img/SOURCES.md">Sources and terms</a><br>
+    Sample data and route. Exfil is not affiliated with Battlestate Games.
+  </footer>
+  <section>
+    <span class="eyebrow">Palette · Surface and signal</span>
+    <div class="swatches"></div>
+  </section>
+  <section class="grid">
+    <article>
+      <span class="eyebrow">Type</span>
+      <h1>Raid planner</h1><h2>Current objectives</h2><h3>Steps on this map</h3>
+      <p>Find the case in the dorms.</p><code>08:58 &nbsp; 34,800 ₽</code>
+    </article>
+    <article>
+      <span class="eyebrow">Controls and states</span>
+      <div class="row"><button class="primary">Start raid</button><button>Layers</button><label><i class="switch"></i>Show done</label></div>
+      <div class="row" style="margin:16px 0"><input class="focus" size="12" aria-label="Item search" value="Gas analyzer" readonly><span class="tag offline">Offline</span></div>
+      <div class="row"><span class="tag proof">Major evidence</span><span class="tag danger">Point of no return</span></div>
+    </article>
+  </section>
+</main>
+<script>
+  for (const photo of document.querySelectorAll('article img, .maps img')) {
+    const fallback = () => {
+      photo.classList.add('failed')
+      photo.alt = ''
+      photo.src = '../../public/favicon.svg'
+    }
+    if (photo.complete && !photo.naturalWidth) fallback()
+    else photo.addEventListener('error', fallback, { once: true })
+  }
+  const root = getComputedStyle(document.documentElement)
+  for (const name of ['canvas','panel','well','text','go','inactive','complete','quest','quiet','secondary','line','edge','map-land','map-park','self','mate','info','proof','warning','danger']) {
+    const hex = root.getPropertyValue('--' + name).trim()
+    const tile = document.createElement('div')
+    tile.style.setProperty('--sample', hex)
+    tile.innerHTML = `<i></i><b>${name}</b><code>${hex}</code>`
+    document.querySelector('.swatches').append(tile)
+  }
+</script>
+</html>
