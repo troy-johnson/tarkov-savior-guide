@@ -12,6 +12,7 @@
 //	../../public/favicon.svg                    site favicon and header logo (green)
 //	../../public/favicon.png                    32 px favicon (green)
 //	../../public/apple-touch-icon.png           180 px home-screen icon (green, on the dark tile colour)
+//	../../public/icon-192.png, icon-512.png     web app manifest icons (green)
 //
 // The tray icon needs no output file: the app embeds png/ and builds its .ico at start.
 package main
@@ -66,6 +67,10 @@ func main() {
 	must(err)
 	must(os.WriteFile("../../public/favicon.png", fav, 0o644))
 	must(writeTouchIcon("../../public/apple-touch-icon.png"))
+	must(writeResized("../../public/icon-192.png", 192))
+	big, err := os.ReadFile("png/exfil-green-512.png")
+	must(err)
+	must(os.WriteFile("../../public/icon-512.png", big, 0o644))
 	fmt.Println("icons written")
 }
 
@@ -170,6 +175,20 @@ func writeTouchIcon(path string) error {
 	dst := image.NewNRGBA(image.Rect(0, 0, 180, 180))
 	draw.Draw(dst, dst.Bounds(), &image.Uniform{tile}, image.Point{}, draw.Src)
 	xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, src.Bounds(), xdraw.Over, nil)
+	var buf bytes.Buffer
+	if err := png.Encode(&buf, dst); err != nil {
+		return err
+	}
+	return os.WriteFile(path, buf.Bytes(), 0o644)
+}
+
+func writeResized(path string, size int) error {
+	src, err := load("green", 512)
+	if err != nil {
+		return err
+	}
+	dst := image.NewNRGBA(image.Rect(0, 0, size, size))
+	xdraw.CatmullRom.Scale(dst, dst.Bounds(), src, src.Bounds(), xdraw.Src, nil)
 	var buf bytes.Buffer
 	if err := png.Encode(&buf, dst); err != nil {
 		return err

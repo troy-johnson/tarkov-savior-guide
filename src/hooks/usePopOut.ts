@@ -22,6 +22,15 @@ export function usePopOut() {
       if (el instanceof HTMLLinkElement) (copy as HTMLLinkElement).href = el.href;
       w.document.head.append(copy);
     });
+    // The Exfil logo as the window's icon. Absolute URL, for the same reason.
+    document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]').forEach((el) => {
+      const icon = w.document.createElement('link');
+      icon.rel = 'icon';
+      icon.href = el.href;
+      if (el.type) icon.type = el.type;
+      if (el.sizes.value) icon.setAttribute('sizes', el.sizes.value);
+      w.document.head.append(icon);
+    });
     const root = w.document.createElement('div');
     root.className = 'popout';
     w.document.body.append(root);

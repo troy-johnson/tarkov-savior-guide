@@ -33,7 +33,7 @@ jobs:
         run: go generate ./...
 
       - name: Check that the icon files are committed
-        run: git diff --exit-code -- cmd/exfil-tray/rsrc_windows_amd64.syso ../public/favicon.svg ../public/favicon.png ../public/apple-touch-icon.png
+        run: git diff --exit-code -- cmd/exfil-tray/rsrc_windows_amd64.syso ../public
 
       - name: Test
         run: go test ./...
