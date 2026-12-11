@@ -1,0 +1,130 @@
+/* Exfil. Set data-theme on the document root, including in Pop out. */
+:root {
+  --charcoal: #1c1f1c;
+  --tag: #f2efe6;
+  --smoke-300: #83dea1;
+  --smoke-500: #3fbf6a;
+  --smoke-700: #236c44;
+  --ash-300: #a0a69f;
+  --ash-500: #6e736e;
+  --ash-700: #414641;
+
+  color-scheme: dark;
+  --canvas: var(--charcoal);
+  --panel: #252a26;
+  --well: #323a34;
+  --text: var(--tag);
+  --secondary: #cdd4cc;
+  --quiet: #b0bab1;
+  --line: var(--ash-700);
+  --edge: #89968b;
+  --go: var(--smoke-300);
+  --inactive: var(--quiet);
+  --complete: #afcfa1;
+  --danger: #ff9991;
+  --warning: #f5c471;
+  --info: #94c8ff;
+  --proof: #cfb2ff;
+  --quest: #70dacf;
+  --self: #ffae72;
+  --mate: #ffa6ce;
+  --on-solid: var(--charcoal);
+  --float: 0 8px 24px #0006;
+  --map-land: #29322d;
+  --map-block: #556059;
+  --map-road: #818a83;
+  --map-water: #214557;
+  --map-park: #304c39;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #eef1ec;
+  --panel: #fcfdf9;
+  --well: #dfe6de;
+  --text: var(--charcoal);
+  --secondary: var(--ash-700);
+  --quiet: #535f56;
+  --line: #c6cec5;
+  --edge: var(--ash-500);
+  --go: #175b36;
+  --complete: #435f37;
+  --danger: #9e302e;
+  --warning: #764900;
+  --info: #22578c;
+  --proof: #643c95;
+  --quest: #00615e;
+  --self: #95400a;
+  --mate: #95265d;
+  --on-solid: var(--panel);
+  --float: 0 8px 24px #1c1f1c26;
+  --map-land: #dfe6de;
+  --map-block: #adb8ae;
+  --map-road: #fcfdf9;
+  --map-water: #b6d3e2;
+  --map-park: #bed5bc;
+}
+
+:root {
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: Barlow, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --title: 700 40px/44px var(--display);
+  --heading: 700 28px/32px var(--display);
+  --subhead: 600 21px/26px var(--display);
+  --copy: 400 16px/24px var(--body);
+  --detail: 500 14px/20px var(--body);
+  --caption: 600 13px/18px var(--body);
+  --amount: 500 14px/20px var(--mono);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --control: 44px;
+  --corner: 6px;
+  --round: 10px;
+  --badge: 14px;
+  --capsule: 999px;
+  --divider: 1px solid var(--line);
+  --boundary: 1px solid var(--edge);
+  --ring: 3px solid var(--info);
+  --offset: 2px;
+  --fade: 180ms ease-out;
+  --chance: var(--well);
+  --chance-high: var(--danger);
+  --route: var(--self);
+  --chart-line-1: var(--go);
+  --chart-line-2: var(--info);
+  --chart-line-3: var(--warning);
+  --chart-area-top: .12;
+  --chart-area-bottom: 0;
+  --chart-bg: var(--panel);
+  --chart-grid: var(--line);
+  --chart-axis: var(--edge);
+  --chart-axis-text: var(--quiet);
+  --chart-text: var(--secondary);
+  --chart-zero: var(--quiet);
+  --chart-cursor: var(--quiet);
+  --chart-high: var(--complete);
+  --chart-low: var(--danger);
+  --chart-up: var(--complete);
+  --chart-down: var(--danger);
+  --chart-label-halo: var(--panel);
+  --chart-tooltip-bg: var(--panel);
+  --chart-tooltip-text: var(--text);
+  --chart-tooltip-border: var(--edge);
+  --chart-tooltip-shadow: var(--float);
+  --chart-font: var(--body);
+  --chart-font-num: var(--mono);
+  --chart-font-size: 13px;
+  --chart-height: 210px;
+}
+
+@media (max-width: 720px) {
+  :root { --chart-height: 250px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --fade: 0s linear; }
+}
