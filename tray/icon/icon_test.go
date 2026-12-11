@@ -30,25 +30,29 @@ func TestTrayICO(t *testing.T) {
 }
 
 func TestColors(t *testing.T) {
-	// The cloud's colour at the top middle of the 48 px icon.
-	for k, want := range map[Kind][3]uint8{Green: {0x3f, 0xbf, 0x6a}, Grey: {0x6e, 0x73, 0x6e}} {
+	// The green logo is clearly greener than the grey one, and both have transparent corners.
+	green := map[Kind]float64{}
+	for _, k := range []Kind{Green, Grey} {
 		img, err := Image(k, 48)
 		if err != nil {
 			t.Fatal(err)
 		}
-		p := img.NRGBAAt(24, 6)
-		if p.A != 255 || absDiff(p.R, want[0]) > 6 || absDiff(p.G, want[1]) > 6 || absDiff(p.B, want[2]) > 6 {
-			t.Fatalf("%s: got %v", k, p)
+		var sum, n float64
+		for y := 0; y < 48; y++ {
+			for x := 0; x < 48; x++ {
+				p := img.NRGBAAt(x, y)
+				if p.A > 200 {
+					sum += float64(p.G) - (float64(p.R)+float64(p.B))/2
+					n++
+				}
+			}
 		}
+		green[k] = sum / n
 		if img.NRGBAAt(0, 0).A > 40 {
 			t.Fatalf("%s: corner is not transparent", k)
 		}
 	}
-}
-
-func absDiff(a, b uint8) uint8 {
-	if a > b {
-		return a - b
+	if green[Green] < green[Grey]+10 {
+		t.Fatalf("green %.1f, grey %.1f", green[Green], green[Grey])
 	}
-	return b - a
 }

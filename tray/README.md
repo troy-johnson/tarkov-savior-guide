@@ -16,7 +16,9 @@ Exfil is not affiliated with or approved by Battlestate Games. Use it at your ow
 3. Windows SmartScreen can show "Windows protected your PC", because the app is new and not signed.
    Click **More info**, then **Run anyway**.
 4. Exfil asks to install itself to `%LocalAppData%\Programs\Exfil`. Click **Yes**.
-   Exfil copies itself there and starts from there. You can then delete the downloaded file.
+   Exfil copies itself there, adds **Exfil** to the Start Menu, adds an entry in Settings > Apps, and
+   starts from there. You can then delete the downloaded file. This is for your user only and needs no
+   admin rights.
 5. The Exfil settings window opens:
    1. On the Exfil site, open Squad and copy the invite link. Paste it in "Squad invite link". Click **Save**.
    2. Choose your player in "You are". Click **Save**.
@@ -44,10 +46,21 @@ This setting is off by default. When you turn it on:
 Exfil never opens, changes, renames, or deletes a screenshot. Screenshots from before you turned the setting
 on do not count. Exfil never takes a screenshot for you.
 
+To open the window again, start Exfil from the Start Menu. If Exfil is already running, it opens its
+settings window. It does not start a second copy.
+
 To update: quit Exfil from the tray icon, then run the new `exfil-tray.exe` and click **Yes**.
 
-To remove: quit Exfil. Turn off "Start with Windows" first if you turned it on. Delete
-`%LocalAppData%\Programs\Exfil` and `%AppData%\Exfil`.
+To remove:
+
+1. Open Windows Settings > Apps > Installed apps (or "Apps & features"). Find **Exfil** and click
+   **Uninstall**. You can also run `"%LocalAppData%\Programs\Exfil\exfil-tray.exe" --uninstall`.
+2. Click **Yes**. Exfil quits the running copy. Then it removes the Start Menu shortcut, the
+   "Start with Windows" value, the Apps entry, and `%LocalAppData%\Programs\Exfil`. The folder is
+   deleted a few seconds after the uninstaller closes, by a short hidden `cmd` command.
+3. Exfil asks if you want to keep your settings in `%AppData%\Exfil`. Click **No** to delete them.
+
+The uninstaller removes only these places. It never touches the game or its folders.
 
 ## What Exfil reads
 
@@ -56,7 +69,7 @@ To remove: quit Exfil. Turn off "Start with Windows" first if you turned it on. 
 - The registry uninstall entry of the game, only to find the `Logs` folder.
 - Only if you turn on "Share my position from screenshots": the **names** of new files in
   `Documents\Escape from Tarkov\Screenshots`. Exfil never opens the image files.
-- Its own settings in `%AppData%\Exfil\config.json`. The settings window keeps its WebView2 data in
+- Its own settings in `%AppData%\Exfil\config.json`, and its own Start Menu shortcut and Apps entry. The settings window keeps its WebView2 data in
   `%AppData%\Exfil\WebView2`.
 - Only when you click **Browse…**: the folder that you choose, to check that it holds the game's log
   folders or screenshots (names only).
@@ -132,6 +145,16 @@ The functions that Exfil itself calls are:
   (uninstall keys), `RegCreateKeyExW`, `RegSetValueExW` and `RegDeleteValueW` (only the `Exfil` value in
   the current user's Run key), `SHGetKnownFolderPath` (the Documents folder, for screenshot positions).
 - App: `CreateMutexW`, `MessageBoxW`, `ShellExecuteW` (opens the site in your browser).
+- One copy at a time: `CreateEventW` (the named events `Local\ExfilTrayShow` and `Local\ExfilTrayQuit`),
+  `WaitForMultipleObjects`, and, in a second start or the uninstaller, `OpenEventW`, `SetEvent`,
+  `OpenMutexW`, and `AllowSetForegroundWindow` (so that the running copy can bring its window to the
+  front).
+- Install and uninstall: `CoCreateInstance` (the Windows `ShellLink` object) with `IShellLinkW` and
+  `IPersistFile` for the Start Menu shortcut, `SHGetKnownFolderPath` (the Start Menu and AppData folders),
+  `RegCreateKeyExW`, `RegSetValueExW`, and `RegDeleteKeyW` (only the current user's
+  `Software\Microsoft\Windows\CurrentVersion\Uninstall\Exfil` key), `CreateProcessW` (starts the installed
+  copy, and the hidden `cmd.exe /c ping … & rmdir` that deletes the install folder after the uninstaller
+  ends), and the file functions that copy the exe and delete Exfil's own folders.
 - Tray, through the tray library: `Shell_NotifyIconW` and the menu and window functions of `user32.dll`
   for a hidden message window.
 - Settings window: `RegisterClassExW`, `CreateWindowExW`, `DefWindowProcW`, `ShowWindow`, `UpdateWindow`,
@@ -156,7 +179,7 @@ Exfil is written in Go and needs no C compiler.
 ```sh
 cd tray
 go test ./...
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-H windowsgui -s -w" -o exfil-tray.exe ./cmd/exfil-tray
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-H windowsgui -s -w -X main.version=0.0.0-dev" -o exfil-tray.exe ./cmd/exfil-tray
 ```
 
 `go generate ./...` refreshes the quest list (`tasks/ids.txt`) from `src/data/trader-tasks*.json`, and the

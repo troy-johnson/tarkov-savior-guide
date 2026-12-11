@@ -27,6 +27,8 @@ func openURL(u string) { fmt.Println("Open:", u) }
 
 func openPage(u string) { openURL(u) }
 
+func uninstall() { fmt.Println("Uninstall is only on Windows.") }
+
 func setAutostart(bool) error { return fmt.Errorf("only on Windows") }
 
 func fatal(msg string) {

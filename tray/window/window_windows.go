@@ -12,6 +12,8 @@ import (
 	"github.com/wailsapp/go-webview2/pkg/edge"
 	"github.com/wailsapp/go-webview2/webviewloader"
 	"golang.org/x/sys/windows"
+
+	"github.com/troy-johnson/tarkov-savior-guide/tray/com"
 )
 
 const (
@@ -318,12 +320,6 @@ func closeController(c *edge.Chromium) {
 	if ctl == nil {
 		return
 	}
-	obj := (*comObject)(unsafe.Pointer(ctl))
 	const closeSlot = 3 + 21 // IUnknown, then Close is the 22nd method of ICoreWebView2Controller
-	syscall.SyscallN(obj.vtbl[closeSlot], uintptr(unsafe.Pointer(obj)))
-}
-
-// comObject is the memory layout of a COM object: a pointer to its method table.
-type comObject struct {
-	vtbl *[64]uintptr
+	(*com.Object)(unsafe.Pointer(ctl)).Call(closeSlot)
 }

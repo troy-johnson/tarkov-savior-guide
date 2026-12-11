@@ -10,9 +10,17 @@ import (
 
 	"github.com/troy-johnson/tarkov-savior-guide/tray/app"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/config"
+	"github.com/troy-johnson/tarkov-savior-guide/tray/install"
 )
 
+// version is set at build time: -ldflags "-X main.version=0.3.0".
+var version = "dev"
+
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == install.UninstallFlag {
+		uninstall() // before the app log opens a file in the settings folder
+		return
+	}
 	dir, err := config.Dir()
 	if err != nil {
 		fatal("Exfil could not find its settings folder: " + err.Error())
