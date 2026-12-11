@@ -105,6 +105,7 @@ func (s *Server) save(w http.ResponseWriter, r *http.Request) {
 	}
 	c.LogsDir = strings.TrimSpace(r.PostFormValue("logsDir"))
 	c.SharePositions = r.PostFormValue("sharePositions") == "on"
+	c.ScreenshotsDir = strings.TrimSpace(r.PostFormValue("screenshotsDir"))
 	c.StartWithOS = r.PostFormValue("startWithWindows") == "on"
 	c.Paused = r.PostFormValue("paused") == "on"
 	if err := s.App.Apply(c); err != nil {
@@ -176,6 +177,9 @@ td.t{color:#666;white-space:nowrap;width:1%}
 <label class="check"><input type="checkbox" name="sharePositions"{{if .S.Config.SharePositions}} checked{{end}}>
 <span>Share my position from screenshots<br><span class="hint">Off by default. When on, and only during a raid, the app reads the
 <b>file name</b> of a screenshot that you take yourself, and sends your position to your squad. It never opens the image.</span></span></label>
+<label for="screenshotsDir">Screenshots folder (optional)</label>
+<input type="text" id="screenshotsDir" name="screenshotsDir" value="{{.S.Config.ScreenshotsDir}}" placeholder="{{.S.ShotsDir}}">
+<p class="hint">{{if .S.ShotsErr}}Problem: {{.S.ShotsErr}}{{else}}Empty means {{.S.ShotsDir}}.{{end}}</p>
 <label class="check"><input type="checkbox" name="startWithWindows"{{if .S.Config.StartWithOS}} checked{{end}}><span>Start with Windows</span></label>
 <label class="check"><input type="checkbox" name="paused"{{if .S.Config.Paused}} checked{{end}}><span>Pause (read and send nothing)</span></label>
 <button type="submit">Save</button></form>
@@ -191,6 +195,7 @@ memory or its files. Not affiliated with or approved by Battlestate Games. Use a
 <tr><td class="t">Logs</td><td>{{if .S.Watcher.Err}}{{.S.Watcher.Err}}{{else}}{{.S.Watcher.Session}}{{end}}</td></tr>
 <tr><td class="t">Game</td><td>{{if .S.GameActive}}active (log written {{ago .S.Watcher.LastActivity}}){{else}}no recent log activity{{end}}</td></tr>
 <tr><td class="t">Mode</td><td>{{if .S.Mode}}{{.S.Mode}}{{else}}not known yet{{end}}</td></tr>
+<tr><td class="t">Positions</td><td>{{if .S.Config.SharePositions}}on{{if .S.ShotsErr}} ({{.S.ShotsErr}}){{end}}{{else}}off{{end}}</td></tr>
 <tr><td class="t">Raid</td><td>{{if .S.RaidState}}{{.S.RaidState}} {{.S.Map}}{{else}}none{{end}}</td></tr>
 </table></div>
 {{if .S.FormatErrors}}<p class="msg warn">{{.S.FormatErrors}} log entries had an unknown format and were skipped. A game update may have

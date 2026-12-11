@@ -11,6 +11,7 @@ import (
 	"github.com/troy-johnson/tarkov-savior-guide/tray/config"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/logparse"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/raid"
+	"github.com/troy-johnson/tarkov-savior-guide/tray/screenshots"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/squad"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/tasks"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/watcher"
@@ -35,15 +36,18 @@ type App struct {
 	// SetAutostart turns "start with Windows" on or off. It is nil on other systems.
 	SetAutostart func(on bool) error
 
-	mu          sync.Mutex
-	cfg         config.Config
-	watch       *watcher.Watcher
-	client      *squad.Client
-	stopClient  context.CancelFunc
-	tracker     raid.Tracker
-	events      []Shown
-	formatError int
-	ctx         context.Context
+	mu    sync.Mutex
+	cfg   config.Config
+	watch *watcher.Watcher
+	shots *screenshots.Watcher
+	// ShotInterval is how often the screenshots folder is listed while positions are on.
+	ShotInterval time.Duration
+	client       *squad.Client
+	stopClient   context.CancelFunc
+	tracker      raid.Tracker
+	events       []Shown
+	formatError  int
+	ctx          context.Context
 }
 
 // New makes the app from saved settings.
@@ -56,7 +60,16 @@ func New(path string, cfg config.Config) *App {
 	a.watch.SetPaused(cfg.Paused)
 	a.watch.OnBatch = a.handleBatch
 	a.watch.OnSession = a.handleSession
+	a.shots = screenshots.NewWatcher(shotsDir(a.cfg))
+	a.ShotInterval = 2 * time.Second
 	return a
+}
+
+func shotsDir(c config.Config) string {
+	if c.ScreenshotsDir != "" {
+		return c.ScreenshotsDir
+	}
+	return screenshots.DefaultDir()
 }
 
 // Run starts the watcher and the squad connection, and blocks until the context ends.
@@ -65,7 +78,48 @@ func (a *App) Run(ctx context.Context) {
 	a.ctx = ctx
 	a.restartClientLocked()
 	a.mu.Unlock()
+	go a.runShots(ctx)
 	a.watch.Run(ctx)
+}
+
+// runShots lists the screenshots folder, only while "Share my position from screenshots" is on.
+func (a *App) runShots(ctx context.Context) {
+	tick := time.NewTicker(a.ShotInterval)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+		}
+		c := a.Config()
+		if !c.SharePositions || c.Paused {
+			a.shots.Reset() // when it is turned on again, older screenshots do not count
+			continue
+		}
+		for _, name := range a.shots.Poll() {
+			a.handleScreenshot(name, time.Now())
+		}
+	}
+}
+
+func (a *App) handleScreenshot(name string, now time.Time) {
+	p, ok := screenshots.ParseName(name)
+	if !ok {
+		return // a screenshot without a position, or another file
+	}
+	defer a.changed()
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if !a.cfg.SharePositions || a.cfg.Paused {
+		return
+	}
+	if !a.tracker.SetPos(raid.Pos{X: p.X, Y: p.Y, Z: p.Z, At: now}) {
+		a.show(now, "Screenshot position not shared: no raid in progress")
+		return
+	}
+	a.show(now, fmt.Sprintf("Position shared from a screenshot (%.0f, %.0f)", p.X, p.Z))
+	a.sendLiveLocked()
 }
 
 // Config returns a copy of the settings.
@@ -111,6 +165,10 @@ func (a *App) Apply(next config.Config) error {
 		next.Player, next.PlayerName = "", ""
 	}
 	a.cfg = next
+	if !next.SharePositions && a.tracker.Pos != nil {
+		a.tracker.Pos = nil
+		a.sendLiveLocked()
+	}
 	if next.Squad != prev.Squad || next.Server != prev.Server {
 		a.restartClientLocked()
 	} else if a.client != nil {
@@ -119,6 +177,7 @@ func (a *App) Apply(next config.Config) error {
 	a.mu.Unlock()
 	a.watch.SetDir(next.LogsDir)
 	a.watch.SetPaused(next.Paused)
+	a.shots.SetDir(shotsDir(next))
 	defer a.changed()
 	if err := config.Save(a.ConfigPath, next); err != nil {
 		return fmt.Errorf("could not save the settings: %w", err)
@@ -238,6 +297,8 @@ type Status struct {
 	GameActive   bool
 	FormatErrors int
 	Events       []Shown // newest first
+	ShotsDir     string
+	ShotsErr     string
 	Quests       int
 }
 
@@ -249,6 +310,10 @@ func (a *App) Status() Status {
 	if a.client != nil {
 		s.Squad = a.client.Info()
 		s.Connected = s.Squad.State == squad.StateLive
+	}
+	s.ShotsDir = a.shots.Dir()
+	if a.cfg.SharePositions {
+		s.ShotsErr = a.shots.Err()
 	}
 	s.GameActive = !s.Watcher.LastActivity.IsZero() && time.Since(s.Watcher.LastActivity) < 10*time.Minute
 	for i := len(a.events) - 1; i >= 0; i-- {

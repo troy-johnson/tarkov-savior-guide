@@ -24,6 +24,20 @@ Exfil is not affiliated with or approved by Battlestate Games. Use it at your ow
       `C:\Battlestate Games\Escape from Tarkov\Logs`. Click **Save**.
 6. Find the Exfil icon in the tray, next to the clock. Right-click it for Status, settings, Pause and Quit.
 
+## Share my position from screenshots (optional)
+
+This setting is off by default. When you turn it on:
+
+1. In a raid, press the game's screenshot key yourself. The game saves a file whose name holds your
+   position, for example `2026-12-10[14-05]_123.45, 6.78, -90.12_… (0).png`.
+2. Every 2 seconds Exfil lists the names in `Documents\Escape from Tarkov\Screenshots` (or the folder that you
+   enter in the settings). For a new name, it reads the x, y, z numbers from the name.
+3. Only while a raid is in progress, Exfil puts that position into your `live-raid` record. Your squad sees
+   you on the map. At the end of the raid, or when you turn the setting off, Exfil clears the position.
+
+Exfil never opens, changes, renames, or deletes a screenshot. Screenshots from before you turned the setting
+on do not count. Exfil never takes a screenshot for you.
+
 To update: quit Exfil from the tray icon, then run the new `exfil-tray.exe` and click **Yes**.
 
 To remove: quit Exfil. Turn off "Start with Windows" first if you turned it on. Delete
@@ -102,7 +116,8 @@ check, search the source in `tray/` for them: only this README names them.
 
 The functions that Exfil itself calls are: `CreateFileW` (read-only, shared), `ReadFile`, `RegOpenKeyExW` and
 `RegQueryValueExW` (uninstall keys), `RegCreateKeyExW`, `RegSetValueExW` and `RegDeleteValueW` (only the
-`Exfil` value in the current user's Run key), `CreateMutexW`, `MessageBoxW`, `ShellExecuteW`, and, through the tray library, the `Shell_NotifyIconW` and menu and window
+`Exfil` value in the current user's Run key), `CreateMutexW`, `MessageBoxW`, `ShellExecuteW`,
+`SHGetKnownFolderPath` (the Documents folder, for screenshot positions), and, through the tray library, the `Shell_NotifyIconW` and menu and window
 functions of `user32.dll` for a hidden message window.
 
 ## Build from source

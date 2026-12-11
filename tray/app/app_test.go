@@ -197,3 +197,74 @@ func TestRejectsOtherServer(t *testing.T) {
 		t.Fatal("want an error")
 	}
 }
+
+func TestScreenshotPositions(t *testing.T) {
+	wk := &worker{recs: map[string]squad.Rec{}}
+	srv := httptest.NewServer(wk)
+	defer srv.Close()
+	logs, shots := t.TempDir(), t.TempDir()
+	sess := filepath.Join(logs, "log_2026.12.08_18-59-00_1.1.2.0.47010")
+	os.MkdirAll(sess, 0o755)
+	appLog := filepath.Join(sess, "s application_000.log")
+	appendLog(t, appLog, h+"application|Session mode: Regular\n")
+	old := filepath.Join(shots, "2026-12-08[18-00]_1.00, 2.00, 3.00 (0).png")
+	appendLog(t, old, "png")
+
+	cfg := config.Config{LogsDir: logs, ScreenshotsDir: shots, Server: "ws" + strings.TrimPrefix(srv.URL, "http"), Squad: testSquad, Player: "p1"}
+	a := New(filepath.Join(t.TempDir(), "c.json"), cfg)
+	a.watch.Interval, a.ShotInterval = 50*time.Millisecond, 50*time.Millisecond
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go a.Run(ctx)
+	wait(t, "connected", func() bool { return a.Status().Connected })
+	shot := func(n int) {
+		appendLog(t, filepath.Join(shots, "2026-12-08[19-0"+string(rune('0'+n))+"]_-10"+string(rune('0'+n))+".50, 4.00, 55.25_0.0, 0.7, 0.0, 0.7 (0).png"), "png")
+	}
+
+	// Off (the default): a screenshot in raid sends no position.
+	appendLog(t, appLog, h+"application|scene preset path:maps/woods_preset.bundle rcid:x\n"+h+"application|GameStarted:1 real:1 diff:0\n")
+	wait(t, "in raid", func() bool { return strings.Contains(wk.get("p1/live-raid").Note, "in_raid") })
+	shot(1)
+	time.Sleep(300 * time.Millisecond)
+	if !strings.Contains(wk.get("p1/live-raid").Note, `"pos":null`) {
+		t.Fatalf("position sent while off: %s", wk.get("p1/live-raid").Note)
+	}
+
+	// On: only screenshots taken after that count.
+	cfg.SharePositions = true
+	if err := a.Apply(cfg); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(200 * time.Millisecond)
+	if !strings.Contains(wk.get("p1/live-raid").Note, `"pos":null`) {
+		t.Fatal("an older screenshot counted")
+	}
+	shot(2)
+	wait(t, "position", func() bool { return strings.Contains(wk.get("p1/live-raid").Note, `"x":-102.5,"y":4,"z":55.25`) })
+
+	// Raid over: the position is cleared.
+	appendLog(t, appLog, h+"application|Init: pstrGameVersion: Escape from Tarkov 1.1.2.0.47010\n")
+	wait(t, "ended", func() bool {
+		n := wk.get("p1/live-raid").Note
+		return strings.Contains(n, `"state":"ended"`) && strings.Contains(n, `"pos":null`)
+	})
+	// Not in raid: not shared.
+	shot(3)
+	wait(t, "not shared event", func() bool {
+		ev := a.Status().Events
+		return len(ev) > 0 && strings.Contains(ev[0].Text, "no raid in progress")
+	})
+
+	// Turning it off in raid clears the position.
+	appendLog(t, appLog, h+"application|scene preset path:maps/woods_preset.bundle rcid:x\n"+h+"application|GameStarted:1 real:1 diff:0\n")
+	wait(t, "in raid again", func() bool { return strings.Contains(wk.get("p1/live-raid").Note, "in_raid") })
+	shot(4)
+	wait(t, "position again", func() bool { return strings.Contains(wk.get("p1/live-raid").Note, `"x":-104.5`) })
+	cfg.SharePositions = false
+	a.Apply(cfg)
+	wait(t, "cleared", func() bool { return strings.Contains(wk.get("p1/live-raid").Note, `"pos":null`) })
+
+	if _, err := os.Stat(old); err != nil {
+		t.Fatal("a screenshot was removed")
+	}
+}
