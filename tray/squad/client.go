@@ -61,6 +61,7 @@ type Client struct {
 	levels    map[string]int    // record key -> level
 	live      *Rec
 	liveSent  time.Time
+	inflight  map[string]Rec // written, but the Worker has not echoed it yet
 	kick      chan struct{}
 }
 
@@ -68,7 +69,7 @@ type Client struct {
 func New(server, squad string) *Client {
 	return &Client{
 		Server: server, Squad: squad, LiveInterval: 3 * time.Second, PingInterval: 30 * time.Second, Now: time.Now,
-		state: StateOff, all: map[string]map[string]Rec{}, tasks: map[string]string{}, levels: map[string]int{}, kick: make(chan struct{}, 1),
+		state: StateOff, all: map[string]map[string]Rec{}, tasks: map[string]string{}, levels: map[string]int{}, inflight: map[string]Rec{}, kick: make(chan struct{}, 1),
 	}
 }
 
@@ -77,7 +78,7 @@ func (c *Client) SetPlayer(id string) {
 	c.mu.Lock()
 	if id != c.player {
 		c.player = id
-		c.tasks, c.levels, c.live = map[string]string{}, map[string]int{}, nil
+		c.tasks, c.levels, c.live, c.inflight = map[string]string{}, map[string]int{}, nil, map[string]Rec{}
 	}
 	c.mu.Unlock()
 	c.poke()
@@ -97,7 +98,7 @@ type Info struct {
 func (c *Client) Info() Info {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	n := len(c.tasks) + len(c.levels)
+	n := len(c.tasks) + len(c.levels) + len(c.inflight)
 	if c.live != nil {
 		n++
 	}
@@ -302,6 +303,7 @@ func (c *Client) handle(data []byte) {
 			c.all = map[string]map[string]Rec{}
 		}
 		c.snapshot = true
+		c.inflight = map[string]Rec{} // a new connection: send again what had no echo
 		c.state, c.lastErr = StateLive, ""
 	case "players":
 		c.players, changed = m.Players, true
@@ -311,13 +313,19 @@ func (c *Client) handle(data []byte) {
 			c.mine(p)
 			for k, r := range m.Records {
 				c.all[p][k] = r
+				if p == c.player {
+					delete(c.inflight, k)
+					if k == LiveRaidKey && c.live != nil && c.live.Status == r.Status && c.live.Note == r.Note {
+						c.live = nil
+					}
+				}
 			}
 		}
 	case "error":
 		c.lastErr, changed = m.Error, true
 	}
 	c.mu.Unlock()
-	if m.T == "state" {
+	if m.T == "state" || m.T == "set" {
 		c.poke()
 	}
 	if changed && c.OnChange != nil {
@@ -339,6 +347,9 @@ func (c *Client) plan() (msgs [][]byte, sent map[string]Rec, retry time.Duration
 	sent = map[string]Rec{}
 
 	for key, target := range c.tasks {
+		if _, busy := c.inflight[key]; busy {
+			continue
+		}
 		cur, ok := mine[key]
 		if !AllowTask(cur.Status, target) {
 			delete(c.tasks, key)
@@ -351,6 +362,9 @@ func (c *Client) plan() (msgs [][]byte, sent map[string]Rec, retry time.Duration
 		sent[key] = r
 	}
 	for key, level := range c.levels {
+		if _, busy := c.inflight[key]; busy {
+			continue
+		}
 		cur, ok := mine[key]
 		note, changed := MergeLevel(cur.Note, level)
 		if !changed {
@@ -363,7 +377,7 @@ func (c *Client) plan() (msgs [][]byte, sent map[string]Rec, retry time.Duration
 		}
 		sent[key] = r
 	}
-	if c.live != nil {
+	if f, busy := c.inflight[LiveRaidKey]; c.live != nil && !(busy && f.Status == c.live.Status && f.Note == c.live.Note) {
 		if wait := c.LiveInterval - now.Sub(c.liveSent); wait > 0 {
 			retry = wait
 		} else {
@@ -391,24 +405,18 @@ func (c *Client) plan() (msgs [][]byte, sent map[string]Rec, retry time.Duration
 	return msgs, sent, retry
 }
 
-// done marks written records as sent and applies them to the local copy.
+// done marks written records as in flight. The Worker's echo applies them; until then they are not planned
+// again. After a reconnect, the new snapshot decides again.
 func (c *Client) done(sent map[string]Rec) {
 	c.mu.Lock()
-	// Queued quest and level writes are not deleted here: the next plan finds them done and drops them.
-	// A change queued during the write is kept that way.
-	mine := c.mine(c.player)
 	for k, r := range sent {
-		mine[k] = r
+		c.inflight[k] = r
 		if k == LiveRaidKey {
 			c.liveSent = c.Now()
-			if c.live != nil && c.live.Note == r.Note && c.live.Status == r.Status {
-				c.live = nil
-			}
 		}
 	}
 	c.lastWrite = c.Now()
 	c.mu.Unlock()
-	c.poke()
 	if c.OnChange != nil {
 		c.OnChange()
 	}
