@@ -25,8 +25,8 @@
   .pages,.rail,button,a { font:600 17px var(--display) }
   .pages { margin-left:40px; gap:28px; color:var(--secondary) }
   .pages b { padding:12px }
-  .green { color:var(--go) }
   .done { color:var(--complete) }
+  .up { color:var(--chart-up) }
   .offline { color:var(--inactive) }
   .quest { color:var(--quest) }
   .proof { color:var(--proof) }
@@ -37,13 +37,16 @@
   a { display:grid; place-content:center; text-decoration:none; transition:background-color var(--fade) }
   a:hover { background:var(--well) }
   :root[data-theme=dark] [href="?dark"],:root[data-theme=light] [href="?light"] { background:var(--text); color:var(--on-solid) }
-  .primary,.pages b,.rail .green,.tag.green,.chosen,.ticks .green { background:var(--selected); color:var(--on-solid); border-color:var(--selected) }
-  .tag.live { background:var(--well); color:var(--go); border-color:var(--well) }
+  .chosen { background:var(--selected); color:var(--on-solid); border-color:var(--selected) }
+  .pages b,.rail .current { color:var(--selected); box-shadow:inset 0 -2px var(--selected) }
+  .rail .current { background:var(--well) }
+  .primary { background:var(--go); color:var(--on-solid); border-color:var(--go) }
+  .tag.signal { background:var(--well); color:var(--go); border-color:var(--well) }
   :focus-visible,.focus { outline:var(--ring); outline-offset:var(--offset) }
   .primary:before { content:"▶"; font-size:12px; margin-right:8px }
   .tag { display:inline-flex; border:1px solid currentColor; border-radius:var(--tag-end); gap:7px; padding:3px 10px 3px 7px; text-transform:uppercase }
   .tag:before { content:""; width:6px; height:6px; border-radius:50%; border:1px solid }
-  .green.tag:before { background:currentColor }
+  .signal:before { background:currentColor }
   section { margin-top:16px }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px }
   .planner { grid-template-columns:1.45fr 1fr }
@@ -58,8 +61,8 @@
   .map svg { width:100%; height:100% }
   .map:after { content:""; position:absolute; inset:0; background:linear-gradient(var(--edge) 1px,transparent 1px),linear-gradient(90deg,var(--edge) 1px,transparent 1px); background-size:48px 48px; opacity:.28 }
   .pin,.place { position:absolute; z-index:1; background:var(--canvas); color:var(--text); font:var(--caption); text-transform:uppercase; padding:3px 6px }
-  .pin { width:32px; height:32px; border-radius:50%; transform:translate(-50%,-50%); display:grid; place-content:center; font:var(--amount); color:var(--go); border:2px solid; box-shadow:0 0 0 2px var(--canvas) }
-  .q { border-radius:var(--corner); color:var(--quest) }
+  .pin { width:32px; height:32px; border-radius:50%; transform:translate(-50%,-50%); display:grid; place-content:center; font:var(--amount); border:2px solid; box-shadow:0 0 0 2px var(--canvas) }
+  .q { border-radius:var(--corner); background:var(--text); color:var(--on-solid); border-color:var(--text) }
   .legend { font:var(--caption); margin-top:10px; text-transform:uppercase }
   .rail { margin:8px 0 0; gap:0; border:var(--divider); color:var(--secondary) }
   .rail span { padding:8px 12px; flex:1; text-align:center; white-space:nowrap }
@@ -74,10 +77,12 @@
   .ticks { margin-top:4px; text-transform:uppercase; gap:8px }
   .ticks span { padding:2px 8px; border-radius:var(--tag-end); font-size:12px }
   .ticks span:first-child { min-width:72px }
+  .ticks .open { background:var(--well); color:var(--mate); box-shadow:inset 0 0 0 1px currentColor }
+  .ticks .open:first-child { color:var(--self) }
   .ticks .offline:before { content:"– " }
   label,th { font:var(--detail); color:var(--secondary) }
-  .switch { display:inline-block; border:1px solid var(--go); width:32px; padding:3px; vertical-align:middle; margin-right:8px }
-  .switch:after { content:""; display:block; background:var(--go); width:12px; height:12px; margin-left:auto }
+  .switch { display:inline-block; border:1px solid var(--text); width:32px; padding:3px; vertical-align:middle; margin-right:8px }
+  .switch:after { content:""; display:block; background:var(--text); width:12px; height:12px; margin-left:auto }
   table { width:100%; text-align:left; border-collapse:collapse; margin:8px 0 }
   td { text-align:right }
   td,th { padding:5px 0; border-bottom:var(--divider) }
@@ -90,7 +95,7 @@
   article img,.maps img { display:block; object-fit:cover; border-radius:var(--corner); background:var(--well); border:var(--photo-frame) }
   .maps { display:grid; grid-template-columns:repeat(4,1fr); gap:16px }
   .maps div { background:var(--panel); border:var(--divider); border-radius:var(--corner); overflow:hidden }
-  .maps .chosen { background:var(--selected); border-color:var(--go) }
+  .maps .chosen { background:var(--selected); border-color:var(--selected) }
   .maps img { width:100%; aspect-ratio:3 / 1; border:0 }
   .maps b { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; text-transform:uppercase; font:var(--subhead) }
   .task > img,.missing { width:96px; aspect-ratio:var(--photo-ratio) }
@@ -186,7 +191,7 @@
     <article>
       <div class="row">
         <div><span class="eyebrow">Raid planner</span><h2>Customs</h2></div>
-        <span class="tag green">3 available</span>
+        <span class="tag signal">3 available</span>
         <button class="primary end">Start raid</button>
       </div>
       <div class="map">
@@ -209,20 +214,20 @@
         <span class="place" style="left:35%;bottom:8%">Construction</span>
         <div class="pin-card"><img src="img/room.webp" alt="Door to room 110">Kozlov · Room 110</div>
       </div>
-      <div class="row legend"><b class="green">1 · 2 &nbsp; Story</b><b class="quest">Q &nbsp; Trader quest</b><small class="end">Sample route</small></div>
+      <div class="row legend"><b>1 · 2 &nbsp; Story</b><b>Q &nbsp; Trader quest</b><small class="end">Sample route</small></div>
     </article>
     <article>
-      <div class="row"><div><span class="eyebrow">Raid planner</span><h2>Squad</h2></div><span class="tag green live end">Connected</span></div>
-      <div class="rail"><span class="green">To do <code>03</code></span><span>Prepare</span><span>Intel</span></div>
-      <div class="task"><span class="box checked">✓</span><img src="img/room.webp" alt="Room 110 in the two-storey dorms"><div><b>Find Kozlov’s home</b><div class="ticks"><span class="done">✓ Troy</span><span class="green">○ Brendan</span></div></div></div>
-      <div class="task"><span class="box"></span><span class="missing" aria-hidden="true">02</span><div><b>Locate the BEAR squad</b><div class="ticks"><span class="green">○ Troy</span><span class="offline">Brendan · Locked</span></div></div></div>
-      <div class="task"><span class="box"></span><img src="img/check.webp" alt=""><div><b>Background Check</b><div class="ticks"><span class="green">○ Troy</span><span class="done">✓ Brendan</span></div></div></div>
+      <div class="row"><div><span class="eyebrow">Raid planner</span><h2>Squad</h2></div><span class="tag signal end">Connected</span></div>
+      <div class="rail"><span class="current">To do <code>03</code></span><span>Prepare</span><span>Intel</span></div>
+      <div class="task"><span class="box checked">✓</span><img src="img/room.webp" alt="Room 110 in the two-storey dorms"><div><b>Find Kozlov’s home</b><div class="ticks"><span class="done">✓ Troy</span><span class="open">○ Brendan</span></div></div></div>
+      <div class="task"><span class="box"></span><span class="missing" aria-hidden="true">02</span><div><b>Locate the BEAR squad</b><div class="ticks"><span class="open">○ Troy</span><span class="offline">Brendan · Locked</span></div></div></div>
+      <div class="task"><span class="box"></span><img src="img/check.webp" alt=""><div><b>Background Check</b><div class="ticks"><span class="open">○ Troy</span><span class="done">✓ Brendan</span></div></div></div>
     </article>
   </section>
   <section class="grid">
     <article class="compact">
       <span class="eyebrow">In raid · Pop out</span>
-      <div class="row"><h2>Customs</h2><small class="end">PvP · <span class="timer">12 min</span></small><span class="tag green live">In raid</span></div>
+      <div class="row"><h2>Customs</h2><small class="end">PvP · <span class="timer">12 min</span></small><span class="tag signal">In raid</span></div>
       <div class="task"><span class="box"></span><img src="img/cargo.webp" alt=""><div><b>Abandoned Cargo</b><br><small><b class="quest">Q</b> &nbsp; Therapist</small></div></div>
       <div class="task"><span class="box"></span><img src="img/check.webp" alt=""><div><b>Background Check</b><br><small><b class="quest">Q</b> &nbsp; Prapor · <b class="warn">Machinery key</b></small></div></div>
       <div class="task"><span class="box checked">✓</span><img src="img/evidence.webp" alt=""><div><b class="done">Bad Rep Evidence</b><br><small>Prapor · Done</small></div></div>
@@ -234,7 +239,7 @@
       <p>Therapist · Sanitary Standards – Part 1</p>
       <table><tr><th>Flea · 24 h average</th><td>34,800 ₽</td></tr><tr><th>Trader</th><td>12,600 ₽</td></tr></table>
       </div></div>
-      <div class="row"><b>Price trend</b><small>7 days</small><code class="end done">+8.1%</code></div>
+      <div class="row"><b>Price trend</b><small>7 days</small><code class="end up">+8.1%</code></div>
       <div class="plot"><svg width="100%" height="74" viewBox="0 0 500 74" preserveAspectRatio="none" role="img" aria-label="Sample flea price rose 8.1 percent over seven days">
         <path stroke="var(--chart-grid)" d="M0 14H500M0 37H500M0 60H500"/>
         <path stroke="var(--chart-line-1)" stroke-width="3" fill="none" d="M2 58L84 45 167 53 250 28 333 40 416 12 498 21"/>
@@ -284,7 +289,7 @@
     </article>
     <article>
       <span class="eyebrow">Controls and states</span>
-      <div class="row"><button class="primary">Start raid</button><button>Layers</button><label><i class="switch"></i>Show done</label></div>
+      <div class="row"><button>Pop out</button><button>Layers</button><label><i class="switch"></i>Show done</label></div>
       <div class="row" style="margin:16px 0"><input class="focus" size="12" aria-label="Item search" value="Gas analyzer" readonly><span class="tag offline">Offline</span></div>
       <div class="row"><span class="tag proof">Major evidence</span><span class="tag danger">Point of no return</span></div>
     </article>

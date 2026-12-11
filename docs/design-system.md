@@ -17,7 +17,14 @@ The planner, In raid list and item card use sample data. The map illustrates the
 ## Colour and contrast
 
 Dark is the default. Set `data-theme="light"` on the root of each window for light mode.
-The canvas and text take their dark values from the logo. Smoke green marks actions. Orange and pink distinguish the two players.
+The canvas and text take their dark values from the logo. Orange and pink distinguish the two players.
+
+**Green is a signal.** Reserve `--go` for Connected, In raid, available counts and one primary action per screen. Keep the smoke in the logo and tray icon.
+Use neutral colours for selection, navigation, completion, filters, links and map pins. Keep the signed change separate from the price line.
+
+The dark planner went from 3.72% to **0.71%** green. The full preview went from 1.65% to 0.34%.
+I counted pixels with HSV hue 100–160°, saturation ≥25% and value ≥40%, including photos and the logo.
+The planner covers the top 680 rows of the 1400 × 1950 screenshot. The full preview includes the palette.
 
 | Surface | Dark | Light | Use |
 |---|---|---|---|
@@ -35,7 +42,7 @@ I checked each pair before rounding. Use only these pairs at full opacity. The f
 | `--quiet` | #b0bab1 | 8.32 | 7.31 | 5.87 | #525951 | 6.34 | 7.07 | 5.68 |
 | `--go` | #83dea1 | 10.24 | 8.99 | 7.22 | #145332 | 7.97 | 8.89 | 7.14 |
 | `--inactive` | #abb4ac | 7.81 | 6.85 | 5.50 | #545951 | 6.30 | 7.03 | 5.65 |
-| `--complete` | #b8c79e | 9.27 | 8.14 | 6.54 | #465331 | 7.25 | 8.09 | 6.50 |
+| `--complete` | #bec2b9 | 9.20 | 8.07 | 6.48 | #50544c | 6.79 | 7.58 | 6.08 |
 | `--danger` | #ff9385 | 7.74 | 6.79 | 5.45 | #932c23 | 7.02 | 7.83 | 6.29 |
 | `--warning` | #e8bf79 | 9.63 | 8.46 | 6.79 | #704602 | 7.18 | 8.01 | 6.43 |
 | `--info` | #9bc6de | 9.13 | 8.02 | 6.44 | #224e69 | 7.80 | 8.70 | 6.99 |
@@ -47,7 +54,8 @@ I checked each pair before rounding. Use only these pairs at full opacity. The f
 
 All 78 text pairs pass AA for normal text. The minimum is **5.45:1** for danger on the dark well.
 Control edges reach 3.80:1 and focus reaches 6.44:1 or more. Both exceed 3:1.
-`--on-solid` equals canvas. Read C in reverse for filled controls. `--selected` equals `--go`, so selected labels reach 10.24:1 and 7.97:1.
+`--on-solid` equals canvas. Read C in reverse for filled controls. `--selected` equals `--text`, so selected labels reach 14.47:1 and 14.60:1.
+Start raid uses `--on-solid` on `--go` at 10.24:1 and 7.97:1.
 These checks cover tokens, not text over arbitrary images.
 
 ## Type, space and motion
@@ -77,17 +85,18 @@ Keep solid fills on hover and press. Underline their labels on hover. Use `--ina
 
 | Part | Rest | State change |
 |---|---|---|
-| Button | `--text` on `--panel`, `--boundary` | Use `--go` for Start raid and `--danger` for destructive confirmation. Both use `--on-solid`. |
-| Status tag | Use `--tag-end` (2 / 14 / 14 / 2 px) and a left hole. | Use a `--go` dot on well for connected. Fill available tags with `--go`. Use an empty ring and `--inactive` for offline. |
+| Button | `--text` on `--panel`, `--boundary` | Only Start raid gets a `--go` fill. Use `--danger` for destructive confirmation. Both use `--on-solid`. |
+| Status tag | Use `--tag-end` (2 / 14 / 14 / 2 px) and a left hole. | Use a `--go` dot and label on `--well` for Connected, In raid and available counts. Use an empty ring and `--inactive` for offline. |
 | Warning | Use `--warning` for caution, waits and keys. Use `--proof` for major evidence. | Label every point of no return with `--danger`. Keep the confirmation before completion. |
 | Card | `--panel`, `--corner`, `--divider` | Fill the selected label with `--selected`. Use `--on-solid` for its text. Keep long descriptions on panel. |
 | App bar | Logo, page, run counts and squad status on `--canvas` | Keep the current page beside the logo on phones. Show connecting in `--warning`, offline in `--inactive` and sync failure in `--danger`. |
-| Page tabs | `--secondary` on canvas | Use `--on-solid` on `--selected` for the current page. Keep the current state when focus moves. |
-| Rail tabs | To do, Prepare and Intel on `--panel` | Fill the active tab with `--selected`. Keep counts visible in `--on-solid`. |
-| Squad ticks | Show both names in fixed columns. | Open circle on solid `--go`: available. Tick in `--complete`: done. Dash and “Locked”: inactive. Strike through excluded branches. |
-| Toggle | Left knob on `--well` with `--edge` | Move the knob right for on. Use `--on-solid` on `--go`. Keep the label in place. |
+| Page tabs | `--secondary` on canvas | Underline the current page with 2 px of `--selected`. Keep the underline when focus moves. |
+| Rail tabs | To do, Prepare and Intel on `--panel` | Use `--well` and a 2 px `--selected` underline. Keep the label and count in `--text`. |
+| Squad ticks | Show both names in fixed columns. | For available tasks, outline the open circle and name in `--self` or `--mate` on `--well`. Use a muted tick for done and a dash for locked. |
+| Checkbox | Empty with `--edge` | Fill with `--complete` and use `--on-solid` for the tick. Strike through excluded branches. |
+| Toggle | Left knob on `--well` with `--edge` | Move the knob right for on. Use `--text` for the knob and outline. Keep the label in place. |
 | Input | `--text` on panel with a visible label and `--quiet` hint | Add `--ring` on focus. Pair a `--danger` edge with an error message. |
-| Table | `--secondary` headings, `--divider` rows and right-aligned `--amount` | Mark sort direction with an arrow. Use signed gains (`--complete`) and losses (`--danger`). Stack by player on phones. |
+| Table | `--secondary` headings, `--divider` rows and right-aligned `--amount` | Mark sort direction with an arrow. Use signed gains (`--chart-up`) and losses (`--chart-down`). Stack by player on phones. |
 | Pop out | Keep the map name, mode, sync and return action on `--canvas`. Use `--panel` for the list. | In narrow windows, split map and list 46:54. Scroll the list separately. Keep the last state visible offline. |
 
 On the planner, put the map beside the rail on desktop. Show the rail first at 390 px.
@@ -155,20 +164,21 @@ Show the same detail on focus and hover. Tap opens the detail sheet.
 
 | Layer | Colour and second cue |
 |---|---|
-| Story | Numbered `--go` circle. Use a dashed panel with `--inactive` for locked and a `--complete` tick for done. Ring the active pin. |
-| Trader quests and doors | Square `--quest` Q and `--warning` key. Show the floor when it differs. |
-| Squad and route | Label `--self` and `--mate` with names and age. Use a dashed `--route` over a wider panel stroke. |
-| Extracts | PMC `--go`, Scav `--warning`, shared `--quest`, transit `--proof`. Keep letters. Add ! for a requirement and × for closed. |
+| Story | Numbered `--text` circle. Use a dashed panel with `--inactive` for locked and a `--complete` tick for done. Ring the active pin. |
+| Trader quests and doors | Use `--on-solid` on a square `--text` pin for Q. Keep `--quest` teal in lists. Show a key glyph for doors. |
+| Squad and route | Label `--self` and `--mate` with names and age. Use a dashed `--route` (`--text`) over a wider panel stroke. |
+| Extracts | Use neutral pins with distinct letters for PMC, Scav, shared and transit. Add ! for a requirement and × for closed. |
 | Spawn, BTR and callouts | Use a `--text` circle, `--info` bus and `--text` on panel for place names. |
 | Boss and hazards | `--danger` boss label. Use solid danger for mines, short warning dashes for sniper zones and long warning dashes for artillery. Mark traps with ×. |
-| Loot and documents | In class order, t0–5 use warning, quest, self, proof, complete, danger. D0–8 use info, secondary, go, danger, proof, warning, quest, mate, inactive. Keep the type in the legend and detail. |
+| Loot and documents | Use neutral symbols and type labels. Reserve orange and pink for player positions. Keep the type in the legend and detail. |
 
 **Boss chance:** Show the exact percent or range. Below 50%, use `--text` on `--chance`.
 When the upper bound reaches 50%, use `--on-solid` on `--chance-high`. This matches `IntelCards.tsx` and `IntelView.tsx`.
 Show missing data as “Unknown”, never 0%.
 
-**Price charts:** Recharts uses `--chart-line-1` for price or gain, `-2` for value and `-3` for cost.
-Use green, blue and amber in that order. Keep the series names and values in the tooltip.
+**Price charts:** Use neutral `--chart-line-1` for the price. Show the signed percentage in blue (`--chart-up`) or red (`--chart-down`).
+Inside `.profit__trend`, line 1 uses `--chart-gain` (teal). Line 2 shows value in blue. Line 3 shows cost in amber.
+Keep the series names and values in the tooltip.
 The area fades from 5% to zero. Use the opaque `--chart-label-halo` behind labels.
 Keep axis text outside the plot. Use `--chart-high/up` for gains and `--chart-low/down` for losses.
 Keep the zero line visible. Show one dot for one price and a message for no prices.
@@ -184,22 +194,24 @@ The table omits the `--` prefix. Names in each row correspond in order.
 | paper, paper-2, card | canvas, well, panel |
 | ink, ink-2, ink-3 | text, secondary, quiet |
 | rule, rule-strong | line, edge |
-| avail, avail-ink, locked, done | go, on-solid, inactive, complete |
+| avail | go for live labels, available counts and Start raid; selected for selection; text for pins and underlined links |
+| avail-ink, locked, done | on-solid, inactive, complete |
 | critical, critical-ink, caution, evidence | danger, on-solid, warning, proof |
-| avail-soft | selected with on-solid for available tags; well for secondary hints |
+| avail-soft | well with go for available counts; well with self or mate for squad ticks |
 | locked-soft, done-soft, critical-soft, caution-soft, evidence-soft | well for all five; keep the state colour on the label |
 | focus | info for the colour, or ring for the full outline |
 | r-sm, r-md, r-lg, shadow | corner, round, badge, float |
 | f-display, f-body, f-mono | display, body, mono |
 | map-land, map-block, map-road, map-water, map-park | Keep each name. |
-| All chart-* names, including height and fonts | Keep each name. Keep the local legend variable `--key` and map scale `--inv`. |
+| chart-line-1 | Keep the name. Use text for prices and chart-gain inside `.profit__trend`. |
+| Other chart-* names, including height and fonts | Keep each name. Keep the local legend variable `--key` and map scale `--inv`. |
 
 The variable map alone cannot change literal colours. Make these selector changes in the same CSS pass:
 
 1. Split `background: var(--ink)` from text. Use canvas for `.appbar` and `.raidbar`, panel for `.banner` and well for selected rows.
-2. Replace cream and white labels on solid colours with `--on-solid`. Replace old blue literals and translucent blue outlines with `--go` or `--ring`.
-3. Replace `.qzone` teal, `.livepos` colours, hazard fills and extract colours from the layer table. Remove opacity from labels and locked rows.
-4. Apply `--selected` and `--on-solid` to the current tab, rail tab and map label. Use `--tag-end` for chips.
+2. Replace cream and white labels on solid colours with `--on-solid`. Use `--text` for links and `--ring` for focus.
+3. Give `.qzone` a neutral fill. Use the layer table for `.livepos`, hazards and extracts. Remove opacity from labels and locked rows.
+4. Underline active tabs with `--selected`. Fill only the selected map label with `--selected` and `--on-solid`. Use `--tag-end` for chips.
 5. Check the eight views at 1400 and 390 px in both themes. Check keyboard focus and Pop out separately.
 
 CSS can switch the default theme. A saved user choice needs the same root attribute in the main window and Pop out.

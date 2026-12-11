@@ -11,7 +11,7 @@
   --edge: #89968b;
   --go: #83dea1;
   --inactive: #abb4ac;
-  --complete: #b8c79e;
+  --complete: #bec2b9;
   --danger: #ff9385;
   --warning: #e8bf79;
   --info: #9bc6de;
@@ -38,7 +38,7 @@
   --edge: #697064;
   --go: #145332;
   --inactive: #545951;
-  --complete: #465331;
+  --complete: #50544c;
   --danger: #932c23;
   --warning: #704602;
   --info: #224e69;
@@ -53,7 +53,7 @@
   --map-park: #bdc9ae;
 }
 :root {
-  --selected: var(--go);
+  --selected: var(--text);
   --photo-frame: 1px solid var(--line);
   --photo-ratio: 16 / 9;
   --portrait-size: 40px;
@@ -88,8 +88,9 @@
   --fade: 110ms ease-out;
   --chance: var(--well);
   --chance-high: var(--danger);
-  --route: var(--self);
-  --chart-line-1: var(--go);
+  --route: var(--text);
+  --chart-line-1: var(--text);
+  --chart-gain: var(--quest);
   --chart-line-2: var(--info);
   --chart-line-3: var(--warning);
   --chart-area-top: .05;
@@ -101,9 +102,9 @@
   --chart-text: var(--secondary);
   --chart-zero: var(--quiet);
   --chart-cursor: var(--quiet);
-  --chart-high: var(--complete);
+  --chart-high: var(--info);
   --chart-low: var(--danger);
-  --chart-up: var(--complete);
+  --chart-up: var(--info);
   --chart-down: var(--danger);
   --chart-label-halo: var(--panel);
   --chart-tooltip-bg: var(--panel);
@@ -115,6 +116,8 @@
   --chart-font-size: 13px;
   --chart-height: 210px;
 }
+
+.profit__trend { --chart-line-1: var(--chart-gain); }
 
 @media (max-width: 720px) {
   :root {
