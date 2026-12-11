@@ -170,7 +170,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
           ) : <p className="small muted">No set of {SLOTS} items reaches {target.label} with these options.</p>}
           <p className="small muted">
             Cost: {flea ? 'the cheaper of the flea 24 h average and a trader cash price' : 'trader cash prices only'} (the loyalty level is shown).
-            {' '}The same item can repeat. Buy limits, stock, and flea level 15 are not checked. Bought items are not found in raid.
+            {' '}The same item can repeat. Buy limits, stock, and flea level 15 are not checked. Items do not need to be found in raid.
           </p>
         </section>
 

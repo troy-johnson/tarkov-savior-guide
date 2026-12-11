@@ -44,7 +44,7 @@ value.
 
 - **Lower tiers.** The wiki has never listed timers or rules for sums below 350,001 ₽ (checked all 27 versions of the
   section). Community sites list more tiers; this app shows none, because no primary source confirms them.
-- **Found in raid.** The wiki does not say whether sacrificed items must be found in raid, or whether the gifts are.
+- **Found in raid.** Sacrificed items do not need to be found in raid (the owner confirmed this from play, 2026-12-11).
   The module build items must be FIR.
 - **Items that cannot be sacrificed.** The wiki has no list. Quest items cannot leave the quest stash, so the data
   leaves them out. The wiki lists no other block.
