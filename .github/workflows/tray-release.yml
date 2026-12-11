@@ -29,8 +29,11 @@ jobs:
           go-version-file: tray/go.mod
           cache-dependency-path: tray/go.sum
 
-      - name: Refresh the quest id list
+      - name: Refresh the quest id list and the icon files
         run: go generate ./...
+
+      - name: Check that the icon files are committed
+        run: git diff --exit-code -- cmd/exfil-tray/rsrc_windows_amd64.syso ../public/favicon.svg ../public/favicon.png ../public/apple-touch-icon.png
 
       - name: Test
         run: go test ./...

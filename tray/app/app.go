@@ -35,6 +35,13 @@ type App struct {
 	OnChange func()
 	// SetAutostart turns "start with Windows" on or off. It is nil on other systems.
 	SetAutostart func(on bool) error
+	// PickFolder shows the system's folder dialog and returns the chosen folder, or "" when the user
+	// cancels. It is nil on other systems; then the settings page has no "Browse…" buttons.
+	PickFolder func(title, start string) (string, error)
+	// OpenURL opens a web address in the default browser. It is nil in tests.
+	OpenURL func(u string)
+	// Notice is an optional line at the top of the settings and status pages.
+	Notice func() string
 
 	mu    sync.Mutex
 	cfg   config.Config
@@ -155,6 +162,9 @@ func (a *App) restartClientLocked() {
 
 // Apply saves new settings and applies them.
 func (a *App) Apply(next config.Config) error {
+	if next.LogsDir == "" {
+		next.LogsDir = watcher.FindLogsDir() // empty means: find it again
+	}
 	a.mu.Lock()
 	prev := a.cfg
 	if next.Server != "" && !squad.AllowedServer(next.Server) {
@@ -320,6 +330,13 @@ func (a *App) Status() Status {
 		s.Events = append(s.Events, a.events[i])
 	}
 	return s
+}
+
+// Working is true when Exfil is connected to the squad as a player and reads a log session. The tray icon
+// is green then, and grey when it is paused, offline, has no squad or player, or does not find the logs.
+func (s Status) Working() bool {
+	return !s.Config.Paused && s.Config.Squad != "" && s.Config.Player != "" && s.Connected &&
+		s.Watcher.Err == "" && s.Watcher.Session != ""
 }
 
 // Summary is a short status line for the tray menu and tooltip.

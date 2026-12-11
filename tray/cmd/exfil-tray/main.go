@@ -34,6 +34,7 @@ func main() {
 	}
 	a := app.New(path, cfg)
 	a.SetAutostart = setAutostart
+	setupUI(a, dir)
 	srv, err := app.Listen(a)
 	if err != nil {
 		fatal("Exfil could not open its settings page: " + err.Error())
@@ -43,7 +44,7 @@ func main() {
 	defer cancel()
 	go a.Run(ctx)
 	if cfg.Squad == "" || cfg.Player == "" {
-		openURL(srv.URL("/"))
+		openPage(srv.URL("/"))
 	}
 	runUI(a, srv, cancel)
 }

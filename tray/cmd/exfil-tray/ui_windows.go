@@ -17,6 +17,7 @@ import (
 
 	"github.com/troy-johnson/tarkov-savior-guide/tray/app"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/icon"
+	"github.com/troy-johnson/tarkov-savior-guide/tray/window"
 )
 
 const (
@@ -112,6 +113,38 @@ func openURL(u string) {
 	}
 }
 
+// settings is the "Exfil" window for the settings and status pages. inBrowser is true when the WebView2
+// Runtime is missing; then the pages open in the default browser, as in older versions.
+var (
+	settings  *window.Window
+	inBrowser bool
+)
+
+func setupUI(a *app.App, dir string) {
+	settings = &window.Window{DataDir: filepath.Join(dir, "WebView2"), Fallback: openURL}
+	inBrowser = !window.Available()
+	a.OpenURL = openURL
+	a.PickFolder = settings.PickFolder
+	a.Notice = func() string {
+		switch {
+		case inBrowser:
+			return "This page is open in your browser because the Microsoft Edge WebView2 Runtime is not installed. Exfil works the same. Install the WebView2 Runtime from Microsoft to get the Exfil window."
+		case settings.Broken():
+			return "This page is open in your browser because the Exfil window could not start. Exfil works the same."
+		}
+		return ""
+	}
+}
+
+// openPage shows a settings or status page in the Exfil window, or in the browser without WebView2.
+func openPage(u string) {
+	if inBrowser {
+		openURL(u)
+		return
+	}
+	settings.Open(u)
+}
+
 // setAutostart adds or removes the "Exfil" value in the current user's Run key.
 func setAutostart(on bool) error {
 	k, _, err := registry.CreateKey(registry.CURRENT_USER, runKey, registry.SET_VALUE|registry.QUERY_VALUE)
@@ -133,51 +166,64 @@ func setAutostart(on bool) error {
 }
 
 func runUI(a *app.App, srv *app.Server, stop func()) {
-	active := icon.ICO(icon.Draw(16, icon.Active), icon.Draw(32, icon.Active))
-	paused := icon.ICO(icon.Draw(16, icon.Paused), icon.Draw(32, icon.Paused))
+	green, err := icon.Tray(icon.Green)
+	if err != nil {
+		fatal("Exfil could not load its icon: " + err.Error())
+	}
+	grey, err := icon.Tray(icon.Grey)
+	if err != nil {
+		fatal("Exfil could not load its icon: " + err.Error())
+	}
 	systray.Run(func() {
-		systray.SetIcon(active)
+		systray.SetIcon(grey)
 		systray.SetTooltip(title)
 		status := systray.AddMenuItem("Status", "Show the status page")
-		settings := systray.AddMenuItem("Open settings", "Open the settings page in your browser")
+		settingsItem := systray.AddMenuItem("Settings…", "Open the settings")
 		site := systray.AddMenuItem("Open Exfil", "Open the Exfil site")
 		systray.AddSeparator()
 		pause := systray.AddMenuItemCheckbox("Pause", "Read and send nothing", a.Config().Paused)
 		quit := systray.AddMenuItem("Quit", "Quit Exfil")
 
-		update := func() {
+		// The icon is green only while Exfil is connected and reads the logs (see app.Status.Working).
+		update := func() string {
 			s := a.Summary()
 			status.SetTitle("Status: " + s)
 			systray.SetTooltip(title + ": " + s)
+			working := a.Status().Working()
+			if working {
+				systray.SetIcon(green)
+			} else {
+				systray.SetIcon(grey)
+			}
 			if a.Config().Paused {
-				systray.SetIcon(paused)
 				pause.Check()
 			} else {
-				systray.SetIcon(active)
 				pause.Uncheck()
 			}
+			if working {
+				return s + "|green"
+			}
+			return s
 		}
-		update()
 		go func() {
 			tick := time.NewTicker(2 * time.Second)
 			defer tick.Stop()
-			last := ""
+			last := update()
 			for {
 				select {
 				case <-tick.C:
-					if s := a.Summary(); s != last {
-						last = s
-						update()
+					if s := key(a); s != last {
+						last = update()
 					}
 				case <-status.ClickedCh:
-					openURL(srv.URL("/status"))
-				case <-settings.ClickedCh:
-					openURL(srv.URL("/"))
+					openPage(srv.URL("/status"))
+				case <-settingsItem.ClickedCh:
+					openPage(srv.URL("/"))
 				case <-site.ClickedCh:
 					openURL(app.SiteURL)
 				case <-pause.ClickedCh:
 					a.TogglePause()
-					update()
+					last = update()
 				case <-quit.ClickedCh:
 					systray.Quit()
 					return
@@ -185,4 +231,13 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 			}
 		}()
 	}, stop)
+}
+
+// key changes when the tray menu or icon must change.
+func key(a *app.App) string {
+	s := a.Summary()
+	if a.Status().Working() {
+		return s + "|green"
+	}
+	return s
 }

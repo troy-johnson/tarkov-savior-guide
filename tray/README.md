@@ -17,12 +17,18 @@ Exfil is not affiliated with or approved by Battlestate Games. Use it at your ow
    Click **More info**, then **Run anyway**.
 4. Exfil asks to install itself to `%LocalAppData%\Programs\Exfil`. Click **Yes**.
    Exfil copies itself there and starts from there. You can then delete the downloaded file.
-5. The settings page opens in your browser:
+5. The Exfil settings window opens:
    1. On the Exfil site, open Squad and copy the invite link. Paste it in "Squad invite link". Click **Save**.
    2. Choose your player in "You are". Click **Save**.
-   3. If "Game Logs folder" shows a problem, enter your folder, for example
-      `C:\Battlestate Games\Escape from Tarkov\Logs`. Click **Save**.
-6. Find the Exfil icon in the tray, next to the clock. Right-click it for Status, settings, Pause and Quit.
+   3. Exfil finds the game's Logs folder by itself. If "Game Logs folder" shows a problem, click **Browse…**
+      and choose the folder, for example `C:\Battlestate Games\Escape from Tarkov\Logs`. Exfil checks that
+      the folder holds the game's log folders (`log_…`). Click **Save**.
+6. Find the Exfil icon in the tray, next to the clock. Right-click it for Status, Settings…, Pause and Quit.
+   The icon is green when Exfil is connected to your squad and reads the game logs. It is grey when Exfil
+   is paused, offline or connecting, has no squad or player, or does not find the logs.
+
+The settings window needs the Microsoft Edge WebView2 Runtime. Windows 10 and 11 usually have it. If it
+is missing, Exfil opens the same pages in your default browser and says so at the top of the page.
 
 ## Share my position from screenshots (optional)
 
@@ -50,7 +56,10 @@ To remove: quit Exfil. Turn off "Start with Windows" first if you turned it on. 
 - The registry uninstall entry of the game, only to find the `Logs` folder.
 - Only if you turn on "Share my position from screenshots": the **names** of new files in
   `Documents\Escape from Tarkov\Screenshots`. Exfil never opens the image files.
-- Its own settings in `%AppData%\Exfil\config.json`.
+- Its own settings in `%AppData%\Exfil\config.json`. The settings window keeps its WebView2 data in
+  `%AppData%\Exfil\WebView2`.
+- Only when you click **Browse…**: the folder that you choose, to check that it holds the game's log
+  folders or screenshots (names only).
 
 ## What Exfil sends
 
@@ -71,7 +80,8 @@ Exfil never sends raw log lines, profile ids, account ids, tokens, or server add
 - It never injects code, hooks the game or DirectX, or puts files in the game folder.
 - It never presses keys, takes screenshots, or runs macros.
 - It never writes, renames, moves, or deletes game logs or screenshots.
-- It never shows a window over the game. It has a tray icon, and its pages open in your browser.
+- It never shows a window over the game. It has a tray icon and one normal window, "Exfil", for its
+  settings and status. That window is never "always on top".
 - It never asks for admin rights, and installs no driver and no service.
 - It never asks for your game login, and never automates traders, the flea market, or the hideout.
 
@@ -82,7 +92,7 @@ Exfil never sends raw log lines, profile ids, account ids, tokens, or server add
 3. Do not send key presses or mouse input. Take no screenshots.
 4. Open files read-only and let the game keep writing them. Never change game files.
 5. Read screenshot file names only, never the images. This is off by default. You take the screenshot yourself.
-6. Use a tray icon only. Show settings and status in the browser. No window on top of the game.
+6. Use a tray icon and one normal window for settings and status. No window on top of the game.
 7. Run as a normal user. No admin rights, no driver, no service.
 8. Run from `%LocalAppData%\Programs\Exfil`, with the plain name `exfil-tray.exe`. No packers.
 9. Send only parsed events. Never send raw log lines, profile ids, account ids, or tokens.
@@ -95,7 +105,8 @@ No one can promise that a third-party tool is safe to use with the game. Exfil m
 
 ## What the exe imports
 
-You can check this with any PE viewer. The import table of `exfil-tray.exe` lists only `kernel32.dll`, with
+You can check this with any PE viewer. The settings window and the folder dialog did not change this list.
+The import table of `exfil-tray.exe` lists only `kernel32.dll`, with
 the functions that the Go runtime needs: `GetProcAddress`, `LoadLibraryExW`, `CreateThread`, `VirtualAlloc`,
 `VirtualFree`, `VirtualQuery`, `CreateEventA`, `SetEvent`, `WaitForSingleObject`, `WaitForMultipleObjects`,
 `CreateIoCompletionPort`, `GetQueuedCompletionStatusEx`, `PostQueuedCompletionStatus`, `CreateWaitableTimerExW`,
@@ -110,15 +121,33 @@ the functions that the Go runtime needs: `GetProcAddress`, `LoadLibraryExW`, `Cr
 Go loads every other Windows function by name when the code first calls it. The exe holds the names of many
 Windows functions as text, for example `ReadProcessMemory`, `WriteProcessMemory`, `VirtualProtectEx`,
 `OpenProcess`, and `Process32First`. These names come from the function tables of Go's `syscall` package and of
-`golang.org/x/sys/windows`, which the tray library `fyne.io/systray` needs. A plain Go "hello world" for
+`golang.org/x/sys/windows`, which the tray library `fyne.io/systray` and the WebView2 library need. A plain Go "hello world" for
 Windows already holds `OpenProcess` and `Process32First`. Exfil never calls any of these functions. To
-check, search the source in `tray/` for them: only this README names them.
+check, search the source in `tray/` for them: only this README names them. The WebView2 library's
+source does not name them either.
 
-The functions that Exfil itself calls are: `CreateFileW` (read-only, shared), `ReadFile`, `RegOpenKeyExW` and
-`RegQueryValueExW` (uninstall keys), `RegCreateKeyExW`, `RegSetValueExW` and `RegDeleteValueW` (only the
-`Exfil` value in the current user's Run key), `CreateMutexW`, `MessageBoxW`, `ShellExecuteW`,
-`SHGetKnownFolderPath` (the Documents folder, for screenshot positions), and, through the tray library, the `Shell_NotifyIconW` and menu and window
-functions of `user32.dll` for a hidden message window.
+The functions that Exfil itself calls are:
+
+- Files and registry: `CreateFileW` (read-only, shared), `ReadFile`, `RegOpenKeyExW` and `RegQueryValueExW`
+  (uninstall keys), `RegCreateKeyExW`, `RegSetValueExW` and `RegDeleteValueW` (only the `Exfil` value in
+  the current user's Run key), `SHGetKnownFolderPath` (the Documents folder, for screenshot positions).
+- App: `CreateMutexW`, `MessageBoxW`, `ShellExecuteW` (opens the site in your browser).
+- Tray, through the tray library: `Shell_NotifyIconW` and the menu and window functions of `user32.dll`
+  for a hidden message window.
+- Settings window: `RegisterClassExW`, `CreateWindowExW`, `DefWindowProcW`, `ShowWindow`, `UpdateWindow`,
+  `SetForegroundWindow`, `IsIconic`, `SetWindowPos`, `GetDpiForWindow`, `GetSystemMetrics`, `LoadImageW`
+  (the app's own icon), `LoadCursorW`, `GetMessageW`, `TranslateMessage`, `DispatchMessageW`,
+  `PostMessageW`, `PostQuitMessage`, `DestroyWindow`, `GetModuleHandleW`, `CoInitializeEx`, and
+  `CoUninitialize`. The WebView2 library `github.com/wailsapp/go-webview2` finds the installed WebView2
+  Runtime in the registry, reads the version of its DLL (`GetFileVersionInfoW`, `VerQueryValueW`), loads
+  `EmbeddedBrowserWebView.dll` from the Runtime folder with `LoadLibraryExW`, and talks to it with COM
+  calls. It loads no DLL from memory. Exfil turns off the developer tools, the context menu, and web
+  messages in that window.
+- Folder dialog: `CoCreateInstance` (the Windows `FileOpenDialog`, in folder mode),
+  `SHCreateItemFromParsingName` (the start folder), and `CoTaskMemFree`.
+
+The exe has resources: the Exfil icon, version information ("Exfil tray app"), and a manifest. The manifest
+asks for the normal user level (`asInvoker`, no admin rights) and marks the app as DPI aware.
 
 ## Build from source
 
@@ -130,7 +159,23 @@ go test ./...
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-H windowsgui -s -w" -o exfil-tray.exe ./cmd/exfil-tray
 ```
 
-`go generate ./...` refreshes the quest list (`tasks/ids.txt`) from `src/data/trader-tasks*.json`.
+`go generate ./...` refreshes the quest list (`tasks/ids.txt`) from `src/data/trader-tasks*.json`, and the
+icon files (see below).
+
+### Change the logo
+
+The logo art is in `tray/icon`: `exfil-green.svg`, `exfil-grey.svg`, and
+`png/exfil-<green|grey>-<size>.png` for the sizes 16, 20, 24, 32, 40, 48, 64, 128, 256, and 512 (square,
+with transparency). Green means "connected and reading the logs"; grey is every other state.
+
+1. Replace the files, or copy them in: `cd tray/icon && go run ./gen -from <folder with the same names>`.
+2. Run `cd tray/icon && go generate`. It checks the sizes and writes:
+   - `tray/cmd/exfil-tray/rsrc_windows_amd64.syso`: the exe icon (16 to 256 px), the manifest, and the
+     version information,
+   - `public/favicon.svg` (also the site's header logo), `public/favicon.png` (32 px), and
+     `public/apple-touch-icon.png` (180 px, on the dark tile colour).
+3. Commit the changed files. The tray icon needs no extra step: the app embeds `png/` and builds its
+   `.ico` (16 to 48 px) at start.
 
 On macOS and Linux, `go run ./cmd/exfil-tray` runs the app without a tray icon and prints the settings URL.
 That is only for development.

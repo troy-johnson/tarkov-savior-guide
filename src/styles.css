@@ -912,7 +912,7 @@ button.routelist__t:disabled { cursor: default; }
   .menubtn:focus-visible { outline: 3px solid #7EA2FF; }
   /* The name and page label shrink first, so the profile button never wraps to a second row. */
   .brand { order: 0; flex: 1 1 0; gap: 10px; font-size: 22px; min-width: 0; overflow: hidden; }
-  .brand svg { width: 26px; height: 26px; flex: none; }
+  .brand svg, .brand__logo { width: 26px; height: 26px; flex: none; }
   .brand__page { display: inline; font-family: var(--f-body, inherit); font-weight: 600; font-size: 14px; letter-spacing: 0; color: #CFCBBF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .profile { order: 1; margin-left: auto; flex: none; }
   .profile__name { display: none; }

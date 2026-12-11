@@ -21,7 +21,11 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 	stop()
 }
 
+func setupUI(a *app.App, dir string) { a.OpenURL = openURL }
+
 func openURL(u string) { fmt.Println("Open:", u) }
+
+func openPage(u string) { openURL(u) }
 
 func setAutostart(bool) error { return fmt.Errorf("only on Windows") }
 
