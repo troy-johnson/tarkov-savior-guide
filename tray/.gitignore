@@ -1,0 +1,4 @@
+exfil-tray.exe
+*.zip
+SHA256SUMS.txt
+dist/
