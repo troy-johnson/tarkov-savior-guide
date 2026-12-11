@@ -78,11 +78,12 @@ The UI follows the Claude Design canvas in `docs/design/` (redesign of 2026-12-0
 ## Tray app (Windows)
 
 - `tray/` is the Exfil tray app for Windows, in Go (own `go.mod`). It reads the game's `application` and `notifications` logs (read-only, shared access, new bytes every 2 s) and writes parsed events for the chosen player in the squad: `live-raid` (raid state, map id, mode), and `task-<id>` (only forward: in progress, done; a failed quest becomes `blocked`, only from in progress). It does not write `levels`: the logs hold no line with the player's own level (GroupMatchRaidReady has the other member's level). Settings are a local page on 127.0.0.1 with a random token. Rules, install steps, and the safety note: `tray/README.md`. The site reads `live-raid` for the "In raid" chips and "Follow my raid".
+- Screenshot positions (tray setting "Share my position from screenshots", off by default): the app lists the names in `Documents\Escape from Tarkov\Screenshots` every 2 s, reads x, y, z from a new name, and puts `pos` into `live-raid` only while a raid is in progress. It never opens the files. `tray/screenshots`.
 - Build and release: `.github/workflows/tray-release.yml` tests and builds `exfil-tray.exe` on pull requests, and attaches a zip to a GitHub Release on tags `tray-v*`.
 
 ## Known gaps
 
-- Tray app: nobody has run it on Windows yet (tray icon, registry, shared file open, install copy, start with Windows). The UserMatchOver samples have no exit status, so `exit` is always null. Log line formats come from published samples and TarkovMonitor's source, not from this project's own logs.
+- Tray app: nobody has run it on Windows yet (tray icon, registry, shared file open, install copy, start with Windows). The UserMatchOver samples have no exit status, so `exit` is always null. Log line and screenshot name formats come from published samples and TarkovMonitor's source, not from this project's own files.
 
 - Endings: nobody has checked the Fallen, Debtor, or Survivor steps in game. Steps marked NOT VERIFIED: "Refuse to find dirt" (Fallen; the wiki lists only "Talk to Mr. Kerman"), the Fallen keycard craft, the Survivor keycard name, the Debtor amulet order, and the Survivor folders' found-in-raid rule. The amulet, topographic map, evidence folder, and dangerous cargo pickups are required steps in the app so the planner shows them; the game shows them as optional. These steps have no map pins. See "What the wiki does not say" in `docs/story-endings.md`.
 
