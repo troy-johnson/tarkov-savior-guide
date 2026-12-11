@@ -55,6 +55,7 @@ jobs:
           python3 -I scripts/build_sources.py
           python3 -I scripts/build_crafts.py
           python3 -I scripts/build_items.py
+          python3 -I scripts/build_circle.py
           # After build_items.py: adds today's flea prices to public/history (the price charts).
           python3 -I scripts/build_price_history.py
           python3 -I scripts/build_field_data.py

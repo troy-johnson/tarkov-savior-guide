@@ -1035,6 +1035,22 @@ button.routelist__t:disabled { cursor: default; }
 .bk-line { margin: 0 0 8px; overflow-wrap: anywhere; }
 .bk-line a { color: var(--ink); font-weight: 600; }
 
+/* Cultist Circle */
+.circle { display: grid; gap: 16px; }
+.circle__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.circle__list { list-style: none; margin: 8px 0; padding: 0; display: grid; }
+.circle__row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.circle__name { min-width: 0; overflow-wrap: anywhere; }
+.circle__num { text-align: right; white-space: nowrap; }
+.circle__total { margin: 8px 0; }
+.circle .gain { color: var(--done); font-weight: 700; }
+.circle .warn { color: var(--critical); margin: 4px 0; }
+.circle__meter { height: 10px; border-radius: 999px; background: var(--paper-2); overflow: hidden; }
+.circle__meter i { display: block; height: 100%; background: var(--avail); }
+.circle__meter i.ok { background: var(--done); }
+@media (max-width: 1100px) { .circle__grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .circle__row { grid-template-columns: 32px minmax(0, 1fr) auto; } .circle__num { grid-column: 2; grid-row: 2; text-align: left; } }
+.circle__btn { width: 44px; padding: 0; font-size: 20px; }
 /* Exfil tray app: live raid chips, Follow my raid, positions on the map, and the #/tray page */
 .livechips { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
 .livechip { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; line-height: 20px; padding: 1px 8px; border-radius: 999px; background: var(--paper-2); color: var(--ink); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
