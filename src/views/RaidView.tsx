@@ -24,6 +24,8 @@ import { RAID_MAPS, mapFromSlug, mapSlug } from '../lib/maps';
 import type { Player } from '../lib/squad';
 import { taskKey, type TaskStatus, type TraderTask } from '../lib/traderTasks';
 import type { StepView, StoryQuestView } from '../types';
+import { useFollowRaid, type LivePlayer } from '../hooks/useLiveRaid';
+import { FollowToggle, LiveChips } from '../components/LiveRaid';
 
 type Props = {
   storyQuests: StoryQuestView[];
@@ -45,10 +47,12 @@ type Props = {
   dialog: ReactNode;
   // BattlePass documents: only in Seasonal mode (null otherwise).
   docs: DocsSquad | null;
+  // Squad players' live raid state from the Exfil tray app (null in solo mode).
+  live?: LivePlayer[] | null;
 };
 
 // The screen to use while you play: one map and one list, on a second monitor, a phone, or an always-on-top window.
-export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, seasonal = false, setTaskStatus, syncNote, dialog, docs }: Props) {
+export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, seasonal = false, setTaskStatus, syncNote, dialog, docs, live = null }: Props) {
   const map = mapFromSlug(mapSlugParam) ?? 'Woods';
   const raid = useRaid(map, allSteps, players, me, progressByPlayer, dataMode);
   // The pop-out window is small: it starts with your objectives only, and keeps its own layer choices.
@@ -101,6 +105,8 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   const selected = stepParam ? allSteps.find((s) => s.id === stepParam) ?? null : null;
   const selectedChapter = selected ? storyQuests.find((q) => q.id === selected.quest_id) : null;
   const openStep = (id: string | null) => go({ view: 'raid', map: mapSlug(map), step: id ?? undefined });
+  // Follow my raid: switch to the map of my live raid, but not while a step sheet or dialog is open.
+  const follow = useFollowRaid(live?.find((l) => l.isMe)?.live ?? null, map, Boolean(selected) || Boolean(dialog), (m) => go({ view: 'raid', map: mapSlug(m) }));
 
   // In the pop-out window, "#/…" links must change the main page, not the small window.
   const onLinkClick = (e: MouseEvent) => {
@@ -150,7 +156,9 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
           {RAID_MAPS.map((m) => <option key={m} value={m}>{m}</option>)}
         </select>
         <span className="raidbar__sync">{syncNote}</span>
+        <LiveChips live={live} dark />
         <span className="spacer" />
+        {live ? <FollowToggle on={follow.on} onChange={follow.setOn} dark /> : null}
         <button type="button" className="btn dark" aria-expanded={layersOpen} onClick={() => setLayersOpen((o) => !o)}>Layers</button>
         {popOut.supported ? (
           <button type="button" className="btn dark" title="Open in a small window that stays on top of other windows" onClick={() => (popOut.container ? popOut.close() : void popOut.open().catch(() => undefined))}>{popOut.container ? 'Dock' : 'Pop out'}</button>
@@ -168,7 +176,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
       <div className="raidbody">
         <div className="raidmap">
           <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={openStep} mode={dataMode} overlays={overlays} floor={floor} onFloor={setFloor}
-            questZones={listShow.quest ? raid.zonesFor(showUntaken ? [...active, ...untaken] : active) : []} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} season={season} docs={mapDocs} />
+            questZones={listShow.quest ? raid.zonesFor(showUntaken ? [...active, ...untaken] : active) : []} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} season={season} docs={mapDocs} live={live} />
         </div>
         <aside className="raidlist" aria-label="Quests and story steps">
           {raid.bringCount ? (

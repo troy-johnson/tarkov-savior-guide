@@ -9,6 +9,7 @@ import { CHECKLIST_KEY, PERKS_KEY } from '../lib/season2';
 import { isExtractsRecordId } from '../lib/seasonExtracts';
 import { DOCS_KEY } from '../lib/battlepass';
 import { ACH_KEY } from '../lib/goals';
+import { LIVE_RAID_KEY } from '../lib/liveRaid';
 import { TARGET_ENDING_KEY, notesFor, parseEnding } from '../lib/endings';
 import type { Ending, QuestStepDefinition, SquadMark, StepProgressRecord, StepStatus, StepView, StoryQuestDefinition, StoryQuestView } from '../types';
 
@@ -62,7 +63,7 @@ const quests: StoryQuestDefinition[] = seedStoryQuests;
 const steps: QuestStepDefinition[] = seedQuestSteps.map(normalizeQuestStep);
 const knownIds = new Set(steps.map((s) => s.id));
 // Story step IDs, plus trader quest keys ("task-<id>") and the player's levels from the quest log.
-const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY || id === HIDEOUT_KEY || id === PERKS_KEY || id === CHECKLIST_KEY || isExtractsRecordId(id) || id === DOCS_KEY || id === TARGET_ENDING_KEY || ACH_KEY.test(id);
+const isKnownId = (id: string) => knownIds.has(id) || TASK_KEY.test(id) || id === LEVELS_KEY || id === HIDEOUT_KEY || id === PERKS_KEY || id === CHECKLIST_KEY || isExtractsRecordId(id) || id === DOCS_KEY || id === TARGET_ENDING_KEY || ACH_KEY.test(id) || id === LIVE_RAID_KEY;
 const VALID_STATUSES = new Set<StepStatus>(['not_started', 'in_progress', 'blocked', 'done']);
 
 // A player's target ending, from their records in the current mode (Savior when not set).
@@ -289,6 +290,8 @@ export function useProgress() {
     const unknown: string[] = [];
     for (const row of rows as Array<Partial<StepProgressRecord>>) {
       if (typeof row?.step_id !== 'string' || !isKnownId(row.step_id)) { unknown.push(String(row?.step_id)); continue; }
+      // Live raid state belongs to no mode and is kept as it is (replaceMode keeps it).
+      if (row.step_id === LIVE_RAID_KEY) continue;
       next[row.step_id] = {
         run_id: runId, step_id: row.step_id,
         status: row.status && VALID_STATUSES.has(row.status) ? row.status : 'not_started',
