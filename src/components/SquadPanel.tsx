@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import type { SyncStatus } from '../hooks/useProgress';
 import { inviteLink, type Player, type Session } from '../lib/squad';
+import type { LivePlayer } from '../hooks/useLiveRaid';
+import { LiveLine } from './LiveRaid';
 
 export const syncLabel: Record<SyncStatus, string> = {
   local: 'This browser only',
@@ -15,9 +17,11 @@ export function SyncDot({ sync }: { sync: SyncStatus }) {
 }
 
 // Squad section of the profile menu.
-export function SquadPanel({ session, players, me, sync, onStart, onChooseMe, onLeave, describe }: {
+export function SquadPanel({ session, players, me, sync, onStart, onChooseMe, onLeave, describe, live }: {
   // Short text after each player's name, for example "PvP · USEC · level 50".
   describe?: (playerId: string) => string;
+  // Live raid state from the Exfil tray app, per player (hidden when stale).
+  live?: LivePlayer[] | null;
   session: Session | null;
   players: Player[];
   me: string;
@@ -69,6 +73,7 @@ export function SquadPanel({ session, players, me, sync, onStart, onChooseMe, on
               {p.name}{p.id === me ? ' (you)' : ''}
             </label>
             {describe ? <span className="small muted"> {describe(p.id)}</span> : null}
+            {live?.find((l) => l.id === p.id) ? <div><LiveLine player={live.find((l) => l.id === p.id)!} /></div> : null}
           </li>
         ))}
       </ul>
