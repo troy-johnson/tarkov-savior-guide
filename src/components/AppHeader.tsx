@@ -77,6 +77,7 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
           <input ref={fileRef} type="file" accept="application/json,.json" hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = ''; }} />
           {message ? <p className="small" role="status">{message}</p> : null}
+          <a className="btn wide" href="#/tray" onClick={() => setOpen(false)}>Exfil tray app: live raid status</a>
           <p className="small muted">ⓘ {isSquad ? 'Export and import act on your own progress in the squad.' : 'Progress is saved in this browser only. Export it, or create a squad, to use it elsewhere.'}</p>
         </div>
       ) : null}
@@ -126,7 +127,8 @@ export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImpo
             : <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />}</svg>
         </button>
         <a className="brand" href="#/planner">
-          <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#F2EFE6" strokeWidth="2" /><path d="M15 4v6M15 20v6M4 15h6M20 15h6" stroke="#F2EFE6" strokeWidth="2" /><circle cx="15" cy="15" r="3" fill="#7EA2FF" /></svg>
+          {/* The logo art is made in tray/icon (go generate writes public/favicon.svg). */}
+          <img className="brand__logo" src={`${import.meta.env.BASE_URL}favicon.svg`} width="30" height="30" alt="" />
           <span>Exfil</span>
           {current ? <span className="brand__page">{current}</span> : null}
         </a>

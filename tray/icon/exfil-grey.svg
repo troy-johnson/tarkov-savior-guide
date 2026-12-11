@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <filter id="drift" x="-25%" y="-30%" width="150%" height="160%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".118" numOctaves="2" seed="97" result="air"/>
+      <feDisplacementMap in="SourceGraphic" in2="air" scale="8" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".26"/>
+    </filter>
+    <clipPath id="badge"><rect width="64" height="64" rx="14"/></clipPath>
+    <linearGradient id="mist" x2=".25" y2="1">
+      <stop stop-color="#A0A69F"/><stop offset=".42" stop-color="#6E736E"/><stop offset="1" stop-color="#414641"/>
+    </linearGradient>
+    <linearGradient id="fade" x2="1" y2="-.1">
+      <stop stop-color="#6E736E" stop-opacity=".35"/><stop offset=".5" stop-color="#A0A69F" stop-opacity=".8"/><stop offset="1" stop-color="#A0A69F" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="roll" cx=".42" cy=".12" r=".85">
+      <stop stop-color="#A0A69F"/><stop offset=".45" stop-color="#A0A69F"/><stop offset="1" stop-color="#6E736E" stop-opacity=".3"/>
+    </radialGradient>
+  </defs>
+  <g clip-path="url(#badge)">
+    <rect width="64" height="64" fill="#1C1F1C"/>
+    <g filter="url(#drift)">
+      <path fill="#414641" d="M12 49C3 49 1 36 9 31C6 24 12 19 18 19C22 11 32 16 37 10C42 6 50 10 55 12C64 16 58 27 51 26C48 33 37 29 35 40Z"/>
+      <path fill="url(#mist)" d="M7 44C1 34 16 32 13 26C11 22 18 18 22 20C22 15 30 12 35 14C42 17 46 10 51 13C56 16 53 21 49 20C51 16 46 17 45 21C44 28 33 24 29 32C24 39 12 34 7 44Z"/>
+      <path fill="url(#roll)" d="M14 32C5 26 16 17 23 23C29 28 31 19 26 20C27 15 36 17 34 22C32 30 18 24 14 32Z"/>
+      <path fill="url(#fade)" d="M23 17C23 11 34 14 35 9C37 4 44 7 48 5C52 2 56 6 60 5C59 10 49 7 47 11C43 17 40 10 36 15C32 19 27 13 23 17Z"/>
+      <path fill="#414641" opacity=".7" d="M34 22C42 10 52 16 47 21C48 16 41 16 39 21Z"/>
+      <path fill="url(#roll)" d="M35 22C37 12 50 10 50 18C50 25 41 24 43 20C47 22 48 16 44 16C40 16 38 22 35 22Z"/>
+    </g>
+  </g>
+  <g fill="#F2EFE6" stroke="#1C1F1C" stroke-width="3">
+    <g transform="rotate(17 23 42)">
+      <rect x="13" y="27" width="20" height="30" rx="6"/>
+      <circle cx="21.6" cy="33" r="2.2" fill="#1C1F1C" stroke="none"/>
+    </g>
+    <g transform="rotate(-17 41 43)">
+      <rect x="31" y="28" width="20" height="30" rx="6"/>
+      <circle cx="41" cy="34" r="2.4" fill="#1C1F1C" stroke="none"/>
+    </g>
+  </g>
+  <g fill="#F2EFE6" stroke="#1C1F1C" stroke-width="1.2">
+    <circle cx="24.8" cy="28" r="1.9"/>
+    <circle cx="26.4" cy="24.3" r="1.9"/>
+    <circle cx="28.6" cy="21.2" r="1.9"/>
+    <circle cx="32.2" cy="20" r="1.9"/>
+    <circle cx="35.7" cy="21.6" r="1.9"/>
+    <circle cx="37.4" cy="25" r="1.9"/>
+    <circle cx="38.4" cy="28.8" r="1.9"/>
+  </g>
+</svg>

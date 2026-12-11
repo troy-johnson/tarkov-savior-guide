@@ -1,0 +1,72 @@
+name: Tray app release
+
+# Push a tag like "tray-v0.1.0" to build exfil-tray.exe and attach it to a GitHub Release.
+on:
+  push:
+    tags:
+      - 'tray-v*'
+  pull_request:
+    paths:
+      - 'tray/**'
+      - '.github/workflows/tray-release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tray
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: tray/go.mod
+          cache-dependency-path: tray/go.sum
+
+      - name: Refresh the quest id list and the icon files
+        run: go generate ./...
+
+      - name: Check that the icon files are committed
+        run: git diff --exit-code -- cmd/exfil-tray/rsrc_windows_amd64.syso ../public
+
+      - name: Test
+        run: go test ./...
+
+      - name: Vet for Windows
+        run: GOOS=windows go vet ./...
+
+      - name: Build exfil-tray.exe
+        run: |
+          VERSION=0.0.0-dev
+          if [[ "$GITHUB_REF" == refs/tags/tray-v* ]]; then VERSION="${GITHUB_REF_NAME#tray-v}"; fi
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$VERSION" -o exfil-tray.exe ./cmd/exfil-tray
+
+      - name: Zip with README
+        run: |
+          mkdir -p dist/Exfil
+          cp exfil-tray.exe README.md dist/Exfil/
+          (cd dist && zip -r ../exfil-tray-windows.zip Exfil)
+          sha256sum exfil-tray.exe exfil-tray-windows.zip > SHA256SUMS.txt
+
+      - name: Keep the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: exfil-tray-windows
+          path: |
+            tray/exfil-tray-windows.zip
+            tray/SHA256SUMS.txt
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/tray-v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" exfil-tray-windows.zip SHA256SUMS.txt \
+            --title "Exfil tray app ${GITHUB_REF_NAME#tray-}" \
+            --notes "Windows tray app. Download exfil-tray-windows.zip, unzip it, and read README.md first. Not affiliated with or approved by Battlestate Games. Use at your own risk."
