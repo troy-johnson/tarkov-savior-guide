@@ -60,7 +60,7 @@ export function TraderRestocks({ mode }: { mode: GameMode }) {
   const { rows, error } = useRestocks(mode);
   const sorted = [...(rows ?? [])].sort((a, b) => (a.at < now ? Infinity : a.at) - (b.at < now ? Infinity : b.at));
   return (
-    <section className="card pad timers">
+    <section className="card pad timers strip" data-domain="intel">
       <div className="sectionhead"><h3 className="h2">Trader restock</h3><span className="small muted">{mode === 'pve' ? 'PvE' : 'PvP'}</span></div>
       {error && !rows ? <p className="small muted">Could not load restock times from tarkov.dev.</p> : null}
       {!rows && !error ? <p className="small muted">Loading…</p> : null}

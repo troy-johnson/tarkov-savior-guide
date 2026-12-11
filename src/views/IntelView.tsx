@@ -22,10 +22,10 @@ export function IntelView({ dataMode: mode }: { dataMode: GameMode }) {
   const bosses = bossesAcrossMaps(RAID_MAPS.map((m) => ({ map: m, bosses: mapIntel(m)?.bosses[mode] ?? [], versions: mapIntel(m)?.variants ?? [] })), currentEvents, mode);
   const firstGoon = bosses.find((b) => GOONS.includes(b.name))?.name;
   return (
-    <main className="page intel">
+    <main className="page intel" data-domain="intel">
       <div className="sectionhead"><h1 className="h2">Intel</h1><span className="small muted">Bosses on every map, game events, and trader restocks.</span><RaidClocks /></div>
       <div className="intel-grid">
-        <section className="card pad">
+        <section className="card pad strip" data-domain="intel">
           <div className="sectionhead"><h3 className="h2">Bosses</h3><span className="count">{bosses.length}</span><span className="small muted">{modeName(mode)} data</span></div>
           {firstGoon ? null : <GoonsLastSeen mode={mode} />}
           {bosses.map((b) => (
@@ -49,7 +49,7 @@ export function IntelView({ dataMode: mode }: { dataMode: GameMode }) {
           <p className="small muted">Spawn chances from tarkov.dev (the data eftboss.com shows), as of {intelBuiltAt}. They change with patches and events.</p>
         </section>
         <div className="intel-col">
-          <section className="card pad">
+          <section className="card pad strip" data-domain="intel">
             <div className="sectionhead"><h3 className="h2">Events</h3></div>
             {currentEvents.map((e) => <EventRow key={e.name} e={e} live />)}
             {currentEvents.length ? null : <p className="small">No event is live now.</p>}

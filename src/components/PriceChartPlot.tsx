@@ -4,7 +4,8 @@ import { chartRows, dayTicks, marks, niceTicks, shortRub } from '../lib/chart';
 import { type ChartLine, day, lineColor, rub } from './PriceChart';
 
 // The Recharts part of PriceChart. Loaded lazily, so Recharts is not in the main bundle.
-// Every colour and font is a CSS variable (see `--chart-*` in styles.css): a theme change edits only CSS.
+// Every colour and font is a CSS variable (`--chart-*` in src/design/tokens.css): a theme change edits only CSS.
+// Value is a dashed line and cost a dotted line, so the series differ by more than colour.
 const v = (name: string) => `var(--chart-${name})`;
 const theme: RechartsTheme = {
   graphicalItems: [{ stroke: v('line-1'), fill: v('line-1') }],
@@ -65,7 +66,8 @@ export default function PriceChartPlot({ lines }: { lines: ChartLine[] }) {
             <Area key={l.label} name={l.label} dataKey={`v${i}`} type="monotone" stroke={main} strokeWidth={2.25} fill={`url(#${gid})`} fillOpacity={1}
               baseValue={below0 ? 0 : 'dataMin'} dot={false} activeDot={{ r: 4, stroke: v('bg'), strokeWidth: 2, fill: main }} connectNulls animationDuration={350} />
           ) : (
-            <Line key={l.label} name={l.label} dataKey={`v${i}`} type="monotone" stroke={lineColor(l.cls)} strokeWidth={1.75} dot={false}
+            <Line key={l.label} name={l.label} dataKey={`v${i}`} type="monotone" stroke={lineColor(l.cls)} strokeWidth={2} dot={false}
+              strokeDasharray={l.cls === 'value' ? '7 4' : l.cls === 'cost' ? '2 3' : undefined}
               activeDot={{ r: 3.5, stroke: v('bg'), strokeWidth: 2, fill: lineColor(l.cls) }} connectNulls animationDuration={350} />
           ))}
           {m && m.hi.t !== m.lo.t ? <>

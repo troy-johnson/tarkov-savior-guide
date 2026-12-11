@@ -74,7 +74,7 @@ export function QuestBlockers({ data, players }: { data: TraderTaskFile; players
   } : null), [open, data, players, multi]);
 
   return (
-    <section className="card pad levelplan blockers" aria-label="Quest blockers">
+    <section className="card pad levelplan blockers" data-domain="quest" aria-label="Quest blockers">
       <button type="button" className="levelplan__toggle" aria-expanded={open} onClick={toggle}>
         <span className="h3">Quest blockers</span> <span className="small muted">{open ? '▾' : '▸'} the quests that open the most{multi ? ', and what holds each player back' : ''}</span>
       </button>

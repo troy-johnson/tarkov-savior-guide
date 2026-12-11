@@ -65,7 +65,7 @@ type Member = { id: string; name: string; isMe: boolean; picks: string[]; checke
 function StarterChecklist({ mine, others, seasonal, setChecklist, onSeasonal }: { mine: Member; others: Member[]; seasonal: boolean; setChecklist: (ids: string[]) => void; onSeasonal: () => void }) {
   const peacekeeper = mine.picks.includes('peacekeepers-insurance');
   return (
-    <section className="card pad s2check" aria-label="Season 2 starter checklist">
+    <section className="card pad s2check" data-domain="season" aria-label="Season 2 starter checklist">
       <div className="sectionhead">
         <h3 className="h3">Starter checklist</h3><span className="count">{mine.checked.length}/{STARTER_CHECKLIST.length}</span>
         <span className="small muted">The first days of Season 2, from the global rules. Our advice, not official.</span>
@@ -121,7 +121,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
   };
 
   return (
-    <main className="page season">
+    <main className="page season" data-domain="season">
       <div className="sectionhead">
         <h1 className="h2">Season 2: UNTAR Control</h1>
         <span className="small muted">Plan your seasonal PvP modifiers. Starts late December 2026. Picks sync with the squad; each player sets their own.</span>
@@ -139,7 +139,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
       </div>
 
       <div className="s2grid">
-        <section className="card pad" aria-label="Modifiers">
+        <section className="card pad strip" data-domain="season" aria-label="Modifiers">
           <div className="sectionhead">
             <h3 className="h3">Personal modifiers</h3><span className="count">{shown.length}</span>
             <span className="small muted">Your balance: <b className={mineBal.over ? 's2bad' : ''}>{pts(mineBal.net)}</b></span>
@@ -176,13 +176,13 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
         </section>
 
         <div className="s2side">
-          <section className="card pad" aria-label="Global modifiers">
+          <section className="card pad strip" data-domain="season" aria-label="Global modifiers">
             <div className="sectionhead"><h3 className="h3">Global modifiers</h3><span className="small muted">For every seasonal player. No points.</span></div>
             {mods.filter((m) => m.kind === 'global').map((m) => (
               <div key={m.id} className="s2global"><div className="t">{m.name}</div><Effect m={m} /></div>
             ))}
           </section>
-          <section className="card pad" aria-label="Creator builds">
+          <section className="card pad strip" data-domain="season" aria-label="Creator builds">
             <div className="sectionhead"><h3 className="h3">Creator builds</h3><span className="small muted">What streamers and guides picked. Values may change before launch.</span></div>
             {CREATOR_BUILDS.map((c) => {
               const b = balance(c.picks, mods);
@@ -209,7 +209,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
               </div>
             ))}
           </section>
-          <section className="card pad" aria-label="Example builds">
+          <section className="card pad strip" data-domain="season" aria-label="Example builds">
             <div className="sectionhead"><h3 className="h3">Example builds</h3><span className="small muted">Our ideas, not official.</span></div>
             {TEMPLATES.map((t) => {
               const b = balance(t.picks, mods);

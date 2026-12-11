@@ -130,6 +130,9 @@ function Tiles({ info, path }: { info: MapInfo; path: string }) {
 
 // Explains every symbol that is on the map now. It sits below the map, so it never hides part of it.
 // `docs`: the BattlePass document pins on the map (Seasonal mode only; empty otherwise).
+// Extract markers: a letter per kind (the colour is a second cue, not the only one).
+const extractLetter = (kind: string) => ({ pmc: 'P', scav: 'S', shared: 'A', all: 'A', transit: 'T' } as Record<string, string>)[kind] ?? 'E';
+
 export function MapLegend({ overlays, hasFloors, intel, seasonal, docs = [] }: { overlays: Overlays; hasFloors: boolean; intel: MapIntel | null; seasonal?: boolean; docs?: MapDoc[] }) {
   const docTypes = [...new Map(docs.map((d) => [d.t, d.type])).entries()];
   const hz = new Set((intel?.hazards ?? []).map((h) => h.type));
@@ -148,16 +151,16 @@ export function MapLegend({ overlays, hasFloors, intel, seasonal, docs = [] }: {
           {overlays.callouts ? <span><i className="key-callout">Aa</i> Callout</span> : null}
           {overlays.extracts ? (
             <>
-              <span><i className="mk-key extract pmc">⇱</i> PMC extract</span>
-              <span><i className="mk-key extract scav">⇱</i> Scav extract</span>
-              <span><i className="mk-key extract shared">⇱</i> Shared extract</span>
-              <span><i className="mk-key extract transit">⇄</i> Transit to another map</span>
-              <span><i className="mk-key extract pmc has-need">⇱<b className="xneed-dot">!</b></i> Extract needs an item or a condition (hover)</span>
+              <span><i className="mk-key extract pmc">P</i> PMC extract</span>
+              <span><i className="mk-key extract scav">S</i> Scav extract</span>
+              <span><i className="mk-key extract shared">A</i> Shared extract (PMC and Scav)</span>
+              <span><i className="mk-key extract transit">T</i> Transit to another map</span>
+              <span><i className="mk-key extract pmc has-need">P<b className="xneed-dot">!</b></i> Extract needs an item or a condition (hover)</span>
               {seasonal ? (
                 <>
-                  <span><i className="mk-key extract pmc s2-unconfirmed">⇱</i> Season 2: not confirmed</span>
-                  <span><i className="mk-key extract pmc s2-open">⇱</i> Season 2: seen open</span>
-                  <span><i className="mk-key extract pmc s2-closed">⇱</i> Season 2: closed</span>
+                  <span><i className="mk-key extract pmc s2-unconfirmed">P</i> Season 2: not confirmed</span>
+                  <span><i className="mk-key extract pmc s2-open">P</i> Season 2: seen open</span>
+                  <span><i className="mk-key extract pmc s2-closed">P</i> Season 2: closed</span>
                 </>
               ) : null}
             </>
@@ -454,7 +457,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
           return (
             <span key={`x${i}`} tabIndex={0} className={`mk extract ${x.kind}${parts.length ? ' has-need' : ''}${s2 ? ` s2-${s2.st}` : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
               aria-label={`${x.kind === 'transit' ? 'Transit' : `Extract (${x.kind})`}: ${x.name}${floorName ? `, ${floorName}` : ''}${parts.length ? `. Needs: ${parts.join(', ')}` : ''}${s2 ? `. ${s2.line}` : ''}`}>
-              {x.kind === 'transit' ? '⇄' : '⇱'}{parts.length ? <b className="xneed-dot" aria-hidden>!</b> : null}
+              {extractLetter(x.kind)}{parts.length ? <b className="xneed-dot" aria-hidden>!</b> : null}
               <em>{x.name}{floorName ? ` · ${floorName}` : ''}{parts.length ? <small className="xneed">Needs: {parts.join(' · ')}</small> : null}{s2 ? <small className={`xs2 ${s2.st}`}>{s2.line}</small> : null}</em>
             </span>
           );

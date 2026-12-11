@@ -15,7 +15,7 @@ export function LevelPlan({ data, players }: { data: TraderTaskFile; players: Ar
     [open, data, players, table]);
   const multi = players.length > 1;
   return (
-    <section className="card pad levelplan">
+    <section className="card pad levelplan" data-domain="quest">
       <button type="button" className="levelplan__toggle" aria-expanded={open} onClick={toggle}>
         <span className="h3">Levelling plan</span> <span className="small muted">{open ? '▾' : '▸'} next raids by quest XP</span>
       </button>
