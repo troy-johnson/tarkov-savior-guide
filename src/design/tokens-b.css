@@ -1,0 +1,118 @@
+/* Option B · Night ops / Field paper. Load this sheet alone. */
+:root {
+  color-scheme: dark;
+  --canvas: #0e1211;
+  --panel: #171d1b;
+  --well: #242d29;
+  --text: #e6e5d9;
+  --secondary: #c0c6bb;
+  --quiet: #a2aca4;
+  --line: #39443e;
+  --edge: #7e8b80;
+  --go: #83dea1;
+  --inactive: #a0a69f;
+  --complete: #b8c79e;
+  --danger: #ff9385;
+  --warning: #e8bf79;
+  --info: #9bc6de;
+  --proof: #c7b0df;
+  --quest: #78c6bc;
+  --self: #eca56a;
+  --mate: #e99dbb;
+  --on-solid: var(--canvas);
+  --map-land: #1a2220;
+  --map-block: #4a534b;
+  --map-road: #6a736b;
+  --map-water: #21383f;
+  --map-park: #303e30;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f2efe6;
+  --panel: #e9e7dd;
+  --well: #ddddd1;
+  --text: #1c1f1c;
+  --secondary: #393e38;
+  --quiet: #525951;
+  --line: #b7baac;
+  --edge: #697064;
+  --go: #145332;
+  --inactive: #545951;
+  --complete: #465331;
+  --danger: #932c23;
+  --warning: #704602;
+  --info: #224e69;
+  --proof: #603d79;
+  --quest: #07564f;
+  --self: #863b10;
+  --mate: #882549;
+  --map-land: #d8d9cc;
+  --map-block: #a7ac9e;
+  --map-road: #fbfaf3;
+  --map-water: #adc5c7;
+  --map-park: #bdc9ae;
+}
+:root {
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: Barlow, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --title: 700 36px/38px var(--display);
+  --heading: 700 26px/28px var(--display);
+  --subhead: 600 20px/24px var(--display);
+  --copy: 400 16px/22px var(--body);
+  --detail: 500 14px/18px var(--body);
+  --caption: 500 12px/16px var(--mono);
+  --amount: 500 15px/20px var(--mono);
+  --tracking: .09em;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --control: 44px;
+  --corner: 2px;
+  --round: 3px;
+  --badge: 4px;
+  --tag-end: 2px 14px 14px 2px;
+  --divider: 1px solid var(--line);
+  --boundary: 1px solid var(--edge);
+  --ring: 2px solid var(--info);
+  --offset: 3px;
+  --float: 0 3px 0 var(--line);
+  --fade: 110ms ease-out;
+  --chance: var(--well);
+  --chance-high: var(--danger);
+  --route: var(--self);
+  --chart-line-1: var(--text);
+  --chart-line-2: var(--info);
+  --chart-line-3: var(--warning);
+  --chart-area-top: .05;
+  --chart-area-bottom: 0;
+  --chart-bg: var(--canvas);
+  --chart-grid: var(--line);
+  --chart-axis: var(--edge);
+  --chart-axis-text: var(--quiet);
+  --chart-text: var(--secondary);
+  --chart-zero: var(--quiet);
+  --chart-cursor: var(--quiet);
+  --chart-high: var(--complete);
+  --chart-low: var(--danger);
+  --chart-up: var(--complete);
+  --chart-down: var(--danger);
+  --chart-label-halo: var(--canvas);
+  --chart-tooltip-bg: var(--panel);
+  --chart-tooltip-text: var(--text);
+  --chart-tooltip-border: var(--edge);
+  --chart-tooltip-shadow: var(--float);
+  --chart-font: var(--body);
+  --chart-font-num: var(--mono);
+  --chart-font-size: 13px;
+  --chart-height: 210px;
+}
+
+@media (max-width: 720px) {
+  :root { --chart-height: 250px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --fade: 0s linear; }
+}

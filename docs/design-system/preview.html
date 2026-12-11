@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exfil · Design system</title>
+<script>document.documentElement.dataset.theme = location.search === '?light' ? 'light' : 'dark'</script>
+<link rel="stylesheet" href="../../src/design/tokens-a.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--canvas); color:var(--text); font:var(--copy) }
+  main { max-width:1240px; margin:auto; padding:32px }
+  h1,h2,h3,p { margin:0 }
+  h1 { font:var(--title) }
+  h2 { font:var(--heading) }
+  h3 { font:var(--subhead) }
+  small,.tag,label { font:var(--caption) }
+  small,p { color:var(--quiet) }
+  code { font:var(--amount) }
+  .row,header,nav { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+  .end { margin-left:auto }
+  .green { color:var(--go) }
+  .quest { color:var(--quest) }
+  .warn { color:var(--warning) }
+  .danger { color:var(--danger) }
+  .proof { color:var(--proof) }
+  .done { color:var(--complete) }
+  .ticks .done { background:var(--complete); color:var(--on-solid); border-color:var(--complete) }
+  .info { color:var(--info) }
+  .offline { color:var(--inactive) }
+  header { padding:0 0 20px; border-bottom:var(--divider) }
+  nav { gap:4px }
+  .pages { margin-left:32px; gap:24px; color:var(--secondary); font-weight:600 }
+  .pages b { padding:12px 0; border-bottom:3px solid var(--go) }
+  a,button,input { color:inherit; background:var(--panel); border:var(--boundary); border-radius:var(--corner); font:600 16px var(--body); min-height:var(--control); padding:0 16px }
+  a { display:grid; place-content:center; text-decoration:none; transition:background-color var(--fade) }
+  a:hover { background:var(--well) }
+  :focus-visible,.focus { outline:var(--ring); outline-offset:var(--offset) }
+  :root[data-theme=dark] [href="?dark"],:root[data-theme=light] [href="?light"],.primary { background:var(--go); color:var(--on-solid); border-color:var(--go) }
+  .tag { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:var(--capsule); background:var(--well) }
+  .tag:before { content:""; width:6px; height:6px; border:2px solid; border-radius:50% }
+  .green.tag:before { background:currentColor }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px }
+  .planner { grid-template-columns:1.8fr 1fr }
+  section { margin-top:24px }
+  article { min-width:0; padding:20px; border:var(--divider); border-radius:var(--badge); background:var(--panel) }
+  .eyebrow { display:block; text-transform:uppercase; letter-spacing:.12em; margin-bottom:8px; font:var(--caption); color:var(--quiet) }
+  .map { position:relative; overflow:hidden; border-radius:var(--round); margin-top:16px; background:var(--map-land); height:248px }
+  .map svg { width:100%; height:100% }
+  .pin { position:absolute; transform:translate(-50%,-50%); border:3px solid var(--panel); box-shadow:0 0 0 2px var(--text); background:var(--go); color:var(--on-solid); font:var(--subhead); width:34px; height:34px; display:grid; place-content:center; border-radius:50% 50% 50% 4px }
+  .q { border-radius:var(--corner); background:var(--quest) }
+  .place { position:absolute; background:var(--panel); color:var(--text); border-radius:var(--corner); padding:2px 8px; font:var(--caption) }
+  .legend { margin-top:12px; font:var(--detail); gap:20px }
+  .rail { display:flex; gap:18px; border-bottom:var(--divider); color:var(--secondary); font-weight:600 }
+  .rail span { padding:10px 0 }
+  .rail .green { border-bottom:3px solid }
+  .task { display:grid; grid-template-columns:24px 1fr; align-items:center; gap:12px; padding:14px 0; border-bottom:var(--divider) }
+  .task:last-child { border:none; padding-bottom:0 }
+  .box { width:24px; height:24px; border:2px solid var(--edge); border-radius:var(--corner); text-align:center; line-height:20px }
+  .checked { background:var(--complete); border-color:var(--complete); color:var(--on-solid) }
+  .ticks { font:var(--caption); margin-top:5px; display:flex; gap:8px }
+  .ticks span { border:1px solid; border-radius:var(--capsule); padding:2px 9px }
+  .ticks span:first-child { border-width:2px; font-weight:700 }
+  .ticks .offline { border-style:dashed }
+  table { width:100%; text-align:left; margin:12px 0; border-collapse:collapse }
+  td { text-align:right; font:var(--amount) }
+  th { font:var(--detail); color:var(--secondary) }
+  th,td { padding:6px 0; border-bottom:var(--divider) }
+  .swatches { display:grid; grid-template-columns:repeat(10,1fr); gap:12px }
+  .swatches b { font:var(--detail) }
+  .plot { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center }
+  .plot code { color:var(--chart-axis-text); font-size:var(--chart-font-size); line-height:46px }
+  @media(max-width:1060px) { .swatches { grid-template-columns:repeat(5,1fr) } }
+  .swatches i { display:block; background:var(--sample); height:34px; border-radius:var(--corner); border:var(--divider); margin-bottom:4px }
+  .swatches code { display:block; color:var(--quiet); font-size:13px }
+  .switch { display:inline-block; background:var(--go); width:36px; border-radius:var(--capsule); padding:3px; vertical-align:middle; margin-right:6px }
+  .switch:after { content:""; display:block; width:16px; height:16px; background:var(--on-solid); border-radius:50%; margin-left:auto }
+  @media(max-width:850px) {
+    main { padding:16px }
+    article { padding:16px }
+    .grid { grid-template-columns:1fr }
+    .swatches { grid-template-columns:repeat(4,1fr) }
+    .pages { display:none }
+    header img { width:48px; height:48px }
+    header small { display:none }
+    header a,button { padding:0 10px }
+    .planner article:first-child { order:2 }
+    .planner article:first-child .row { gap:8px }
+    .map { height:190px }
+  }
+</style>
+<main>
+  <header>
+    <img src="../../public/favicon.svg" width="64" height="64" alt="">
+    <div><h1>Exfil</h1><small>Squad planner · Design system</small></div>
+    <div class="row pages"><b>Raid planner</b><span>In raid</span><span>Items</span></div>
+    <nav class="end"><a href="?dark">Dark</a><a href="?light">Light</a></nav>
+  </header>
+  <section class="grid planner">
+    <article>
+      <div class="row">
+        <div><span class="eyebrow">Raid planner</span><h2>Customs</h2></div>
+        <span class="tag green">3 available</span>
+        <button class="primary end">Start raid</button>
+      </div>
+      <div class="map">
+        <svg viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Sample map with two story pins and one trader quest">
+          <path fill="var(--map-park)" d="M0 0H640V82L544 70 493 26 367 76 295 46 0 95Z M300 240L480 174 640 208V240Z"/>
+          <path stroke="var(--map-water)" stroke-width="52" fill="none" d="M118 -10L207 93 215 143 163 266"/>
+          <g stroke="var(--map-road)" fill="none">
+            <path stroke-width="13" d="M-20 172L292 110 408 129 535 91 660 154"/>
+            <path stroke-width="6" d="M37 0L72 151 33 240M246 0L314 111 288 248M451 0L505 101 508 244M390 126L368 240"/>
+          </g>
+          <path fill="var(--map-block)" d="M74 84h68v40H74zM16 192h79v26H16zM313 45h77v48h-77zM413 42h26v52h-26zM326 146h42v53h-42zM413 157h69v21h-69zM535 129h29v52h-29zM578 49h50v22h-50z"/>
+          <path stroke="var(--panel)" stroke-width="7" fill="none" d="M95 107L146 142 296 112 355 67 443 165"/>
+          <path stroke="var(--route)" stroke-dasharray="9 6" stroke-width="3" fill="none" d="M95 107L146 142 296 112 355 67 443 165"/>
+        </svg>
+        <span class="pin" style="left:15%;top:45%">1</span>
+        <span class="pin q" style="left:55%;top:28%">Q</span>
+        <span class="pin" style="left:69%;top:69%">2</span>
+        <span class="place" style="left:5%;top:14%">Big Red</span>
+        <span class="place" style="right:7%;top:10%">Dorms</span>
+        <span class="place" style="left:29%;bottom:8%">Construction</span>
+      </div>
+      <div class="row legend"><b class="green">1 · 2 &nbsp; Story</b><b class="quest">Q &nbsp; Trader quest</b><small class="end">Sample route</small></div>
+    </article>
+    <article>
+      <div class="row"><h2>Squad</h2><span class="tag green end">Connected</span></div>
+      <div class="rail"><span class="green">To do · 3</span><span>Prepare</span><span>Intel</span></div>
+      <div class="task"><span class="box checked">✓</span><div><b>Find Kozlov’s home</b><div class="ticks"><span class="done">✓ Troy</span><span class="green">○ Brendan</span></div></div></div>
+      <div class="task"><span class="box"></span><div><b>Locate the BEAR squad</b><div class="ticks"><span class="green">○ Troy</span><span class="offline">Brendan · Locked</span></div></div></div>
+      <div class="task"><span class="box"></span><div><b>Background Check</b><div class="ticks"><span class="green">○ Troy</span><span class="done">✓ Brendan</span></div></div></div>
+    </article>
+  </section>
+  <section class="grid">
+    <article>
+      <span class="eyebrow">In raid · Pop out</span>
+      <div class="row"><h2>Customs</h2><small class="end">PvP · 12 min</small><span class="tag green">In raid</span></div>
+      <div class="task"><span class="box"></span><div><b>Abandoned Cargo</b><br><small><b class="quest">Q</b> &nbsp; Therapist</small></div></div>
+      <div class="task"><span class="box"></span><div><b>Background Check</b><br><small><b class="quest">Q</b> &nbsp; Prapor · <b class="warn">Machinery key</b></small></div></div>
+      <div class="task"><span class="box checked">✓</span><div><b class="done">Bad Rep Evidence</b><br><small>Prapor · Done</small></div></div>
+    </article>
+    <article>
+      <span class="eyebrow">Items · Keep or sell</span>
+      <div class="row"><h2>Gas analyzer</h2><span class="tag warn end">Keep · FIR</span></div>
+      <p>Therapist · Sanitary Standards – Part 1</p>
+      <table><tr><th>Flea · 24 h average</th><td>34,800 ₽</td></tr><tr><th>Trader</th><td>12,600 ₽</td></tr></table>
+      <div class="row"><b>Price trend</b><small>7 days</small><code class="end done">+8.1%</code></div>
+      <div class="plot"><svg width="100%" height="74" viewBox="0 0 500 74" preserveAspectRatio="none" role="img" aria-label="Sample flea price rose 8.1 percent over seven days">
+        <path stroke="var(--chart-grid)" d="M0 14H500M0 37H500M0 60H500"/>
+        <path stroke="var(--chart-line-1)" stroke-width="3" fill="none" d="M2 58L84 45 167 53 250 28 333 40 416 12 498 21"/>
+      </svg><code>36k ₽<br>32k ₽</code></div>
+    </article>
+  </section>
+  <section>
+    <span class="eyebrow">Palette · Surface and signal</span>
+    <div class="swatches"></div>
+  </section>
+  <section class="grid">
+    <article>
+      <span class="eyebrow">Type</span>
+      <h1>Raid planner</h1><h2>Current objectives</h2><h3>Steps on this map</h3>
+      <p>Find the case in the dorms.</p><code>08:58 &nbsp; 34,800 ₽</code>
+    </article>
+    <article>
+      <span class="eyebrow">Controls and states</span>
+      <div class="row"><button class="primary">Start raid</button><button>Layers</button><label><i class="switch"></i>Show done</label></div>
+      <div class="row" style="margin:16px 0"><input class="focus" size="12" aria-label="Item search" value="Gas analyzer" readonly><span class="tag offline">Offline</span></div>
+      <div class="row"><span class="tag proof">Major evidence</span><span class="tag danger">Point of no return</span></div>
+    </article>
+  </section>
+</main>
+<script>
+  const root = getComputedStyle(document.documentElement)
+  for (const name of ['canvas','panel','well','text','go','inactive','complete','quest','quiet','secondary','smoke-300','smoke-500','smoke-700','ash-300','ash-500','ash-700','info','proof','warning','danger']) {
+    const hex = root.getPropertyValue('--' + name).trim()
+    const tile = document.createElement('div')
+    tile.style.setProperty('--sample', hex)
+    tile.innerHTML = `<i></i><b>${name}</b><code>${hex}</code>`
+    document.querySelector('.swatches').append(tile)
+  }
+</script>
+</html>

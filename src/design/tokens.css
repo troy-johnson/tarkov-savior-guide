@@ -1,0 +1,184 @@
+/* Exfil · C. Set data-theme on the root of each window. */
+:root {
+  color-scheme: dark;
+  --canvas: #1c1f1c;
+  --panel: #292a26;
+  --well: #3a392e;
+  --text: #f2efe6;
+  --secondary: #cdd4cc;
+  --quiet: #b0bab1;
+  --line: #535348;
+  --edge: #89968b;
+  --go: #83dea1;
+  --inactive: #abb4ac;
+  --complete: #bec2b9;
+  --danger: #ff9385;
+  --story-bg: #382e25;
+  --story-mid: #ba936d;
+  --story: #eec59d;
+  --quest-bg: #193634;
+  --quest-mid: #48a99f;
+  --quest: #79d8cc;
+  --gear-bg: #38311e;
+  --gear-mid: #c59842;
+  --gear: #f6ca69;
+  --intel-bg: #3e2923;
+  --intel-mid: #ce7952;
+  --intel: #ffa27a;
+  --craft-bg: #31351f;
+  --craft-mid: #97a356;
+  --craft: #c8d77f;
+  --maps-bg: #213140;
+  --maps-mid: #659ac9;
+  --maps: #9acbfa;
+  --season-bg: #3e2431;
+  --season-mid: #c87592;
+  --season: #f5a1ba;
+  --proof-bg: #322b41;
+  --proof-mid: #a28ace;
+  --proof: #d2b8ff;
+  --self: #eca56a;
+  --mate: #e99dbb;
+  --on-solid: var(--canvas);
+  --map-land: #262a2b;
+  --map-block: #745849;
+  --map-road: #8b887d;
+  --map-water: #284965;
+  --map-park: #3d442e;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #f2efe6;
+  --panel: #fffdf6;
+  --well: #e5e2d0;
+  --text: #1c1f1c;
+  --secondary: #393e38;
+  --quiet: #525951;
+  --line: #c1bdad;
+  --edge: #697064;
+  --go: #145332;
+  --inactive: #545951;
+  --complete: #50544c;
+  --danger: #932c23;
+  --story-bg: #f4e6d5;
+  --story-mid: #966338;
+  --story: #70411e;
+  --quest-bg: #d8efea;
+  --quest-mid: #23857c;
+  --quest: #005852;
+  --gear-bg: #f8ebc7;
+  --gear-mid: #996b0a;
+  --gear: #704602;
+  --intel-bg: #fae2d6;
+  --intel-mid: #b35732;
+  --intel: #8a3415;
+  --craft-bg: #e8edcf;
+  --craft-mid: #717e31;
+  --craft: #48560e;
+  --maps-bg: #dfeaf6;
+  --maps-mid: #4679a7;
+  --maps: #204d78;
+  --season-bg: #f5dfe6;
+  --season-mid: #a74e70;
+  --season: #7d2347;
+  --proof-bg: #ede5f8;
+  --proof-mid: #7959a7;
+  --proof: #5d3986;
+  --self: #863b10;
+  --mate: #882549;
+  --map-land: #d8d9cc;
+  --map-block: #a7ac9e;
+  --map-road: #fbfaf3;
+  --map-water: #adc5c7;
+  --map-park: #bdc9ae;
+}
+:root {
+  --warning: var(--gear);
+  --info: var(--maps);
+  --selected: var(--text);
+  --photo-frame: 1px solid var(--line);
+  --photo-ratio: 16 / 9;
+  --portrait-size: 40px;
+  --gear-size: 64px;
+  --item-size: 144px;
+  --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body: Barlow, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --title: 700 36px/38px var(--display);
+  --heading: 700 26px/28px var(--display);
+  --subhead: 600 20px/24px var(--display);
+  --copy: 400 16px/22px var(--body);
+  --detail: 500 14px/18px var(--body);
+  --caption: 500 12px/16px var(--mono);
+  --amount: 500 15px/20px var(--mono);
+  --tracking: .09em;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --control: 44px;
+  --corner: 2px;
+  --round: 3px;
+  --badge: 4px;
+  --tag-end: 2px 14px 14px 2px;
+  --divider: 1px solid var(--line);
+  --boundary: 1px solid var(--edge);
+  --ring: 2px solid var(--info);
+  --offset: 3px;
+  --float: 0 3px 0 var(--line);
+  --fade: 110ms ease-out;
+  --chance: var(--well);
+  --chance-high: var(--danger);
+  --route: var(--text);
+  --chart-line-1: var(--text);
+  --chart-gain: var(--craft);
+  --chart-line-2: var(--maps);
+  --chart-line-3: var(--intel);
+  --chart-area-top: .05;
+  --chart-area-bottom: 0;
+  --chart-bg: var(--panel);
+  --chart-grid: var(--line);
+  --chart-axis: var(--edge);
+  --chart-axis-text: var(--quiet);
+  --chart-text: var(--secondary);
+  --chart-zero: var(--quiet);
+  --chart-cursor: var(--quiet);
+  --chart-high: var(--info);
+  --chart-low: var(--danger);
+  --chart-up: var(--info);
+  --chart-down: var(--danger);
+  --chart-label-halo: var(--panel);
+  --chart-tooltip-bg: var(--panel);
+  --chart-tooltip-text: var(--text);
+  --chart-tooltip-border: var(--edge);
+  --chart-tooltip-shadow: var(--float);
+  --chart-font: var(--body);
+  --chart-font-num: var(--mono);
+  --chart-font-size: 13px;
+  --chart-height: 210px;
+}
+
+/* Scope the three roles to the nearest panel, chip or map layer. */
+[data-domain="story"]  { --tint: var(--story-bg);  --accent: var(--story-mid);  --label: var(--story); }
+[data-domain="quest"]  { --tint: var(--quest-bg);  --accent: var(--quest-mid);  --label: var(--quest); }
+[data-domain="gear"]   { --tint: var(--gear-bg);   --accent: var(--gear-mid);   --label: var(--gear); }
+[data-domain="intel"]  { --tint: var(--intel-bg);  --accent: var(--intel-mid);  --label: var(--intel); }
+[data-domain="craft"]  { --tint: var(--craft-bg);  --accent: var(--craft-mid);  --label: var(--craft); }
+[data-domain="maps"]   { --tint: var(--maps-bg);   --accent: var(--maps-mid);   --label: var(--maps); }
+[data-domain="season"] { --tint: var(--season-bg); --accent: var(--season-mid); --label: var(--season); }
+[data-domain="proof"]  { --tint: var(--proof-bg);  --accent: var(--proof-mid);  --label: var(--proof); }
+
+.profit__trend { --chart-line-1: var(--chart-gain); }
+
+@media (max-width: 720px) {
+  :root {
+    --chart-height: 250px;
+    --portrait-size: 32px;
+    --gear-size: 56px;
+    --item-size: 96px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --fade: 0s linear; }
+}
