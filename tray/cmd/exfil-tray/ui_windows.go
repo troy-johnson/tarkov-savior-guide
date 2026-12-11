@@ -16,57 +16,71 @@ import (
 	"golang.org/x/sys/windows/registry"
 
 	"github.com/troy-johnson/tarkov-savior-guide/tray/app"
+	"github.com/troy-johnson/tarkov-savior-guide/tray/com"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/icon"
+	"github.com/troy-johnson/tarkov-savior-guide/tray/install"
+	"github.com/troy-johnson/tarkov-savior-guide/tray/window"
 )
 
-const (
-	title   = "Exfil"
-	runKey  = `Software\Microsoft\Windows\CurrentVersion\Run`
-	exeName = "exfil-tray.exe"
-)
+const title = install.AppName
 
 // prepare makes sure only one copy runs, and offers to install the app to %LocalAppData%\Programs\Exfil.
 // It returns false when this process should stop.
 func prepare() bool {
-	name, _ := windows.UTF16PtrFromString(`Local\ExfilTray`)
-	mutex, err := windows.CreateMutex(nil, false, name)
+	self, _ := os.Executable()
+	paths, pathErr := install.DefaultPaths()
+	installed := pathErr == nil && samePath(self, paths.Exe)
+	mutex, err := windows.CreateMutex(nil, false, com.String(install.MutexName))
 	if err == windows.ERROR_ALREADY_EXISTS {
+		// A second start of the installed app (Start Menu, the exe): the running copy opens its window.
+		if installed && install.Signal(install.ShowEvent) {
+			return false
+		}
 		message("Exfil is already running. Find its icon in the tray (next to the clock).\n\nTo update Exfil, quit it from the tray icon first.", windows.MB_ICONINFORMATION)
 		return false
 	}
-	self, err := os.Executable()
-	if err != nil {
+	if pathErr != nil || self == "" {
 		return true
 	}
-	target := installPath()
-	if target == "" || strings.EqualFold(filepath.Clean(self), filepath.Clean(target)) {
+	if installed {
+		// Repair the shortcut and keep the "Apps & features" entry up to date.
+		if err := install.EnsureShortcut(paths); err != nil {
+			log.Printf("start menu shortcut: %v", err)
+		}
+		if err := install.WriteEntry(paths, version); err != nil {
+			log.Printf("apps & features entry: %v", err)
+		}
 		return true
 	}
-	answer := message("Install Exfil to\n"+filepath.Dir(target)+"\nand start it from there?\n\nYes: install (or update) and start.\nNo: run from this folder this time.", windows.MB_YESNO|windows.MB_ICONQUESTION)
+	answer := message("Install Exfil to\n"+paths.Dir+"\nand start it from there?\n\nYes: install (or update), add Exfil to the Start Menu, and start.\nNo: run from this folder this time.", windows.MB_YESNO|windows.MB_ICONQUESTION)
 	if answer != 6 { // IDYES
 		return true
 	}
-	if err := copyFile(self, target); err != nil {
+	if err := copyFile(self, paths.Exe); err != nil {
 		message("Exfil could not install itself: "+err.Error()+"\n\nIt runs from this folder this time.", windows.MB_ICONWARNING)
 		return true
 	}
+	if err := install.CreateShortcut(paths); err != nil {
+		log.Printf("start menu shortcut: %v", err)
+	}
+	if err := install.WriteEntry(paths, version); err != nil {
+		log.Printf("apps & features entry: %v", err)
+	}
 	// The installed copy must not see this process's mutex as a running app.
 	windows.CloseHandle(mutex)
-	cmd := exec.Command(target)
-	cmd.Dir = filepath.Dir(target)
+	cmd := exec.Command(paths.Exe)
+	cmd.Dir = paths.Dir
 	if err := cmd.Start(); err != nil {
 		message("Exfil was installed but could not start: "+err.Error(), windows.MB_ICONWARNING)
 	}
 	return false
 }
 
-func installPath() string {
-	base := os.Getenv("LOCALAPPDATA")
-	if base == "" {
-		return ""
-	}
-	return filepath.Join(base, "Programs", "Exfil", exeName)
+func samePath(a, b string) bool {
+	return a != "" && b != "" && strings.EqualFold(filepath.Clean(a), filepath.Clean(b))
 }
+
+func uninstall() { install.Uninstall() }
 
 func copyFile(from, to string) error {
 	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
@@ -112,9 +126,41 @@ func openURL(u string) {
 	}
 }
 
+// settings is the "Exfil" window for the settings and status pages. inBrowser is true when the WebView2
+// Runtime is missing; then the pages open in the default browser, as in older versions.
+var (
+	settings  *window.Window
+	inBrowser bool
+)
+
+func setupUI(a *app.App, dir string) {
+	settings = &window.Window{DataDir: filepath.Join(dir, "WebView2"), Fallback: openURL}
+	inBrowser = !window.Available()
+	a.OpenURL = openURL
+	a.PickFolder = settings.PickFolder
+	a.Notice = func() string {
+		switch {
+		case inBrowser:
+			return "This page is open in your browser because the Microsoft Edge WebView2 Runtime is not installed. Exfil works the same. Install the WebView2 Runtime from Microsoft to get the Exfil window."
+		case settings.Broken():
+			return "This page is open in your browser because the Exfil window could not start. Exfil works the same."
+		}
+		return ""
+	}
+}
+
+// openPage shows a settings or status page in the Exfil window, or in the browser without WebView2.
+func openPage(u string) {
+	if inBrowser {
+		openURL(u)
+		return
+	}
+	settings.Open(u)
+}
+
 // setAutostart adds or removes the "Exfil" value in the current user's Run key.
 func setAutostart(on bool) error {
-	k, _, err := registry.CreateKey(registry.CURRENT_USER, runKey, registry.SET_VALUE|registry.QUERY_VALUE)
+	k, _, err := registry.CreateKey(registry.CURRENT_USER, install.RunKey, registry.SET_VALUE|registry.QUERY_VALUE)
 	if err != nil {
 		return err
 	}
@@ -133,51 +179,68 @@ func setAutostart(on bool) error {
 }
 
 func runUI(a *app.App, srv *app.Server, stop func()) {
-	active := icon.ICO(icon.Draw(16, icon.Active), icon.Draw(32, icon.Active))
-	paused := icon.ICO(icon.Draw(16, icon.Paused), icon.Draw(32, icon.Paused))
+	green, err := icon.Tray(icon.Green)
+	if err != nil {
+		fatal("Exfil could not load its icon: " + err.Error())
+	}
+	grey, err := icon.Tray(icon.Grey)
+	if err != nil {
+		fatal("Exfil could not load its icon: " + err.Error())
+	}
 	systray.Run(func() {
-		systray.SetIcon(active)
+		systray.SetIcon(grey)
 		systray.SetTooltip(title)
 		status := systray.AddMenuItem("Status", "Show the status page")
-		settings := systray.AddMenuItem("Open settings", "Open the settings page in your browser")
+		settingsItem := systray.AddMenuItem("Settings…", "Open the settings")
 		site := systray.AddMenuItem("Open Exfil", "Open the Exfil site")
 		systray.AddSeparator()
 		pause := systray.AddMenuItemCheckbox("Pause", "Read and send nothing", a.Config().Paused)
 		quit := systray.AddMenuItem("Quit", "Quit Exfil")
 
-		update := func() {
+		// The icon is green only while Exfil is connected and reads the logs (see app.Status.Working).
+		// A second start opens the window; the uninstaller asks this copy to quit.
+		if err := install.Listen(func() { openPage(srv.URL("/")) }, systray.Quit); err != nil {
+			log.Printf("listen for a second start: %v", err)
+		}
+		update := func() string {
 			s := a.Summary()
 			status.SetTitle("Status: " + s)
 			systray.SetTooltip(title + ": " + s)
+			working := a.Status().Working()
+			if working {
+				systray.SetIcon(green)
+			} else {
+				systray.SetIcon(grey)
+			}
 			if a.Config().Paused {
-				systray.SetIcon(paused)
 				pause.Check()
 			} else {
-				systray.SetIcon(active)
 				pause.Uncheck()
 			}
+			if working {
+				return s + "|green"
+			}
+			return s
 		}
-		update()
 		go func() {
 			tick := time.NewTicker(2 * time.Second)
 			defer tick.Stop()
-			last := ""
+			last := update()
 			for {
 				select {
 				case <-tick.C:
-					if s := a.Summary(); s != last {
-						last = s
-						update()
+					if s := key(a); s != last {
+						last = update()
 					}
 				case <-status.ClickedCh:
-					openURL(srv.URL("/status"))
-				case <-settings.ClickedCh:
-					openURL(srv.URL("/"))
+					openPage(srv.URL("/status"))
+				case <-settingsItem.ClickedCh:
+					openPage(srv.URL("/"))
 				case <-site.ClickedCh:
 					openURL(app.SiteURL)
 				case <-pause.ClickedCh:
 					a.TogglePause()
-					update()
+					last = update()
 				case <-quit.ClickedCh:
 					systray.Quit()
 					return
@@ -185,4 +248,13 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 			}
 		}()
 	}, stop)
+}
+
+// key changes when the tray menu or icon must change.
+func key(a *app.App) string {
+	s := a.Summary()
+	if a.Status().Working() {
+		return s + "|green"
+	}
+	return s
 }

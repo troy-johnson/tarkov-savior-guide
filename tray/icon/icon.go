@@ -1,50 +1,69 @@
-// Package icon draws the tray icon and encodes it as a Windows .ico file.
+// Package icon holds the Exfil logo art (png/) and encodes it as a Windows .ico file for the tray. The green
+// logo shows that Exfil is connected and reads the logs; the grey logo shows every other state.
+// To change the art, replace the files in this folder and run "go generate" (see gen/main.go).
 package icon
+
+//go:generate go run ./gen
 
 import (
 	"bytes"
+	"embed"
 	"encoding/binary"
+	"fmt"
 	"image"
-	"image/color"
-	"math"
+	"image/draw"
+	"image/png"
 )
 
-// Colors of the icon background.
-var (
-	Active = color.RGBA{0x2f, 0x7d, 0x5a, 0xff}
-	Paused = color.RGBA{0x80, 0x80, 0x80, 0xff}
+//go:embed png/*.png
+var files embed.FS
+
+// Kind is the color of the cloud.
+type Kind string
+
+const (
+	Green Kind = "green"
+	Grey  Kind = "grey"
 )
 
-// Draw makes a round icon with an upward arrow (the "exfil" sign) in white.
-func Draw(size int, bg color.RGBA) *image.RGBA {
-	img := image.NewRGBA(image.Rect(0, 0, size, size))
-	c := float64(size) / 2
-	r := c - 0.5
-	for y := 0; y < size; y++ {
-		for x := 0; x < size; x++ {
-			fx, fy := float64(x)+0.5, float64(y)+0.5
-			d := math.Hypot(fx-c, fy-c)
-			a := math.Max(0, math.Min(1, r-d+0.5)) // soft edge
-			if a == 0 {
-				continue
-			}
-			px := bg
-			// Arrow: a stem and a head, in units of the icon size.
-			u, v := (fx-c)/float64(size), (fy-c)/float64(size)
-			stem := math.Abs(u) < 0.09 && v > -0.08 && v < 0.30
-			head := v >= -0.32 && v <= -0.04 && math.Abs(u) < (v+0.32)*1.05
-			if stem || head {
-				px = color.RGBA{0xff, 0xff, 0xff, 0xff}
-			}
-			px.A = uint8(a * 255)
-			img.SetRGBA(x, y, px)
-		}
+// TraySizes are the sizes in the tray icon. Windows picks the one that fits the screen scale.
+var TraySizes = []int{16, 20, 24, 32, 40, 48}
+
+// PNG returns the logo as a PNG file of one of the sizes in png/ (16 to 512 pixels).
+func PNG(k Kind, size int) ([]byte, error) {
+	return files.ReadFile(fmt.Sprintf("png/exfil-%s-%d.png", k, size))
+}
+
+// Image returns the logo as an NRGBA image (straight alpha, as .ico files want).
+func Image(k Kind, size int) (*image.NRGBA, error) {
+	b, err := PNG(k, size)
+	if err != nil {
+		return nil, err
 	}
-	return img
+	img, err := png.Decode(bytes.NewReader(b))
+	if err != nil {
+		return nil, err
+	}
+	out := image.NewNRGBA(img.Bounds())
+	draw.Draw(out, out.Bounds(), img, img.Bounds().Min, draw.Src)
+	return out, nil
+}
+
+// Tray returns the tray icon as an .ico file with all TraySizes.
+func Tray(k Kind) ([]byte, error) {
+	var imgs []*image.NRGBA
+	for _, s := range TraySizes {
+		img, err := Image(k, s)
+		if err != nil {
+			return nil, err
+		}
+		imgs = append(imgs, img)
+	}
+	return ICO(imgs...), nil
 }
 
 // ICO encodes images as one .ico file with 32-bit BMP entries.
-func ICO(imgs ...*image.RGBA) []byte {
+func ICO(imgs ...*image.NRGBA) []byte {
 	var head, body bytes.Buffer
 	le := binary.LittleEndian
 	binary.Write(&head, le, [3]uint16{0, 1, uint16(len(imgs))})
@@ -68,7 +87,7 @@ func ICO(imgs ...*image.RGBA) []byte {
 		}{40, int32(w), int32(2 * h), 1, 32, 0, uint32(w * h * 4), 0, 0, 0, 0})
 		for y := h - 1; y >= 0; y-- { // bottom-up rows, BGRA
 			for x := 0; x < w; x++ {
-				p := img.RGBAAt(x, y)
+				p := img.NRGBAAt(img.Bounds().Min.X+x, img.Bounds().Min.Y+y)
 				body.Write([]byte{p.B, p.G, p.R, p.A})
 			}
 		}

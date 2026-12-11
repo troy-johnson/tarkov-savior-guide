@@ -10,9 +10,17 @@ import (
 
 	"github.com/troy-johnson/tarkov-savior-guide/tray/app"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/config"
+	"github.com/troy-johnson/tarkov-savior-guide/tray/install"
 )
 
+// version is set at build time: -ldflags "-X main.version=0.3.0".
+var version = "dev"
+
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == install.UninstallFlag {
+		uninstall() // before the app log opens a file in the settings folder
+		return
+	}
 	dir, err := config.Dir()
 	if err != nil {
 		fatal("Exfil could not find its settings folder: " + err.Error())
@@ -34,6 +42,7 @@ func main() {
 	}
 	a := app.New(path, cfg)
 	a.SetAutostart = setAutostart
+	setupUI(a, dir)
 	srv, err := app.Listen(a)
 	if err != nil {
 		fatal("Exfil could not open its settings page: " + err.Error())
@@ -43,7 +52,7 @@ func main() {
 	defer cancel()
 	go a.Run(ctx)
 	if cfg.Squad == "" || cfg.Player == "" {
-		openURL(srv.URL("/"))
+		openPage(srv.URL("/"))
 	}
 	runUI(a, srv, cancel)
 }

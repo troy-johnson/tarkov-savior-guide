@@ -29,8 +29,11 @@ jobs:
           go-version-file: tray/go.mod
           cache-dependency-path: tray/go.sum
 
-      - name: Refresh the quest id list
+      - name: Refresh the quest id list and the icon files
         run: go generate ./...
+
+      - name: Check that the icon files are committed
+        run: git diff --exit-code -- cmd/exfil-tray/rsrc_windows_amd64.syso ../public
 
       - name: Test
         run: go test ./...
@@ -39,7 +42,10 @@ jobs:
         run: GOOS=windows go vet ./...
 
       - name: Build exfil-tray.exe
-        run: GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w" -o exfil-tray.exe ./cmd/exfil-tray
+        run: |
+          VERSION=0.0.0-dev
+          if [[ "$GITHUB_REF" == refs/tags/tray-v* ]]; then VERSION="${GITHUB_REF_NAME#tray-v}"; fi
+          GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=$VERSION" -o exfil-tray.exe ./cmd/exfil-tray
 
       - name: Zip with README
         run: |

@@ -136,3 +136,29 @@ func TestNewestSession(t *testing.T) {
 		t.Fatalf("got %s", got)
 	}
 }
+
+func TestCheckLogsDir(t *testing.T) {
+	game := t.TempDir()
+	logs := filepath.Join(game, "Logs")
+	session := filepath.Join(logs, "log_2026.12.10_14-05-01_1.0.0.0")
+	os.MkdirAll(session, 0o755)
+	os.WriteFile(filepath.Join(session, "2026.12.10_14-05-01_1.0.0.0 application_000.log"), []byte("x"), 0o644)
+	loose := t.TempDir()
+	os.WriteFile(filepath.Join(loose, "other.log"), []byte("x"), 0o644)
+	for _, c := range []struct {
+		in, want string
+		ok       bool
+	}{
+		{logs, logs, true},
+		{session, logs, true},
+		{game, logs, true},
+		{loose, "", false},
+		{t.TempDir(), "", false},
+		{filepath.Join(game, "missing"), "", false},
+	} {
+		got, err := CheckLogsDir(c.in)
+		if (err == nil) != c.ok || got != c.want {
+			t.Errorf("CheckLogsDir(%s) = %q, %v", c.in, got, err)
+		}
+	}
+}

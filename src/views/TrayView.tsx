@@ -19,7 +19,10 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
   const others = (live ?? []).filter((p) => !p.isMe && p.live);
   return (
     <main className="page tray">
-      <div className="sectionhead"><h1 className="h2">Exfil tray app</h1><span className="small muted">Live raid status for your squad, from the game's log files.</span></div>
+      <div className="trayhero">
+        <img className="trayhero__logo" src={`${import.meta.env.BASE_URL}favicon.svg`} width="96" height="96" alt="Exfil logo" />
+        <div><h1 className="h2">Exfil tray app</h1><span className="small muted">Live raid status for your squad, from the game's log files.</span></div>
+      </div>
       <section className="card pad traystatus" aria-live="polite">
         <p className="traystatus__line">
           {mine?.live ? <>Last event from the tray app: <b>{eventText(mine.live)}</b>, {agoText(mine.live.updatedAt, now)}.</> : 'No tray app events yet.'}

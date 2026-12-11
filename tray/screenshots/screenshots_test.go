@@ -66,3 +66,17 @@ func TestWatcherReportsOnlyNewNames(t *testing.T) {
 		t.Fatal("want an error for a missing folder")
 	}
 }
+
+func TestCheckDir(t *testing.T) {
+	dir := t.TempDir()
+	if note, err := CheckDir(dir); err != nil || note == "" {
+		t.Fatalf("empty folder: %q, %v", note, err)
+	}
+	os.WriteFile(filepath.Join(dir, "2026-12-10[14-05]_123.45, 6.78, -90.12_0.0, 0.7, 0.0, 0.7_12.34 (0).png"), nil, 0o644)
+	if note, err := CheckDir(dir); err != nil || note != "" {
+		t.Fatalf("folder with a screenshot: %q, %v", note, err)
+	}
+	if _, err := CheckDir(filepath.Join(dir, "missing")); err == nil {
+		t.Fatal("missing folder")
+	}
+}

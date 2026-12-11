@@ -3,6 +3,7 @@
 package screenshots
 
 import (
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -125,4 +126,22 @@ func DefaultDir() string {
 		return ""
 	}
 	return filepath.Join(docs, "Escape from Tarkov", "Screenshots")
+}
+
+// CheckDir checks a folder that the user chose as the screenshots folder. It lists the names only. note
+// is a hint when the folder has no game screenshot yet; err is set when the folder does not exist.
+func CheckDir(dir string) (note string, err error) {
+	ents, err := os.ReadDir(dir)
+	if err != nil {
+		if fi, statErr := os.Stat(dir); statErr == nil && !fi.IsDir() {
+			return "", fmt.Errorf("%s is a file, not a folder", dir)
+		}
+		return "", fmt.Errorf("the folder %s does not exist or cannot be listed", dir)
+	}
+	for _, e := range ents {
+		if _, ok := ParseName(e.Name()); ok && !e.IsDir() {
+			return "", nil
+		}
+	}
+	return "This folder has no game screenshots with a position yet. That is fine if you have not taken one.", nil
 }
