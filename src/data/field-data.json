@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-11",
+ "built_at": "2026-12-12",
  "attribution": {
   "maps": "Map images and projections: tarkov.dev (map images CC BY-NC-SA 4.0, code MIT).",
   "pins": "Story pin positions: szepiz/tarkov-quest-data api/firstparty (CC0-1.0), commit 26e334a of 2026-08-26.",
@@ -3749,735 +3749,11 @@
   }
  },
  "items": {
-  "300,000,000 Roubles": [],
-  "Kruglov's RFID keycard": [
-   {
-    "name": "Kruglov's RFID keycard",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c8/Kruglov%27s_RFID_keycard_icon.png/revision/latest?cb=20260109003929",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Kruglov%27s_RFID_keycard"
-   }
-  ],
-  "Factory plant topographic intel maps": [
-   {
-    "name": "Factory plant topographic intel maps",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fa/Factory_topographic_intel_maps_icon.png/revision/latest?cb=20261124160902",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Factory_plant_topographic_intel_maps"
-   }
-  ],
-  "Voevoda's thoughts audio tape": [
-   {
-    "name": "Voevoda's thoughts audio tape",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/af/Voevoda%27s_thoughts_audio_tape_icon.png/revision/latest?cb=20260121081232",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Voevoda%27s_thoughts_audio_tape"
-   }
-  ],
-  "Voevoda's personal file": [
-   {
-    "name": "Voevoda's personal file",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/0c/Voevoda%27s_personal_file_icon.png/revision/latest?cb=20260104030527",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Voevoda%27s_personal_file"
-   }
-  ],
-  "Dorm room 110 key": [
-   {
-    "name": "Dorm room 110 key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/01/Key-110-Icon.png/revision/latest?cb=20220707185259",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Dorm_room_110_key"
-   }
-  ],
-  "Book of the Arrival": [
-   {
-    "name": "Book of the Arrival",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/46/Book_of_the_Arrival_icon.png/revision/latest?cb=20260215180946",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Book_of_the_Arrival"
-   }
-  ],
-  "Sacred Amulet from RB-VO": [
-   {
-    "name": "Sacred Amulet from RB-VO",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f6/Sacred_Amulet_from_RB-VO_icon.png/revision/latest?cb=20260120234431",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_RB-VO"
-   }
-  ],
-  "Cargo transport fax": [
-   {
-    "name": "Cargo transport fax",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/16/Cargo_transport_fax_icon.png/revision/latest?cb=20260118234749",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cargo_transport_fax"
-   }
-  ],
-  "Engine room keycard": [
-   {
-    "name": "Engine room keycard",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Engine_room_keycard"
-   }
-  ],
-  "Bogatyrs patch": [
-   {
-    "name": "Bogatyrs patch",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/1a/Bogatyrs_patch_icon.png/revision/latest?cb=20260104012656",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Bogatyrs_patch"
-   }
-  ],
-  "Hard drive from Rzhevsky's car": [
-   {
-    "name": "Hard drive from Rzhevsky's car",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/79/Hard_drive_from_Rzhevsky%27s_car_icon.png/revision/latest?cb=20260212211201",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Hard_drive_from_Rzhevsky%27s_car"
-   }
-  ],
-  "Intelligence Center level 3": [],
-  "TerraGroup corporate apartment key": [
-   {
-    "name": "TerraGroup corporate apartment key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/4a/TerraGroup_corporate_apartment_key_icon.png/revision/latest?cb=20251123010522",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_corporate_apartment_key"
-   }
-  ],
-  "Sacred Amulet from the mysterious room": [
-   {
-    "name": "Sacred Amulet from the mysterious room",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/54/Sacred_Amulet_from_the_mysterious_room_icon.png/revision/latest?cb=20260120234412",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_the_mysterious_room"
-   }
-  ],
-  "Black Division keycard": [
-   {
-    "name": "Black Division keycard",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bc/Black_Division_keycard_icon.png/revision/latest?cb=20251223160054",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Black_Division_keycard"
-   }
-  ],
-  "Plane crew transcript": [
-   {
-    "name": "Plane crew transcript",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bb/Plane_crew_transcript_icon.png/revision/latest?cb=20260102201404",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Plane_crew_transcript"
-   }
-  ],
-  "Moreman's audio tape #2": [
-   {
-    "name": "Moreman's audio tape #2",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Moreman%27s_audio_tape_%232"
-   }
-  ],
-  "Note for Kozlov": [
-   {
-    "name": "Note for Kozlov",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/9a/Note_for_Kozlov_icon.png/revision/latest?cb=20260207001939",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_for_Kozlov"
-   }
-  ],
-  "Flash drive with Prapor's hash codes": [
-   {
-    "name": "Flash drive with Prapor's hash codes",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d6/Flash_drive_with_Prapor%27s_hash_codes_icon.png/revision/latest?cb=20260215020804",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Flash_drive_with_Prapor%27s_hash_codes"
-   }
-  ],
-  "Agent network deployment report": [
-   {
-    "name": "Agent network deployment report",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/72/Agent_network_deployment_report_icon.png/revision/latest?cb=20260103014104",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Agent_network_deployment_report"
-   }
-  ],
-  "Folder with TerraGroup Labs evidence (Developments)": [
-   {
-    "name": "Folder with TerraGroup Labs evidence",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Folder_with_TerraGroup_Labs_evidence"
-   }
-  ],
-  "TG-Vi-24 test subjects (5 notes total)": [
-   {
-    "name": "TG-Vi-24 test subjects",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/TG-Vi-24_test_subjects"
-   }
-  ],
-  "50 military or advanced electronics": [
-   {
-    "name": "military or advanced electronics",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/military_or_advanced_electronics"
-   }
-  ],
-  "Letter from Kozlov's room": [
-   {
-    "name": "Letter from Kozlov's room",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c3/Letter_from_Kozlov%27s_room_icon.png/revision/latest?cb=20260116031440",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Letter_from_Kozlov%27s_room"
-   }
-  ],
-  "Reprogrammed keycard for A.P.'s apartment lock (Green)": [
-   {
-    "name": "Reprogrammed keycard for A.P.'s apartment lock",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Reprogrammed_keycard_for_A.P.%27s_apartment_lock"
-   }
-  ],
-  "Tarkov Herald Summary": [
-   {
-    "name": "Tarkov Herald Summary",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Tarkov_Herald_Summary"
-   }
-  ],
-  "Hostage evac report from Voevoda": [
-   {
-    "name": "Hostage evac report from Voevoda",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Hostage_evac_report_from_Voevoda"
-   }
-  ],
-  "Sacred Amulet from RB-PKPM": [
-   {
-    "name": "Sacred Amulet from RB-PKPM",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/00/Sacred_Amulet_from_RB-PKPM_icon.png/revision/latest?cb=20260120234441",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_RB-PKPM"
-   }
-  ],
-  "40 Body armor or Weapon repair kits": [
-   {
-    "name": "Body armor or Weapon repair kits",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Body_armor_or_Weapon_repair_kits"
-   }
-  ],
-  "Labyrinth facility research report": [
-   {
-    "name": "Labyrinth facility research report",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f7/Labyrinth_facility_research_report_icon.png/revision/latest?cb=20260214224854",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Labyrinth_facility_research_report"
-   }
-  ],
-  "5 FIR Printed circuit boards": [
-   {
-    "name": "Printed circuit boards",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Printed_circuit_boards"
-   }
-  ],
-  "Document mentioning a protocol": [
-   {
-    "name": "Document mentioning a protocol",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/0b/Document_mentioning_a_protocol_icon.png/revision/latest?cb=20260118233718",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Document_mentioning_a_protocol"
-   }
-  ],
-  "Note from the repair shop": [
-   {
-    "name": "Note from the repair shop",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/64/Note_from_the_repair_shop_icon.png/revision/latest?cb=20260209212727",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_from_the_repair_shop"
-   }
-  ],
-  "Decrypted Sliderkey flash drive marked with A.P.": [
-   {
-    "name": "Decrypted Sliderkey flash drive marked with A.P.",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/18/Decrypted_Sliderkey_flash_drive_marked_with_A.P._icon.png/revision/latest?cb=20251130193523",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Decrypted_Sliderkey_flash_drive_marked_with_A.P."
-   }
-  ],
-  "RB-VO marked key": [
-   {
-    "name": "RB-VO marked key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/75/RB-VO_key_icon.png/revision/latest?cb=20251119222926",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/RB-VO_marked_key"
-   }
-  ],
-  "Sacred Amulet from RB-BK": [
-   {
-    "name": "Sacred Amulet from RB-BK",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bd/Sacred_Amulet_from_RB-BK_icon.png/revision/latest?cb=20260120234450",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_RB-BK"
-   }
-  ],
-  "Letter from Reshala's bunkhouse": [
-   {
-    "name": "Letter from Reshala's bunkhouse",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/0c/Letter_from_Reshala%27s_bunkhouse_icon.png/revision/latest?cb=20260209190221",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Letter_from_Reshala%27s_bunkhouse"
-   }
-  ],
-  "Voevoda's audio recorder": [
-   {
-    "name": "Voevoda's audio recorder",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6b/Voevoda%27s_audio_recorder_icon.png/revision/latest?cb=20260103064614",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Voevoda%27s_audio_recorder"
-   }
-  ],
-  "Toolset": [
-   {
-    "name": "Toolset",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3a/Toolsicon.png/revision/latest?cb=20210805173459",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Toolset"
-   }
-  ],
-  "Pier door key": [
-   {
-    "name": "Pier door key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/2d/Pier_door_key_icon.png/revision/latest?cb=20251223160310",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Pier_door_key"
-   }
-  ],
-  "Document mentioning the Warden": [
-   {
-    "name": "Document mentioning the Warden",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/84/Document_mentioning_the_Warden_icon.png/revision/latest?cb=20260103020246",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Document_mentioning_the_Warden"
-   }
-  ],
-  "Reprogrammed RFID keycard with Mr. Kerman's hash codes": [
-   {
-    "name": "Reprogrammed RFID keycard with Mr. Kerman's hash codes",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d3/Reprogrammed_RFID_keycard_with_Mr._Kerman%27s_hash_codes_icon.png/revision/latest?cb=20260214223832",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Reprogrammed_RFID_keycard_with_Mr._Kerman%27s_hash_codes"
-   }
-  ],
-  "Moreman's dogtag": [
-   {
-    "name": "Moreman's dogtag",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5b/Moreman%27s_dogtag_icon.png/revision/latest?cb=20260220225112",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Moreman%27s_dogtag"
-   }
-  ],
-  "Cult victim audio tape #2": [
-   {
-    "name": "Cult victim audio tape #2",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cult_victim_audio_tape_%232"
-   }
-  ],
-  "FSB report": [
-   {
-    "name": "FSB report",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d0/FSB_report_icon.png/revision/latest?cb=20260105193325",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/FSB_report"
-   }
-  ],
-  "Mysterious audio tape": [
-   {
-    "name": "Mysterious audio tape",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/cf/Mysterious_audio_tape_icon.png/revision/latest?cb=20260411163242",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Mysterious_audio_tape"
-   }
-  ],
-  "Note mentioning Item #1156": [
-   {
-    "name": "Note mentioning Item #1156",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_mentioning_Item_%231156"
-   }
-  ],
-  "Company director's room key": [
-   {
-    "name": "Company director's room key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3c/Company_director%27s_room_key_icon.png/revision/latest?cb=20241229192824",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Company_director%27s_room_key"
-   }
-  ],
-  "Secure container Alpha-1 with TerraGroup evidence": [
-   {
-    "name": "Secure container Alpha-1 with TerraGroup evidence",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ac/Secure_container_Alpha-1_with_TerraGroup_evidence_icon.png/revision/latest?cb=20260305051942",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Alpha-1_with_TerraGroup_evidence"
-   }
-  ],
-  "Intelligence Center level 3 (radio start)": [],
-  "Note mentioning Prapor": [
-   {
-    "name": "Note mentioning Prapor",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/83/Note_mentioning_Prapor_icon.png/revision/latest?cb=20260228235127",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_mentioning_Prapor"
-   }
-  ],
-  "40 Physical Bitcoins": [
-   {
-    "name": "Physical Bitcoins",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Physical_Bitcoins"
-   }
-  ],
-  "Rus Post audio tape 11.05 / 001": [
-   {
-    "name": "Rus Post audio tape 11.05 / 001",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/ec/Rus_Post_audio_tape_11.05_-_001_icon.png/revision/latest?cb=20260212150445",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Rus_Post_audio_tape_11.05_/_001"
-   }
-  ],
-  "Zmeisky 3 apartment key": [
-   {
-    "name": "Zmeisky 3 apartment key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/80/Zmeisky_3_apartment_key_icon.png/revision/latest?cb=20251223154734",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Zmeisky_3_apartment_key"
-   }
-  ],
-  "Folder with TerraGroup evidence (Staff)": [
-   {
-    "name": "Folder with TerraGroup evidence",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Folder_with_TerraGroup_evidence"
-   }
-  ],
-  "RB-PKPTS key": [
-   {
-    "name": "RB-PKPTS key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/75/RB-PKPTS_key_icon.png/revision/latest?cb=20251128003054",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/RB-PKPTS_key"
-   }
-  ],
-  "Note on preparations for the Arrival": [
-   {
-    "name": "Note on preparations for the Arrival",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/32/Note_on_preparations_for_the_Arrival_icon.png/revision/latest?cb=20260215180917",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_on_preparations_for_the_Arrival"
-   }
-  ],
   "Unknown device fragment": [
    {
     "name": "Unknown device fragment",
     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/67/Unknown_device_fragment_icon.png/revision/latest?cb=20260211221107",
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Unknown_device_fragment"
-   }
-  ],
-  "Reprogrammed RFID keycard with Prapor's hash codes": [
-   {
-    "name": "Reprogrammed RFID keycard with Prapor's hash codes",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/2a/Reprogrammed_RFID_keycard_with_Prapor%27s_hash_codes_icon.png/revision/latest?cb=20260214223905",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Reprogrammed_RFID_keycard_with_Prapor%27s_hash_codes"
-   }
-  ],
-  "TerraGroup science office key": [
-   {
-    "name": "TerraGroup science office key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/9a/TerraGroup_science_office_key_icon.png/revision/latest?cb=20240101025342",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_science_office_key"
-   }
-  ],
-  "Elektronik's key": [
-   {
-    "name": "Elektronik's key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/ce/Elektronik%27s_key_icon.png/revision/latest?cb=20251223154555",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Elektronik%27s_key"
-   }
-  ],
-  "Cultist priest's note": [
-   {
-    "name": "Cultist priest's note",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/69/Cultist_priest%27s_note_icon.png/revision/latest?cb=20260215183440",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cultist_priest%27s_note"
-   }
-  ],
-  "Dorm room 314 marked key": [
-   {
-    "name": "Dorm room 314 marked key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b1/Marked-key-Icon.png/revision/latest?cb=20251119222813",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Dorm_room_314_marked_key"
-   }
-  ],
-  "Bogatyr squad operations report": [
-   {
-    "name": "Bogatyr squad operations report",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/af/Bogatyr_squad_operations_report_icon.png/revision/latest?cb=20260104211139",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Bogatyr_squad_operations_report"
-   }
-  ],
-  "TerraGroup Labs master keycard": [
-   {
-    "name": "TerraGroup Labs master keycard",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/14/TerraGroup_Labs_master_keycard_icon.png/revision/latest?cb=20251211052824",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_Labs_master_keycard"
-   }
-  ],
-  "Customs topographic intel maps": [
-   {
-    "name": "Customs topographic intel maps",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/27/Customs_topographic_intel_maps_icon.png/revision/latest?cb=20261124160845",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Customs_topographic_intel_maps"
-   }
-  ],
-  "Solar Power level 1": [],
-  "Voevoda's photo with a cultist mark": [
-   {
-    "name": "Voevoda's photo with a cultist mark",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c8/Voevoda%27s_photo_with_a_cultist_mark_icon.png/revision/latest?cb=20260228234455",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Voevoda%27s_photo_with_a_cultist_mark"
-   }
-  ],
-  "5 PMC dogtags": [
-   {
-    "name": "PMC dogtags",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/PMC_dogtags"
-   }
-  ],
-  "8,000 USD": [],
-  "Local network hacking device": [
-   {
-    "name": "Local network hacking device",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b7/Local_network_hacking_device_icon.png/revision/latest?cb=20260211222604",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Local_network_hacking_device"
-   }
-  ],
-  "Icebreaker archive data": [
-   {
-    "name": "Icebreaker archive data",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/61/Icebreaker_archive_data_icon.png/revision/latest?cb=20260528211813",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Icebreaker_archive_data"
-   }
-  ],
-  "Fragment of an unknown document": [
-   {
-    "name": "Fragment of an unknown document",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f2/Fragment_of_an_unknown_document_icon.png/revision/latest?cb=20260213162916",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Fragment_of_an_unknown_document"
-   }
-  ],
-  "Station 14-4 KORD Arshavin K. pass (Restored)": [
-   {
-    "name": "Station 14-4 KORD Arshavin K. pass",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Station_14-4_KORD_Arshavin_K._pass"
-   }
-  ],
-  "Copy of report for TG Worldwide": [
-   {
-    "name": "Copy of report for TG Worldwide",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b9/Copy_of_report_for_TG_Worldwide_icon.png/revision/latest?cb=20260118234108",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Copy_of_report_for_TG_Worldwide"
-   }
-  ],
-  "Cult victim audio tape #1": [
-   {
-    "name": "Cult victim audio tape #1",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cult_victim_audio_tape_%231"
-   }
-  ],
-  "Note with an address": [
-   {
-    "name": "Note with an address",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/26/Note_with_an_address_icon.png/revision/latest?cb=20260209191231",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_with_an_address"
-   }
-  ],
-  "#8": [
-   {
-    "name": "#8",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/%238"
-   }
-  ],
-  "Experimental signal jammer": [
-   {
-    "name": "Experimental signal jammer",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bd/Experimental_signal_jammer_icon.png/revision/latest?cb=20260107021533",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Experimental_signal_jammer"
-   }
-  ],
-  "AMG-10 fluid (quest item, from Reserve)": [
-   {
-    "name": "AMG-10 fluid",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/AMG-10_fluid"
-   }
-  ],
-  "Mysterious room marked key": [
-   {
-    "name": "Mysterious room marked key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d5/Mysterious_marked_key_icon.png/revision/latest?cb=20230814013045",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Mysterious_room_marked_key"
-   }
-  ],
-  "Folder with TerraGroup Labs evidence (Reports)": [
-   {
-    "name": "Folder with TerraGroup Labs evidence",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Folder_with_TerraGroup_Labs_evidence"
-   }
-  ],
-  "3 TerraGroup 'Blue Folders' materials": [
-   {
-    "name": "TerraGroup 'Blue Folders' materials",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_%27Blue_Folders%27_materials"
-   }
-  ],
-  "Abandoned factory marked key": [
-   {
-    "name": "Abandoned factory marked key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/18/Abandoned_factory_marked_key_icon.png/revision/latest?cb=20221229224934",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Abandoned_factory_marked_key"
-   }
-  ],
-  "Observation room key": [
-   {
-    "name": "Observation room key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/69/Observation_room_key_icon.png/revision/latest?cb=20251130012521",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Observation_room_key"
-   }
-  ],
-  "Car dealership closed section key OR Mysterious room marked key": [
-   {
-    "name": "Car dealership closed section key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c4/Car_dealership_closed_section_key_icon.png/revision/latest?cb=20230815020011",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Car_dealership_closed_section_key"
-   },
-   {
-    "name": "Mysterious room marked key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d5/Mysterious_marked_key_icon.png/revision/latest?cb=20230814013045",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Mysterious_room_marked_key"
-   }
-  ],
-  "Secure container Alpha-1 (task inventory)": [
-   {
-    "name": "Secure container Alpha-1",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Alpha-1"
-   }
-  ],
-  "Document on changes in enterprise interactions": [
-   {
-    "name": "Document on changes in enterprise interactions",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6d/Document_on_changes_in_enterprise_interactions_icon.png/revision/latest?cb=20260118235059",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Document_on_changes_in_enterprise_interactions"
-   }
-  ],
-  "The Ninth Circle #19": [
-   {
-    "name": "The Ninth Circle #19",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/The_Ninth_Circle_%2319"
-   }
-  ],
-  "Tarkov Herald newspaper with article by A. Mikhailova": [
-   {
-    "name": "Tarkov Herald newspaper with article by A. Mikhailova",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/ec/Tarkov_Herald_newspaper_with_article_by_A._Mikhailova_icon.png/revision/latest?cb=20260209175424",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Tarkov_Herald_newspaper_with_article_by_A._Mikhailova"
-   }
-  ],
-  "Note from Mr. Kerman": [
-   {
-    "name": "Note from Mr. Kerman",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bb/Note_from_Mr._Kerman_icon.png/revision/latest?cb=20260102225400",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_from_Mr._Kerman"
-   }
-  ],
-  "Military flash drive": [
-   {
-    "name": "Military flash drive",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/35/MFD_icon.png/revision/latest?cb=20220702134651",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Military_flash_drive"
-   }
-  ],
-  "#3/#10": [
-   {
-    "name": "#3/#10",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/%233/%2310"
-   }
-  ],
-  "City topographic intel maps": [
-   {
-    "name": "City topographic intel maps",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/de/City_topographic_intel_maps_icon.png/revision/latest?cb=20261124160853",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/City_topographic_intel_maps"
-   }
-  ],
-  "Sacred Amulet from the abandoned factory": [
-   {
-    "name": "Sacred Amulet from the abandoned factory",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/7b/Sacred_Amulet_from_the_abandoned_factory_icon.png/revision/latest?cb=20260120234422",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_the_abandoned_factory"
-   }
-  ],
-  "2 FIR weapons": [
-   {
-    "name": "weapons",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/weapons"
-   }
-  ],
-  "Deceased scientist's audio tape": [
-   {
-    "name": "Deceased scientist's audio tape",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/33/Deceased_scientist%27s_audio_tape_icon.png/revision/latest?cb=20260324111254",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Deceased_scientist%27s_audio_tape"
-   }
-  ],
-  "Flash drive with Mr. Kerman's hash codes": [
-   {
-    "name": "Flash drive with Mr. Kerman's hash codes",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fb/Flash_drive_with_Mr._Kerman%27s_hash_codes_icon.png/revision/latest?cb=20260306223927",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Flash_drive_with_Mr._Kerman%27s_hash_codes"
-   }
-  ],
-  "BEAR note from the outpost behind Ultra": [
-   {
-    "name": "BEAR note from the outpost behind Ultra",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a0/BEAR_note_from_the_outpost_behind_Ultra_icon.png/revision/latest?cb=20260219221341",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/BEAR_note_from_the_outpost_behind_Ultra"
-   }
-  ],
-  "First piece of code note": [
-   {
-    "name": "First piece of code note",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/da/First_piece_of_code_note_icon.png/revision/latest?cb=20260219221030",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/First_piece_of_code_note"
-   }
-  ],
-  "Leshy's orders": [
-   {
-    "name": "Leshy's orders",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c3/Leshy%27s_orders_icon.png/revision/latest?cb=20260202231616",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Leshy%27s_orders"
-   }
-  ],
-  "Armory key": [
-   {
-    "name": "Armory key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/55/Armory_key_icon.png/revision/latest?cb=20251223160249",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Armory_key"
-   }
-  ],
-  "Victim's note": [
-   {
-    "name": "Victim's note",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8d/Victim%27s_note_icon.png/revision/latest?cb=20260217140221",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Victim%27s_note"
-   }
-  ],
-  "Strelets' note": [
-   {
-    "name": "Strelets' note",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ae/Strelets%27_note_icon.png/revision/latest?cb=20260104041004",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Strelets%27_note"
-   }
-  ],
-  "5 respirators or gas masks": [
-   {
-    "name": "respirators or gas masks",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/respirators_or_gas_masks"
-   }
-  ],
-  "Sliderkey flash drive marked with A.P.": [
-   {
-    "name": "Sliderkey flash drive marked with A.P.",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/70/Sliderkey_flash_drive_marked_with_A.P._icon.png/revision/latest?cb=20260103203317",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sliderkey_flash_drive_marked_with_A.P."
-   }
-  ],
-  "SSD with TerraGroup evidence": [
-   {
-    "name": "SSD with TerraGroup evidence",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/4e/SSD_with_TerraGroup_evidence_icon.png/revision/latest?cb=20260301161441",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/SSD_with_TerraGroup_evidence"
    }
   ],
   "Moreman's personal file": [
@@ -4487,110 +3763,25 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Moreman%27s_personal_file"
    }
   ],
-  "The Ninth Circle Issue #14": [
+  "Abandoned factory marked key": [
    {
-    "name": "The Ninth Circle Issue #14",
+    "name": "Abandoned factory marked key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/18/Abandoned_factory_marked_key_icon.png/revision/latest?cb=20221229224934",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Abandoned_factory_marked_key"
+   }
+  ],
+  "Hard drive from Rzhevsky's car": [
+   {
+    "name": "Hard drive from Rzhevsky's car",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/79/Hard_drive_from_Rzhevsky%27s_car_icon.png/revision/latest?cb=20260212211201",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Hard_drive_from_Rzhevsky%27s_car"
+   }
+  ],
+  "Moreman's audio tape #2": [
+   {
+    "name": "Moreman's audio tape #2",
     "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/The_Ninth_Circle_Issue_%2314"
-   }
-  ],
-  "RFID keycard with unknown name": [
-   {
-    "name": "RFID keycard with unknown name",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3b/RFID_keycard_with_unknown_name_icon.png/revision/latest?cb=20260120231231",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/RFID_keycard_with_unknown_name"
-   }
-  ],
-  "Labrys access keycard": [
-   {
-    "name": "Labrys access keycard",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/17/Labrys_access_keycard_icon.png/revision/latest?cb=20250328181401",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Labrys_access_keycard"
-   }
-  ],
-  "Letter from the mailbox": [
-   {
-    "name": "Letter from the mailbox",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8f/Letter_from_the_mailbox_icon.png/revision/latest?cb=20260209175407",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Letter_from_the_mailbox"
-   }
-  ],
-  "Toolset (consumed)": [
-   {
-    "name": "Toolset",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3a/Toolsicon.png/revision/latest?cb=20210805173459",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Toolset"
-   }
-  ],
-  "A.P. meeting audio tape Part 1": [
-   {
-    "name": "A.P. meeting audio tape Part 1",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/01/A.P._meeting_audio_tape_Part_1_icon.png/revision/latest?cb=20260430225316",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/A.P._meeting_audio_tape_Part_1"
-   }
-  ],
-  "Newspaper clipping from the cultists' house": [
-   {
-    "name": "Newspaper clipping from the cultists' house",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/24/Newspaper_clipping_from_the_cultists%27_house_icon.png/revision/latest?cb=20260217153636",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Newspaper_clipping_from_the_cultists%27_house"
-   }
-  ],
-  "Audio tape with report": [
-   {
-    "name": "Audio tape with report",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/70/Audio_tape_with_report_icon.png/revision/latest?cb=20260121081238",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Audio_tape_with_report"
-   }
-  ],
-  "Burnt document": [
-   {
-    "name": "Burnt document",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/03/Burnt_document_icon.png/revision/latest?cb=20260213140343",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Burnt_document"
-   }
-  ],
-  "Station 14-4 KORD Arshavin K. pass (Damaged)": [
-   {
-    "name": "Station 14-4 KORD Arshavin K. pass",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Station_14-4_KORD_Arshavin_K._pass"
-   }
-  ],
-  "500,000,000 Roubles": [],
-  "Item #1156 specification": [
-   {
-    "name": "Item #1156 specification",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Item_%231156_specification"
-   }
-  ],
-  "Armored case": [
-   {
-    "name": "Armored case",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/18/Armored_case_icon.png/revision/latest?cb=20260102224040",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Armored_case"
-   }
-  ],
-  "ARRS system specifications": [
-   {
-    "name": "ARRS system specifications",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/97/ARRS_system_specifications_icon.png/revision/latest?cb=20260103005133",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/ARRS_system_specifications"
-   }
-  ],
-  "Programmer's note": [
-   {
-    "name": "Programmer's note",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/1e/Programmer%27s_note_icon.png/revision/latest?cb=20260217170208",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Programmer%27s_note"
-   }
-  ],
-  "RB-PKPM marked key": [
-   {
-    "name": "RB-PKPM marked key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/31/RB-PKPM_key_icon.png/revision/latest?cb=20251119222948",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/RB-PKPM_marked_key"
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Moreman%27s_audio_tape_%232"
    }
   ],
   "Rus Post audio tape 11.05 / 003": [
@@ -4600,116 +3791,11 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Rus_Post_audio_tape_11.05_/_003"
    }
   ],
-  "Note mentioning General": [
+  "Local network hacking device": [
    {
-    "name": "Note mentioning General",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d0/Note_mentioning_General_icon.png/revision/latest?cb=20260228234848",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_mentioning_General"
-   }
-  ],
-  "Prapor's letter for the port checkpoint": [
-   {
-    "name": "Prapor's letter for the port checkpoint",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/24/Prapor%27s_letter_for_the_port_checkpoint_icon.png/revision/latest?cb=20260211180551",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Prapor%27s_letter_for_the_port_checkpoint"
-   }
-  ],
-  "Cult victim's apartment key": [
-   {
-    "name": "Cult victim's apartment key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a0/Cult_victim%27s_apartment_key_icon.png/revision/latest?cb=20251128235856",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cult_victim%27s_apartment_key"
-   }
-  ],
-  "Lighthouse topographic intel maps": [
-   {
-    "name": "Lighthouse topographic intel maps",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fe/Lighthouse_topographic_intel_maps_icon.png/revision/latest?cb=20261124160827",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Lighthouse_topographic_intel_maps"
-   }
-  ],
-  "Secure container Kappa": [
-   {
-    "name": "Secure container Kappa",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/7f/Secure_container_Kappa_icon.gif/revision/latest?cb=20260209034241",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Kappa"
-   }
-  ],
-  "Audio tape with incriminating evidence": [
-   {
-    "name": "Audio tape with incriminating evidence",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ac/Audio_tape_with_incriminating_evidence_icon.png/revision/latest?cb=20260116034815",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Audio_tape_with_incriminating_evidence"
-   }
-  ],
-  "2 FIR Toolset": [
-   {
-    "name": "Toolset",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3a/Toolsicon.png/revision/latest?cb=20210805173459",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Toolset"
-   }
-  ],
-  "Note with a warning": [
-   {
-    "name": "Note with a warning",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/61/Note_with_a_warning_icon.png/revision/latest?cb=20260209191211",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_with_a_warning"
-   }
-  ],
-  "Flight recorder": [
-   {
-    "name": "Flight recorder",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Flight_recorder"
-   }
-  ],
-  "3 Icebreaker hard drives": [
-   {
-    "name": "Icebreaker hard drives",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Icebreaker_hard_drives"
-   }
-  ],
-  "100 PMC dogtags": [
-   {
-    "name": "PMC dogtags",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/PMC_dogtags"
-   }
-  ],
-  "3 FIR Ultralink satellite module": [
-   {
-    "name": "Ultralink satellite module",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Ultralink_satellite_module"
-   }
-  ],
-  "Moreman's audio tape #1": [
-   {
-    "name": "Moreman's audio tape #1",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Moreman%27s_audio_tape_%231"
-   }
-  ],
-  "TerraGroup Labs keycard (Black)": [
-   {
-    "name": "TerraGroup Labs keycard",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_Labs_keycard"
-   }
-  ],
-  "Case with dangerous cargo": [
-   {
-    "name": "Case with dangerous cargo",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6c/Case_with_dangerous_cargo_icon.png/revision/latest?cb=20260215035005",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Case_with_dangerous_cargo"
-   }
-  ],
-  "A.P. meeting audio tape Part 2": [
-   {
-    "name": "A.P. meeting audio tape Part 2",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/be/A.P._meeting_audio_tape_Part_2_icon.png/revision/latest?cb=20260430225314",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/A.P._meeting_audio_tape_Part_2"
+    "name": "Local network hacking device",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b7/Local_network_hacking_device_icon.png/revision/latest?cb=20260211222604",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Local_network_hacking_device"
    }
   ],
   "Map with triangulated signal": [
@@ -4719,32 +3805,103 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Map_with_triangulated_signal"
    }
   ],
-  "Assistant's notes on Group #3": [
+  "Plane crew transcript": [
    {
-    "name": "Assistant's notes on Group #3",
+    "name": "Plane crew transcript",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bb/Plane_crew_transcript_icon.png/revision/latest?cb=20260102201404",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Plane_crew_transcript"
+   }
+  ],
+  "Sacred Amulet from RB-PKPM": [
+   {
+    "name": "Sacred Amulet from RB-PKPM",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/00/Sacred_Amulet_from_RB-PKPM_icon.png/revision/latest?cb=20260120234441",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_RB-PKPM"
+   }
+  ],
+  "Cultist priest's note": [
+   {
+    "name": "Cultist priest's note",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/69/Cultist_priest%27s_note_icon.png/revision/latest?cb=20260215183440",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cultist_priest%27s_note"
+   }
+  ],
+  "Book of the Arrival": [
+   {
+    "name": "Book of the Arrival",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/46/Book_of_the_Arrival_icon.png/revision/latest?cb=20260215180946",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Book_of_the_Arrival"
+   }
+  ],
+  "Prapor's letter for the port checkpoint": [
+   {
+    "name": "Prapor's letter for the port checkpoint",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/24/Prapor%27s_letter_for_the_port_checkpoint_icon.png/revision/latest?cb=20260211180551",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Prapor%27s_letter_for_the_port_checkpoint"
+   }
+  ],
+  "Folder with TerraGroup Labs evidence (Developments)": [
+   {
+    "name": "Folder with TerraGroup Labs evidence",
     "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Assistant%27s_notes_on_Group_%233"
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Folder_with_TerraGroup_Labs_evidence"
    }
   ],
-  "Transport log with notes": [
+  "Solar Power level 1": [],
+  "Lighthouse topographic intel maps": [
    {
-    "name": "Transport log with notes",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ab/Transport_log_with_notes_icon.png/revision/latest?cb=20260212203331",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Transport_log_with_notes"
+    "name": "Lighthouse topographic intel maps",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fe/Lighthouse_topographic_intel_maps_icon.png/revision/latest?cb=20261124160827",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Lighthouse_topographic_intel_maps"
    }
   ],
-  "BBQ-S43 gas torch": [
+  "Engine room keycard": [
    {
-    "name": "BBQ-S43 gas torch",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/cd/BBQ-S43icon.png/revision/latest?cb=20250329010358",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/BBQ-S43_gas_torch"
+    "name": "Engine room keycard",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Engine_room_keycard"
    }
   ],
-  "Military flash drive with topographic intel": [
+  "Knossos LLC facility key": [
    {
-    "name": "Military flash drive with topographic intel",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d8/Military_flash_drive_with_topographic_intel_icon.png/revision/latest?cb=20260116004015",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Military_flash_drive_with_topographic_intel"
+    "name": "Knossos LLC facility key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/12/Knossos_LLC_Key_icon.png/revision/latest?cb=20250328164808",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Knossos_LLC_facility_key"
+   }
+  ],
+  "Flash drive with Mr. Kerman's hash codes": [
+   {
+    "name": "Flash drive with Mr. Kerman's hash codes",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fb/Flash_drive_with_Mr._Kerman%27s_hash_codes_icon.png/revision/latest?cb=20260306223927",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Flash_drive_with_Mr._Kerman%27s_hash_codes"
+   }
+  ],
+  "40 Body armor or Weapon repair kits": [
+   {
+    "name": "Body armor or Weapon repair kits",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Body_armor_or_Weapon_repair_kits"
+   }
+  ],
+  "Moreman's dogtag": [
+   {
+    "name": "Moreman's dogtag",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5b/Moreman%27s_dogtag_icon.png/revision/latest?cb=20260220225112",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Moreman%27s_dogtag"
+   }
+  ],
+  "Factory plant topographic intel maps": [
+   {
+    "name": "Factory plant topographic intel maps",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fa/Factory_topographic_intel_maps_icon.png/revision/latest?cb=20261124160902",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Factory_plant_topographic_intel_maps"
+   }
+  ],
+  "Dorm room 314 marked key": [
+   {
+    "name": "Dorm room 314 marked key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b1/Marked-key-Icon.png/revision/latest?cb=20251119222813",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Dorm_room_314_marked_key"
    }
   ],
   "Reshala's bunkhouse key": [
@@ -4754,11 +3911,103 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Reshala%27s_bunkhouse_key"
    }
   ],
-  "Folder with TerraGroup evidence (Finances)": [
+  "First piece of code note": [
    {
-    "name": "Folder with TerraGroup evidence",
+    "name": "First piece of code note",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/da/First_piece_of_code_note_icon.png/revision/latest?cb=20260219221030",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/First_piece_of_code_note"
+   }
+  ],
+  "TG-Vi-24 test subjects (5 notes total)": [
+   {
+    "name": "TG-Vi-24 test subjects",
     "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Folder_with_TerraGroup_evidence"
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/TG-Vi-24_test_subjects"
+   }
+  ],
+  "ARRS system specifications": [
+   {
+    "name": "ARRS system specifications",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/97/ARRS_system_specifications_icon.png/revision/latest?cb=20260103005133",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/ARRS_system_specifications"
+   }
+  ],
+  "Strelets' note": [
+   {
+    "name": "Strelets' note",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ae/Strelets%27_note_icon.png/revision/latest?cb=20260104041004",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Strelets%27_note"
+   }
+  ],
+  "Intelligence Center level 3 (radio start)": [],
+  "Icebreaker archive data": [
+   {
+    "name": "Icebreaker archive data",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/61/Icebreaker_archive_data_icon.png/revision/latest?cb=20260528211813",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Icebreaker_archive_data"
+   }
+  ],
+  "Yellow signal flare": [
+   {
+    "name": "Yellow signal flare",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Yellow_signal_flare"
+   }
+  ],
+  "Bogatyr squad operations report": [
+   {
+    "name": "Bogatyr squad operations report",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/af/Bogatyr_squad_operations_report_icon.png/revision/latest?cb=20260104211139",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Bogatyr_squad_operations_report"
+   }
+  ],
+  "Dorm room 110 key": [
+   {
+    "name": "Dorm room 110 key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/01/Key-110-Icon.png/revision/latest?cb=20220707185259",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Dorm_room_110_key"
+   }
+  ],
+  "5 PMC dogtags": [
+   {
+    "name": "PMC dogtags",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/PMC_dogtags"
+   }
+  ],
+  "Hostage evac report from Voevoda": [
+   {
+    "name": "Hostage evac report from Voevoda",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Hostage_evac_report_from_Voevoda"
+   }
+  ],
+  "2 FIR weapons": [
+   {
+    "name": "weapons",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/weapons"
+   }
+  ],
+  "Toolset (consumed)": [
+   {
+    "name": "Toolset",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3a/Toolsicon.png/revision/latest?cb=20210805173459",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Toolset"
+   }
+  ],
+  "Sudak-Tudak marine repair kit (one use)": [
+   {
+    "name": "Sudak-Tudak marine repair kit",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5f/Sudak-Tudak_marine_repair_kit_icon.png/revision/latest?cb=20260908172136",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sudak-Tudak_marine_repair_kit"
+   }
+  ],
+  "Station 14-4 KORD Arshavin K. pass (Restored)": [
+   {
+    "name": "Station 14-4 KORD Arshavin K. pass",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Station_14-4_KORD_Arshavin_K._pass"
    }
   ],
   "Rus Post car key": [
@@ -4768,23 +4017,364 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Rus_Post_car_key"
    }
   ],
-  "Secure container Theta, Epsilon or Kappa": [
+  "Intelligence Center level 3": [],
+  "Armory key": [
    {
-    "name": "Secure container Theta",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8a/Theta_Secure_container_icon.png/revision/latest?cb=20260209034242",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Theta"
-   },
-   {
-    "name": "Epsilon or Kappa",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Epsilon_or_Kappa"
+    "name": "Armory key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/55/Armory_key_icon.png/revision/latest?cb=20251223160249",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Armory_key"
    }
   ],
-  "Yellow signal flare": [
+  "Pier door key": [
    {
-    "name": "Yellow signal flare",
+    "name": "Pier door key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/2d/Pier_door_key_icon.png/revision/latest?cb=20251223160310",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Pier_door_key"
+   }
+  ],
+  "Voevoda's audio recorder": [
+   {
+    "name": "Voevoda's audio recorder",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6b/Voevoda%27s_audio_recorder_icon.png/revision/latest?cb=20260103064614",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Voevoda%27s_audio_recorder"
+   }
+  ],
+  "Transport log with notes": [
+   {
+    "name": "Transport log with notes",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ab/Transport_log_with_notes_icon.png/revision/latest?cb=20260212203331",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Transport_log_with_notes"
+   }
+  ],
+  "Secure container Kappa": [
+   {
+    "name": "Secure container Kappa",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/7f/Secure_container_Kappa_icon.gif/revision/latest?cb=20260209034241",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Kappa"
+   }
+  ],
+  "TerraGroup Labs keycard (Black)": [
+   {
+    "name": "TerraGroup Labs keycard",
     "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Yellow_signal_flare"
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_Labs_keycard"
+   }
+  ],
+  "3 TerraGroup 'Blue Folders' materials": [
+   {
+    "name": "TerraGroup 'Blue Folders' materials",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_%27Blue_Folders%27_materials"
+   }
+  ],
+  "Mysterious audio tape": [
+   {
+    "name": "Mysterious audio tape",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/cf/Mysterious_audio_tape_icon.png/revision/latest?cb=20260411163242",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Mysterious_audio_tape"
+   }
+  ],
+  "Fragment of an unknown document": [
+   {
+    "name": "Fragment of an unknown document",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f2/Fragment_of_an_unknown_document_icon.png/revision/latest?cb=20260213162916",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Fragment_of_an_unknown_document"
+   }
+  ],
+  "Cult victim's apartment key": [
+   {
+    "name": "Cult victim's apartment key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a0/Cult_victim%27s_apartment_key_icon.png/revision/latest?cb=20251128235856",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cult_victim%27s_apartment_key"
+   }
+  ],
+  "Secure container Alpha-1 (task inventory)": [
+   {
+    "name": "Secure container Alpha-1",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Alpha-1"
+   }
+  ],
+  "Sacred Amulet from the abandoned factory": [
+   {
+    "name": "Sacred Amulet from the abandoned factory",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/7b/Sacred_Amulet_from_the_abandoned_factory_icon.png/revision/latest?cb=20260120234422",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_the_abandoned_factory"
+   }
+  ],
+  "FSB report": [
+   {
+    "name": "FSB report",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d0/FSB_report_icon.png/revision/latest?cb=20260105193325",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/FSB_report"
+   }
+  ],
+  "A.P. meeting audio tape Part 1": [
+   {
+    "name": "A.P. meeting audio tape Part 1",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/01/A.P._meeting_audio_tape_Part_1_icon.png/revision/latest?cb=20260430225316",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/A.P._meeting_audio_tape_Part_1"
+   }
+  ],
+  "Burnt document": [
+   {
+    "name": "Burnt document",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/03/Burnt_document_icon.png/revision/latest?cb=20260213140343",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Burnt_document"
+   }
+  ],
+  "2 FIR IBX Gigachad crypto processor": [
+   {
+    "name": "IBX Gigachad crypto processor",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/IBX_Gigachad_crypto_processor"
+   }
+  ],
+  "Note from Mr. Kerman": [
+   {
+    "name": "Note from Mr. Kerman",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bb/Note_from_Mr._Kerman_icon.png/revision/latest?cb=20260102225400",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_from_Mr._Kerman"
+   }
+  ],
+  "SSD with TerraGroup evidence": [
+   {
+    "name": "SSD with TerraGroup evidence",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/4e/SSD_with_TerraGroup_evidence_icon.png/revision/latest?cb=20260301161441",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/SSD_with_TerraGroup_evidence"
+   }
+  ],
+  "Second piece of code note": [
+   {
+    "name": "Second piece of code note",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b9/Second_piece_of_code_note_icon.png/revision/latest?cb=20260220225440",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Second_piece_of_code_note"
+   }
+  ],
+  "Newspaper clipping from the cultists' house": [
+   {
+    "name": "Newspaper clipping from the cultists' house",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/24/Newspaper_clipping_from_the_cultists%27_house_icon.png/revision/latest?cb=20260217153636",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Newspaper_clipping_from_the_cultists%27_house"
+   }
+  ],
+  "Assistant's notes on Group #3": [
+   {
+    "name": "Assistant's notes on Group #3",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Assistant%27s_notes_on_Group_%233"
+   }
+  ],
+  "Company director's room key": [
+   {
+    "name": "Company director's room key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3c/Company_director%27s_room_key_icon.png/revision/latest?cb=20241229192824",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Company_director%27s_room_key"
+   }
+  ],
+  "Experimental signal jammer": [
+   {
+    "name": "Experimental signal jammer",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bd/Experimental_signal_jammer_icon.png/revision/latest?cb=20260107021533",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Experimental_signal_jammer"
+   }
+  ],
+  "Note mentioning Item #1156": [
+   {
+    "name": "Note mentioning Item #1156",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_mentioning_Item_%231156"
+   }
+  ],
+  "BBQ-S43 gas torch": [
+   {
+    "name": "BBQ-S43 gas torch",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/cd/BBQ-S43icon.png/revision/latest?cb=20250329010358",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/BBQ-S43_gas_torch"
+   }
+  ],
+  "ARRS station mechanic's notes": [
+   {
+    "name": "ARRS station mechanic's notes",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f3/ARRS_station_mechanic%27s_notes_icon.png/revision/latest?cb=20260218011019",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/ARRS_station_mechanic%27s_notes"
+   }
+  ],
+  "RFID keycard with unknown name": [
+   {
+    "name": "RFID keycard with unknown name",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3b/RFID_keycard_with_unknown_name_icon.png/revision/latest?cb=20260120231231",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/RFID_keycard_with_unknown_name"
+   }
+  ],
+  "2 FIR Toolset": [
+   {
+    "name": "Toolset",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3a/Toolsicon.png/revision/latest?cb=20210805173459",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Toolset"
+   }
+  ],
+  "Sacred Amulet from RB-BK": [
+   {
+    "name": "Sacred Amulet from RB-BK",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bd/Sacred_Amulet_from_RB-BK_icon.png/revision/latest?cb=20260120234450",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_RB-BK"
+   }
+  ],
+  "Sacred Amulet from the mysterious room": [
+   {
+    "name": "Sacred Amulet from the mysterious room",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/54/Sacred_Amulet_from_the_mysterious_room_icon.png/revision/latest?cb=20260120234412",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_the_mysterious_room"
+   }
+  ],
+  "Reprogrammed RFID keycard with Prapor's hash codes": [
+   {
+    "name": "Reprogrammed RFID keycard with Prapor's hash codes",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/2a/Reprogrammed_RFID_keycard_with_Prapor%27s_hash_codes_icon.png/revision/latest?cb=20260214223905",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Reprogrammed_RFID_keycard_with_Prapor%27s_hash_codes"
+   }
+  ],
+  "Elektronik's flash drive": [
+   {
+    "name": "Elektronik's flash drive",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/49/Elektronik%27s_flash_drive_icon.png/revision/latest?cb=20260102201017",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Elektronik%27s_flash_drive"
+   }
+  ],
+  "100 PMC dogtags": [
+   {
+    "name": "PMC dogtags",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/PMC_dogtags"
+   }
+  ],
+  "Note for Kozlov": [
+   {
+    "name": "Note for Kozlov",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/9a/Note_for_Kozlov_icon.png/revision/latest?cb=20260207001939",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_for_Kozlov"
+   }
+  ],
+  "Military flash drive": [
+   {
+    "name": "Military flash drive",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/35/MFD_icon.png/revision/latest?cb=20220702134651",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Military_flash_drive"
+   }
+  ],
+  "Note from the repair shop": [
+   {
+    "name": "Note from the repair shop",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/64/Note_from_the_repair_shop_icon.png/revision/latest?cb=20260209212727",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_from_the_repair_shop"
+   }
+  ],
+  "5 FIR building materials or tools": [
+   {
+    "name": "building materials or tools",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/building_materials_or_tools"
+   }
+  ],
+  "Secure container Alpha-1 with TerraGroup evidence": [
+   {
+    "name": "Secure container Alpha-1 with TerraGroup evidence",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ac/Secure_container_Alpha-1_with_TerraGroup_evidence_icon.png/revision/latest?cb=20260305051942",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Alpha-1_with_TerraGroup_evidence"
+   }
+  ],
+  "Document mentioning the Warden": [
+   {
+    "name": "Document mentioning the Warden",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/84/Document_mentioning_the_Warden_icon.png/revision/latest?cb=20260103020246",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Document_mentioning_the_Warden"
+   }
+  ],
+  "Audio tape with incriminating evidence": [
+   {
+    "name": "Audio tape with incriminating evidence",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/ac/Audio_tape_with_incriminating_evidence_icon.png/revision/latest?cb=20260116034815",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Audio_tape_with_incriminating_evidence"
+   }
+  ],
+  "Unsealed envelope": [
+   {
+    "name": "Unsealed envelope",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/97/Unsealed_envelope_icon.png/revision/latest?cb=20260209184149",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Unsealed_envelope"
+   }
+  ],
+  "Guard post note": [
+   {
+    "name": "Guard post note",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/0c/Guard_post_note_icon.png/revision/latest?cb=20260213162931",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Guard_post_note"
+   }
+  ],
+  "50 military or advanced electronics": [
+   {
+    "name": "military or advanced electronics",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/military_or_advanced_electronics"
+   }
+  ],
+  "1,000,000 USD": [],
+  "The Ninth Circle Issue #14": [
+   {
+    "name": "The Ninth Circle Issue #14",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/The_Ninth_Circle_Issue_%2314"
+   }
+  ],
+  "Letter from Kozlov's room": [
+   {
+    "name": "Letter from Kozlov's room",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c3/Letter_from_Kozlov%27s_room_icon.png/revision/latest?cb=20260116031440",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Letter_from_Kozlov%27s_room"
+   }
+  ],
+  "Note with an address": [
+   {
+    "name": "Note with an address",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/26/Note_with_an_address_icon.png/revision/latest?cb=20260209191231",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_with_an_address"
+   }
+  ],
+  "250,000 Roubles": [],
+  "Letter from the mailbox": [
+   {
+    "name": "Letter from the mailbox",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8f/Letter_from_the_mailbox_icon.png/revision/latest?cb=20260209175407",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Letter_from_the_mailbox"
+   }
+  ],
+  "4 FIR Memento server RAM module": [
+   {
+    "name": "Memento server RAM module",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Memento_server_RAM_module"
+   }
+  ],
+  "Item #1156 specification": [
+   {
+    "name": "Item #1156 specification",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Item_%231156_specification"
+   }
+  ],
+  "Document mentioning a protocol": [
+   {
+    "name": "Document mentioning a protocol",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/0b/Document_mentioning_a_protocol_icon.png/revision/latest?cb=20260118233718",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Document_mentioning_a_protocol"
+   }
+  ],
+  "Folder with TerraGroup Labs evidence (Reports)": [
+   {
+    "name": "Folder with TerraGroup Labs evidence",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Folder_with_TerraGroup_Labs_evidence"
    }
   ],
   "Rus Post audio tape 11.05 / 002": [
@@ -4801,48 +4391,11 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/class_5%2B_plates_for_Kirasa-N"
    }
   ],
-  "250,000 Roubles": [],
-  "Flash drive for ARRS station": [
+  "Observation room key": [
    {
-    "name": "Flash drive for ARRS station",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/42/Flash_drive_for_ARRS_station_icon.png/revision/latest?cb=20260218011635",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Flash_drive_for_ARRS_station"
-   }
-  ],
-  "Secure Flash drive": [
-   {
-    "name": "Secure Flash drive",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b7/Secure_Flash_drive_Icon.png/revision/latest?cb=20241031165629",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_Flash_drive"
-   }
-  ],
-  "RFID keycard encryption device": [
-   {
-    "name": "RFID keycard encryption device",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/36/RFID_keycard_encryption_device_icon.png/revision/latest?cb=20260215020204",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/RFID_keycard_encryption_device"
-   }
-  ],
-  "RB-BK marked key": [
-   {
-    "name": "RB-BK marked key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c9/RB-BK_Icon.png/revision/latest?cb=20251119222912",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/RB-BK_marked_key"
-   }
-  ],
-  "1,000,000 USD": [],
-  "TerraGroup Labs access keycard": [
-   {
-    "name": "TerraGroup Labs access keycard",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/79/Terragroup_Labs_access_keycard_icon.png/revision/latest?cb=20211220202500",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_Labs_access_keycard"
-   }
-  ],
-  "RFID card manual": [
-   {
-    "name": "RFID card manual",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/92/RFID_card_manual_icon.png/revision/latest?cb=20260110223535",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/RFID_card_manual"
+    "name": "Observation room key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/69/Observation_room_key_icon.png/revision/latest?cb=20251130012521",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Observation_room_key"
    }
   ],
   "Newspaper clipping with a photo of Anastasia": [
@@ -4852,46 +4405,11 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Newspaper_clipping_with_a_photo_of_Anastasia"
    }
   ],
-  "Sudak-Tudak marine repair kit (one use)": [
+  "AMG-10 fluid (quest item, from Reserve)": [
    {
-    "name": "Sudak-Tudak marine repair kit",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5f/Sudak-Tudak_marine_repair_kit_icon.png/revision/latest?cb=20260908172136",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sudak-Tudak_marine_repair_kit"
-   }
-  ],
-  "Strelets' personal file": [
-   {
-    "name": "Strelets' personal file",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/88/Strelets%27_personal_file_icon.png/revision/latest?cb=20260104030551",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Strelets%27_personal_file"
-   }
-  ],
-  "Second piece of code note": [
-   {
-    "name": "Second piece of code note",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b9/Second_piece_of_code_note_icon.png/revision/latest?cb=20260220225440",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Second_piece_of_code_note"
-   }
-  ],
-  "Nature reserve topographic intel maps": [
-   {
-    "name": "Nature reserve topographic intel maps",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8c/Nature_reserve_topographic_intel_maps_icon.png/revision/latest?cb=20261124160835",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Nature_reserve_topographic_intel_maps"
-   }
-  ],
-  "4 FIR Memento server RAM module": [
-   {
-    "name": "Memento server RAM module",
+    "name": "AMG-10 fluid",
     "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Memento_server_RAM_module"
-   }
-  ],
-  "1 Kirasa-N": [
-   {
-    "name": "Kirasa-N",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Kirasa-N"
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/AMG-10_fluid"
    }
   ],
   "Taran's postcard": [
@@ -4901,6 +4419,90 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Taran%27s_postcard"
    }
   ],
+  "RFID card manual": [
+   {
+    "name": "RFID card manual",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/92/RFID_card_manual_icon.png/revision/latest?cb=20260110223535",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/RFID_card_manual"
+   }
+  ],
+  "City topographic intel maps": [
+   {
+    "name": "City topographic intel maps",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/de/City_topographic_intel_maps_icon.png/revision/latest?cb=20261124160853",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/City_topographic_intel_maps"
+   }
+  ],
+  "Tarkov Herald Summary": [
+   {
+    "name": "Tarkov Herald Summary",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Tarkov_Herald_Summary"
+   }
+  ],
+  "Station 14-4 KORD Arshavin K. pass (Damaged)": [
+   {
+    "name": "Station 14-4 KORD Arshavin K. pass",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Station_14-4_KORD_Arshavin_K._pass"
+   }
+  ],
+  "Kruglov's RFID keycard": [
+   {
+    "name": "Kruglov's RFID keycard",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c8/Kruglov%27s_RFID_keycard_icon.png/revision/latest?cb=20260109003929",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Kruglov%27s_RFID_keycard"
+   }
+  ],
+  "Folder with TerraGroup evidence (Finances)": [
+   {
+    "name": "Folder with TerraGroup evidence",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Folder_with_TerraGroup_evidence"
+   }
+  ],
+  "Leshy's orders": [
+   {
+    "name": "Leshy's orders",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c3/Leshy%27s_orders_icon.png/revision/latest?cb=20260202231616",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Leshy%27s_orders"
+   }
+  ],
+  "Military flash drive with topographic intel": [
+   {
+    "name": "Military flash drive with topographic intel",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d8/Military_flash_drive_with_topographic_intel_icon.png/revision/latest?cb=20260116004015",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Military_flash_drive_with_topographic_intel"
+   }
+  ],
+  "Tarkov Herald newspaper with article by A. Mikhailova": [
+   {
+    "name": "Tarkov Herald newspaper with article by A. Mikhailova",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/ec/Tarkov_Herald_newspaper_with_article_by_A._Mikhailova_icon.png/revision/latest?cb=20260209175424",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Tarkov_Herald_newspaper_with_article_by_A._Mikhailova"
+   }
+  ],
+  "Flash drive with Prapor's hash codes": [
+   {
+    "name": "Flash drive with Prapor's hash codes",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d6/Flash_drive_with_Prapor%27s_hash_codes_icon.png/revision/latest?cb=20260215020804",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Flash_drive_with_Prapor%27s_hash_codes"
+   }
+  ],
+  "RB-PKPM marked key": [
+   {
+    "name": "RB-PKPM marked key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/31/RB-PKPM_key_icon.png/revision/latest?cb=20251119222948",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/RB-PKPM_marked_key"
+   }
+  ],
+  "Labrys access keycard": [
+   {
+    "name": "Labrys access keycard",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/17/Labrys_access_keycard_icon.png/revision/latest?cb=20250328181401",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Labrys_access_keycard"
+   }
+  ],
   "#12": [
    {
     "name": "#12",
@@ -4908,60 +4510,11 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/%2312"
    }
   ],
-  "Activated Kruglov's RFID keycard": [
+  "Zmeisky 3 apartment key": [
    {
-    "name": "Activated Kruglov's RFID keycard",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/1b/Activated_Kruglov%27s_RFID_keycard_icon.png/revision/latest?cb=20251211172441",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Activated_Kruglov%27s_RFID_keycard"
-   }
-  ],
-  "Fuel catalyst test report": [
-   {
-    "name": "Fuel catalyst test report",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a8/Fuel_catalyst_test_report_icon.png/revision/latest?cb=20260103042918",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Fuel_catalyst_test_report"
-   }
-  ],
-  "5 FIR building materials or tools": [
-   {
-    "name": "building materials or tools",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/building_materials_or_tools"
-   }
-  ],
-  "2 FIR IBX Gigachad crypto processor": [
-   {
-    "name": "IBX Gigachad crypto processor",
-    "icon": null,
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/IBX_Gigachad_crypto_processor"
-   }
-  ],
-  "Guard post note": [
-   {
-    "name": "Guard post note",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/0c/Guard_post_note_icon.png/revision/latest?cb=20260213162931",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Guard_post_note"
-   }
-  ],
-  "Paradigm Shipping directive": [
-   {
-    "name": "Paradigm Shipping directive",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/56/Paradigm_Shipping_directive_icon.png/revision/latest?cb=20260525193606",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Paradigm_Shipping_directive"
-   }
-  ],
-  "G-Wagon flash drive": [
-   {
-    "name": "G-Wagon flash drive",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d8/G-Wagon_flash_drive_icon.png/revision/latest?cb=20260102205334",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/G-Wagon_flash_drive"
-   }
-  ],
-  "TerraGroup storage room keycard": [
-   {
-    "name": "TerraGroup storage room keycard",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fd/TerraGroup_storage_room_keycard_icon.png/revision/latest?cb=20250328182141",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_storage_room_keycard"
+    "name": "Zmeisky 3 apartment key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/80/Zmeisky_3_apartment_key_icon.png/revision/latest?cb=20251223154734",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Zmeisky_3_apartment_key"
    }
   ],
   "Strelets' amulet": [
@@ -4971,11 +4524,54 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Strelets%27_amulet"
    }
   ],
-  "Moreman's phone": [
+  "Document on changes in enterprise interactions": [
    {
-    "name": "Moreman's phone",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/04/Moreman%27s_phone_icon.png/revision/latest?cb=20261124160920",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Moreman%27s_phone"
+    "name": "Document on changes in enterprise interactions",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6d/Document_on_changes_in_enterprise_interactions_icon.png/revision/latest?cb=20260118235059",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Document_on_changes_in_enterprise_interactions"
+   }
+  ],
+  "300,000,000 Roubles": [],
+  "Case with dangerous cargo": [
+   {
+    "name": "Case with dangerous cargo",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/6c/Case_with_dangerous_cargo_icon.png/revision/latest?cb=20260215035005",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Case_with_dangerous_cargo"
+   }
+  ],
+  "5 FIR Printed circuit boards": [
+   {
+    "name": "Printed circuit boards",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Printed_circuit_boards"
+   }
+  ],
+  "Cult victim audio tape #1": [
+   {
+    "name": "Cult victim audio tape #1",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cult_victim_audio_tape_%231"
+   }
+  ],
+  "Voevoda's thoughts audio tape": [
+   {
+    "name": "Voevoda's thoughts audio tape",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/af/Voevoda%27s_thoughts_audio_tape_icon.png/revision/latest?cb=20260121081232",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Voevoda%27s_thoughts_audio_tape"
+   }
+  ],
+  "Victim's note": [
+   {
+    "name": "Victim's note",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8d/Victim%27s_note_icon.png/revision/latest?cb=20260217140221",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Victim%27s_note"
+   }
+  ],
+  "Flash drive for ARRS station": [
+   {
+    "name": "Flash drive for ARRS station",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/42/Flash_drive_for_ARRS_station_icon.png/revision/latest?cb=20260218011635",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Flash_drive_for_ARRS_station"
    }
   ],
   "Leshy's diary": [
@@ -4985,62 +4581,61 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Leshy%27s_diary"
    }
   ],
-  "Unsealed envelope": [
-   {
-    "name": "Unsealed envelope",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/97/Unsealed_envelope_icon.png/revision/latest?cb=20260209184149",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Unsealed_envelope"
-   }
-  ],
-  "Knossos LLC facility key": [
-   {
-    "name": "Knossos LLC facility key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/12/Knossos_LLC_Key_icon.png/revision/latest?cb=20250328164808",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Knossos_LLC_facility_key"
-   }
-  ],
-  "2,000 USD": [],
-  "Sacred Amulet from room 314": [
-   {
-    "name": "Sacred Amulet from room 314",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5b/Sacred_Amulet_from_room_314_icon.png/revision/latest?cb=20260120234324",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_room_314"
-   }
-  ],
-  "Lighthouse island stash key": [
-   {
-    "name": "Lighthouse island stash key",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c9/Lighthouse_island_stash_key_icon.png/revision/latest?cb=20260908174759",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Lighthouse_island_stash_key"
-   }
-  ],
-  "SZ-1 explosive charge": [
-   {
-    "name": "SZ-1 explosive charge",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a5/SZ-1_explosive_charge_icon.png/revision/latest?cb=20260603155018",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/SZ-1_explosive_charge"
-   }
-  ],
-  "ARRS station mechanic's notes": [
-   {
-    "name": "ARRS station mechanic's notes",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f3/ARRS_station_mechanic%27s_notes_icon.png/revision/latest?cb=20260218011019",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/ARRS_station_mechanic%27s_notes"
-   }
-  ],
-  "3 FIR Rechargeable battery": [
-   {
-    "name": "Rechargeable battery",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/28/Recicon.png/revision/latest?cb=20250308185136",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Rechargeable_battery"
-   }
-  ],
-  "5,000,000 Roubles": [],
   "Taran's personal file": [
    {
     "name": "Taran's personal file",
     "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b4/Taran%27s_personal_file_icon.png/revision/latest?cb=20260104030843",
     "wiki": "https://escapefromtarkov.fandom.com/wiki/Taran%27s_personal_file"
+   }
+  ],
+  "5,000,000 Roubles": [],
+  "#3/#10": [
+   {
+    "name": "#3/#10",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/%233/%2310"
+   }
+  ],
+  "5 respirators or gas masks": [
+   {
+    "name": "respirators or gas masks",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/respirators_or_gas_masks"
+   }
+  ],
+  "Note with a warning": [
+   {
+    "name": "Note with a warning",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/6/61/Note_with_a_warning_icon.png/revision/latest?cb=20260209191211",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_with_a_warning"
+   }
+  ],
+  "TerraGroup storage room keycard": [
+   {
+    "name": "TerraGroup storage room keycard",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/fd/TerraGroup_storage_room_keycard_icon.png/revision/latest?cb=20250328182141",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_storage_room_keycard"
+   }
+  ],
+  "TerraGroup science office key": [
+   {
+    "name": "TerraGroup science office key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/9/9a/TerraGroup_science_office_key_icon.png/revision/latest?cb=20240101025342",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_science_office_key"
+   }
+  ],
+  "Note mentioning Prapor": [
+   {
+    "name": "Note mentioning Prapor",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/83/Note_mentioning_Prapor_icon.png/revision/latest?cb=20260228235127",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_mentioning_Prapor"
+   }
+  ],
+  "Cargo transport fax": [
+   {
+    "name": "Cargo transport fax",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/16/Cargo_transport_fax_icon.png/revision/latest?cb=20260118234749",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cargo_transport_fax"
    }
   ],
   "C-1 keycard": [
@@ -5050,11 +4645,416 @@
     "wiki": "https://escapefromtarkov.fandom.com/wiki/C-1_keycard"
    }
   ],
-  "Elektronik's flash drive": [
+  "Labyrinth facility research report": [
    {
-    "name": "Elektronik's flash drive",
-    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/49/Elektronik%27s_flash_drive_icon.png/revision/latest?cb=20260102201017",
-    "wiki": "https://escapefromtarkov.fandom.com/wiki/Elektronik%27s_flash_drive"
+    "name": "Labyrinth facility research report",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f7/Labyrinth_facility_research_report_icon.png/revision/latest?cb=20260214224854",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Labyrinth_facility_research_report"
+   }
+  ],
+  "Flight recorder": [
+   {
+    "name": "Flight recorder",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Flight_recorder"
+   }
+  ],
+  "Strelets' personal file": [
+   {
+    "name": "Strelets' personal file",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/88/Strelets%27_personal_file_icon.png/revision/latest?cb=20260104030551",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Strelets%27_personal_file"
+   }
+  ],
+  "Rus Post audio tape 11.05 / 001": [
+   {
+    "name": "Rus Post audio tape 11.05 / 001",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/e/ec/Rus_Post_audio_tape_11.05_-_001_icon.png/revision/latest?cb=20260212150445",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Rus_Post_audio_tape_11.05_/_001"
+   }
+  ],
+  "RFID keycard encryption device": [
+   {
+    "name": "RFID keycard encryption device",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/36/RFID_keycard_encryption_device_icon.png/revision/latest?cb=20260215020204",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/RFID_keycard_encryption_device"
+   }
+  ],
+  "G-Wagon flash drive": [
+   {
+    "name": "G-Wagon flash drive",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d8/G-Wagon_flash_drive_icon.png/revision/latest?cb=20260102205334",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/G-Wagon_flash_drive"
+   }
+  ],
+  "Decrypted Sliderkey flash drive marked with A.P.": [
+   {
+    "name": "Decrypted Sliderkey flash drive marked with A.P.",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/18/Decrypted_Sliderkey_flash_drive_marked_with_A.P._icon.png/revision/latest?cb=20251130193523",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Decrypted_Sliderkey_flash_drive_marked_with_A.P."
+   }
+  ],
+  "Deceased scientist's audio tape": [
+   {
+    "name": "Deceased scientist's audio tape",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/33/Deceased_scientist%27s_audio_tape_icon.png/revision/latest?cb=20260324111254",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Deceased_scientist%27s_audio_tape"
+   }
+  ],
+  "Voevoda's photo with a cultist mark": [
+   {
+    "name": "Voevoda's photo with a cultist mark",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c8/Voevoda%27s_photo_with_a_cultist_mark_icon.png/revision/latest?cb=20260228234455",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Voevoda%27s_photo_with_a_cultist_mark"
+   }
+  ],
+  "RB-PKPTS key": [
+   {
+    "name": "RB-PKPTS key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/75/RB-PKPTS_key_icon.png/revision/latest?cb=20251128003054",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/RB-PKPTS_key"
+   }
+  ],
+  "Folder with TerraGroup evidence (Staff)": [
+   {
+    "name": "Folder with TerraGroup evidence",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Folder_with_TerraGroup_evidence"
+   }
+  ],
+  "Moreman's phone": [
+   {
+    "name": "Moreman's phone",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/04/Moreman%27s_phone_icon.png/revision/latest?cb=20261124160920",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Moreman%27s_phone"
+   }
+  ],
+  "Toolset": [
+   {
+    "name": "Toolset",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/3a/Toolsicon.png/revision/latest?cb=20210805173459",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Toolset"
+   }
+  ],
+  "The Ninth Circle #19": [
+   {
+    "name": "The Ninth Circle #19",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/The_Ninth_Circle_%2319"
+   }
+  ],
+  "40 Physical Bitcoins": [
+   {
+    "name": "Physical Bitcoins",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Physical_Bitcoins"
+   }
+  ],
+  "Sacred Amulet from room 314": [
+   {
+    "name": "Sacred Amulet from room 314",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/5b/Sacred_Amulet_from_room_314_icon.png/revision/latest?cb=20260120234324",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_room_314"
+   }
+  ],
+  "3 FIR Rechargeable battery": [
+   {
+    "name": "Rechargeable battery",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/28/Recicon.png/revision/latest?cb=20250308185136",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Rechargeable_battery"
+   }
+  ],
+  "TerraGroup Labs master keycard": [
+   {
+    "name": "TerraGroup Labs master keycard",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/14/TerraGroup_Labs_master_keycard_icon.png/revision/latest?cb=20251211052824",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_Labs_master_keycard"
+   }
+  ],
+  "Armored case": [
+   {
+    "name": "Armored case",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/18/Armored_case_icon.png/revision/latest?cb=20260102224040",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Armored_case"
+   }
+  ],
+  "Letter from Reshala's bunkhouse": [
+   {
+    "name": "Letter from Reshala's bunkhouse",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/0c/Letter_from_Reshala%27s_bunkhouse_icon.png/revision/latest?cb=20260209190221",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Letter_from_Reshala%27s_bunkhouse"
+   }
+  ],
+  "3 FIR Ultralink satellite module": [
+   {
+    "name": "Ultralink satellite module",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Ultralink_satellite_module"
+   }
+  ],
+  "500,000,000 Roubles": [],
+  "Lighthouse island stash key": [
+   {
+    "name": "Lighthouse island stash key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c9/Lighthouse_island_stash_key_icon.png/revision/latest?cb=20260908174759",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Lighthouse_island_stash_key"
+   }
+  ],
+  "Car dealership closed section key OR Mysterious room marked key": [
+   {
+    "name": "Car dealership closed section key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c4/Car_dealership_closed_section_key_icon.png/revision/latest?cb=20230815020011",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Car_dealership_closed_section_key"
+   },
+   {
+    "name": "Mysterious room marked key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d5/Mysterious_marked_key_icon.png/revision/latest?cb=20230814013045",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Mysterious_room_marked_key"
+   }
+  ],
+  "3 Icebreaker hard drives": [
+   {
+    "name": "Icebreaker hard drives",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Icebreaker_hard_drives"
+   }
+  ],
+  "Agent network deployment report": [
+   {
+    "name": "Agent network deployment report",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/72/Agent_network_deployment_report_icon.png/revision/latest?cb=20260103014104",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Agent_network_deployment_report"
+   }
+  ],
+  "TerraGroup corporate apartment key": [
+   {
+    "name": "TerraGroup corporate apartment key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/4/4a/TerraGroup_corporate_apartment_key_icon.png/revision/latest?cb=20251123010522",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_corporate_apartment_key"
+   }
+  ],
+  "#8": [
+   {
+    "name": "#8",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/%238"
+   }
+  ],
+  "Reprogrammed RFID keycard with Mr. Kerman's hash codes": [
+   {
+    "name": "Reprogrammed RFID keycard with Mr. Kerman's hash codes",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d3/Reprogrammed_RFID_keycard_with_Mr._Kerman%27s_hash_codes_icon.png/revision/latest?cb=20260214223832",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Reprogrammed_RFID_keycard_with_Mr._Kerman%27s_hash_codes"
+   }
+  ],
+  "TerraGroup Labs access keycard": [
+   {
+    "name": "TerraGroup Labs access keycard",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/79/Terragroup_Labs_access_keycard_icon.png/revision/latest?cb=20211220202500",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/TerraGroup_Labs_access_keycard"
+   }
+  ],
+  "Secure container Theta, Epsilon or Kappa": [
+   {
+    "name": "Secure container Theta",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8a/Theta_Secure_container_icon.png/revision/latest?cb=20260209034242",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_container_Theta"
+   },
+   {
+    "name": "Epsilon or Kappa",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Epsilon_or_Kappa"
+   }
+  ],
+  "Reprogrammed keycard for A.P.'s apartment lock (Green)": [
+   {
+    "name": "Reprogrammed keycard for A.P.'s apartment lock",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Reprogrammed_keycard_for_A.P.%27s_apartment_lock"
+   }
+  ],
+  "SZ-1 explosive charge": [
+   {
+    "name": "SZ-1 explosive charge",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a5/SZ-1_explosive_charge_icon.png/revision/latest?cb=20260603155018",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/SZ-1_explosive_charge"
+   }
+  ],
+  "8,000 USD": [],
+  "Fuel catalyst test report": [
+   {
+    "name": "Fuel catalyst test report",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a8/Fuel_catalyst_test_report_icon.png/revision/latest?cb=20260103042918",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Fuel_catalyst_test_report"
+   }
+  ],
+  "Bogatyrs patch": [
+   {
+    "name": "Bogatyrs patch",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/1a/Bogatyrs_patch_icon.png/revision/latest?cb=20260104012656",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Bogatyrs_patch"
+   }
+  ],
+  "Black Division keycard": [
+   {
+    "name": "Black Division keycard",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/bc/Black_Division_keycard_icon.png/revision/latest?cb=20251223160054",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Black_Division_keycard"
+   }
+  ],
+  "Audio tape with report": [
+   {
+    "name": "Audio tape with report",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/70/Audio_tape_with_report_icon.png/revision/latest?cb=20260121081238",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Audio_tape_with_report"
+   }
+  ],
+  "Copy of report for TG Worldwide": [
+   {
+    "name": "Copy of report for TG Worldwide",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b9/Copy_of_report_for_TG_Worldwide_icon.png/revision/latest?cb=20260118234108",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Copy_of_report_for_TG_Worldwide"
+   }
+  ],
+  "Activated Kruglov's RFID keycard": [
+   {
+    "name": "Activated Kruglov's RFID keycard",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/1b/Activated_Kruglov%27s_RFID_keycard_icon.png/revision/latest?cb=20251211172441",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Activated_Kruglov%27s_RFID_keycard"
+   }
+  ],
+  "Nature reserve topographic intel maps": [
+   {
+    "name": "Nature reserve topographic intel maps",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/8/8c/Nature_reserve_topographic_intel_maps_icon.png/revision/latest?cb=20261124160835",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Nature_reserve_topographic_intel_maps"
+   }
+  ],
+  "Paradigm Shipping directive": [
+   {
+    "name": "Paradigm Shipping directive",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/5/56/Paradigm_Shipping_directive_icon.png/revision/latest?cb=20260525193606",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Paradigm_Shipping_directive"
+   }
+  ],
+  "1 Kirasa-N": [
+   {
+    "name": "Kirasa-N",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Kirasa-N"
+   }
+  ],
+  "A.P. meeting audio tape Part 2": [
+   {
+    "name": "A.P. meeting audio tape Part 2",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/be/A.P._meeting_audio_tape_Part_2_icon.png/revision/latest?cb=20260430225314",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/A.P._meeting_audio_tape_Part_2"
+   }
+  ],
+  "BEAR note from the outpost behind Ultra": [
+   {
+    "name": "BEAR note from the outpost behind Ultra",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/a/a0/BEAR_note_from_the_outpost_behind_Ultra_icon.png/revision/latest?cb=20260219221341",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/BEAR_note_from_the_outpost_behind_Ultra"
+   }
+  ],
+  "Note on preparations for the Arrival": [
+   {
+    "name": "Note on preparations for the Arrival",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/3/32/Note_on_preparations_for_the_Arrival_icon.png/revision/latest?cb=20260215180917",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_on_preparations_for_the_Arrival"
+   }
+  ],
+  "RB-VO marked key": [
+   {
+    "name": "RB-VO marked key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/75/RB-VO_key_icon.png/revision/latest?cb=20251119222926",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/RB-VO_marked_key"
+   }
+  ],
+  "RB-BK marked key": [
+   {
+    "name": "RB-BK marked key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/c9/RB-BK_Icon.png/revision/latest?cb=20251119222912",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/RB-BK_marked_key"
+   }
+  ],
+  "Sliderkey flash drive marked with A.P.": [
+   {
+    "name": "Sliderkey flash drive marked with A.P.",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/7/70/Sliderkey_flash_drive_marked_with_A.P._icon.png/revision/latest?cb=20260103203317",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sliderkey_flash_drive_marked_with_A.P."
+   }
+  ],
+  "Programmer's note": [
+   {
+    "name": "Programmer's note",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/1/1e/Programmer%27s_note_icon.png/revision/latest?cb=20260217170208",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Programmer%27s_note"
+   }
+  ],
+  "Customs topographic intel maps": [
+   {
+    "name": "Customs topographic intel maps",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/2/27/Customs_topographic_intel_maps_icon.png/revision/latest?cb=20261124160845",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Customs_topographic_intel_maps"
+   }
+  ],
+  "Note mentioning General": [
+   {
+    "name": "Note mentioning General",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d0/Note_mentioning_General_icon.png/revision/latest?cb=20260228234848",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Note_mentioning_General"
+   }
+  ],
+  "Mysterious room marked key": [
+   {
+    "name": "Mysterious room marked key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/d/d5/Mysterious_marked_key_icon.png/revision/latest?cb=20230814013045",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Mysterious_room_marked_key"
+   }
+  ],
+  "Voevoda's personal file": [
+   {
+    "name": "Voevoda's personal file",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/0/0c/Voevoda%27s_personal_file_icon.png/revision/latest?cb=20260104030527",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Voevoda%27s_personal_file"
+   }
+  ],
+  "2,000 USD": [],
+  "Cult victim audio tape #2": [
+   {
+    "name": "Cult victim audio tape #2",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Cult_victim_audio_tape_%232"
+   }
+  ],
+  "Moreman's audio tape #1": [
+   {
+    "name": "Moreman's audio tape #1",
+    "icon": null,
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Moreman%27s_audio_tape_%231"
+   }
+  ],
+  "Secure Flash drive": [
+   {
+    "name": "Secure Flash drive",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/b/b7/Secure_Flash_drive_Icon.png/revision/latest?cb=20241031165629",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Secure_Flash_drive"
+   }
+  ],
+  "Sacred Amulet from RB-VO": [
+   {
+    "name": "Sacred Amulet from RB-VO",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/f/f6/Sacred_Amulet_from_RB-VO_icon.png/revision/latest?cb=20260120234431",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Sacred_Amulet_from_RB-VO"
+   }
+  ],
+  "Elektronik's key": [
+   {
+    "name": "Elektronik's key",
+    "icon": "https://static.wikia.nocookie.net/escapefromtarkov_gamepedia/images/c/ce/Elektronik%27s_key_icon.png/revision/latest?cb=20251223154555",
+    "wiki": "https://escapefromtarkov.fandom.com/wiki/Elektronik%27s_key"
    }
   ]
  }
