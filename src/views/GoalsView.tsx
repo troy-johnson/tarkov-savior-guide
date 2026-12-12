@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { GameImage } from '../components/GameImage';
 import { Chip } from '../components/ui';
 import {
   RARITY_ORDER, conditionState, conditionText, levelProgress, matchesAchievement, prestigeFor, rarityLabel, tickedAchievements,
@@ -39,10 +40,7 @@ const MARK: Record<CondState, string> = { done: '✓', open: '✗', unknown: '?'
 const MARK_TITLE: Record<CondState, string> = { done: 'done', open: 'not done', unknown: 'not tracked or not set' };
 
 function AchIcon({ id }: { id: string }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? <span className="achicon missing" /> : (
-    <img className="achicon" src={`https://assets.tarkov.dev/achievement-${id}-icon.webp`} alt="" loading="lazy" onError={() => setFailed(true)} />
-  );
+  return <GameImage src={`https://assets.tarkov.dev/achievement-${id}-icon.webp`} slot="row" fallback="" />;
 }
 
 // The Goals page (#/goals): prestige levels with each squad player's progress, and achievements with a tick per player.

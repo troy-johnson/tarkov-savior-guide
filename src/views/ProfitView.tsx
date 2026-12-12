@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ItemArt } from '../components/GameImage';
 import { CraftTrend } from '../components/Trends';
 import { Toggle } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
@@ -15,12 +16,6 @@ type Props = { players: Player[]; me: string; progressByPlayer: Record<string, R
 const INTEL = '5d484fdf654e7600691aadf8';
 const BITCOIN = '5d494a445b56502f18c98a10';
 const SHOW = 6;
-const icon = (id: string) => `https://assets.tarkov.dev/${id}-icon.webp`;
-
-function Img({ id }: { id: string }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? <span className="hitem__img missing" /> : <img className="hitem__img" src={icon(id)} alt="" loading="lazy" onError={() => setFailed(true)} />;
-}
 
 type SquadRow = Player & { isMe: boolean; maker: Maker };
 
@@ -48,7 +43,7 @@ function CraftRow({ row, data, squad, best, by, mode, intel }: { row: CraftProfi
   return (
     <li className={`profit__row${best ? ' best-row' : ''}${row.priced ? '' : ' unpriced'}`}>
       <div className="profit__out">
-        <Img id={c.out[0]} />
+        <ItemArt id={c.out[0]} slot="row" />
         <div>
           <div className="t">{c.out[1] > 1 ? `${c.out[1]}× ` : ''}{out?.[0] ?? c.out[0]}</div>
           <div className="small muted">

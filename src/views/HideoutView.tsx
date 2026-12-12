@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ItemArt } from '../components/GameImage';
 import { HowToGet } from '../components/HowToGet';
 import { Chip, Toggle } from '../components/ui';
 import { HIDEOUT_KEY, blockers, maxLevel, nextLevel, parseHideout, shoppingList, type HideoutFile, type HideoutLevels, type HideoutLevel } from '../lib/hideout';
@@ -24,15 +25,13 @@ function useHideoutData() {
   return { data, error };
 }
 
-const icon = (id: string) => `https://assets.tarkov.dev/${id}-icon.webp`;
 const hours = (s: number) => (s >= 3600 ? `${Math.round((s / 3600) * 10) / 10} h` : `${Math.round(s / 60)} min`);
 const SCOPE_KEY = 'tarkov-savior-guide-hideout-scope';
 
 function ItemTile({ id, name, count, fir }: { id: string; name: string; count: number; fir: boolean }) {
-  const [failed, setFailed] = useState(false);
   return (
     <span className="hitem" title={`${name}${fir ? ' (found in raid)' : ''}`}>
-      {failed ? <span className="hitem__img missing" /> : <img className="hitem__img" src={icon(id)} alt="" loading="lazy" onError={() => setFailed(true)} />}
+      <ItemArt id={id} slot="tiny" />
       <span className="hitem__n">{count.toLocaleString()}×</span> {name}{fir ? <span className="fir">FIR</span> : null}
     </span>
   );

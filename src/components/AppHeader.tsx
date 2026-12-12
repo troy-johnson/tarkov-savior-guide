@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SyncStatus } from '../hooks/useProgress';
 import { SyncDot } from './SquadPanel';
 import type { Route } from '../hooks/useRoute';
-import { WarnIcon } from './ui';
+import { Toggle, WarnIcon } from './ui';
+import { useShowImages } from '../hooks/useGameImages';
 import { PLAY_MODES, type PlayMode } from '../lib/playMode';
 import { THEME_CHOICES } from '../lib/theme';
 import { useTheme } from '../hooks/useTheme';
@@ -30,6 +31,12 @@ function ThemeSwitch() {
       </span>
     </div>
   );
+}
+
+// One switch for every game image (item art, photos, portraits, banners). Exfil's own logo and icons stay.
+function ImagesSwitch() {
+  const [show, setShow] = useShowImages();
+  return <Toggle on={show} label="Show game images" onChange={setShow} />;
 }
 
 export function EvidenceDots({ done, total, need }: { done: number; total: number; need: number }) {
@@ -89,6 +96,7 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
             </>
           ) : null}
           <ThemeSwitch />
+          <ImagesSwitch />
           <button type="button" className="btn wide" onClick={onExport}>⤓ Export progress</button>
           <button type="button" className="btn wide" onClick={() => fileRef.current?.click()}>⤒ Import progress</button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden

@@ -10,6 +10,9 @@ import type { StepView } from '../types';
 import type { SeasonExtracts } from '../hooks/useSeasonExtracts';
 import { Chip, ItemIcon } from './ui';
 import { LiveMarkers } from './LiveRaid';
+import { GameImage } from './GameImage';
+import { useImageData, useShowImages } from '../hooks/useGameImages';
+import { pickStepPhoto, wikiThumb } from '../lib/gameImages';
 import type { LivePlayer } from '../hooks/useLiveRaid';
 
 export type PinItem = { step: StepView; pin: StepPin; number?: number };
@@ -29,14 +32,13 @@ const pinState = (items: PinItem[]) =>
 
 function PinCard({ cluster, map }: { cluster: Cluster; map: string }) {
   const single = cluster.items.length === 1 ? cluster.items[0] : null;
-  const photo = stepField(cluster.items[0].step.id).guide?.images[0];
+  const photo = pickStepPhoto(stepField(cluster.items[0].step.id).guide?.images);
+  const [showImages] = useShowImages();
   const inside = buildingsAt(mapIntel(map), cluster.items[0].pin.x, cluster.items[0].pin.z);
   return (
     <div className="hovercard pincard" role="tooltip">
-      <div className="pincard__photo">
-        {photo ? <img src={photo.thumb} alt={photo.caption} referrerPolicy="no-referrer" /> : <span className="muted small">No photo on the wiki</span>}
-      </div>
-      {photo?.caption ? <div className="small muted pincard__cap">{photo.caption}</div> : null}
+      <GameImage src={photo?.thumb} slot="pin" alt={photo?.caption ?? ''} eager />
+      {photo?.caption && showImages ? <div className="small muted pincard__cap">{photo.caption}</div> : null}
       <div className="pincard__body">
         {inside.length ? (
           <div className="pincard__inside small">⧉ Inside <b>{inside.map((b) => b.name).join(', ')}</b>: has {[...new Set(inside.flatMap((b) => b.floors))].join(', ')}. Use the floor buttons; the guide text says which floor.</div>
@@ -212,6 +214,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
   // Squad players' live state from the Exfil tray app: positions from screenshots show as markers.
   live?: LivePlayer[] | null;
 }) {
+  const imgData = useImageData();
   const info = fieldData.maps[map];
   const intel = mapIntel(map);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -458,7 +461,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
             <span key={`x${i}`} tabIndex={0} className={`mk extract ${x.kind}${parts.length ? ' has-need' : ''}${s2 ? ` s2-${s2.st}` : ''}`} style={{ left: `${f.fx * 100}%`, top: `${f.fy * 100}%` }}
               aria-label={`${x.kind === 'transit' ? 'Transit' : `Extract (${x.kind})`}: ${x.name}${floorName ? `, ${floorName}` : ''}${parts.length ? `. Needs: ${parts.join(', ')}` : ''}${s2 ? `. ${s2.line}` : ''}`}>
               {extractLetter(x.kind)}{parts.length ? <b className="xneed-dot" aria-hidden>!</b> : null}
-              <em>{x.name}{floorName ? ` · ${floorName}` : ''}{parts.length ? <small className="xneed">Needs: {parts.join(' · ')}</small> : null}{s2 ? <small className={`xs2 ${s2.st}`}>{s2.line}</small> : null}</em>
+              <em><GameImage src={wikiThumb(imgData?.extracts[map]?.[x.name ?? ""], 240)} slot="extract" />{x.name}{floorName ? ` · ${floorName}` : ''}{parts.length ? <small className="xneed">Needs: {parts.join(' · ')}</small> : null}{s2 ? <small className={`xs2 ${s2.st}`}>{s2.line}</small> : null}</em>
             </span>
           );
         }) : null}

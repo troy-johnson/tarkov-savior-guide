@@ -34,6 +34,8 @@ import { LIVE_RAID_KEY, parseLiveRaid } from './lib/liveRaid';
 import { LOCATION_IDS } from './data/locationIds';
 import type { LivePlayer } from './hooks/useLiveRaid';
 import { TrayView } from './views/TrayView';
+import { CreditsView } from './views/CreditsView';
+import { GameArtCredit } from './components/GameImage';
 
 function App() {
   const p = useProgress();
@@ -190,11 +192,13 @@ function App() {
       {route.view === 'goals' && !needsPick ? <GoalsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
         modeLabel={`${playModeLabel(p.mode)} progress${p.mode === 'seasonal' ? ' (prestige list from PvP)' : ''}`} setTick={(id, done) => p.setStatus(achKey(id), done ? 'done' : 'not_started')} /> : null}
       {route.view === 'tray' && !needsPick ? <TrayView live={live} /> : null}
+      {route.view === 'credits' && !needsPick ? <CreditsView /> : null}
       {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings}
         ending={p.myEnding} onEnding={p.setTargetEnding} players={players} me={me} targets={p.targets} /> : null}
 
       {inRaid ? null : dialog}
       {inRaid ? null : <footer className="credits small">
+        <GameArtCredit />
         <p>{Object.values(fieldData.attribution).join(' ')}</p>
         <p>Showing {playModeLabel(p.mode)} progress (kept separately per game mode). Quest data verified {questDataVerifiedOn} (patch {questDataGamePatch}). {session ? 'Squad progress is saved on Cloudflare and shared with everyone who has the invite link.' : 'Progress is saved in this browser only.'}</p>
       </footer>}

@@ -26,6 +26,9 @@ import { taskKey, type TaskStatus, type TraderTask } from '../lib/traderTasks';
 import type { StepView, StoryQuestView } from '../types';
 import { useFollowRaid, type LivePlayer } from '../hooks/useLiveRaid';
 import { FollowToggle, LiveChips } from '../components/LiveRaid';
+import { GameArtCredit, GameImage } from '../components/GameImage';
+import { useImageData } from '../hooks/useGameImages';
+import { taskImage } from '../lib/gameImages';
 
 type Props = {
   storyQuests: StoryQuestView[];
@@ -73,6 +76,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   });
   const setListShow = (k: 'quest' | 'story', on: boolean) => setListShowState((v) => { const n = { ...v, [k]: on }; window.localStorage.setItem('tarkov-savior-guide-raid-show', JSON.stringify(n)); return n; });
   const [openQuest, setOpenQuest] = useState<string | null>(null);
+  const imgData = useImageData();
   const [floor, setFloor] = useState<string | null>(null);
   // Rows ticked on this screen stay in the list, so a wrong tick is easy to undo.
   const [ticked, setTicked] = useState<Set<string>>(new Set());
@@ -125,6 +129,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
       <div key={t.id} className={`row qraid${taken && holders.length && holders.every((p) => statusOf(t.id, p.id) === 'done') ? ' done' : ''}`}>
         {taken ? <Checkbox state={mine === 'done' ? 'done' : iHold ? 'empty' : 'na'} disabled={!iHold} label={iHold ? `Mark quest done: ${t.name}` : `You do not have this quest: ${t.name}`} onChange={(c) => tickQuest(t, c, me)} /> : null}
         <span className={`qmark${iHold ? ' mine' : ''}`} aria-hidden="true">Q</span>
+        <GameImage src={taskImage(t.id, imgData)} slot="raid" whenOff={null} />
         <div className="row__main">
           <button type="button" className="row__open" aria-expanded={open} onClick={() => setOpenQuest(open ? null : t.id)}>
             <span className="t">{t.name}</span>
@@ -215,7 +220,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
           </div>
           <div className="rows">
             {listShow.quest ? active.map((t) => questRow(t, true)) : null}
-            {listShow.story ? steps.map((s) => <StepRow key={s.id} step={s} number={numbers.get(s.id)} pinned={raid.hasPin(s)} selected={s.id === selected?.id} actions={raidActions} onOpen={() => openStep(s.id)} showKeys />) : null}
+            {listShow.story ? steps.map((s) => <StepRow key={s.id} step={s} number={numbers.get(s.id)} pinned={raid.hasPin(s)} selected={s.id === selected?.id} actions={raidActions} onOpen={() => openStep(s.id)} showKeys compact />) : null}
             {!active.length && !steps.length ? <p className="muted">No story step or active trader quest on {map}.</p>
               : !listShow.quest && !listShow.story ? <p className="small muted">Turn on Quests or Story to see the list.</p> : null}
           </div>
@@ -226,6 +231,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
             </section>
           ) : null}
           <DontSell players={players} me={me} progressByPlayer={progressByPlayer} />
+          <GameArtCredit compact />
         </aside>
       </div>
       {selected && selectedChapter ? (

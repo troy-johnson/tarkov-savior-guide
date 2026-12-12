@@ -1,4 +1,8 @@
 import type { StepActions } from './StepDetail';
+import { GameImage } from './GameImage';
+import { stepField } from '../data/fieldData';
+import { itemIdByName, pickStepPhoto, rescaleWikiThumb } from '../lib/gameImages';
+import { useImageData } from '../hooks/useGameImages';
 import { Checkbox, Chip, ItemIcon, SquadTicks, Toggle, stepCheckState } from './ui';
 import type { Overlays } from './MapView';
 import type { MapIntel } from '../data/mapIntel';
@@ -12,9 +16,11 @@ import type { SeasonExtracts } from '../hooks/useSeasonExtracts';
 
 // Parts that the raid planner and the raid screen share.
 
-export function StepRow({ step, number, pinned, selected, actions, onOpen, showKeys }: {
-  step: StepView; number?: number; pinned: boolean; selected: boolean; actions: StepActions; onOpen: () => void; showKeys?: boolean;
+// `compact` (In raid, Pop out): a 64 × 36 photo instead of 96 × 54.
+export function StepRow({ step, number, pinned, selected, actions, onOpen, showKeys, compact }: {
+  step: StepView; number?: number; pinned: boolean; selected: boolean; actions: StepActions; onOpen: () => void; showKeys?: boolean; compact?: boolean;
 }) {
+  const photo = pickStepPhoto(stepField(step.id).guide?.images);
   const cls = step.isComplete ? 'done' : !step.isApplicable ? 'na' : step.isAvailable ? '' : 'locked';
   const meta = [step.quest.title, step.progress.status === 'in_progress' && !step.isComplete ? 'In progress' : null,
     step.me.onPath ? null : 'Not on your path'].filter(Boolean).join(' · ');
@@ -23,6 +29,8 @@ export function StepRow({ step, number, pinned, selected, actions, onOpen, showK
     <div className={`row ${cls}${selected ? ' selected' : ''}`}>
       <Checkbox state={stepCheckState(step)} label={`Mark done: ${step.title}`} onChange={(c) => actions.setStatus(step, c ? 'done' : 'not_started')} />
       {number ? <span className="numb">{number}</span> : step.isAvailable && !pinned ? <span className="numb nopin">no pin</span> : !step.isAvailable && !step.isComplete ? <span className="numb locked">🔒</span> : <span className="numb nopin">✓</span>}
+      <GameImage src={photo ? rescaleWikiThumb(photo.thumb, compact ? 128 : 192) : null} slot={compact ? 'raid' : 'step'} alt={photo?.caption ?? ''}
+        fallback={number ? String(number).padStart(2, '0') : '—'} whenOff={null} />
       <div className="row__main">
         <button type="button" className="row__open" onClick={onOpen}>
           <span className="t">{step.title}</span>
@@ -47,6 +55,7 @@ const readShow = (): Record<BringSource, boolean> => {
 // `season` (Seasonal mode): each extract line also says whether the extract is confirmed for Season 2.
 export function BringList({ lines, runId, map, needs = [], season }: { lines: BringLine[]; runId: string; map: string; needs?: ExtractNeed[]; season?: SeasonExtracts | null }) {
   const { packed, toggle } = usePacked(runId, map);
+  const imgData = useImageData();
   const [show, setShowState] = useState(readShow);
   const setShow = (src: BringSource, on: boolean) => setShowState((s) => { const n = { ...s, [src]: on }; window.localStorage.setItem(SHOW_KEY, JSON.stringify(n)); return n; });
   const rulesOnly = conditionsOnly(needs);
@@ -71,7 +80,7 @@ export function BringList({ lines, runId, map, needs = [], season }: { lines: Br
         return (
           <div key={l.item} className={`item${on ? ' is-checked' : ''}`}>
             <Checkbox small state={on ? 'done' : 'empty'} label={`Packed: ${l.item}`} onChange={(c) => toggle(l.item, c)} />
-            <ItemIcon label={l.item} />
+            <ItemIcon label={l.item} id={itemIdByName(l.item, imgData)} slot="gear" />
             <div style={{ minWidth: 0, flex: 1 }}>
               <div className="t">{n > 1 ? `${n}× ` : ''}{l.item}</div>
               <div className="s">For: {why.slice(0, 3).join(', ')}{why.length > 3 ? ` +${why.length - 3}` : ''}</div>
@@ -140,6 +149,7 @@ export function KeysCard({ rows, map }: { rows: KeyRow[]; map: string }) {
   const setShow = (u: KeyUse | 'all') => { window.localStorage.setItem(KEY_SHOW, u); setShowState(u); };
   const count = (u: KeyUse) => rows.filter((r) => r.uses.includes(u)).length;
   const shown = show === 'all' ? rows : rows.filter((r) => r.uses.includes(show));
+  const imgData = useImageData();
   return (
     <section className="card pad strip" data-domain="gear">
       <div className="sectionhead"><h3 className="h2">Keys on {map}</h3><span className="count">{rows.length}</span></div>
@@ -152,13 +162,16 @@ export function KeysCard({ rows, map }: { rows: KeyRow[]; map: string }) {
       <div className="rows">
         {shown.map((k) => (
           <div key={k.key} className={`keyrow${k.uses[0] === 'now' ? ' useful' : ''}`}>
-            <div className="t">{k.key} {k.uses.filter((u) => u !== 'other').map((u) => <span key={u} className={`keytag ${u}`}>{USE_LABEL[u]}</span>)}</div>
-            <div className="s">
-              {k.extract.length ? <div>Opens extract: {k.extract.join(', ')}</div> : null}
-              {k.quests.length ? <div>Quests: {k.quests.join(', ')}</div> : null}
-              {k.behind ? <div>Behind the lock: {k.behind}</div> : null}
-              {k.note ? <div>{k.note}</div> : null}
-              {!k.extract.length && !k.quests.length && !k.behind && !k.note ? <div>{[k.doors ? `${k.doors} door${k.doors === 1 ? '' : 's'}` : null, k.trunks ? `${k.trunks} trunk${k.trunks === 1 ? '' : 's'}` : null].filter(Boolean).join(', ') || 'No notes'}</div> : null}
+            <ItemIcon label={k.key} id={itemIdByName(k.key, imgData)} slot="gear" />
+            <div className="keyrow__main">
+              <div className="t">{k.key} {k.uses.filter((u) => u !== 'other').map((u) => <span key={u} className={`keytag ${u}`}>{USE_LABEL[u]}</span>)}</div>
+              <div className="s">
+                {k.extract.length ? <div>Opens extract: {k.extract.join(', ')}</div> : null}
+                {k.quests.length ? <div>Quests: {k.quests.join(', ')}</div> : null}
+                {k.behind ? <div>Behind the lock: {k.behind}</div> : null}
+                {k.note ? <div>{k.note}</div> : null}
+                {!k.extract.length && !k.quests.length && !k.behind && !k.note ? <div>{[k.doors ? `${k.doors} door${k.doors === 1 ? '' : 's'}` : null, k.trunks ? `${k.trunks} trunk${k.trunks === 1 ? '' : 's'}` : null].filter(Boolean).join(', ') || 'No notes'}</div> : null}
+              </div>
             </div>
           </div>
         ))}

@@ -4,6 +4,9 @@ import { HowToGet } from '../components/HowToGet';
 import { LevelPlan } from '../components/LevelPlan';
 import { QuestBlockers } from '../components/QuestBlockers';
 import { Checkbox, Chip, Toggle, type CheckState } from '../components/ui';
+import { GameImage } from '../components/GameImage';
+import { useImageData } from '../hooks/useGameImages';
+import { taskImage, traderImage, wikiThumb } from '../lib/gameImages';
 import { buildingsAt, layerAt, mapIntel, type GameMode } from '../data/mapIntel';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
@@ -111,13 +114,16 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
   const cls = mine.isDone ? ' done' : row.isAvailable ? '' : row.isGated ? ' gated' : ' locked';
   const fir = row.objectives.filter((o) => o.fir).length;
   const keys = (row.keys ?? []).filter((k) => !k.map || k.map === map || map === ANY_MAP);
+  const imgData = useImageData();
   return (
     <article className={`jstep task${cls}${open ? ' open' : ''}`} id={`task-${row.id}`}>
       <div className="jstep__head">
         <Checkbox state={check} label={`Mark done: ${row.name}`} onChange={(c) => setStatus(c ? 'done' : 'not_started')} />
+        <GameImage src={taskImage(row.id, imgData)} slot="quest" whenOff={null} />
         <button type="button" className="jstep__title" aria-expanded={open} onClick={() => onOpen(!open)}>
           <span className="t">{row.name}</span>
           <span className="task__sub small muted">
+            <GameImage src={traderImage(row.trader, imgData)} slot="portrait" whenOff={null} />
             {traders[row.trader]?.name ?? 'Unknown trader'} LL{row.tab} · Level {row.minLevel || 1}
             {!row.isAvailable && !row.isDone && row.waitingFor[0] ? ` · Waiting for: ${row.waitingFor[0]}${row.waitingFor.length > 1 ? ` +${row.waitingFor.length - 1}` : ''}` : ''}
           </span>
@@ -294,6 +300,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
     && (!filters.kappaOnly || r.kappa)
     && (!filters.trader || r.trader === filters.trader);
 
+  const imgData = useImageData();
   const summaries = useMemo(() => GROUPS.map((g) => {
     const here = rows.filter((r) => visible(r) && taskGroups(r).includes(g));
     const available = here.filter((r) => r.isAvailable);
@@ -377,6 +384,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
         <nav className="mapchips" aria-label="Maps">
           {summaries.map((s) => (
             <a key={s.map} href={`#/quests/${mapSlug(s.map)}`} className={`mapchip${s.available.length ? '' : ' zero'}`} aria-current={s.map === map ? 'true' : undefined}>
+              <GameImage src={wikiThumb(imgData?.maps[s.map], 360)} slot="chip" fallback="" whenOff={null} eager />
               {best && s.map === best.map && best.xp ? <span className="best">★ Most XP</span> : null}
               <span className="n">{s.map}</span>
               <span className="c"><b>{s.available.length} now</b> · {xpText(s.xp)} XP{s.gated.length ? ` · ${s.gated.length} to check` : ''}</span>

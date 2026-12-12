@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { GameImage } from '../components/GameImage';
+import { useImageData } from '../hooks/useGameImages';
+import { wikiThumb } from '../lib/gameImages';
 import { EndingPicker } from '../components/EndingPicker';
 import { StepBody, StepChips, subObjectives, type StepActions } from '../components/StepDetail';
 import { Checkbox, Chip, CriticalWarning, SquadTicks, noteLevel, stepCheckState } from '../components/ui';
@@ -104,6 +107,7 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
 }) {
   const fallback = storyQuests.find((q) => !q.isComplete && q.activeSteps.length) ?? storyQuests[0];
   const quest = storyQuests.find((q) => q.id === chapterParam) ?? fallback;
+  const imgData = useImageData();
   const [openIds, setOpenIds] = useState<Set<string>>(new Set(stepParam ? [stepParam] : []));
   const [allEarlier, setAllEarlier] = useState(false);
   useEffect(() => { setOpenIds(new Set(stepParam ? [stepParam] : [])); }, [stepParam, quest?.id]);
@@ -156,9 +160,14 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
 
       <div className="journal-main">
         <header className="banner">
-          <div className="banner__meta"><span className={`chip ${quest.isComplete ? 'done' : 'avail'}`}>{quest.isComplete ? 'Complete' : 'Active'}</span><span className="small">Chapter {quest.sort_order} of {storyQuests.length}</span></div>
-          <h1 className="display">{quest.title}</h1>
-          <p>{quest.summary}</p>
+          <div className="banner__lead">
+            <GameImage src={wikiThumb(imgData?.chapters[quest.id], 640)} slot="chapter" whenOff={null} eager />
+            <div className="banner__text">
+              <div className="banner__meta"><span className={`chip ${quest.isComplete ? 'done' : 'avail'}`}>{quest.isComplete ? 'Complete' : 'Active'}</span><span className="small">Chapter {quest.sort_order} of {storyQuests.length}</span></div>
+              <h1 className="display">{quest.title}</h1>
+              <p>{quest.summary}</p>
+            </div>
+          </div>
           {quest.steps.some((s) => s.endings) ? (
             <div className="banner__ending">
               <span className="label">Your target ending</span>
