@@ -27,6 +27,8 @@ Last updated: 2026-12-10.
 
 ## Views
 
+- **Story and quest filters**: Story steps and Trader quests control the planner map and To do list separately. Routes use only visible groups, including in raid and in the pop-out. Keys has separate Story and Quests filters. A key can match both.
+
 The UI uses [Exfil C, "field kit"](docs/design-system.md) (2026-12-11). It replaced the light "field map" style of 2026-12-08 (`docs/design/`, `docs/design-brief.md`, now history).
 
 - `src/styles.css` imports `src/design/tokens.css` first and uses only its tokens. Condensed uppercase headings (Barlow Condensed), small-caps labels and tabular numbers (IBM Plex Mono), thin frames, 2 to 4 px corners.

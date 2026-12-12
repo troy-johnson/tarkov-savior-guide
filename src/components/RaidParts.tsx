@@ -101,12 +101,13 @@ export function BringList({ lines, runId, map, needs = [], season }: { lines: Br
 }
 
 // Map layer toggles. A layer shows only when the map has that data.
-// `all` adds the story step pins and the building outlines, which the planner always shows.
+// The planner always shows building outlines.
 // `docs`: offer the BattlePass documents layer (Seasonal mode, on a map with document spots).
 export function LayerToggles({ overlays, set, intel, all, docs }: { overlays: Overlays; set: (patch: Partial<Overlays>) => void; intel: MapIntel | null; all?: boolean; docs?: boolean }) {
   return (
     <>
-      {all ? <Toggle on={overlays.steps} label="Story steps" onChange={(v) => set({ steps: v })} /> : null}
+      <Toggle on={overlays.steps} label="Story steps" onChange={(v) => set({ steps: v })} />
+      <Toggle on={overlays.quests} label="Trader quests" onChange={(v) => set({ quests: v })} />
       {all && intel?.layers.length ? <Toggle on={overlays.buildings} label="Buildings with floors" onChange={(v) => set({ buildings: v })} /> : null}
       <Toggle on={overlays.callouts} label="Callouts" onChange={(v) => set({ callouts: v })} />
       {overlays.callouts ? <Toggle on={overlays.moreCallouts} label="More callouts" onChange={(v) => set({ moreCallouts: v })} /> : null}
@@ -115,7 +116,6 @@ export function LayerToggles({ overlays, set, intel, all, docs }: { overlays: Ov
       <Toggle on={overlays.spawns} label="PMC spawns" onChange={(v) => set({ spawns: v })} />
       {intel?.hazards?.length || intel?.artillery?.length ? <Toggle on={overlays.hazards} label="Hazards" onChange={(v) => set({ hazards: v })} /> : null}
       {intel?.btrStops?.length ? <Toggle on={overlays.btr} label="BTR stops" onChange={(v) => set({ btr: v })} /> : null}
-      <Toggle on={overlays.quests} label="Trader quests" onChange={(v) => set({ quests: v })} />
       <Toggle on={overlays.keys} label="Locked doors" onChange={(v) => set({ keys: v })} />
       <Toggle on={overlays.loot} label="Loot" onChange={(v) => set({ loot: v })} />
       {docs ? <Toggle on={overlays.docs} label="Documents" onChange={(v) => set({ docs: v })} /> : null}
@@ -142,7 +142,7 @@ export function LootTypes({ loot, overlays, set }: { loot: MapLoot | null; overl
 }
 
 // Every key on the map, tagged by what it is good for, with chips to filter by use.
-const USE_LABEL: Record<KeyUse, string> = { now: 'Needed now', extract: 'Extract', quest: 'Quest', loot: 'Loot', other: 'Other' };
+const USE_LABEL: Record<KeyUse, string> = { now: 'Needed now', story: 'Story', quest: 'Quests', extract: 'Extract', loot: 'Loot', other: 'Other' };
 const KEY_SHOW = 'tarkov-savior-guide-key-show';
 export function KeysCard({ rows, map }: { rows: KeyRow[]; map: string }) {
   const [show, setShowState] = useState<KeyUse | 'all'>(() => (window.localStorage.getItem(KEY_SHOW) as KeyUse | null) ?? 'all');
@@ -155,11 +155,12 @@ export function KeysCard({ rows, map }: { rows: KeyRow[]; map: string }) {
       <div className="sectionhead"><h3 className="h2">Keys on {map}</h3><span className="count">{rows.length}</span></div>
       <div className="bringfilter" role="radiogroup" aria-label="Show keys for">
         <button type="button" role="radio" aria-checked={show === 'all'} className={`lootchip${show === 'all' ? ' on' : ''}`} onClick={() => setShow('all')}>All <span className="muted">{rows.length}</span></button>
-        {(Object.keys(USE_LABEL) as KeyUse[]).filter((u) => count(u)).map((u) => (
+        {(Object.keys(USE_LABEL) as KeyUse[]).filter((u) => u === 'story' || u === 'quest' || show === u || count(u)).map((u) => (
           <button key={u} type="button" role="radio" aria-checked={show === u} className={`lootchip${show === u ? ' on' : ''}`} onClick={() => setShow(u)}>{USE_LABEL[u]} <span className="muted">{count(u)}</span></button>
         ))}
       </div>
       <div className="rows">
+        {!shown.length ? <p className="small muted">No matching keys on {map}.</p> : null}
         {shown.map((k) => (
           <div key={k.key} className={`keyrow${k.uses[0] === 'now' ? ' useful' : ''}`}>
             <ItemIcon label={k.key} id={itemIdByName(k.key, imgData)} slot="gear" />

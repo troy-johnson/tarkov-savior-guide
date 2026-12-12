@@ -145,10 +145,12 @@ export function MapLegend({ overlays, hasFloors, intel, seasonal, docs = [] }: {
       <button type="button" className="map-legend__toggle" aria-expanded={open} onClick={toggle}>Legend {open ? '▾' : '▸'}</button>
       {open ? (
         <div className="map-legend__items">
+          {overlays.steps ? <>
           <span><i className="dot avail" /> Step available</span>
           <span><i className="dot prog" /> In progress</span>
           <span><i className="dot locked" /> Locked</span>
           <span><i className="dot done" /> Done</span>
+          </> : null}
           {hasFloors && overlays.buildings ? <span><i className="key-outline" /> Multi-level building (click for floors)</span> : null}
           {overlays.callouts ? <span><i className="key-callout">Aa</i> Callout</span> : null}
           {overlays.extracts ? (

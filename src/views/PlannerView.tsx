@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { stepField, stepMaps } from '../data/fieldData';
+import { bringList } from '../lib/bring';
 import { MapView, type PinItem } from '../components/MapView';
 import { BringList, KeysCard, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { GameImage } from '../components/GameImage';
@@ -91,7 +92,12 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
     levels: parseLevels(progressByPlayer[p.id]?.[LEVELS_KEY]?.current_note),
   })), [raid.squad, progressByPlayer]);
   const loot = useMapLoot(overlays.keys || overlays.loot || tab === 'prepare', map);
-  const keyRows = keysOnMap(loot, new Set(raid.bring.filter((l) => l.kind === 'key' && l.from.some((f) => f.src !== 'extract')).map((l) => l.item.toLowerCase())));
+  const storyKeys = useMemo(() => {
+    const lines = bringList(allSteps.filter((s) => stepMaps(s).includes(map)), [], map);
+    return new Set(lines.flatMap((l) => l.item.toLowerCase().split(' or ')));
+  }, [allSteps, map]);
+  const neededKeys = raid.bring.filter((l) => l.kind === 'key' && l.from.some((f) => f.src !== 'extract'));
+  const keyRows = keysOnMap(loot, new Set(neededKeys.flatMap((l) => l.item.toLowerCase().split(' or '))), storyKeys);
   // Intel tab: only the bosses that can spawn now and the live events on this map. The Intel page has the rest.
   const { bosses, liveHere } = useMapIntelRows(map, mode);
   const active = activeBosses(bosses);
@@ -111,7 +117,9 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const [routeOpen, setRouteOpenState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-planner-route') === '1');
   const setRouteOpen = (o: boolean) => { window.localStorage.setItem('tarkov-savior-guide-planner-route', o ? '1' : '0'); setRouteOpenState(o); };
   const season = useSeasonExtracts(map, seasonal, players, me, progressByPlayer, actions.setNote);
-  const routeState = useRaidRoute(map, mode, routeStops(map, availPinned, raid.activeQuests), routeOpen, season);
+  const stops = routeStops(map, overlays.steps ? availPinned : [], overlays.quests ? raid.activeQuests : []);
+  const routeState = useRaidRoute(map, mode, stops, routeOpen, season);
+  const todoCount = (overlays.steps ? raid.available.length : 0) + (overlays.quests ? raid.activeQuests.length : 0);
   // With the route open, step numbers follow the route order.
   const routed = routeOnMap(routeOpen ? routeState.plan : null);
   const numbers = routed.route ? routed.numbers : new Map(availPinned.map((s, i) => [s.id, i + 1]));
@@ -167,7 +175,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <Toggle on={showDone} label="Show done" onChange={setShowDone} />
           </div>
           <div className="overlaybar">
-            <span className="label">On the map</span>
+            <span className="label">Map and To do</span>
             <LayerToggles overlays={overlays} set={setOverlays} intel={intel} docs={mapDocs.length > 0} />
           </div>
           <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
@@ -175,12 +183,12 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide}
               questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} season={season} docs={mapDocs} live={live} />
           </div>
-          {availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
+          {overlays.steps && availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
         </section>
 
         <aside className="planner-side">
           <div className="railtabs" role="tablist" aria-label="Raid information">
-            {([['todo', 'To do', raid.available.length + raid.activeQuests.length], ['prepare', 'Prepare', raid.bringCount], ['intel', 'Intel', active.length + liveHere.length]] as const).map(([k, label, n]) => (
+            {([['todo', 'To do', todoCount], ['prepare', 'Prepare', raid.bringCount], ['intel', 'Intel', active.length + liveHere.length]] as const).map(([k, label, n]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
                 {label}{n ? <span className="railtabs__n">{n}</span> : null}{k === 'intel' && liveHere.length ? <span className="railtabs__live">Live event</span> : null}
               </button>
@@ -195,7 +203,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             </div>
             {routeOpen ? <RoutePanel r={routeState} map={map} onOpen={(st) => (st.kind === 'step' ? open(st.id) : go({ view: 'quests', map: mapSlug(map), task: st.id.split(':')[0] }))} /> : <p className="small muted">The order to do this raid's story steps and active trader quests, from a spawn to an extract. Opens on the map.</p>}
           </section>
-          <section className="card pad strip" data-domain="story">
+          {!overlays.steps && !overlays.quests ? <p className="small muted">Turn on Story steps or Trader quests above the map.</p> : null}
+          {overlays.steps ? <section className="card pad strip" data-domain="story">
             <div className="sectionhead"><h3 className="h2">Steps on this map</h3><span className="count">{summary.available.length}</span></div>
             <div className="rows">
               {listed.map((s) => (
@@ -208,8 +217,8 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
                 {showLocked ? 'Hide' : 'Show'} {summary.locked.length} locked step{summary.locked.length === 1 ? '' : 's'} on {map}
               </button>
             ) : null}
-          </section>
-          {raid.quests.length ? (
+          </section> : null}
+          {overlays.quests && raid.quests.length ? (
             <section className="card pad strip" data-domain="quest">
               <div className="sectionhead"><h3 className="h2">Trader quests on {map}</h3><span className="count">{raid.quests.length}</span></div>
               <p className="small muted">Quests {raid.squad.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP.{overlays.quests ? ' Q markers show their objective zones.' : ''}{mode === 'pve' ? ' PvE quest list.' : ''}</p>
