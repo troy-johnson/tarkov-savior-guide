@@ -12,6 +12,7 @@ and Season 2 perks. The repo and site address keep the old name, `tarkov-savior-
 - Plans the next raid: it ranks maps by the number of active story steps on each map.
 - Catches up a run: ticking a step or quest whose earlier steps are open offers to mark the whole chain done.
 - Exports and imports progress as a JSON file (EXPORT PROGRESS and IMPORT PROGRESS). Use this to move progress between browsers. An import replaces all progress in the current run profile.
+- Uses the Exfil C "field kit" design system (`docs/design-system.md`, tokens in `src/design/tokens.css`). Dark is the default. The profile menu has Dark, Light, and System.
 
 ## Setup
 

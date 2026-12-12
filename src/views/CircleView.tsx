@@ -117,7 +117,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
   const neededPicks = [...new Set(s.picks.filter((id) => needed.has(id)))];
 
   return (
-    <main className="page circle">
+    <main className="page circle" data-domain="gear">
       <div className="sectionhead">
         <h1 className="h2">Cultist Circle</h1>
         <span className="small muted">{modeLabel} prices (switch the game mode in the header)</span>
@@ -143,7 +143,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
       <p className="small">{target.text}{s.amulet ? ` With the amulet, the items need ${rub(need)} of base value.` : ''}</p>
 
       <div className="circle__grid">
-        <section className="card pad">
+        <section className="card pad strip" data-domain="gear">
           <div className="sectionhead">
             <h3 className="h3">Cheapest {target.label}</h3>
             {combo ? <span className="small muted">{combo.items.length} item{combo.items.length === 1 ? '' : 's'}</span> : null}
@@ -174,7 +174,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
           </p>
         </section>
 
-        <section className="card pad">
+        <section className="card pad strip" data-domain="gear">
           <div className="sectionhead">
             <h3 className="h3">Best base value per rouble</h3>
             <span className="count">{list.length}</span>
@@ -193,7 +193,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
         </section>
       </div>
 
-      <section className="card pad">
+      <section className="card pad strip" data-domain="gear">
         <div className="sectionhead">
           <h3 className="h3">Build your own</h3>
           <span className="count">{t.count} / {SLOTS}</span>

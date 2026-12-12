@@ -76,7 +76,7 @@ export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, 
   const rarities = RARITY_ORDER.filter((r) => all.some((a) => a.rarity === r));
 
   return (
-    <main className="page goals">
+    <main className="page goals" data-domain="proof">
       <div className="sectionhead">
         <h1 className="h2">Prestige and achievements</h1>
         <span className="small muted">{modeLabel}. Player level and quests come from the Quests tab, station levels from the Hideout tab. Skills and items are not tracked.</span>
@@ -127,7 +127,7 @@ export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, 
         <p className="small muted">✓ done · ✗ not done · ? not tracked by the app, or not set. "All tracked done" means that nothing the app tracks is open; check the ? lines in game. A prestige also resets your character; check the full rules in game.</p>
       </section>
 
-      <section className="card pad" aria-label="Achievements">
+      <section className="card pad strip" data-domain="proof" aria-label="Achievements">
         <div className="sectionhead">
           <h3 className="h3">Achievements</h3><span className="count">{shown.length}</span>
           <span className="small muted">{squad.map((p) => `${p.name}${p.isMe && multi ? ' (you)' : ''}: ${p.ticks.size} of ${all.length}`).join(' · ')}</span>

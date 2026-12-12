@@ -95,13 +95,13 @@ export function HideoutView({ players, me, progressByPlayer, setHideout }: Props
   const stations = data.stations.filter((s) => showDone || (mine.have[s.id] ?? 0) < maxLevel(s));
 
   return (
-    <main className="page hideout">
+    <main className="page hideout" data-domain="craft">
       <div className="sectionhead">
         <h1 className="h2">Hideout</h1>
         <span className="small muted">Set the level of each station you have built. Levels sync with the squad; each player sets their own.</span>
       </div>
 
-      <section className="card pad">
+      <section className="card pad strip" data-domain="craft">
         <div className="sectionhead">
           <h3 className="h3">Items to collect</h3>
           <span className="status small" role="radiogroup" aria-label="Scope">
@@ -141,7 +141,7 @@ export function HideoutView({ players, me, progressByPlayer, setHideout }: Props
           const next = nextLevel(s, mine.have);
           const why = next ? blockers(next, mine.have, stationName, mine.ll) : [];
           return (
-            <article key={s.id} className={`card pad hstation${next && !why.length ? ' ready' : ''}`}>
+            <article key={s.id} className={`card pad hstation${next && !why.length ? ' ready' : ''}`} data-domain="craft">
               <div className="hstation__head">
                 <h4 className="h3">{s.name}</h4>
                 <label className="small">Level{' '}

@@ -96,7 +96,7 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
   const modeLabel = mode === 'pve' ? 'PvE' : 'PvP';
 
   return (
-    <main className="page profit">
+    <main className="page profit" data-domain="craft">
       <div className="sectionhead">
         <h1 className="h2">Hideout profit</h1>
         <span className="small muted">{modeLabel} prices (switch the game mode in the header)</span>
@@ -117,8 +117,8 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
         <Toggle on={onlyNow} label="Only crafts I can do now" onChange={setOnlyNow} />
       </div>
 
-      <section className="card pad">
-        <h3 className="h3">Best craft per station</h3>
+      <section className="card pad strip" data-domain="craft">
+        <div className="sectionhead"><h3 className="h3">Best craft per station</h3></div>
         <ol className="profit__list">
           {stations.filter((s) => s.rows[0]).map((s) => (
             <li key={s.station} className="profit__best">
@@ -133,7 +133,7 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
       {stations.filter((s) => s.rows.length).map((s) => {
         const all = openAll[s.station];
         return (
-          <section key={s.station} id={`st-${s.station}`} className="card pad">
+          <section key={s.station} id={`st-${s.station}`} className="card pad strip" data-domain="craft">
             <div className="sectionhead">
               <h3 className="h3">{s.name}</h3>
               <span className="count">{s.rows.length}</span>

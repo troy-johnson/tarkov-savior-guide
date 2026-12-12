@@ -72,7 +72,7 @@ function StageGroup({ stage, quest, allSteps, actions, openIds, toggle, kind }: 
   return (
     <div className={`entry ${kind}`}>
       <button type="button" className="sum" aria-expanded={expanded} onClick={() => setExpanded((e) => !e)}>
-        {kind === 'earlier' ? <span className="cb on" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span> : <span className="cb na" aria-hidden="true" />}
+        {kind === 'earlier' ? <span className="cb on" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg></span> : <span className="cb na" aria-hidden="true" />}
         {kind === 'later' ? <span className="lock" aria-hidden="true">🔒</span> : null}
         <span className="sum__text">
           <span className={kind === 'earlier' ? 'struck' : 't'}>{shown.map((s) => s.title).join(' · ')}</span>
@@ -127,7 +127,7 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
   const pct = quest.requiredSteps ? Math.round((100 * quest.completedSteps) / quest.requiredSteps) : 100;
 
   return (
-    <main className="page journal">
+    <main className="page journal" data-domain="story">
       <nav className="rail" aria-label="Chapters">
         <div className="label">Chapters · done / required{storyQuests[0]?.perPlayer.length > 1 ? ' per player' : ''}</div>
         {storyQuests.map((q) => {

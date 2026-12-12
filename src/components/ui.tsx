@@ -25,7 +25,7 @@ export function Checkbox({ state, label, onChange, small, disabled }: {
       />
       <span className={`cb${small ? ' sm' : ''}${state === 'done' ? ' on' : state === 'progress' ? ' half' : state === 'na' ? ' na' : ''}`} aria-hidden="true">
         {state === 'done' ? (
-          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
         ) : null}
       </span>
     </label>
@@ -112,8 +112,8 @@ export function Caution({ notes }: { notes: string }) {
 export function WarnIcon({ dark }: { dark?: boolean }) {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: 'none', marginTop: 2 }}>
-      <path d="M12 2L1 21h22L12 2z" fill={dark ? '#8A5300' : '#fff'} />
-      <path d="M12 9v5M12 17v.5" stroke={dark ? '#F8E8C6' : '#B3261E'} strokeWidth="2.4" strokeLinecap="round" />
+      <path d="M12 2L1 21h22L12 2z" style={{ fill: dark ? 'var(--warning)' : 'currentColor' }} />
+      <path d="M12 9v5M12 17v.5" style={{ stroke: dark ? 'var(--gear-bg)' : 'var(--warn-mark, var(--danger))' }} strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   );
 }

@@ -141,7 +141,7 @@ export function KeysCard({ rows, map }: { rows: KeyRow[]; map: string }) {
   const count = (u: KeyUse) => rows.filter((r) => r.uses.includes(u)).length;
   const shown = show === 'all' ? rows : rows.filter((r) => r.uses.includes(show));
   return (
-    <section className="card pad">
+    <section className="card pad strip" data-domain="gear">
       <div className="sectionhead"><h3 className="h2">Keys on {map}</h3><span className="count">{rows.length}</span></div>
       <div className="bringfilter" role="radiogroup" aria-label="Show keys for">
         <button type="button" role="radio" aria-checked={show === 'all'} className={`lootchip${show === 'all' ? ' on' : ''}`} onClick={() => setShow('all')}>All <span className="muted">{rows.length}</span></button>

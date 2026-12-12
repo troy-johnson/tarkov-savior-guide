@@ -81,7 +81,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
       ? { cls: 'keep', text: `You do not need it. ${others.map((x) => x.p.name).join(' and ')} still need${others.length === 1 ? 's' : ''} it: give it to them.` }
       : { cls: a.verdict === 'keep' ? 'keep' : 'sell', text: a.text };
     return (
-      <article key={id} className="card pad itemcard">
+      <article key={id} className="card pad itemcard" data-domain="gear">
         <div className="itemcard__head">
           <Icon id={id} />
           <div className="itemcard__title"><div className="t">{name}</div><div className="small muted">{short} · {slots} slot{slots === 1 ? '' : 's'}{fleaOk ? '' : ' · cannot be sold on the flea market'}</div></div>
@@ -106,7 +106,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
   };
 
   return (
-    <main className="page items">
+    <main className="page items" data-domain="gear">
       <div className="sectionhead">
         <h1 className="h2">Items: keep or sell</h1>
         <span className="small muted">{mode === 'pve' ? 'PvE' : 'PvP'} prices (switch the game mode in the header)</span>
@@ -115,7 +115,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
       {query.trim() ? (
         <div className="itemgrid">{ids.length ? ids.map(card) : <p className="small muted">No item matches “{query}”.</p>}</div>
       ) : (
-        <section className="card pad">
+        <section className="card pad strip" data-domain="gear">
           <div className="sectionhead"><h3 className="h3">Don't sell</h3><span className="count">{keepList.length}</span></div>
           <p className="small muted">Items that an open trader quest or an unbuilt hideout level still needs{multi ? ' for someone in the squad' : ''}. FIR items first. Done quests and built levels drop off.</p>
           <table className="shop">

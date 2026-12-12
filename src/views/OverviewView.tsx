@@ -18,7 +18,7 @@ export function OverviewView({ stats, storyQuests, allSteps, warnings, ending, o
   return (
     <main className="page overview">
       <div className="sectionhead"><h1 className="h1">Run overview</h1></div>
-      <section className="card target-ending">
+      <section className="card target-ending" data-domain="story">
         <div className="label">Your target ending</div>
         <EndingPicker value={ending} onChange={onEnding} summary />
         <SquadTargets players={players} me={me} targets={targets} />
@@ -40,7 +40,7 @@ export function OverviewView({ stats, storyQuests, allSteps, warnings, ending, o
             </div>
           )) : <div className="chapter-ticks">{storyQuests.map((q) => <i key={q.id} title={q.title} className={q.isComplete ? 'on' : ''} />)}</div>}
         </div>
-        <div className="card tile ev">
+        <div className="card tile ev" data-domain="proof">
           <div className="label">Major evidence</div>
           <div className="big num">{stats.evidenceDone} <small>of {stats.evidenceTotal} · need {stats.evidenceNeed}</small></div>
           <EvidenceDots done={stats.evidenceDone} total={stats.evidenceTotal} need={stats.evidenceNeed} />

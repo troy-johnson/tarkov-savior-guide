@@ -16,6 +16,13 @@ export function usePopOut() {
     win.current = w;
     w.document.title = 'Exfil · In raid';
     w.document.documentElement.lang = 'en';
+    // Same theme as the page, and follow it when it changes.
+    const root = document.documentElement;
+    const copyTheme = () => { w.document.documentElement.dataset.theme = root.dataset.theme ?? 'dark'; };
+    copyTheme();
+    const watch = new MutationObserver(copyTheme);
+    watch.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    w.addEventListener('pagehide', () => watch.disconnect());
     // Same styles as the page. Absolute URLs, because the new document has no address of its own.
     document.querySelectorAll<HTMLElement>('link[rel="stylesheet"], style').forEach((el) => {
       const copy = w.document.importNode(el, true);
@@ -31,11 +38,11 @@ export function usePopOut() {
       if (el.sizes.value) icon.setAttribute('sizes', el.sizes.value);
       w.document.head.append(icon);
     });
-    const root = w.document.createElement('div');
-    root.className = 'popout';
-    w.document.body.append(root);
+    const box = w.document.createElement('div');
+    box.className = 'popout';
+    w.document.body.append(box);
     w.addEventListener('pagehide', () => { if (win.current === w) { win.current = null; setContainer(null); } });
-    setContainer(root);
+    setContainer(box);
   }, []);
   useEffect(() => close, [close]);
   return { supported: Boolean(api()), container, open, close };

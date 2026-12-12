@@ -203,7 +203,7 @@ function LevelsPanel({ data, mine, squad, onChange }: {
   const set = (patch: PlayerLevels) => onChange({ level: mine.level, ll: { ...(mine.ll ?? {}) }, side: mine.side, ...patch });
   const missing = ids.filter((id) => mine.ll?.[id] == null).length + (mine.level == null ? 1 : 0) + (mine.side ? 0 : 1);
   return (
-    <section className="card pad levels" aria-label="Your levels">
+    <section className="card pad levels" data-domain="quest" aria-label="Your levels">
       <div className="sectionhead">
         <h3 className="h3">Your levels</h3>
         <span className="small muted">{missing ? `${missing} not set: a level that is not set does not hide any quest.` : 'Quests that need a higher level are locked.'}</span>
@@ -367,7 +367,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
   );
 
   return (
-    <main className="page quests">
+    <main className="page quests" data-domain="quest">
       <section className="pick">
         <div className="sectionhead">
           <h1 className="h2">Trader quests by map</h1>

@@ -4,6 +4,8 @@ import { SyncDot } from './SquadPanel';
 import type { Route } from '../hooks/useRoute';
 import { WarnIcon } from './ui';
 import { PLAY_MODES, type PlayMode } from '../lib/playMode';
+import { THEME_CHOICES } from '../lib/theme';
+import { useTheme } from '../hooks/useTheme';
 
 export type RunStats = {
   requiredPct: number;
@@ -15,6 +17,20 @@ export type RunStats = {
   availableNow: number;
   warningsAhead: number;
 };
+
+function ThemeSwitch() {
+  const [theme, setTheme] = useTheme();
+  return (
+    <div className="profile__theme">
+      <span className="label" id="theme-label">Theme</span>
+      <span className="status small" role="radiogroup" aria-labelledby="theme-label">
+        {THEME_CHOICES.map(([k, label]) => (
+          <button key={k} type="button" role="radio" aria-checked={theme === k} className={theme === k ? 'on' : ''} onClick={() => setTheme(k)}>{label}</button>
+        ))}
+      </span>
+    </div>
+  );
+}
 
 export function EvidenceDots({ done, total, need }: { done: number; total: number; need: number }) {
   return (
@@ -72,6 +88,7 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
               </div>
             </>
           ) : null}
+          <ThemeSwitch />
           <button type="button" className="btn wide" onClick={onExport}>⤓ Export progress</button>
           <button type="button" className="btn wide" onClick={() => fileRef.current?.click()}>⤒ Import progress</button>
           <input ref={fileRef} type="file" accept="application/json,.json" hidden

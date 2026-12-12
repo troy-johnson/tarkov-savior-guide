@@ -154,7 +154,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           <div className="maphead">
             <h2 className="h1">{map}</h2>
             <span className="chip avail">{summary.available.length} step{summary.available.length === 1 ? '' : 's'} available · {availPinned.length} with pins</span>
-            <a className="btn primary" href={`#/raid/${mapSlug(map)}`}>Start raid</a>
+            <a className="btn primary go" href={`#/raid/${mapSlug(map)}`}>Start raid</a>
             {live ? <FollowToggle on={follow.on} onChange={follow.setOn} /> : null}
             <LiveChips live={live} />
             <span className="spacer" />
@@ -183,14 +183,14 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           </div>
           {tab === 'todo' ? (
             <>
-          <section className="card pad">
+          <section className="card pad" data-domain="maps">
             <div className="sectionhead">
               <button type="button" className="raidlist__fold routefold" aria-expanded={routeOpen} onClick={() => setRouteOpen(!routeOpen)}>Route: spawn to extract {routeOpen ? '▴' : '▾'}</button>
               {routeOpen && routeState.plan ? <span className="count">{routeState.plan.stops.length}</span> : null}
             </div>
             {routeOpen ? <RoutePanel r={routeState} map={map} onOpen={(st) => (st.kind === 'step' ? open(st.id) : go({ view: 'quests', map: mapSlug(map), task: st.id.split(':')[0] }))} /> : <p className="small muted">The order to do this raid's story steps and active trader quests, from a spawn to an extract. Opens on the map.</p>}
           </section>
-          <section className="card pad">
+          <section className="card pad strip" data-domain="story">
             <div className="sectionhead"><h3 className="h2">Steps on this map</h3><span className="count">{summary.available.length}</span></div>
             <div className="rows">
               {listed.map((s) => (
@@ -205,7 +205,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             ) : null}
           </section>
           {raid.quests.length ? (
-            <section className="card pad">
+            <section className="card pad strip" data-domain="quest">
               <div className="sectionhead"><h3 className="h2">Trader quests on {map}</h3><span className="count">{raid.quests.length}</span></div>
               <p className="small muted">Quests {raid.squad.length > 1 ? 'someone in the squad' : 'you'} can do now on {map}, active first, then by XP.{overlays.quests ? ' Q markers show their objective zones.' : ''}{mode === 'pve' ? ' PvE quest list.' : ''}</p>
               {raid.taskData && tab === 'todo' ? <TopBlockersLine data={raid.taskData} players={blockPlayers} map={map} /> : null}
@@ -225,19 +225,19 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           ) : null}
           {tab === 'prepare' ? (
             <>
-          <section className="card pad">
+          <section className="card pad strip" data-domain="gear">
             <div className="sectionhead"><h3 className="h2">Bring</h3><span className="count">{raid.bringCount}</span></div>
             <p className="small muted">Keys and special equipment for the story steps, active trader quests, and extracts on {map}.</p>
             <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} season={season} />
           </section>
           {season ? (
-            <section className="card pad">
+            <section className="card pad strip" data-domain="season">
               <div className="sectionhead"><h3 className="h2">Season 2 extracts on {map}</h3></div>
               <SeasonExtractsCard map={map} season={season} />
             </section>
           ) : null}
           {keyRows.length ? <KeysCard rows={keyRows} map={map} /> : null}
-          <section className="card pad">
+          <section className="card pad strip" data-domain="story">
             <div className="sectionhead"><h3 className="h2">Off-raid now</h3><span className="count">{offRaid.length}</span></div>
             <p className="small muted">Traders and Hideout. Do these between raids.</p>
             <div className="rows">
@@ -256,7 +256,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
             </>
           ) : null}
           {tab === 'intel' ? (
-          <section className="card pad">
+          <section className="card pad strip" data-domain="intel">
             <div className="sectionhead"><h3 className="h2">Live events on {map}</h3><span className="count">{liveHere.length}</span></div>
             {liveHere.length ? liveHere.map((e) => { const row = liveEventRow(e); return (
               <div key={e.name} className="eventrow live"><div className="t">{e.name}</div><div className="s">{row.text}</div></div>

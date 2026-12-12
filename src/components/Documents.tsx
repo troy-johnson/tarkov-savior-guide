@@ -63,7 +63,7 @@ export function DocsChip({ squad }: { squad: DocsSquad }) {
 export function DocsCard({ map, docs, squad, on }: { map: string; docs: MapDoc[]; squad: DocsSquad; on: boolean }) {
   const types = typesOnMap(docs);
   return (
-    <section className="card pad">
+    <section className="card pad" data-domain="season">
       <div className="sectionhead"><h3 className="h2">Documents on {map}</h3><span className="count">{docs.length}</span></div>
       <DocTypes map={map} docs={docs} />
       <p className="small muted">{SEASON_NOTE}{types.length ? (on ? ' D markers show the spots.' : ' Turn on Documents to see the spots.') : ''}</p>
