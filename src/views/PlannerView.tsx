@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { stepField, stepMaps } from '../data/fieldData';
 import { MapView, type PinItem } from '../components/MapView';
 import { BringList, KeysCard, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
+import { GameImage } from '../components/GameImage';
+import { useImageData } from '../hooks/useGameImages';
+import { wikiThumb } from '../lib/gameImages';
 import { RoutePanel, routeOnMap } from '../components/RoutePanel';
 import { routeStops, useRaidRoute } from '../hooks/useRaidRoute';
 import { useSeasonExtracts } from '../hooks/useSeasonExtracts';
@@ -80,6 +83,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const intel = mapIntel(map);
   const mapDocs = useMapDocs(Boolean(docs), map);
   const chipTip = useMapChipTip();
+  const imgData = useImageData();
   const raid = useRaid(map, allSteps, players, me, progressByPlayer, mode);
   const blockPlayers = useMemo(() => raid.squad.map((p) => ({
     id: p.id, name: p.name,
@@ -139,6 +143,7 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
           {chips.map((c) => (
             <a key={c.map} href={`#/planner/${mapSlug(c.map)}`} className={`mapchip${c.story + c.side ? '' : ' zero'}`} aria-current={c.map === map ? 'true' : undefined} {...chipTip.handlers(c.map)}
               aria-label={`${c.map}: ${c.story} story step${c.story === 1 ? '' : 's'}, ${c.side} side quest${c.side === 1 ? '' : 's'} available now${c.locked ? `, ${c.locked} story steps locked` : ''}`}>
+              <GameImage src={wikiThumb(imgData?.maps[c.map], 360)} slot="chip" fallback="" whenOff={null} eager />
               {c.map === best ? <span className="best">★ Best raid</span> : null}
               <span className="n">{c.map}</span>
               <span className="split"><span className="story"><b>{c.story}</b> story</span><span className="side"><b>{c.side}</b> side</span></span>

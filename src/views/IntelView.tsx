@@ -1,4 +1,7 @@
 import { GoonsLastSeen } from '../components/GoonsLastSeen';
+import { GameImage } from '../components/GameImage';
+import { useImageData } from '../hooks/useGameImages';
+import { bossPortrait } from '../lib/gameImages';
 import { RaidClocks, TraderRestocks } from '../components/RaidTimers';
 import { currentEvents, eventsBuiltAt, eventsSource, recentEvents, type GameEvent } from '../data/events';
 import { intelBuiltAt, mapIntel, type GameMode } from '../data/mapIntel';
@@ -21,6 +24,9 @@ function EventRow({ e, live }: { e: GameEvent; live: boolean }) {
 export function IntelView({ dataMode: mode }: { dataMode: GameMode }) {
   const bosses = bossesAcrossMaps(RAID_MAPS.map((m) => ({ map: m, bosses: mapIntel(m)?.bosses[mode] ?? [], versions: mapIntel(m)?.variants ?? [] })), currentEvents, mode);
   const firstGoon = bosses.find((b) => GOONS.includes(b.name))?.name;
+  const imgData = useImageData();
+  const mobOf: Record<string, string> = {};
+  for (const m of RAID_MAPS) for (const b of mapIntel(m)?.bosses[mode] ?? []) mobOf[b.name] ??= b.mob;
   return (
     <main className="page intel" data-domain="intel">
       <div className="sectionhead"><h1 className="h2">Intel</h1><span className="small muted">Bosses on every map, game events, and trader restocks.</span><RaidClocks /></div>
@@ -30,6 +36,7 @@ export function IntelView({ dataMode: mode }: { dataMode: GameMode }) {
           {firstGoon ? null : <GoonsLastSeen mode={mode} />}
           {bosses.map((b) => (
             <div key={b.name} className="bossmaps">
+              <GameImage src={bossPortrait(mobOf[b.name] ?? '', imgData)} slot="boss" whenOff={null} />
               <div className="t">{b.name}</div>
               {b.spawns.map((s) => {
                 const map = RAID_MAPS.find((m) => m === s.map);

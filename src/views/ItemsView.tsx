@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ItemArt } from '../components/GameImage';
 import { HowToGet } from '../components/HowToGet';
 import { ItemTrend } from '../components/Trends';
 import type { GameMode } from '../data/mapIntel';
@@ -30,12 +31,6 @@ function useItemsData(mode: GameMode) {
 }
 
 const rub = (n: number) => (n ? `${n.toLocaleString()} ₽` : '–');
-const icon = (id: string) => `https://assets.tarkov.dev/${id}-icon.webp`;
-
-function Icon({ id }: { id: string }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? <span className="hitem__img missing" /> : <img className="hitem__img" src={icon(id)} alt="" loading="lazy" onError={() => setFailed(true)} />;
-}
 
 function NeedList({ needs }: { needs: Need[] }) {
   return <>{needs.map((n, i) => <span key={i} className="need">{n.count}× {n.name}{n.fir ? <span className="fir">FIR</span> : null}</span>)}</>;
@@ -83,7 +78,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
     return (
       <article key={id} className="card pad itemcard" data-domain="gear">
         <div className="itemcard__head">
-          <Icon id={id} />
+          <ItemArt id={id} name={name} slot="item" size="512" />
           <div className="itemcard__title"><div className="t">{name}</div><div className="small muted">{short} · {slots} slot{slots === 1 ? '' : 's'}{fleaOk ? '' : ' · cannot be sold on the flea market'}</div></div>
         </div>
         <div className={`verdict ${verdict.cls}`}>{verdict.text}</div>
@@ -123,7 +118,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
             <tbody>
               {keepList.map(({ id, per }) => (
                 <tr key={id}>
-                  <td><button type="button" className="linkish hitem" onClick={() => setQuery(index.items[id][0])}><Icon id={id} /> {index.items[id][0]}</button></td>
+                  <td><button type="button" className="linkish hitem" onClick={() => setQuery(index.items[id][0])}><ItemArt id={id} slot="tiny" /> {index.items[id][0]}</button></td>
                   {per.map(({ p, open }) => <td key={p.id} className="small">{open.length ? <NeedList needs={open} /> : <span className="muted">–</span>}</td>)}
                 </tr>
               ))}

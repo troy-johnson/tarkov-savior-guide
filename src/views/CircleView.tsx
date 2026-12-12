@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ItemArt } from '../components/GameImage';
 import { Toggle } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import {
@@ -55,12 +56,6 @@ function useCircleData(mode: GameMode) {
 }
 
 const rub = (n: number) => `${Math.round(n).toLocaleString()} ₽`;
-const icon = (id: string) => `https://assets.tarkov.dev/${id}-icon.webp`;
-
-function Img({ id }: { id: string }) {
-  const [failed, setFailed] = useState(false);
-  return failed ? <span className="hitem__img missing" /> : <img className="hitem__img" src={icon(id)} alt="" loading="lazy" onError={() => setFailed(true)} />;
-}
 
 export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Props) {
   const { data, index, error } = useCircleData(mode);
@@ -155,7 +150,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
                   const row = data.items[id];
                   return (
                     <li key={id} className="circle__row">
-                      <Img id={id} />
+                      <ItemArt id={id} slot="row" />
                       <span className="circle__name">{count > 1 ? <b>{count}× </b> : null}{row[0]}<span className="small muted"> · {where(id)}</span></span>
                       <span className="circle__num small">{rub(row[1] * count)} base<br /><b>{rub(buyCost(row, flea).cost * count)}</b></span>
                     </li>
@@ -182,7 +177,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
           <ol className="circle__list">
             {best.map((c) => (
               <li key={c.id} className="circle__row">
-                <Img id={c.id} />
+                <ItemArt id={c.id} slot="row" />
                 <span className="circle__name">{c.name}<span className="small muted"> · {where(c.id)}</span></span>
                 <span className="circle__num small"><b>{c.perRub.toFixed(2)}</b> base/₽<br />{rub(c.base)} for {rub(c.cost)}</span>
                 <button type="button" className="btn circle__btn" disabled={s.picks.length >= SLOTS} aria-label={`Add ${c.name} to the builder`} onClick={() => add(c.id)}>+</button>
@@ -220,7 +215,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
               const c = buyCost(row, flea).cost;
               return (
                 <li key={`${id}-${i}`} className="circle__row">
-                  <Img id={id} />
+                  <ItemArt id={id} slot="row" />
                   <span className="circle__name">{row[0]}<span className="small muted"> · {where(id)}</span></span>
                   <span className="circle__num small">{rub(row[1])} base<br />{c ? rub(c) : 'no price'}</span>
                   <button type="button" className="btn circle__btn" aria-label={`Remove ${row[0]}`} onClick={() => set({ picks: s.picks.filter((_, j) => j !== i) })}>×</button>
@@ -238,7 +233,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
               const c = buyCost(row, flea).cost;
               return (
                 <li key={id} className="circle__row">
-                  <Img id={id} />
+                  <ItemArt id={id} slot="row" />
                   <span className="circle__name">{row[0]}{data.special[id] ? <span className="small warn"> · special ritual</span> : null}{needed.has(id) ? <span className="small warn"> · still needed</span> : null}</span>
                   <span className="circle__num small">{rub(row[1])} base<br />{c ? rub(c) : 'no price'}</span>
                   <button type="button" className="btn circle__btn" disabled={s.picks.length >= SLOTS} aria-label={`Add ${row[0]}`} onClick={() => add(id)}>+</button>

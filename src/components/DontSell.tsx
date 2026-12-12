@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { ItemArt } from './GameImage';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
 import { dontSellList, filterDontSell, type DontSellRow, type ItemsIndex } from '../lib/items';
 import type { Player } from '../lib/squad';
@@ -64,7 +65,7 @@ export function DontSell({ players, me, progressByPlayer }: { players: Player[];
           {index && !rows.length ? <p className="small muted">No open quest or hideout level needs a found-in-raid item.</p> : null}
           {(all || query ? shown : shown.slice(0, SHOW)).map((r) => (
             <div key={r.id} className={`dsrow${r.soon ? ' soon' : ''}`}>
-              <img className="dsrow__img" src={`https://assets.tarkov.dev/${r.id}-icon.webp`} alt="" loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.visibility = 'hidden'; }} />
+              <ItemArt id={r.id} slot="tiny" />
               <div className="dsrow__main">
                 <div className="t"><b>{r.total}×</b> {r.name}</div>
                 <div className="s"><Needs row={r} multi={multi} /></div>

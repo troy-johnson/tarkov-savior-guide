@@ -59,6 +59,9 @@ jobs:
           # After build_items.py: adds today's flea prices to public/history (the price charts).
           python3 -I scripts/build_price_history.py
           python3 -I scripts/build_field_data.py
+          # Image URLs and credits (no images). After the builds whose files it reads (map-intel, items-index, map-loot, trader-tasks).
+          # A failure keeps the old src/data/images.json.
+          python3 -I scripts/build_images.py || echo "::warning::build_images.py failed; kept the old src/data/images.json"
 
       - name: Check for changes
         id: diff

@@ -1,6 +1,9 @@
 import { eventsForMap } from '../data/events';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import { pct, summarizeBosses, type BossSummary } from '../lib/intel';
+import { GameImage } from './GameImage';
+import { useImageData } from '../hooks/useGameImages';
+import { bossPortrait } from '../lib/gameImages';
 
 // The bosses and live events of one map, for the planner's Intel tab.
 export function useMapIntelRows(map: string, mode: GameMode) {
@@ -11,8 +14,10 @@ export function useMapIntelRows(map: string, mode: GameMode) {
 }
 
 export function BossRow({ b, full }: { b: BossSummary; full: boolean }) {
+  const imgData = useImageData();
   return (
     <div className="bossrow">
+      <GameImage src={bossPortrait(b.mob, imgData)} slot="portrait" whenOff={null} />
       <span className={`bosschance${b.hi >= 0.5 ? ' high' : ''}`}>{pct(b.lo, b.hi)}</span>
       <div style={{ minWidth: 0 }}>
         <div className="t">{b.name}{full && b.groups > 1 ? <span className="small muted"> · {b.groups} spawn groups</span> : null}{full && b.maxEscorts ? <span className="small muted"> · up to {b.maxEscorts} guards</span> : null}</div>

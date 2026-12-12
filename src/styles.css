@@ -121,9 +121,6 @@ input.sr { position: absolute; opacity: 0; width: 1px; height: 1px; }
 
 /* Items */
 .item { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 8px 4px 0; border-bottom: var(--divider); }
-.icon { flex: none; width: 44px; height: 44px; border-radius: var(--corner); background: var(--gear-bg); border: var(--photo-frame); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.icon img { width: 40px; height: 40px; object-fit: contain; }
-.icon.missing { background: var(--well); border: 1px dashed var(--edge); color: var(--quiet); font: 600 15px var(--display); }
 .item .t { font-weight: 500; line-height: 20px; }
 .item .s { font-size: 13px; line-height: 16px; color: var(--quiet); }
 
@@ -231,8 +228,6 @@ html, body, #root { min-height: 100%; }
 .pincard-wrap.left { left: auto; right: 26px; }
 .pincard-wrap.up { top: auto; bottom: 8px; }
 .pincard { width: 340px; overflow: hidden; cursor: default; border-color: var(--story-mid); }
-.pincard__photo { height: 150px; background: var(--well); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.pincard__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .pincard__cap { padding: 4px 14px 0; }
 .pincard__body { padding: 12px 14px 14px; display: grid; gap: 12px; }
 .pincard__step { display: grid; gap: 6px; }
@@ -572,8 +567,6 @@ html, body, #root { min-height: 100%; }
 .shop .num { font-size: 17px; }
 .hitem { display: inline-flex; align-items: center; gap: 6px; }
 .shop .hitem__n { display: none; }
-.hitem__img { width: 32px; height: 32px; object-fit: contain; background: var(--gear-bg); border: var(--photo-frame); border-radius: var(--corner); flex: none; }
-.hitem__img.missing { display: inline-block; background: var(--well); }
 .fir { margin-left: 4px; font: 500 10px/14px var(--mono); letter-spacing: .04em; color: var(--gear); background: var(--gear-bg); border: 1px solid var(--gear-mid); border-radius: var(--tag-end); padding: 0 6px 0 4px; }
 .hstations-head { margin-top: 8px; }
 .hstations { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
@@ -594,7 +587,6 @@ html, body, #root { min-height: 100%; }
 .itemgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; align-items: start; }
 .itemcard { display: grid; gap: 8px; }
 .itemcard__head { display: flex; gap: 10px; align-items: center; }
-.itemcard__head .hitem__img { width: 48px; height: 48px; }
 .itemcard__title .t { font: var(--subhead); text-transform: uppercase; letter-spacing: .03em; }
 .verdict { border-radius: var(--corner); padding: 8px 10px; font-weight: 600; font-size: 14px; }
 .verdict.keep { background: var(--gear-bg); color: var(--text); border-left: 3px solid var(--gear-mid); }
@@ -754,7 +746,6 @@ button.routelist__t:disabled { cursor: default; }
 .dsell { display: grid; gap: 4px; }
 .dsell__search { min-height: 40px; margin-bottom: 4px; }
 .dsrow { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: var(--divider); }
-.dsrow__img { width: 32px; height: 32px; object-fit: contain; background: var(--gear-bg); border: var(--photo-frame); border-radius: var(--corner); flex: none; }
 .dsrow__main { min-width: 0; flex: 1; }
 .dsrow .t { font-size: 15px; line-height: 19px; }
 .dsrow .s { font-size: 13px; line-height: 17px; color: var(--secondary); }
@@ -941,8 +932,6 @@ button.routelist__t:disabled { cursor: default; }
 .achrow.on { background: var(--well); margin: 0 -16px; padding: 10px 16px; }
 .achpick { display: flex; align-items: center; min-height: 40px; cursor: pointer; }
 .achpick input { width: 20px; height: 20px; margin: 0; }
-.achicon { width: 40px; height: 40px; flex: none; border-radius: var(--corner); background: var(--well); border: var(--photo-frame); object-fit: cover; }
-.achicon.missing { display: inline-block; }
 .achbody { flex: 1; min-width: 0; }
 .achbody .t { font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .achbody .s { color: var(--secondary); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
@@ -1040,7 +1029,7 @@ button.routelist__t:disabled { cursor: default; }
 .circle { display: grid; gap: 16px; }
 .circle__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .circle__list { list-style: none; margin: 8px 0; padding: 0; display: grid; }
-.circle__row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 6px 0; border-bottom: var(--divider); }
+.circle__row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 6px 0; border-bottom: var(--divider); }
 .circle__name { min-width: 0; overflow-wrap: anywhere; }
 .circle__num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .circle__total { margin: 8px 0; }
@@ -1106,3 +1095,66 @@ button.routelist__t:disabled { cursor: default; }
   .entry .sum .sum__text { flex: 1 1 calc(100% - 80px); }
   .entry .sum .sum__chips { flex-basis: 100%; justify-content: flex-start; padding-left: 70px; }
 }
+
+/* Game images (docs/design-system.md, "Image components"). Each slot has a fixed size, so nothing moves while an
+   image loads. Item art is contained on a brass tint; photos fill their frame. */
+.gimg { position: relative; flex: none; display: inline-block; overflow: hidden; border-radius: var(--corner); border: var(--photo-frame); background: var(--well); color: var(--quiet); font: 600 15px/1 var(--display); letter-spacing: .04em; vertical-align: middle; }
+.gimg img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gimg--icon, .gimg--gear, .gimg--item, .gimg--row, .gimg--tiny { background: var(--gear-bg); }
+.gimg--icon img, .gimg--gear img, .gimg--item img, .gimg--row img, .gimg--tiny img { object-fit: contain; }
+.gimg--empty { background: var(--well); }
+.gimg--empty, .gimg--failed { display: inline-grid; place-items: center; }
+.gimg--failed img { width: 56%; height: 56%; object-fit: contain; filter: grayscale(1); opacity: .45; }
+.gimg--step { width: 96px; height: 54px; }
+.gimg--raid { width: 64px; height: 36px; font-size: 13px; }
+.gimg--pin { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-bottom: var(--divider); border-radius: 0; }
+.gimg--quest { width: 128px; height: 72px; }
+.gimg--portrait { width: 40px; height: 40px; }
+.gimg--gear { width: var(--gear-size); height: var(--gear-size); }
+.gimg--boss { width: 88px; height: 88px; }
+.gimg--extract { width: 88px; height: 50px; }
+.gimg--item { width: var(--item-size); height: var(--item-size); padding: 6px; }
+.gimg--chapter { flex: 0 0 50%; aspect-ratio: 2 / 1; }
+.gimg--row { width: 40px; height: 40px; }
+.gimg--tiny { width: 32px; height: 32px; }
+.gimg--chip { display: block; width: calc(100% + 24px); margin: -8px -12px 6px; aspect-ratio: 3 / 1; border: 0; border-bottom: var(--divider); border-radius: 0; }
+/* Map banners: the lower third fades into the steel tint, at most 52%. */
+.gimg--chip::after { content: ""; position: absolute; inset: 66% 0 0; background: linear-gradient(transparent, var(--maps-bg)); opacity: .52; pointer-events: none; }
+.mapchip:has(.gimg--chip) { width: 184px; }
+.task .gimg--quest { margin: 6px 4px 6px 0; }
+.task__sub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.task__sub .gimg--portrait { border-radius: 50%; }
+.keyrow:has(> .gimg) { display: flex; gap: 10px; align-items: flex-start; }
+.keyrow__main { flex: 1; min-width: 0; }
+.itemcard__head { align-items: flex-start; }
+.bossmaps { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: start; }
+.bossmaps > * { grid-column: 2; }
+.bossmaps > .gimg--boss { grid-column: 1; grid-row: 1 / span 20; margin-top: 4px; }
+.bossrow .gimg--portrait { margin-top: 2px; }
+.banner__lead { display: flex; gap: 20px; align-items: center; }
+.banner__text { display: grid; gap: 10px; min-width: 0; }
+.extract em .gimg--extract { display: block; margin: 3px 0; }
+.pincard .gimg--pin + .pincard__cap { padding-top: 6px; }
+.artcredit { margin: 4px 0; font: var(--caption); color: var(--quiet); }
+.artcredit a { color: var(--info); }
+.artcredit.compact { margin-top: 8px; padding-top: 8px; border-top: var(--divider); font-size: 11px; line-height: 15px; }
+.lightbox a { color: #9acbfa; margin-left: 6px; }
+.creditspage .card { margin-bottom: 16px; display: grid; gap: 8px; }
+.creditspage .card p { margin: 0; }
+.creditspage ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.creditgroup summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+@media (max-width: 720px) {
+  .gimg--step { width: 64px; height: 36px; font-size: 13px; }
+  .gimg--quest { width: 96px; height: 54px; }
+  .gimg--portrait { width: 32px; height: 32px; }
+  .gimg--boss { width: 72px; height: 72px; }
+  .gimg--extract { width: 72px; height: 41px; }
+  .gimg--row { width: 32px; height: 32px; }
+  .gimg--chip { aspect-ratio: 5 / 2; }
+  .mapchip:has(.gimg--chip) { width: 160px; }
+  .banner__lead { flex-direction: column; align-items: stretch; }
+  .gimg--chapter { flex: none; width: 100%; }
+  .task .gimg--quest { order: 0; }
+}
+.keyrow:not(.qrow) .t { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; }
+@media (max-width: 720px) { .task .jstep__title { flex: 1 1 150px; } }

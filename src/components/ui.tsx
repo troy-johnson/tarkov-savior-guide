@@ -1,4 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { GameImage } from './GameImage';
+import { useImageData, useShowImages } from '../hooks/useGameImages';
+import { initials, itemImage } from '../lib/gameImages';
 import { itemRefs, type StepImage } from '../data/fieldData';
 import { endingLabel, pathVerdict } from '../lib/endings';
 import type { StepStatus, StepView } from '../types';
@@ -119,20 +122,12 @@ export function WarnIcon({ dark }: { dark?: boolean }) {
 }
 
 // ---------- Item icon with a fallback tile ----------
-const initials = (name: string) =>
-  name.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('') || '?';
-
-export function ItemIcon({ label, size = 44 }: { label: string; size?: number }) {
+// `id`: the tarkov.dev item ID, when known; otherwise the wiki icon from field-data.json.
+export function ItemIcon({ label, size = 44, id, slot = 'icon' }: { label: string; size?: number; id?: string | null; slot?: 'icon' | 'gear' }) {
   const ref = itemRefs(label).find((r) => r.icon);
-  const [failed, setFailed] = useState(false);
-  if (!ref?.icon || failed) {
-    return <span className="icon missing" style={{ width: size, height: size }} title="No icon on the wiki">{initials(itemRefs(label)[0]?.name ?? label)}</span>;
-  }
-  return (
-    <span className="icon" style={{ width: size, height: size }}>
-      <img src={ref.icon} alt="" referrerPolicy="no-referrer" loading="lazy" onError={() => setFailed(true)} />
-    </span>
-  );
+  const data = useImageData();
+  const src = id ? itemImage(id, 'base', data) : ref?.icon;
+  return <GameImage src={src} slot={slot} size={slot === 'icon' ? size : undefined} fallback={initials(itemRefs(label)[0]?.name ?? label)} />;
 }
 
 // ---------- Item list with checkboxes (sub-steps) ----------
@@ -181,8 +176,24 @@ export function StatusSegmented({ value, onChange }: { value: StepStatus; onChan
 
 // ---------- Photo grid with lightbox ----------
 export function PhotoGrid({ images }: { images: StepImage[] }) {
-  const [open, setOpen] = useState<number | null>(null);
-  if (images.length === 0) return null;
+  const [open, setOpenState] = useState<number | null>(null);
+  const [show] = useShowImages();
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const closeBtn = useRef<HTMLButtonElement | null>(null);
+  // The viewer: Enter or tap opens it, Escape or Close shuts it, and focus goes back to the photo that opened it.
+  const setOpen = (i: number | null) => {
+    if (i != null && open == null) opener.current = document.activeElement as HTMLButtonElement;
+    setOpenState(i);
+    if (i == null) requestAnimationFrame(() => opener.current?.focus());
+  };
+  useEffect(() => {
+    if (open == null) return;
+    closeBtn.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(null); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+  if (images.length === 0 || !show) return null;
   const current = open == null ? null : images[open];
   return (
     <>
@@ -195,7 +206,7 @@ export function PhotoGrid({ images }: { images: StepImage[] }) {
         ))}
       </div>
       {current ? (
-        <div className="lightbox" role="dialog" aria-label={current.caption || 'Photo'} onClick={() => setOpen(null)}>
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={current.caption || 'Photo'} onClick={() => setOpen(null)}>
           <figure onClick={(e) => e.stopPropagation()}>
             <img src={current.full} alt={current.caption} referrerPolicy="no-referrer" />
             <figcaption>
@@ -206,7 +217,8 @@ export function PhotoGrid({ images }: { images: StepImage[] }) {
                   {' '}<button type="button" onClick={() => setOpen((open! + 1) % images.length)}>Next</button>
                 </>
               ) : null}
-              {' '}<button type="button" onClick={() => setOpen(null)}>Close</button>
+              {' '}<button ref={closeBtn} type="button" onClick={() => setOpen(null)}>Close</button>
+              {' '}<a href="#/credits">Image credits</a>
             </figcaption>
           </figure>
         </div>
