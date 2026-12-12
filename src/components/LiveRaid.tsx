@@ -29,7 +29,8 @@ export function FollowToggle({ on, onChange, dark = false }: { on: boolean; onCh
   return (
     <button type="button" aria-label="Follow my raid" className={`btn followbtn${dark ? ' dark' : ''}${on ? ' on' : ''}`} aria-pressed={on} onClick={() => onChange(!on)}
       title="When your Exfil tray app reports loading or in raid, switch to that map. Not while a dialog or step is open.">
-      {on ? '◉' : '○'}<span className="followbtn__t"> Follow my raid</span>
+      <span>Follow<span className="followbtn__t"> my raid</span></span>
+      <strong className="followbtn__state" aria-hidden="true">{on ? 'On' : 'Off'}</strong>
     </button>
   );
 }

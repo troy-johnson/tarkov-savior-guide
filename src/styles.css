@@ -1051,7 +1051,8 @@ button.routelist__t:disabled { cursor: default; }
 .livechip.in_raid { color: var(--go); }
 .livechip.in_raid i { background: var(--go); border-color: var(--go); }
 .livechips.dark .livechip { background: var(--well); }
-.followbtn.on { border-color: var(--text); }
+.followbtn__state { min-width: 36px; padding: 1px 4px; border: 1px solid currentColor; border-radius: var(--corner); color: var(--secondary); }
+.followbtn.on .followbtn__state { background: var(--text); border-color: var(--text); color: var(--on-solid); }
 .mk.livepos { display: inline-flex; align-items: center; gap: 4px; z-index: 12; cursor: help; transform: translate(-7px, -50%) scale(var(--inv)); transform-origin: 7px 50%; }
 .mk.livepos i { width: 14px; height: 14px; border-radius: 50%; background: var(--mate); border: 2.5px solid var(--canvas); box-shadow: 0 0 0 2px var(--mate); }
 .mk.livepos.me i { background: var(--self); box-shadow: 0 0 0 2px var(--self); }
