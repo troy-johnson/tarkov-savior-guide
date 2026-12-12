@@ -94,7 +94,9 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
     .sort((a, b) => Number(onlyOthers(a)) - Number(onlyOthers(b)) || Number(raid.hasPin(b)) - Number(raid.hasPin(a)));
   // With the route open, step numbers follow the route order.
   const season = useSeasonExtracts(map, seasonal, players, me, progressByPlayer, actions.setNote);
-  const routeState = useRaidRoute(map, dataMode, routeStops(map, steps.filter((s) => raid.hasPin(s) && !s.isComplete), raid.activeQuests), routeOpen, season);
+  const routeSteps = listShow.story && overlays.steps ? steps.filter((s) => raid.hasPin(s) && !s.isComplete) : [];
+  const routeQuests = listShow.quest && overlays.quests ? raid.activeQuests : [];
+  const routeState = useRaidRoute(map, dataMode, routeStops(map, routeSteps, routeQuests), routeOpen, season);
   const routed = routeOnMap(routeOpen ? routeState.plan : null);
   const numbers = routed.route ? routed.numbers : new Map(steps.filter(raid.hasPin).map((s, i) => [s.id, i + 1]));
   const pins: PinItem[] = (listShow.story ? steps : []).flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));

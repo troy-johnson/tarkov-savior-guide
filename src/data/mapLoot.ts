@@ -23,12 +23,12 @@ export function useMapLoot(enabled: boolean, map: string): MapLoot | null {
 // Container types shown when the loot layer is first turned on.
 export const DEFAULT_LOOT = ['Safe', 'Weapon box', 'Medcase', 'PC block', 'Technical supply crate', 'Jacket'];
 
-export type KeyUse = 'now' | 'extract' | 'quest' | 'loot' | 'other';
+export type KeyUse = 'now' | 'extract' | 'story' | 'quest' | 'loot' | 'other';
 export type KeyRow = KeyInfo & { key: string; doors: number; trunks: number; quests: string[]; extract: string[]; uses: KeyUse[] };
 
 // One row per key on the map: doors it opens, and what it is good for. `needed` holds keys that this raid's story
 // steps and active trader quests ask you to bring.
-export function keysOnMap(loot: MapLoot | null, needed: Set<string> = new Set()): KeyRow[] {
+export function keysOnMap(loot: MapLoot | null, needed: Set<string> = new Set(), story: Set<string> = new Set()): KeyRow[] {
   const rows = new Map<string, KeyRow>();
   const row = (key: string) => rows.get(key) ?? { key, doors: 0, trunks: 0, quests: [], extract: [], uses: [] };
   for (const l of loot?.locks ?? []) {
@@ -41,11 +41,12 @@ export function keysOnMap(loot: MapLoot | null, needed: Set<string> = new Set())
     const r = row(key);
     rows.set(key, { ...r, ...info, quests: [...new Set([...r.quests, ...(info.quests ?? [])])], extract: info.extract ?? [] });
   }
-  const rank: KeyUse[] = ['now', 'extract', 'quest', 'loot', 'other'];
+  const rank: KeyUse[] = ['now', 'extract', 'story', 'quest', 'loot', 'other'];
   return [...rows.values()].map((r) => {
     const uses: KeyUse[] = [];
     if (needed.has(r.key.toLowerCase())) uses.push('now');
     if (r.extract.length) uses.push('extract');
+    if (story.has(r.key.toLowerCase())) uses.push('story');
     if (r.quests.length) uses.push('quest');
     if (r.loot) uses.push('loot');
     if (!uses.length) uses.push('other');

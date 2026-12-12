@@ -712,6 +712,7 @@ html, body, #root { min-height: 100%; }
 .keytag { display: inline-block; margin-left: 4px; padding: 0 7px 0 6px; border-radius: var(--tag-end); border: 1px solid var(--line); font: 500 10px/16px var(--mono); letter-spacing: .04em; text-transform: uppercase; vertical-align: 1px; background: var(--well); color: var(--secondary); }
 .keytag.now { background: var(--gear); color: var(--on-solid); border-color: var(--gear); }
 .keytag.extract { background: var(--maps-bg); color: var(--maps); border-color: var(--maps-mid); }
+.keytag.story { background: var(--story-bg); color: var(--story); border-color: var(--story-mid); }
 .keytag.quest { background: var(--quest-bg); color: var(--quest); border-color: var(--quest-mid); }
 .keytag.loot { background: var(--gear-bg); color: var(--gear); border-color: var(--gear-mid); }
 .keyrow .s div + div { margin-top: 2px; }
