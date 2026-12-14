@@ -19,14 +19,23 @@ import (
 // Server is the local settings page. It listens on 127.0.0.1 only, on a random port, and every request
 // must carry a random token.
 type Server struct {
-	App   *App
-	token string
-	ln    net.Listener
-	host  string
+	App     *App
+	token   string
+	ln      net.Listener
+	host    string
+	preview func(*App, http.ResponseWriter, *http.Request)
 }
 
 // Listen opens the settings page on a random loopback port.
 func Listen(a *App) (*Server, error) {
+	return listen(a, nil)
+}
+
+func ListenPreview(a *App) (*Server, error) {
+	return listen(a, OverlayPrototype)
+}
+
+func listen(a *App, preview func(*App, http.ResponseWriter, *http.Request)) (*Server, error) {
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, err
@@ -36,7 +45,7 @@ func Listen(a *App) (*Server, error) {
 		ln.Close()
 		return nil, err
 	}
-	s := &Server{App: a, token: hex.EncodeToString(b), ln: ln, host: ln.Addr().String()}
+	s := &Server{App: a, token: hex.EncodeToString(b), ln: ln, host: ln.Addr().String(), preview: preview}
 	go (&http.Server{Handler: s, ReadHeaderTimeout: 10 * time.Second}).Serve(ln)
 	return s, nil
 }
@@ -68,6 +77,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "This link has expired. Open the settings from the Exfil tray icon.", http.StatusForbidden)
 		return
 	}
+	if s.preview != nil {
+		s.preview(s.App, w, r)
+		return
+	}
 	switch {
 	case r.URL.Path == "/" && r.Method == http.MethodGet:
 		s.render(w, "settings", r.URL.Query().Get("msg"))
@@ -85,6 +98,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 	}
 }
+
+// Only the overlayprototype build replaces the settings server with a read-only preview.
+var OverlayPrototype func(*App, http.ResponseWriter, *http.Request)
 
 func (s *Server) save(w http.ResponseWriter, r *http.Request) {
 	c := s.App.Config()

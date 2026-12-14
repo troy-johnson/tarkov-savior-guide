@@ -27,6 +27,8 @@ Last updated: 2026-12-10.
 
 ## Views
 
+- [Overlay prototype](docs/overlay-prototype.md): only the `overlayprototype` build opens a local checklist in the browser. Windows focus tests are still open.
+
 - **Story and quest filters**: Story steps and Trader quests control the planner map and To do list separately. Routes use only visible groups, including in raid and in the pop-out. Keys has separate Story and Quests filters. A key can match both.
 
 The UI uses [Exfil C, "field kit"](docs/design-system.md) (2026-12-11). It replaced the light "field map" style of 2026-12-08 (`docs/design/`, `docs/design-brief.md`, now history).
