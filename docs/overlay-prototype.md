@@ -24,13 +24,13 @@ The [browser API](https://developer.mozilla.org/en-US/docs/Web/API/Document_Pict
 This prototype requires browser focus for keyboard input. View mode locks checks. It does not pass clicks through to the game.
 There are no global shortcuts, game hooks, synthetic inputs or screenshot reads.
 
-## Try the branch
+## Try the prototype
 
 The `overlayprototype` build runs the existing tray command in isolation. It skips installation, saved settings and squad sync.
 It starts the existing read-only log watcher at launch. The local server checks the host and token.
 It only serves the prototype and a summary of parsed events. The default build excludes the preview assets.
 
-1. Check out `prototype/tray-overlay`. Quit your installed Exfil copy first.
+1. Open the `tray/` directory on `main`. Quit your installed Exfil copy first.
 2. From `tray/`, run `go run -tags overlayprototype ./cmd/exfil-tray` with the Go version in `go.mod`.
 3. On Windows, the tray opens the preview in your default browser. On macOS, open the printed local URL.
 4. Use desktop Chrome or Edge. Keep the local URL private. It contains a temporary access token.
@@ -55,4 +55,4 @@ The Windows build compiled. The Windows tray menu and borderless play remain unt
 
 On Windows, check whether the pointer can reach the checklist when the game has focus.
 Check how many clicks it takes to return to play. If you need Alt+Tab, this design misses the main goal.
-Do not promote the prototype branch to production.
+Keep the prototype out of standard Windows builds until the Windows trial is complete.
