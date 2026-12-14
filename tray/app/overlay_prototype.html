@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exfil · Overlay prototype</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#171a18; color:#eeede6; font:16px/1.35 system-ui,sans-serif; color-scheme:dark }
+main,aside { max-width:520px; padding:14px; margin:auto }
+main { padding-bottom:74px }
+aside { border-bottom:1px solid #565b52 }
+header,nav,footer,section,label,form { display:flex; align-items:center; gap:8px; flex-wrap:wrap }
+header,footer { justify-content:space-between }
+h1 { font:700 25px/1.2 'Arial Narrow',sans-serif; margin:8px 0 }
+button,select,input { font:inherit; padding:8px; min-height:38px; background:#282c27; border:1px solid #71766b; border-radius:3px; color:inherit }
+button,label { cursor:pointer }
+button:hover,button[aria-pressed=true],#pop { color:#171a18; background:#eeede6 }
+button:disabled { opacity:.5 }
+small,output { font:13px/1.5 monospace; color:#c1c4bb }
+small { text-transform:uppercase; letter-spacing:.06em }
+output { display:block; margin:8px 0 }
+#state[data-live=true] { color:#95d59c }
+#list { margin:12px 0 }
+label { padding:12px 8px; background:#232622; border-left:3px solid #76bab8; margin:4px 0 }
+label.story { border-color:#c09b74 }
+label span,form input { flex:1; min-width:90px; overflow-wrap:anywhere }
+label small { display:block; font-size:11px; color:#91c9c6 }
+.story small { color:#dfba93 }
+input[type=checkbox] { width:21px; margin:0 6px; accent-color:#eeede6 }
+input:checked + span { color:#adb0a6; text-decoration:line-through }
+footer { position:fixed; bottom:9px; left:50%; transform:translateX(-50%); background:#343932; padding:4px; border:1px solid #828679; box-shadow:0 3px 18px #0008; width:min(280px,96%); border-radius:24px }
+footer button { border-radius:50%; width:38px }
+.focus label { font-size:22px; padding:22px 8px }
+.compact label { padding:2px 4px; font-size:14px }
+.compact label small { display:inline; margin-right:6px }
+[hidden] { display:none }
+</style>
+<aside>
+  <header><small>Exfil / Prototype</small><button id="pop">Open overlay</button></header>
+  <p>Keep this tab open. Checks stay here until reload. Use I to switch between view and edit while focused.</p>
+  <section>
+    <select id="source" aria-label="Tracking source"><option value="demo">Demo · Troy + Brendan</option><option value="tray">Local tray events</option></select>
+    <button id="advance">Start demo raid</button>
+  </section>
+  <output id="notice" role="status">No squad sync. Exfil is not affiliated with or approved by Battlestate Games. Use at your own risk.</output>
+</aside>
+<main>
+  <header><small id="state"></small><button id="edit" aria-keyshortcuts="I">Edit</button></header>
+  <h1 id="map"></h1>
+  <output id="event" role="status"></output>
+  <nav aria-label="Show objectives">
+    <button id="quest" aria-pressed="true">Quests</button><button id="story" aria-pressed="true">Story</button>
+    <output id="count"></output>
+  </nav>
+  <div id="list"></div>
+  <form hidden>
+    <select aria-label="Type"><option value="story">Story</option><option value="quest">Quest</option></select>
+    <input maxlength="100" placeholder="Add a local objective" aria-label="Objective" required>
+    <button>Add</button>
+  </form>
+  <output id="feedback" role="status"></output>
+  <footer><button id="prev" aria-label="Previous layout">←</button><small id="layout"></small><button id="next" aria-label="Next layout">→</button></footer>
+</main>
+<script src="/preview.js?t=TOKEN"></script>
+</html>

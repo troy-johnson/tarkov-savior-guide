@@ -190,6 +190,22 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 	systray.Run(func() {
 		systray.SetIcon(grey)
 		systray.SetTooltip(title)
+		if app.OverlayPrototype != nil {
+			show := systray.AddMenuItem("Overlay prototype…", "Open the local Exfil preview")
+			quit := systray.AddMenuItem("Quit", "Quit Exfil")
+			go func() {
+				for {
+					select {
+					case <-show.ClickedCh:
+						openURL(srv.URL("/"))
+					case <-quit.ClickedCh:
+						systray.Quit()
+						return
+					}
+				}
+			}()
+			return
+		}
 		status := systray.AddMenuItem("Status", "Show the status page")
 		settingsItem := systray.AddMenuItem("Settings…", "Open the settings")
 		site := systray.AddMenuItem("Open Exfil", "Open the Exfil site")

@@ -17,6 +17,22 @@ import (
 var version = "dev"
 
 func main() {
+	if app.OverlayPrototype != nil {
+		// Do not load the installed profile, install an update or start a squad connection.
+		a := app.New("", config.Config{LogsDir: os.Getenv("EXFIL_PROTOTYPE_LOGS")})
+		srv, err := app.ListenPreview(a)
+		if err != nil {
+			fatal(err.Error())
+			return
+		}
+		defer srv.Close()
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		go a.Run(ctx)
+		openURL(srv.URL("/"))
+		runUI(a, srv, cancel)
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == install.UninstallFlag {
 		uninstall() // before the app log opens a file in the settings folder
 		return
