@@ -4,9 +4,19 @@ const DAY = 24 * 3600 * 1000;
 const RATIO = 7;
 
 // In-game time of day in milliseconds since in-game midnight.
-export function tarkovTimeOfDay(realMs: number, clock: 'left' | 'right'): number {
+export function tarkovTimeOfDay(realMs: number, clock: 'left' | 'right', correction = 0): number {
   const offset = 3 * 3600 * 1000 + (clock === 'right' ? 12 * 3600 * 1000 : 0);
-  return (offset + realMs * RATIO) % DAY;
+  return ((offset + realMs * RATIO + correction) % DAY + DAY) % DAY;
+}
+
+// Both clocks change minute at the same instant. Round up to avoid an early tick.
+export const nextClockTick = (gameMs: number) => Math.ceil((60000 - gameMs % 60000) / RATIO);
+
+export function clockCorrection(observedAt: number, input: string): number | null {
+  if (!/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(input)) return null;
+  const [h, m, s = 0] = input.split(':').map(Number);
+  const diff = ((h * 60 + m) * 60 + s) * 1000 - tarkovTimeOfDay(observedAt, 'left');
+  return (diff + DAY * 1.5) % DAY - DAY / 2;
 }
 
 // Real milliseconds until the in-game clock next shows `hour`:00.

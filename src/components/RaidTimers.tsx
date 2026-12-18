@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { GameMode } from '../data/mapIntel';
-import { formatClock, formatDuration, tarkovTimeOfDay } from '../lib/tarkovTime';
+import { clockCorrection, formatClock, formatDuration, nextClockTick, tarkovTimeOfDay } from '../lib/tarkovTime';
 
 // In-game clocks and trader restock timers. Restock times come live from tarkov.dev (rebuilt about every hour),
 // fetched when the card opens and every 15 minutes.
@@ -42,15 +42,55 @@ function useRestocks(mode: GameMode) {
   return { rows, error };
 }
 
-// The two raid times you can pick on the map screen, in one line (beside "Pick a raid").
+const CLOCK_KEY = 'tarkov-savior-guide-clock-offset';
+
 export function RaidClocks() {
-  const now = useNow();
+  const [now, setNow] = useState(Date.now);
+  const [offset, setOffset] = useState(() => Number(sessionStorage.getItem(CLOCK_KEY)) || 0);
+  const [sample, setSample] = useState<number | null>(null);
+  const [value, setValue] = useState('');
+  const correction = sample === null ? null : clockCorrection(sample, value.trim());
+  useEffect(() => {
+    let timer: number;
+    const tick = () => {
+      window.clearTimeout(timer);
+      const t = Date.now();
+      setNow(t);
+      timer = window.setTimeout(tick, nextClockTick(tarkovTimeOfDay(t, 'left', offset)));
+    };
+    tick();
+    document.addEventListener('visibilitychange', tick);
+    window.addEventListener('focus', tick);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', tick);
+      window.removeEventListener('focus', tick);
+    };
+  }, [offset]);
+  function apply(ms: number) {
+    sessionStorage.setItem(CLOCK_KEY, String(ms));
+    setOffset(ms);
+    setSample(null);
+  }
   return (
-    <div className="miniclocks" title="The two times you can pick on the map screen. One real minute is 7 in-game minutes. Factory and The Lab have fixed times.">
-      <span className="label">Raid time</span>
+    <div className="miniclocks">
+      <span className="label" title="One real minute is 7 in-game minutes. Factory and The Lab have fixed times.">Raid time{offset ? ' · Adjusted' : ''}</span>
       {(['left', 'right'] as const).map((c) => (
-        <span key={c} className="miniclock"><span className="num">{formatClock(tarkovTimeOfDay(now, c))}</span></span>
+        <span key={c} className="miniclock"><span className="num">{formatClock(tarkovTimeOfDay(now, c, offset))}</span></span>
       ))}
+      <button className="btn" type="button" aria-expanded={sample !== null} onClick={() => {
+        setSample(sample === null ? Date.now() : null);
+        setValue('');
+      }}>{sample === null ? 'Sync clocks' : 'Cancel'}</button>
+      {offset !== 0 && <button className="btn" type="button" onClick={() => apply(0)}>Reset</button>}
+      {sample !== null && (
+        <form className="clocksync small" onSubmit={e => { e.preventDefault(); if (correction !== null) apply(correction); }}>
+          <label>Enter the left raid time you saw when you clicked Sync clocks. Use 24-hour time.
+            <input className="field" autoFocus placeholder="HH:MM or HH:MM:SS" value={value} onChange={e => setValue(e.target.value)} />
+          </label>
+          <button className="btn primary" disabled={correction === null}>Apply to this tab</button>
+        </form>
+      )}
     </div>
   );
 }
