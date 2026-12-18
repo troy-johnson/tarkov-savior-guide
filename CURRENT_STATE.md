@@ -27,6 +27,8 @@ Last updated: 2026-12-10.
 
 ## Views
 
+- **Raid clocks** (planner and Intel): both update at each in-game minute and when the tab regains focus. **Sync clocks** uses the left time at the moment you click. The correction lasts for this tab. **Reset** restores the tarkov.dev formula.
+
 - [Overlay prototype](docs/overlay-prototype.md): only the `overlayprototype` build opens a local checklist in the browser. Windows focus tests are still open.
 
 - **Story and quest filters**: Story steps and Trader quests control the planner map and To do list separately. Routes use only visible groups, including in raid and in the pop-out. Keys has separate Story and Quests filters. A key can match both.
