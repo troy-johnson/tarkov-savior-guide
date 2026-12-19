@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { MapLegend, MapView, type PinItem } from '../components/MapView';
 import { DontSell } from '../components/DontSell';
 import { RaidReview } from '../components/RaidReview';
+import { TimerReminder } from '../components/HideoutTimers';
+import { TIMER_KEY } from '../lib/hideoutTimers';
 import { BringList, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { RoutePanel, routeOnMap } from '../components/RoutePanel';
 import { StepDetail, type StepActions } from '../components/StepDetail';
@@ -199,6 +201,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
             questZones={listShow.quest ? raid.zonesFor(showUntaken ? [...active, ...untaken] : active) : []} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} season={season} docs={mapDocs} live={live} />
         </div>
         <aside className="raidlist" aria-label="Quests and story steps">
+          <TimerReminder note={progressByPlayer[me]?.[TIMER_KEY]?.current_note} />
           {raid.bringCount ? (
             <section>
               <button type="button" className="raidlist__fold" aria-expanded={bringOpen} onClick={() => setBringOpen((o) => !o)}>Bring <Chip>{raid.bringCount}</Chip> {bringOpen ? '▴' : '▾'}</button>
