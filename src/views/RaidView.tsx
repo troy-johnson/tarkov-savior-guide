@@ -2,6 +2,7 @@ import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { MapLegend, MapView, type PinItem } from '../components/MapView';
 import { DontSell } from '../components/DontSell';
+import { RaidReview } from '../components/RaidReview';
 import { BringList, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { RoutePanel, routeOnMap } from '../components/RoutePanel';
 import { StepDetail, type StepActions } from '../components/StepDetail';
@@ -45,6 +46,8 @@ type Props = {
   // Seasonal mode: Season 2 extract reports.
   seasonal?: boolean;
   setTaskStatus: (taskId: string, status: TaskStatus, playerId?: string) => void;
+  reviewRaid: (ids: string[]) => void;
+  reviewMode: string;
   // Sync state, and the app's confirm dialog: both must show inside the pop-out window too.
   syncNote: ReactNode;
   dialog: ReactNode;
@@ -55,7 +58,8 @@ type Props = {
 };
 
 // The screen to use while you play: one map and one list, on a second monitor, a phone, or an always-on-top window.
-export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, seasonal = false, setTaskStatus, syncNote, dialog, docs, live = null }: Props) {
+export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, seasonal = false, setTaskStatus, syncNote, dialog, docs, live = null, reviewRaid, reviewMode }: Props) {
+  const [review, setReview] = useState(false);
   const map = mapFromSlug(mapSlugParam) ?? 'Woods';
   const raid = useRaid(map, allSteps, players, me, progressByPlayer, dataMode);
   // The pop-out window is small: it starts with your objectives only, and keeps its own layer choices.
@@ -112,7 +116,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   const selectedChapter = selected ? storyQuests.find((q) => q.id === selected.quest_id) : null;
   const openStep = (id: string | null) => go({ view: 'raid', map: mapSlug(map), step: id ?? undefined });
   // Follow my raid: switch to the map of my live raid, but not while a step sheet or dialog is open.
-  const follow = useFollowRaid(live?.find((l) => l.isMe)?.live ?? null, map, Boolean(selected) || Boolean(dialog), (m) => go({ view: 'raid', map: mapSlug(m) }));
+  const follow = useFollowRaid(live?.find((l) => l.isMe)?.live ?? null, map, review || Boolean(selected) || Boolean(dialog), (m) => go({ view: 'raid', map: mapSlug(m) }));
 
   // In the pop-out window, "#/…" links must change the main page, not the small window.
   const onLinkClick = (e: MouseEvent) => {
@@ -170,8 +174,17 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
         {popOut.supported ? (
           <button type="button" className="btn dark" title="Open in a small window that stays on top of other windows" onClick={() => (popOut.container ? popOut.close() : void popOut.open().catch(() => undefined))}>{popOut.container ? 'Dock' : 'Pop out'}</button>
         ) : null}
+        <button type="button" className="btn dark" onClick={() => setReview(true)}>Review raid</button>
         <button type="button" className="btn dark" onClick={() => go({ view: 'planner', map: mapSlug(map) })}>Exit raid</button>
       </header>
+      {review && <RaidReview key={JSON.stringify([runId, me, map, reviewMode])} map={map}
+        story={raid.available.filter(s => s.me.isAvailable)} allSteps={allSteps}
+        quests={raid.activeQuests.filter(t => statusOf(t.id, me) === 'in_progress')}
+        close={() => setReview(false)} save={ids => {
+          reviewRaid(ids);
+          setReview(false);
+          go({ view: 'planner', map: mapSlug(map) });
+        }} />}
       {layersOpen ? (
         <section className="raidlayers" aria-label="Map layers">
           <div className="overlaybar"><LayerToggles overlays={overlays} set={setOverlays} intel={intel} all docs={mapDocs.length > 0} /></div>

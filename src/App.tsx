@@ -162,6 +162,7 @@ function App() {
         <RaidView storyQuests={storyQuests} allSteps={allSteps} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
           players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={p.mode === 'seasonal'}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
+          reviewRaid={(ids) => p.setStatusMany(ids, 'done')} reviewMode={p.mode}
           syncNote={<><SyncDot sync={sync} /> {playModeLabel(p.mode)}</>} dialog={dialog} docs={docs} live={live} />
       ) : null}
       {route.view === 'journal' && !needsPick ? (
