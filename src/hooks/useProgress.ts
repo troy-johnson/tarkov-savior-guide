@@ -263,6 +263,30 @@ export function useProgress() {
     commit(player, records);
   }, [commit, me, runId]);
 
+  // Undo only the exact batch that this browser wrote. Keep later edits intact.
+  const finishChapter = (changes: StepView[]) => {
+    const records: ProgressMap = {};
+    const previous: ProgressMap = {};
+    const now = new Date().toISOString();
+    for (const step of changes) {
+      const key = rawKey(mode, step.id);
+      const row = ref.current[me]?.[key] ?? createDefaultProgress(runId, key);
+      previous[key] = row;
+      records[key] = { ...row, status: 'done', updated_at: now };
+    }
+    commit(me, records);
+    return () => {
+      const restore: ProgressMap = {};
+      for (const [key, row] of Object.entries(previous)) {
+        const latest = ref.current[me]?.[key];
+        if (latest?.updated_at !== now || latest.status !== 'done') return false;
+        restore[key] = { ...latest, status: row.status, updated_at: new Date().toISOString() };
+      }
+      commit(me, restore);
+      return true;
+    };
+  };
+
   // Story steps before `stepId` in its chain that this player has not done.
   const openPrereqs = useCallback((stepId: string, player = me) =>
     openPrerequisites(steps, stepId, (id) => ref.current[player]?.[rawKey(modeRef.current, id)]?.status === 'done',
@@ -404,7 +428,7 @@ export function useProgress() {
     // progressByPlayer: the current mode's records. rawProgress: every mode, raw keys (for the squad panel).
     progressByPlayer: modeProgress, rawProgress: progressByPlayer, mode, setMode,
     run: { id: session ? (players.find((p) => p.id === me)?.name ?? 'Squad') : runId },
-    session, players, me, sync,
+    session, players, me, sync, finishChapter,
     setStatus, setStatusMany, openPrereqs, setSubstep, updateStep, updateRaw, exportProgress, importProgress, selectRun,
     startSquad, openSquad, chooseMe, joinAs, leaveSquad,
   };

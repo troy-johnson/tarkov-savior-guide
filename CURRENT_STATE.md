@@ -18,6 +18,8 @@ Last updated: 2026-12-10.
 
 ## Storage
 
+**Complete chapter** in the Journal previews your remaining required steps and linked steps. You can undo the last batch while the Journal stays open. Later edits block undo.
+
 - **Solo** (default): progress is saved in this browser's localStorage, per run profile.
 - **Squad**: progress is saved in a Cloudflare Durable Object (`worker/`), per player, and pushed live to every open browser over a WebSocket. Each browser keeps a cached copy so a reload shows the last state at once.
 
