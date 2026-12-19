@@ -186,7 +186,7 @@ function App() {
           seasonal={p.mode === 'seasonal'} onSeasonal={() => p.setMode('seasonal')}
           setChecklist={(ids) => p.updateRaw(CHECKLIST_RAW_KEY, { current_note: JSON.stringify(ids) })} />
       ) : null}
-      {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
+      {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} setNote={actions.setNote} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'circle' && !needsPick ? <CircleView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'goals' && !needsPick ? <GoalsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
