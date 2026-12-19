@@ -192,6 +192,7 @@ function App() {
       {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'circle' && !needsPick ? <CircleView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'goals' && !needsPick ? <GoalsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
+        key={JSON.stringify([session?.squad, me, run.id, p.mode])} setCheck={p.setSubstep}
         modeLabel={`${playModeLabel(p.mode)} progress${p.mode === 'seasonal' ? ' (prestige list from PvP)' : ''}`} setTick={(id, done) => p.setStatus(achKey(id), done ? 'done' : 'not_started')} /> : null}
       {route.view === 'tray' && !needsPick ? <TrayView live={live} /> : null}
       {route.view === 'credits' && !needsPick ? <CreditsView /> : null}
