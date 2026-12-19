@@ -9,7 +9,7 @@ export type Route =
   | { view: 'intel' }
   | { view: 'season' }
   | { view: 'hideout' }
-  | { view: 'items' }
+  | { view: 'items'; query?: string }
   | { view: 'profit' }
   | { view: 'circle' }
   | { view: 'goals' }
@@ -27,7 +27,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'overview') return { view: 'overview' };
   if (parts[0] === 'hideout') return { view: 'hideout' };
   if (parts[0] === 'raid' && parts[1]) return { view: 'raid', map: parts[1], step: parts[2] };
-  if (parts[0] === 'items') return { view: 'items' };
+  if (parts[0] === 'items') return { view: 'items', query: parts[1] };
   if (parts[0] === 'profit') return { view: 'profit' };
   if (parts[0] === 'circle') return { view: 'circle' };
   if (parts[0] === 'goals') return { view: 'goals' };
@@ -46,7 +46,7 @@ export function routeHash(route: Route): string {
   if (route.view === 'overview') return '#/overview';
   if (route.view === 'hideout') return '#/hideout';
   if (route.view === 'raid') return `#/raid${enc(route.map)}${enc(route.step)}`;
-  if (route.view === 'items') return '#/items';
+  if (route.view === 'items') return `#/items${enc(route.query)}`;
   if (route.view === 'profit') return '#/profit';
   if (route.view === 'circle') return '#/circle';
   if (route.view === 'goals') return '#/goals';

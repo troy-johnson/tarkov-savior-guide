@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SyncStatus } from '../hooks/useProgress';
 import { SyncDot } from './SquadPanel';
+import { UniversalSearch } from './UniversalSearch';
 import type { Route } from '../hooks/useRoute';
 import { Toggle, WarnIcon } from './ui';
 import { useShowImages } from '../hooks/useGameImages';
@@ -162,6 +163,7 @@ export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImpo
             <a key={view} className="tab" href={href} aria-current={route.view === view ? 'page' : undefined} onClick={() => setMenu(false)}>{label}</a>
           ))}
         </nav>
+        <UniversalSearch mode={mode === 'pve' ? 'pve' : 'regular'} />
         <button type="button" className="runstats" onClick={() => go({ view: 'overview' })} aria-label="Open run overview">
           <span className="stat"><span className="v">{stats.requiredPct}%</span><span className="k">Required steps</span></span>
           <span className="stat"><span className="v">{stats.chaptersDone} / {stats.chaptersTotal}</span><span className="k">Chapters</span></span>

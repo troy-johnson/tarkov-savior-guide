@@ -257,6 +257,10 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
     return n;
   });
   const [search, setSearch] = useState('');
+  const direct = mapSlugParam === 'search' ? taskParam : undefined;
+  useEffect(() => {
+    if (direct && data) setSearch(data.tasks.find(t => t.id === direct)?.name ?? '');
+  }, [direct, data]);
 
   // Every player's state for every quest, merged into one row per quest.
   const rows = useMemo<TaskRow[]>(() => {
@@ -324,7 +328,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
   const byLevel = (a: TaskRow, b: TaskRow) => a.minLevel - b.minLevel || a.name.localeCompare(b.name);
   // A search looks through every map, so you can find any quest by name (for example to mark it Active).
   const searching = Boolean(q);
-  const pool = searching ? rows.filter(visible) : null;
+  const pool = searching ? rows.filter(r => r.id === direct || visible(r)) : null;
   const available = pool ? pool.filter((r) => r.isAvailable && matches(r)).sort(byXp) : summary ? summary.available.filter(matches).sort(byXp) : [];
   const gated = pool ? pool.filter((r) => r.isGated && !r.isDone && matches(r)).sort(byXp) : summary ? summary.gated.filter(matches).sort(byXp) : [];
   const locked = pool ? pool.filter((r) => !r.isAvailable && !r.isGated && !r.isDone && matches(r)).sort(byLevel) : summary ? summary.locked.filter(matches).sort(byLevel) : [];
@@ -339,7 +343,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
   // Open a linked task: scroll it into view once the list is drawn.
   useEffect(() => {
     if (taskParam) document.getElementById(`task-${taskParam}`)?.scrollIntoView({ block: 'nearest' });
-  }, [taskParam, data]);
+  }, [taskParam, data, direct && search === data?.tasks.find(t => t.id === direct)?.name]);
 
   if (error) return <main className="page"><div className="crit" role="alert">{error}</div></main>;
   if (!data) return <main className="page"><p className="muted">Loading quests…</p></main>;
