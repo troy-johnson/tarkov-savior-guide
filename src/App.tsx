@@ -35,6 +35,7 @@ import { PLAY_MODE_KEY, isPlayMode, playModeLabel, rawKey } from './lib/playMode
 import { LIVE_RAID_KEY, parseLiveRaid } from './lib/liveRaid';
 import { LOCATION_IDS } from './data/locationIds';
 import type { LivePlayer } from './hooks/useLiveRaid';
+import { useRaidHistory } from './components/RaidHistory';
 import { TrayView } from './views/TrayView';
 import { CreditsView } from './views/CreditsView';
 import { GameArtCredit } from './components/GameImage';
@@ -116,6 +117,7 @@ function App() {
   const live = useMemo<LivePlayer[] | null>(() => (session ? players.map((pl) => ({
     id: pl.id, name: pl.name, isMe: pl.id === me, live: parseLiveRaid(p.rawProgress[pl.id]?.[LIVE_RAID_KEY], LOCATION_IDS),
   })) : null), [session, players, me, p.rawProgress]);
+  const history = useRaidHistory(session?.squad, live);
 
   const squadPanel = (
     <SquadPanel session={session} players={players} me={me} sync={sync} live={live}
@@ -158,7 +160,7 @@ function App() {
           onOpen={p.openSquad} onChooseMe={p.chooseMe} onJoin={p.joinAs} onDone={() => go({ view: 'planner' })} />
       ) : null}
       {route.view === 'planner' && !needsPick ? (
-        <PlannerView storyQuests={storyQuests} allSteps={allSteps} bestMap="" mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
+        <PlannerView storyQuests={storyQuests} allSteps={allSteps} history={history} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
           players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={p.mode === 'seasonal'} docs={docs}
           live={live} dialogOpen={Boolean(dialog)} />
       ) : null}

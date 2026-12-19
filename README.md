@@ -9,7 +9,8 @@ and Season 2 perks. The repo and site address keep the old name, `tarkov-savior-
 - Lists every trader quest by raid map (Quests tab, `#/quests/<map>`), from `src/data/trader-tasks.json`.
 - Saves step status and notes in the browser's localStorage. Progress is not shared between browsers or devices.
 - Keeps a separate progress profile for each run ID that you enter in the RUN PROFILE field.
-- Plans the next raid: it ranks maps by the number of active story steps on each map.
+- Ranks maps by shared objectives, then by the total number of available Story steps and active Quests.
+- Keeps the last 100 squad results in this browser. Keep Exfil open to capture each tray report.
 - Catches up a run: ticking a step or quest whose earlier steps are open offers to mark the whole chain done.
 - Exports and imports progress as a JSON file (EXPORT PROGRESS and IMPORT PROGRESS). Use this to move progress between browsers. An import replaces all progress in the current run profile.
 - Shows game images (item art, task images, portraits, map and chapter banners, photos) from tarkov.dev and the EFT Wiki, with a credit line and one off switch ("Show game images" in the profile menu). `scripts/build_images.py` writes only the URLs and credits to `src/data/images.json`.

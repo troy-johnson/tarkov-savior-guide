@@ -196,6 +196,11 @@ html, body, #root { min-height: 100%; }
 
 /* Planner */
 .pick { margin-bottom: 20px; }
+.raid-history { margin-top: 8px; padding: 10px 12px; border: var(--divider); border-radius: var(--corner); }
+.raid-history summary { cursor: pointer; font-weight: 600; }
+.raid-results { max-height: 32vh; overflow: auto; }
+.raid-results > div { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 0; border-top: var(--divider); overflow-wrap: anywhere; }
+.raid-results .muted { margin-left: auto; }
 .mapchips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
 .mapchip { flex: none; }
 .mapchip:hover { border-color: var(--edge); }

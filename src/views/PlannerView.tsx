@@ -21,7 +21,9 @@ import { Checkbox, Chip, SquadTicks, Toggle, stepCheckState } from '../component
 import { useOverlays } from '../hooks/useOverlays';
 import { useMapDocs } from '../data/battlepass';
 import { DocsCard, type DocsSquad } from '../components/Documents';
-import { useRaid, type ProgressByPlayer } from '../hooks/useRaid';
+import { raidForMap, useRaidRoster, type ProgressByPlayer } from '../hooks/useRaid';
+import { rankRaids } from '../lib/raidPicks';
+import { RaidHistory, type useRaidHistory } from '../components/RaidHistory';
 import { TopBlockersLine } from '../components/QuestBlockers';
 import { LEVELS_KEY, parseLevels, taskKey, type TaskStatus } from '../lib/traderTasks';
 import type { Route } from '../hooks/useRoute';
@@ -34,7 +36,7 @@ import { FollowToggle, LiveChips } from '../components/LiveRaid';
 type Props = {
   storyQuests: StoryQuestView[];
   allSteps: StepView[];
-  bestMap: string;
+  history: ReturnType<typeof useRaidHistory>;
   mapSlugParam?: string;
   stepParam?: string;
   go: (r: Route) => void;
@@ -61,7 +63,7 @@ type RailTab = 'todo' | 'prepare' | 'intel';
 const TAB_KEY = 'tarkov-savior-guide-rail-tab';
 const readTab = (): RailTab => { const t = window.localStorage.getItem(TAB_KEY); return t === 'prepare' || t === 'intel' ? t : 'todo'; };
 
-export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, docs, seasonal = false, live = null, dialogOpen = false }: Props) {
+export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, docs, seasonal = false, live = null, dialogOpen = false }: Props) {
   const summaries = useMemo(() =>
     RAID_MAPS.map((map) => {
       const here = allSteps.filter((s) => pending(s) && stepMaps(s).includes(map));
@@ -70,8 +72,16 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
       .sort((a, b) => b.available.length - a.available.length || b.locked.length - a.locked.length),
   [allSteps]);
 
-  const best = summaries.find((s) => s.map === bestMap && s.available.length)?.map ?? summaries[0]?.map ?? 'Woods';
-  const map = (mapSlugParam && mapFromSlug(mapSlugParam)) || best;
+  const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-overlays');
+  const roster = useRaidRoster(players, me, progressByPlayer, mode);
+  const chips = rankRaids(RAID_MAPS.map(map => {
+    const story = summaries.find(s => s.map === map);
+    return { map, steps: story?.available ?? [], locked: story?.locked.length ?? 0,
+      quests: roster.questsOn(map).map(q => roster.avail?.get(q.id) ?? []) };
+  }), overlays);
+  const best = chips[0]?.total ? chips[0].map : null;
+  const map = (mapSlugParam && mapFromSlug(mapSlugParam)) || best || summaries[0]?.map || 'Woods';
+  const selectedPick = chips.find(c => c.map === map);
   const summary = summaries.find((s) => s.map === map) ?? { map, available: [], locked: [] };
   const [showLocked, setShowLocked] = useState(false);
   const [showDone, setShowDone] = useState(false);
@@ -80,12 +90,11 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   const [floor, setFloor] = useState<string | null>(null);
   const [wide, setWideState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-map-wide') === '1');
   const setWide = (w: boolean) => { window.localStorage.setItem('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
-  const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-overlays');
   const intel = mapIntel(map);
   const mapDocs = useMapDocs(Boolean(docs), map);
   const chipTip = useMapChipTip();
   const imgData = useImageData();
-  const raid = useRaid(map, allSteps, players, me, progressByPlayer, mode);
+  const raid = raidForMap(map, allSteps, roster);
   const blockPlayers = useMemo(() => raid.squad.map((p) => ({
     id: p.id, name: p.name,
     statusOf: (id: string) => (progressByPlayer[p.id]?.[taskKey(id)]?.status ?? 'not_started') as TaskStatus,
@@ -101,13 +110,6 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
   // Intel tab: only the bosses that can spawn now and the live events on this map. The Intel page has the rest.
   const { bosses, liveHere } = useMapIntelRows(map, mode);
   const active = activeBosses(bosses);
-
-  // Map chips: story steps and side quests (trader quests) that someone can do now on each map.
-  const chips = RAID_MAPS.map((m) => {
-    const story = summaries.find((x) => x.map === m);
-    return { map: m, story: story?.available.length ?? 0, locked: story?.locked.length ?? 0, side: raid.questsOn(m).length };
-  }).filter((c) => c.story + c.side + c.locked > 0)
-    .sort((a, b) => b.story - a.story || b.side - a.side || b.locked - a.locked);
 
   useEffect(() => { setShowLocked(false); setShowDone(false); setFloor(null); }, [map]);
 
@@ -146,20 +148,25 @@ export function PlannerView({ storyQuests, allSteps, bestMap, mapSlugParam, step
     <main className="page planner">
       {seasonal ? <SeasonRulesBanner /> : null}
       <section className="pick">
-        <div className="sectionhead"><h1 className="h2">Pick a raid</h1><span className="small muted">Story steps and side quests available now on each map. The best raid is selected.</span><RaidClocks /></div>
+        <div className="sectionhead"><h1 className="h2">Pick a raid</h1><span className="small muted">Shared objectives first, then total available Story steps and active Quests. Use the map filters below.</span><RaidClocks /></div>
         <nav className="mapchips" aria-label="Maps">
           {chips.map((c) => (
             <a key={c.map} href={`#/planner/${mapSlug(c.map)}`} className={`mapchip${c.story + c.side ? '' : ' zero'}`} aria-current={c.map === map ? 'true' : undefined} {...chipTip.handlers(c.map)}
-              aria-label={`${c.map}: ${c.story} story step${c.story === 1 ? '' : 's'}, ${c.side} side quest${c.side === 1 ? '' : 's'} available now${c.locked ? `, ${c.locked} story steps locked` : ''}`}>
+              aria-label={`${c.map}: ${c.story} story steps, ${c.side} active quests, ${c.shared} shared, ${c.locked} locked story steps`}>
               <GameImage src={wikiThumb(imgData?.maps[c.map], 360)} slot="chip" fallback="" whenOff={null} eager />
               {c.map === best ? <span className="best">★ Best raid</span> : null}
               <span className="n">{c.map}</span>
-              <span className="split"><span className="story"><b>{c.story}</b> story</span><span className="side"><b>{c.side}</b> side</span></span>
+              <span className="split">{overlays.steps && <span className="story"><b>{c.story}</b> Story</span>}{overlays.quests && <span className="side"><b>{c.side}</b> Quests</span>}</span>
+              {c.shared > 0 && <span className="c"><b>{c.shared}</b> shared</span>}
               {c.locked ? <span className="c">{c.locked} story locked</span> : null}
             </a>
           ))}
         </nav>
         {chipTip.card}
+        <div className="small">{map} · {selectedPick?.total
+          ? raid.squad.map(p => `${p.name}: ${selectedPick.counts.get(p.id) ?? 0}`).join(' · ')
+          : 'No objectives match your filters.'}</div>
+        {live && <RaidHistory key={runId} history={history} live={live} mode={seasonal ? 'seasonal' : mode} />}
       </section>
 
       <div className={`planner-grid${wide ? ' wide' : ''}`}>
