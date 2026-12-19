@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
 import { HowToGet } from '../components/HowToGet';
+import { useRoute } from '../hooks/useRoute';
 import { ItemTrend } from '../components/Trends';
 import type { GameMode } from '../data/mapIntel';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
@@ -38,7 +39,10 @@ function NeedList({ needs }: { needs: Need[] }) {
 
 export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Props) {
   const { index, prices, error } = useItemsData(mode);
-  const [query, setQuery] = useState('');
+  const { route } = useRoute();
+  const initial = route.view === 'items' ? route.query ?? '' : '';
+  const [query, setQuery] = useState(initial);
+  useEffect(() => { setQuery(initial); }, [initial]);
 
   // Each player's quest and hideout state, for "still needed".
   const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => {

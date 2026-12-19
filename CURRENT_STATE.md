@@ -4,6 +4,8 @@ New session? Read `docs/HANDOFF.md` first.
 
 Last updated: 2026-12-10.
 
+**Search** in the header (Ctrl+K or Cmd+K) opens items, keys, story entries, trader quests and raid maps. The raid screen has its own header without search.
+
 ## Data
 
 - `src/data/quests.json` holds 10 story chapters: Tour, Falling Skies, Accidental Witness, Batya, Blue Fire, Boreas, The Unheard, They Are Already Here, The Labyrinth, and The Ticket.
