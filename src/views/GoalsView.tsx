@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { GameImage } from '../components/GameImage';
 import { Chip } from '../components/ui';
+import { EndgamePlans } from '../components/EndgamePlans';
 import {
   RARITY_ORDER, conditionState, conditionText, levelProgress, matchesAchievement, prestigeFor, rarityLabel, tickedAchievements,
   type AchievementFile, type CondState, type PlayerFacts, type PrestigeFile,
@@ -26,6 +27,7 @@ function useGoalsData() {
 }
 
 type Props = {
+  setCheck: (record: string, id: string, checked: boolean) => void;
   players: Player[];
   me: string;
   progressByPlayer: Record<string, Record<string, StepProgressRecord>>;
@@ -44,7 +46,7 @@ function AchIcon({ id }: { id: string }) {
 }
 
 // The Goals page (#/goals): prestige levels with each squad player's progress, and achievements with a tick per player.
-export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, setTick }: Props) {
+export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, setTick, setCheck }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const [rarity, setRarity] = useState<string>('all');
   const [search, setSearch] = useState('');
@@ -76,10 +78,11 @@ export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, 
   return (
     <main className="page goals" data-domain="proof">
       <div className="sectionhead">
-        <h1 className="h2">Prestige and achievements</h1>
-        <span className="small muted">{modeLabel}. Player level and quests come from the Quests tab, station levels from the Hideout tab. Skills and items are not tracked.</span>
+        <h1 className="h2">Goals</h1>
+        <span className="small muted">{modeLabel}. Set player and trader levels in Quests. Set station levels in Hideout. Check prestige items and skills in game.</span>
       </div>
 
+      <EndgamePlans squad={squad} mode={dataMode} me={me} progress={progressByPlayer} setCheck={setCheck} />
       <section aria-label="Prestige levels">
         <div className="sectionhead"><h3 className="h3">Prestige</h3><span className="count">{levels.length}</span></div>
         <div className="prlevels">
