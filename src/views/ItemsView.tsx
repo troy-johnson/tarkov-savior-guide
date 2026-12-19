@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
+import { wishes, wishKey } from '../lib/wishlist';
 import { HowToGet } from '../components/HowToGet';
 import { useRoute } from '../hooks/useRoute';
 import { ItemTrend } from '../components/Trends';
@@ -11,7 +12,7 @@ import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
 // dataMode: price set, follows the header game mode (Seasonal uses PvP prices).
-type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode };
+type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode; setNote: (key: string, note: string) => void };
 
 let indexCache: ItemsIndex | null = null;
 const priceCache: Partial<Record<GameMode, PriceFile>> = {};
@@ -37,7 +38,7 @@ function NeedList({ needs }: { needs: Need[] }) {
   return <>{needs.map((n, i) => <span key={i} className="need">{n.count}× {n.name}{n.fir ? <span className="fir">FIR</span> : null}</span>)}</>;
 }
 
-export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Props) {
+export function ItemsView({ players, me, progressByPlayer, dataMode: mode, setNote }: Props) {
   const { index, prices, error } = useItemsData(mode);
   const { route } = useRoute();
   const initial = route.view === 'items' ? route.query ?? '' : '';
@@ -53,6 +54,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
     return { ...p, isMe: p.id === me, taskDone, level: (s: string) => hideout[s] ?? 0, maker };
   }), [players, me, progressByPlayer]);
   const multi = squad.length > 1;
+  const list = useMemo(() => wishes(squad, progressByPlayer), [squad, progressByPlayer]);
 
   const ids = useMemo(() => (index ? searchItems(index, query) : []), [index, query]);
   // With no search: every item an open quest or hideout level of any squad member still needs.
@@ -67,6 +69,17 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
   if (error) return <main className="page"><div className="crit" role="alert">Could not load the item data. Reload the page to try again.</div></main>;
   if (!index) return <main className="page"><p className="muted">Loading items…</p></main>;
   const traderName = (i: number) => (i >= 0 ? prices?.traders[i] ?? 'a trader' : 'a trader');
+
+  const controls = (id: string) => {
+    const requests = list.get(id) ?? [];
+    const count = requests.find((p) => p.id === me)?.count ?? 0;
+    const set = (n: number) => setNote(wishKey(id), n ? String(n) : '');
+    return <div className="bringfilter">
+      <span className="small">{requests.map((p) => `${p.id === me ? 'You' : p.name} ×${p.count}`).join(' · ')}</span>
+      {count > 0 && <button className="btn" onClick={() => set(count - 1)}>{count === 1 ? 'Remove mine' : 'Found one'}</button>}
+      <button className="btn" disabled={count >= 999} onClick={() => set(count + 1)}>{count ? 'Need one more' : 'Add to wishlist'}</button>
+    </div>;
+  };
 
   const card = (id: string) => {
     const [name, short, slots, fleaOk] = index.items[id];
@@ -85,7 +98,9 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
           <ItemArt id={id} name={name} slot="item" size="512" />
           <div className="itemcard__title"><div className="t">{name}</div><div className="small muted">{short} · {slots} slot{slots === 1 ? '' : 's'}{fleaOk ? '' : ' · cannot be sold on the flea market'}</div></div>
         </div>
-        <div className={`verdict ${verdict.cls}`}>{verdict.text}</div>
+        {controls(id)}
+        {list.has(id) && verdict.cls === 'sell' ? <div className="verdict keep">Keep for the wishlist.</div>
+          : <div className={`verdict ${verdict.cls}`}>{verdict.text}</div>}
         {needs.length ? (
           <div className="small">
             {multi ? per.filter((x) => x.open.length).map((x) => <div key={x.p.id}><b>{x.p.name}{x.p.isMe ? ' (you)' : ''}:</b> <NeedList needs={x.open} /></div>) : mine.length ? <NeedList needs={mine} /> : null}
@@ -111,6 +126,14 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode }: Pro
         <span className="small muted">{mode === 'pve' ? 'PvE' : 'PvP'} prices (switch the game mode in the header)</span>
       </div>
       <input className="field itemsearch" type="search" placeholder="Search an item, for example “gas analyzer” or “GasAn”" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
+      <section className="card pad strip" aria-label="Wishlist">
+        <h2 className="h3">{multi ? 'Squad wishlist' : 'Wishlist'} · {list.size}</h2>
+        {!list.size && <p className="small muted">Search for an item to add it. Each player controls their own quantity.</p>}
+        {[...list.keys()].map((id) => <div className="sectionhead" key={id}>
+          <button className="btn" onClick={() => setQuery(index.items[id]?.[0] ?? id)}>{index.items[id]?.[0] ?? id}</button>
+          {controls(id)}
+        </div>)}
+      </section>
       {query.trim() ? (
         <div className="itemgrid">{ids.length ? ids.map(card) : <p className="small muted">No item matches “{query}”.</p>}</div>
       ) : (

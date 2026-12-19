@@ -97,6 +97,8 @@ The UI uses [Exfil C, "field kit"](docs/design-system.md) (2026-12-11). It repla
 - Ticking a step with a point of no return asks for confirmation once.
 - Catching up: ticking a story step or a trader quest whose earlier steps or quests are not done offers to mark the whole chain done ("Mark N steps done" or "Only this step"). It follows plain requirements only: branch choices (the Falling Skies case) and "any 8 of 9" evidence stay manual. A new squad member can set up a run this way: tick the last finished step of each chapter and the last finished quest of each chain.
 
+The **Items** tab also shows a shared wishlist. Each player can add items and change their own counts per mode.
+
 ## Tray app (Windows)
 
 - `tray/` is the Exfil tray app for Windows, in Go (own `go.mod`). It reads the game's `application` and `notifications` logs (read-only, shared access, new bytes every 2 s) and writes parsed events for the chosen player in the squad: `live-raid` (raid state, map id, mode), and `task-<id>` (only forward: in progress, done; a failed quest becomes `blocked`, only from in progress). It does not write `levels`: the logs hold no line with the player's own level (GroupMatchRaidReady has the other member's level). Settings and Status show in one normal window named "Exfil" (WebView2, `tray/window`), which loads the local page on 127.0.0.1 with a random token; without the WebView2 Runtime the page opens in the browser. "Browse…" buttons open the Windows folder dialog and check the chosen Logs folder. The tray icon is green only when the app is connected as a player and reads a log session, else grey. Rules, install steps, and the safety note: `tray/README.md`. The site reads `live-raid` for the "In raid" chips and "Follow my raid".
