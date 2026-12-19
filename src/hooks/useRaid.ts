@@ -15,18 +15,27 @@ const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplet
 // Everything to do on one map, for the raid planner and the raid screen: story steps, trader quests that someone in
 // the squad can do now, their map zones, and what to bring. `mode` picks the PvP or PvE quest list.
 export function useRaid(map: string, allSteps: StepView[], players: Player[], me: string, progressByPlayer: ProgressByPlayer, mode: GameMode = 'regular') {
+  const roster = useRaidRoster(players, me, progressByPlayer, mode);
+  return raidForMap(map, allSteps, roster);
+}
+
+export function useRaidRoster(players: Player[], me: string, progressByPlayer: ProgressByPlayer, mode: GameMode) {
   const { data: taskData } = useTaskData(mode);
   const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]), [players, me]);
   const avail = useMemo(() => (taskData ? squadAvailability(taskData.tasks, squad, (p, k) => progressByPlayer[p]?.[k], (id) => taskData.traders[id]?.name ?? 'Trader') : null),
     [taskData, squad, progressByPlayer]);
 
+  const questsOn = (m: string) => (taskData && avail ? taskData.tasks.filter((t) => t.maps.includes(m) && avail.has(t.id) && !isArenaTask(t) && !t.prestige) : []);
+  return { taskData, squad, avail, me, questsOn };
+}
+
+export function raidForMap(map: string, allSteps: StepView[], { taskData, squad, avail, me, questsOn }: ReturnType<typeof useRaidRoster>) {
   const here = allSteps.filter((s) => pending(s) && stepMaps(s).includes(map));
   const available = here.filter((s) => s.isAvailable);
   const locked = here.filter((s) => !s.isAvailable);
   const hasPin = (s: StepView) => (stepField(s.id).pins ?? []).some((p) => p.map === map);
 
   const isActive = (t: TraderTask) => Boolean(avail?.get(t.id)?.some((x) => x.active));
-  const questsOn = (m: string) => (taskData && avail ? taskData.tasks.filter((t) => t.maps.includes(m) && avail.has(t.id) && !isArenaTask(t) && !t.prestige) : []);
   const quests = questsOn(map).sort((a, b) => Number(isActive(b)) - Number(isActive(a)) || b.xp - a.xp);
   const activeQuests = quests.filter(isActive);
   const who = (id: string) => (squad.length > 1 ? avail?.get(id)?.map((x) => x.name).join(', ') ?? '' : '');

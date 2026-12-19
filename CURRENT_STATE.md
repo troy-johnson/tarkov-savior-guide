@@ -2,7 +2,11 @@
 
 New session? Read `docs/HANDOFF.md` first.
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-19.
+
+**Pick a raid** ranks maps by shared objectives, then by available Story steps and active Quests combined. Each quest counts once per map. The map filters also control the ranking.
+
+**Raid history** in the planner shows the last 100 player results per squad in this browser. Exfil records finished tray reports from any page. The tray shares only the latest report per player, so closed browsers can miss raids. Unknown outcomes do not count as deaths.
 
 **Search** in the header (Ctrl+K or Cmd+K) opens items, keys, story entries, trader quests and raid maps. The raid screen has its own header without search.
 
