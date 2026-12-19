@@ -167,6 +167,7 @@ function App() {
       ) : null}
       {route.view === 'journal' && !needsPick ? (
         <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions}
+          key={JSON.stringify([session?.squad, me, run.id, p.mode, p.myEnding])} finishChapter={p.finishChapter}
           ending={p.myEnding} onEnding={p.setTargetEnding} />
       ) : null}
       {route.view === 'quests' && !needsPick ? (

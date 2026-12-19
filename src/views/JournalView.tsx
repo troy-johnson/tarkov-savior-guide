@@ -8,6 +8,7 @@ import { Checkbox, Chip, CriticalWarning, SquadTicks, noteLevel, stepCheckState 
 import type { Route } from '../hooks/useRoute';
 import { squadDelta, stepDiffers } from '../lib/squadDelta';
 import { endingLabel } from '../lib/endings';
+import { chapterChanges } from '../lib/chapter';
 import type { Ending, StepView, StoryQuestView } from '../types';
 
 type Stage = { key: string; steps: StepView[] };
@@ -101,12 +102,16 @@ function StageGroup({ stage, quest, allSteps, actions, openIds, toggle, kind }: 
   );
 }
 
-export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, actions, ending, onEnding }: {
+export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, actions, ending, onEnding, finishChapter, go }: {
+  finishChapter: (changes: StepView[]) => () => boolean;
   storyQuests: StoryQuestView[]; allSteps: StepView[]; chapterParam?: string; stepParam?: string; go: (r: Route) => void; actions: StepActions;
   ending: Ending; onEnding: (e: Ending) => void;
 }) {
   const fallback = storyQuests.find((q) => !q.isComplete && q.activeSteps.length) ?? storyQuests[0];
   const quest = storyQuests.find((q) => q.id === chapterParam) ?? fallback;
+  const [preview, setPreview] = useState('');
+  const [undo, setUndo] = useState<{ title: string; restore: () => boolean } | null>(null);
+  const [message, setMessage] = useState('');
   const imgData = useImageData();
   const [openIds, setOpenIds] = useState<Set<string>>(new Set(stepParam ? [stepParam] : []));
   const [allEarlier, setAllEarlier] = useState(false);
@@ -115,6 +120,9 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
 
   const stages = useMemo(() => (quest ? stagesOf(quest) : []), [quest]);
   if (!quest) return <main className="page"><p>No chapters.</p></main>;
+  const changes = chapterChanges(allSteps, quest.id);
+  const signature = JSON.stringify([quest.id, ...changes.map(s => s.id)]);
+  const critical = changes.some(s => noteLevel(s.notes) === 'critical');
 
   const isOpenStage = (st: Stage) => st.steps.some((s) => s.isAvailable);
   const isDoneStage = (st: Stage) => st.steps.every((s) => s.isComplete || !counted(s));
@@ -209,6 +217,32 @@ export function JournalView({ storyQuests, allSteps, chapterParam, stepParam, ac
             </div>
           )}
         </header>
+        <section className="card pad" data-domain="story">
+          {undo && <p role="status">{undo.title}: marked done. <button className="btn" onClick={() => {
+            setMessage(undo.restore() ? 'Restored your previous marks.' : 'Progress changed since completion. Undo cancelled.');
+            setUndo(null);
+          }}>Undo</button></p>}
+          {message && <p role="status">{message}</p>}
+          {changes.length === 0 ? <span className="small">Your required steps are complete.</span>
+            : preview !== signature ? <button className="btn" onClick={() => setPreview(signature)}>Complete chapter</button>
+            : <>
+              <h2 className="h3">{quest.title} · {changes.length} changes for you</h2>
+              <p>Check each step against the game. This includes locked steps on your path and any linked steps below.</p>
+              <ol>{changes.map(s => <li key={s.id}>
+                {s.quest_id !== quest.id && <b>Linked: {s.quest.title} · </b>}{s.title}
+                {noteLevel(s.notes) === 'critical' && <p className="crit">Point of no return: {s.notes}</p>}
+              </li>)}</ol>
+              <div className="confirm__actions">
+                <button className="btn" onClick={() => setPreview('')}>Cancel</button>
+                <button className={critical ? 'btn danger' : 'btn primary'} onClick={() => {
+                  go({ view: 'journal', chapter: quest.id });
+                  setUndo({ title: quest.title, restore: finishChapter(changes) });
+                  setMessage('');
+                  setPreview('');
+                }}>I completed all {changes.length} in game</button>
+              </div>
+            </>}
+        </section>
 
         {earlier.length ? (
           <section className="jsection">
