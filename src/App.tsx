@@ -17,6 +17,8 @@ import { PlannerView } from './views/PlannerView';
 import { RaidView } from './views/RaidView';
 import { QuestsView } from './views/QuestsView';
 import { HideoutView } from './views/HideoutView';
+import { TimerReminder } from './components/HideoutTimers';
+import { TIMER_KEY } from './lib/hideoutTimers';
 import { ItemsView } from './views/ItemsView';
 import { ProfitView } from './views/ProfitView';
 import { CircleView } from './views/CircleView';
@@ -148,6 +150,8 @@ function App() {
         onImport={(f) => void onImport(f)} importMessage={importMessage} squadPanel={squadPanel} sync={sync} isSquad={Boolean(session)}
         mode={p.mode} onMode={p.setMode} />}
       {p.error ? <div className="crit savefail" role="alert">{p.error}</div> : null}
+      {!needsPick && !inRaid && route.view !== 'hideout' && route.view !== 'join' &&
+        <TimerReminder note={p.progressByPlayer[me]?.[TIMER_KEY]?.current_note} />}
 
       {route.view === 'join' || needsPick ? (
         <JoinView squad={route.view === 'join' ? route.squad : session!.squad} session={session} players={players} sync={sync}
@@ -179,6 +183,8 @@ function App() {
       ) : null}
       {route.view === 'hideout' && !needsPick ? (
         <HideoutView players={players} me={me} progressByPlayer={p.progressByPlayer}
+          mode={p.mode === 'pve' ? 'pve' : 'regular'} key={JSON.stringify([me, session?.squad, run.id, p.mode])}
+          saveTimers={current_note => p.updateStep(TIMER_KEY, { current_note })}
           setHideout={(levels) => p.updateStep(HIDEOUT_KEY, { current_note: JSON.stringify(levels) })} />
       ) : null}
       {route.view === 'intel' && !needsPick ? <IntelView dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}

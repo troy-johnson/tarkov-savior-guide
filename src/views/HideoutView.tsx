@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
+import { HideoutTimers } from '../components/HideoutTimers';
+import { TIMER_KEY } from '../lib/hideoutTimers';
+import type { GameMode } from '../data/mapIntel';
 import { HowToGet } from '../components/HowToGet';
 import { Chip, Toggle } from '../components/ui';
 import { HIDEOUT_KEY, blockers, maxLevel, nextLevel, parseHideout, shoppingList, type HideoutFile, type HideoutLevels, type HideoutLevel } from '../lib/hideout';
@@ -8,6 +11,8 @@ import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
 type Props = {
+  mode: GameMode;
+  saveTimers: (note: string) => void;
   players: Player[];
   me: string;
   progressByPlayer: Record<string, Record<string, StepProgressRecord>>;
@@ -51,7 +56,7 @@ function LevelNeeds({ level, why }: { level: HideoutLevel; why: string[] }) {
   );
 }
 
-export function HideoutView({ players, me, progressByPlayer, setHideout }: Props) {
+export function HideoutView({ players, me, progressByPlayer, setHideout, mode, saveTimers }: Props) {
   const { data, error } = useHideoutData();
   type Scope = 'ready' | 'next' | 'all';
   const [scope, setScopeState] = useState<Scope>(() => { const v = window.localStorage.getItem(SCOPE_KEY); return v === 'all' || v === 'next' ? v : 'ready'; });
@@ -100,6 +105,7 @@ export function HideoutView({ players, me, progressByPlayer, setHideout }: Props
         <span className="small muted">Set the level of each station you have built. Levels sync with the squad; each player sets their own.</span>
       </div>
 
+      <HideoutTimers mode={mode} stations={data.stations} save={saveTimers} note={progressByPlayer[me]?.[TIMER_KEY]?.current_note} />
       <section className="card pad strip" data-domain="craft">
         <div className="sectionhead">
           <h3 className="h3">Items to collect</h3>

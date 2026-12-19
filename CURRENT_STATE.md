@@ -31,6 +31,8 @@ Last updated: 2026-12-10.
 
 ## Views
 
+- **Hideout timers**: each player can start, pause and dismiss up to 16 timers per mode. Craft and construction presets use base times. Enter the fuel time from the generator. Exfil shows reminders on open pages and in the raid list. Timers use the device clock and do not automate the game.
+
 - **Review raid** lists your available story steps and active quests on the raid map. Select completed entries before you exit. Exfil does not infer completions.
 
 - **Raid clocks** (planner and Intel): both update at each in-game minute and when the tab regains focus. **Sync clocks** uses the left time at the moment you click. The correction lasts for this tab. **Reset** restores the tarkov.dev formula.
