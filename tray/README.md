@@ -49,7 +49,9 @@ on do not count. Exfil never takes a screenshot for you.
 To open the window again, start Exfil from the Start Menu. If Exfil is already running, it opens its
 settings window. It does not start a second copy.
 
-To update: quit Exfil from the tray icon, then run the new `exfil-tray.exe` and click **Yes**.
+To update an installed copy, click **Check for updates…** in the tray menu. Check the version and click **Yes**.
+Exfil verifies the ZIP against the SHA-256 checksum from GitHub, replaces the program and restarts. It keeps your settings.
+If your version has no update command, quit Exfil and run the new `exfil-tray.exe` once. Click **Yes** to install it.
 
 To remove:
 
@@ -76,7 +78,8 @@ The uninstaller removes only these places. It never touches the game or its fold
 
 ## What Exfil sends
 
-Exfil connects only to the Exfil squad server (`tarkov-savior-sync.troyjohnson.workers.dev`). It writes only
+When you check for updates, Exfil contacts GitHub for the latest public release. It downloads the ZIP only after you confirm.
+Exfil sends game progress to the Exfil squad server (`tarkov-savior-sync.troyjohnson.workers.dev`). It writes only
 to your own player in your private squad:
 
 - `live-raid`: raid state, map id, game mode, raid start and end time, and your position if you turned it on.
@@ -109,7 +112,7 @@ Exfil never sends raw log lines, profile ids, account ids, tokens, or server add
 7. Run as a normal user. No admin rights, no driver, no service.
 8. Run from `%LocalAppData%\Programs\Exfil`, with the plain name `exfil-tray.exe`. No packers.
 9. Send only parsed events. Never send raw log lines, profile ids, account ids, or tokens.
-10. Connect only to the Exfil squad server, and share only with your private squad.
+10. Share progress only with your private squad. Contact GitHub only for updates you request.
 11. If a log format changes, skip what Exfil cannot read and show it on the Status page. Never work around a
     BattlEye block.
 12. No game login, no trader or flea or hideout automation, and no "Tarkov" in the app name.

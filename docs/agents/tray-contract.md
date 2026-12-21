@@ -17,7 +17,8 @@ rules for the tray app" table). In short:
 8. Installs/runs from %LocalAppData%\Programs\Exfil (the app may copy itself there on first run; or ship an installer zip
    with clear instructions). Plain names: process "exfil-tray.exe", window titles "Exfil". No packers (no UPX/VMProtect).
 9. Send only parsed events (below). Never upload raw log lines, profile IDs, account IDs, tokens.
-10. Connect only to the squad Worker endpoint. Share only within the private squad.
+10. Send progress only to the squad Worker. For user-requested updates, read public Exfil releases from GitHub over HTTPS.
+    Ask before downloading. Verify the ZIP against the release digest before replacing the installed program.
 11. Fail safely on unknown formats; never work around a BattlEye block; tell the user.
 12. No BSG login; no trader/flea/hideout automation. App name "Exfil", no "Tarkov" in the binary name. Safety note in
     README: what it reads, what it never does, "not affiliated with or approved by Battlestate Games; use at your own risk";
