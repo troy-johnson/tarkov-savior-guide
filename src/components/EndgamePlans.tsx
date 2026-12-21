@@ -95,6 +95,7 @@ function BtrPlan({ plan, all }: { plan: ReturnType<typeof endgame>['btr']; all: 
       if (!visible.length) return null;
       return <div key={title}>
         <h4>{title}</h4>
+        {title === 'Lighthouse' && rows.some(r => r.task.id.startsWith('btr-')) && <p className="small">Update these quests manually. The tray cannot track them yet.</p>}
         {title === 'Driver finale' && <p className="small">For The Price of Independence, bring two yellow flares. Transit Customs → Reserve → Woods → Lighthouse.</p>}
         {visible.map(({ task, state, trader, route }) => <div className="row" key={task.id}>
           <div className="row__main">

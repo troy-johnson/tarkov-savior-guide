@@ -23,6 +23,7 @@ const finale = 'The Price of Independence';
 const skier = 'Choose Your Friends Wisely';
 const btrGroups = [
   ['Getting started', ['A Helping Hand', 'Shipping Delay - Part 1', 'Shipping Delay - Part 2', 'Hot Wheels']],
+  ['Lighthouse', ['Honest Review', "I'm Something of a BTR Myself"]],
   ['After Hot Wheels', ['Swift Retribution', "Hot Wheels - Let's Try Again", 'Inevitable Response', 'Building Foundations', 'Natural Exchange']],
   ['Prapor route', ['Forge a Friendship', 'Half-Empty', 'Stick in the Wheel', '6744a728352b4da8e003eda9']],
   ['Ragman route', ['Another Shipping Delay', 'Ask for Directions', 'Stabilize Business', '6744a9dfef61d56e020b5c4a']],
