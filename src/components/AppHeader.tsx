@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { SyncStatus } from '../hooks/useProgress';
+import { TRAY_DOWNLOAD } from '../lib/trayRelease';
 import { SyncDot } from './SquadPanel';
 import { UniversalSearch } from './UniversalSearch';
 import type { Route } from '../hooks/useRoute';
@@ -103,7 +104,8 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
           <input ref={fileRef} type="file" accept="application/json,.json" hidden
             onChange={(e) => { const f = e.target.files?.[0]; if (f) onImport(f); e.target.value = ''; }} />
           {message ? <p className="small" role="status">{message}</p> : null}
-          <a className="btn wide" href="#/tray" onClick={() => setOpen(false)}>Exfil tray app: live raid status</a>
+          <a className="btn wide" href={TRAY_DOWNLOAD}>Download latest tray app (Windows ZIP)</a>
+          <a className="btn wide" href="#/tray" onClick={() => setOpen(false)}>Tray setup and live raid status</a>
           <p className="small muted">ⓘ {isSquad ? 'Export and import act on your own progress in the squad.' : 'Progress is saved in this browser only. Export it, or create a squad, to use it elsewhere.'}</p>
         </div>
       ) : null}

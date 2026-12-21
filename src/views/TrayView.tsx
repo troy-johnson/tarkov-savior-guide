@@ -1,7 +1,6 @@
 import { useNow, type LivePlayer } from '../hooks/useLiveRaid';
 import { agoText, type LiveRaid } from '../lib/liveRaid';
-
-export const TRAY_DOWNLOAD = 'https://github.com/troy-johnson/tarkov-savior-guide/releases/latest';
+import { TRAY_DOWNLOAD, TRAY_RELEASE } from '../lib/trayRelease';
 
 // The last event, whatever its age: "In raid on Woods", "Queuing for Customs".
 function eventText(l: LiveRaid) {
@@ -39,7 +38,8 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
             <li>trader quests you start or finish, and your player level;</li>
             <li>if you turn it on: your position from the file name of a screenshot you take in raid.</li>
           </ul>
-          <a className="btn primary" href={TRAY_DOWNLOAD} target="_blank" rel="noreferrer">Download the tray app (GitHub)</a>
+          <a className="btn primary" href={TRAY_DOWNLOAD}>Download latest tray app (Windows ZIP)</a>
+          <p className="small"><a href={TRAY_RELEASE} target="_blank" rel="noreferrer">Release notes and checksums on GitHub</a></p>
         </section>
         <section className="card pad">
           <h2 className="h2">Set it up</h2>

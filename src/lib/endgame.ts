@@ -19,11 +19,43 @@ export const lightSteps = [
   ['acquainted', 'Getting Acquainted', 'Lighthouse · Find the V3 drive, reflash the DSP transmitter and visit Lightkeeper.'],
 ] as const;
 
+const finale = 'The Price of Independence';
+const skier = 'Choose Your Friends Wisely';
+const btrGroups = [
+  ['Getting started', ['A Helping Hand', 'Shipping Delay - Part 1', 'Shipping Delay - Part 2', 'Hot Wheels']],
+  ['After Hot Wheels', ['Swift Retribution', "Hot Wheels - Let's Try Again", 'Inevitable Response', 'Building Foundations', 'Natural Exchange']],
+  ['Prapor route', ['Forge a Friendship', 'Half-Empty', 'Stick in the Wheel', '6744a728352b4da8e003eda9']],
+  ['Ragman route', ['Another Shipping Delay', 'Ask for Directions', 'Stabilize Business', '6744a9dfef61d56e020b5c4a']],
+  ['Driver finale', ['Protect the Sky', 'Discombobulate', finale]],
+  ['Skier alternative', ['The Higher They Fly', 'Route Deviation', 'Hindsight 20/20', 'Key Partner', 'Killer Argument', skier]],
+  ['Other Driver quests', ['Stick to It', 'Saving Private Roman', 'A Bitter Victory', 'Hangover', 'Sensory Analysis - Part 1', 'Sensory Analysis - Part 2']],
+] as const;
+
 export function endgame(data: TraderTaskFile, records: Record<string, StepProgressRecord>) {
   const levels = parseLevels(records[LEVELS_KEY]?.current_note);
   const status = (id: string) => records[taskKey(id)]?.status ?? 'not_started';
   const trader = (id: string) => data.traders[id]?.name ?? id;
   const states = evaluateTasks(data.tasks, status, trader, levels);
+  const byId = new Map(data.tasks.map(t => [t.id, t]));
+  // Each finale points to a different Battery Change ID.
+  const route = (task: TraderTaskFile['tasks'][number]) => {
+    if (task.name !== finale) return '';
+    const battery = task.requires?.map(r => byId.get(r.task)).find(t => t?.name === 'Battery Change');
+    const prerequisite = battery?.requires?.[0];
+    return prerequisite ? byId.get(prerequisite.task)?.name : undefined;
+  };
+  const btrRow = (task: TraderTaskFile['tasks'][number]) => ({
+    task, trader: trader(task.trader), state: states.get(task.id)!, route: route(task),
+  });
+  const groups = btrGroups.map(([title, keys]) => ({
+    title, rows: keys.flatMap(key => data.tasks.filter(t => t.id === key || t.name === key).map(btrRow)),
+  }));
+  const main = groups.flatMap(g => g.rows);
+  const included = new Set(main.map(r => r.task.id));
+  const extra = data.tasks.filter(t => !included.has(t.id) && trader(t.trader) === 'BTR Driver');
+  groups.at(-1)!.rows.push(...extra.map(btrRow));
+  const driverDone = main.some(r => r.task.name === finale && r.state.isDone);
+  const skierDone = main.some(r => r.task.name === skier && r.state.isDone);
   const collector = data.tasks.find(t => t.name === 'Collector');
   const quests = data.tasks.filter(t => t.kappa && t !== collector && (!levels.side || !t.faction || t.faction === levels.side))
     .map(t => ({ task: t, state: states.get(t.id)!, trader: trader(t.trader) }));
@@ -37,6 +69,7 @@ export function endgame(data: TraderTaskFile, records: Record<string, StepProgre
     name: t.name, current: levels.ll?.[id], required, met: (levels.ll?.[id] ?? 0) >= required,
   }));
   return {
+    btr: { groups, driverDone, skierDone },
     quests, collector, key, items, level: levels.level,
     kappaTraders: loyalty(4), lightTraders: loyalty(3),
     kappaDone: records[key]?.status === 'done', access: records[ACCESS]?.status === 'done',

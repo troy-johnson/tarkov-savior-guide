@@ -37,6 +37,7 @@ import { LOCATION_IDS } from './data/locationIds';
 import type { LivePlayer } from './hooks/useLiveRaid';
 import { useRaidHistory } from './components/RaidHistory';
 import { TrayView } from './views/TrayView';
+import { TRAY_DOWNLOAD } from './lib/trayRelease';
 import { CreditsView } from './views/CreditsView';
 import { GameArtCredit } from './components/GameImage';
 
@@ -209,6 +210,7 @@ function App() {
 
       {inRaid ? null : dialog}
       {inRaid ? null : <footer className="credits small">
+        <p><a href={TRAY_DOWNLOAD}>Download latest tray app (Windows ZIP)</a> · <a href="#/tray">Setup and safety</a></p>
         <GameArtCredit />
         <p>{Object.values(fieldData.attribution).join(' ')}</p>
         <p>Showing {playModeLabel(p.mode)} progress (kept separately per game mode). Quest data verified {questDataVerifiedOn} (patch {questDataGamePatch}). {session ? 'Squad progress is saved on Cloudflare and shared with everyone who has the invite link.' : 'Progress is saved in this browser only.'}</p>

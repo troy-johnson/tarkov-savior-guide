@@ -9,6 +9,28 @@ import type { StepProgressRecord } from '../src/types.ts';
 const data = base as TraderTaskFile;
 const row: StepProgressRecord = { step_id: '', status: 'not_started', run_id: 'test', current_note: '', updated_at: '' };
 for (const mode of [data, applyTaskDiff(data, diff as TraderTaskDiff)]) {
+  test(`${mode.mode}: BTR covers each Driver quest once and separates the two finales`, () => {
+    const rows = endgame(mode, {}).btr.groups.flatMap(g => g.rows);
+    assert.equal(new Set(rows.map(r => r.task.id)).size, rows.length);
+    for (const t of mode.tasks.filter(t => mode.traders[t.trader].name === 'BTR Driver')) {
+      assert.ok(rows.some(r => r.task.id === t.id), t.name);
+    }
+    const endings = rows.filter(r => r.task.name === 'The Price of Independence');
+    assert.deepEqual(endings.map(r => r.route).sort(), ['Stabilize Business', 'Stick in the Wheel']);
+    for (const ending of endings) {
+      const plan = endgame(mode, { [taskKey(ending.task.id)]: { ...row, status: 'done' } });
+      assert.ok(plan.btr.driverDone && !plan.btr.skierDone);
+    }
+    const skier = rows.find(r => r.task.name === 'Choose Your Friends Wisely')!;
+    const plan = endgame(mode, { [taskKey(skier.task.id)]: { ...row, status: 'done' } });
+    assert.ok(plan.btr.skierDone && !plan.btr.driverDone);
+  });
+  test(`${mode.mode}: failing Hot Wheels opens the retry instead of Swift Retribution`, () => {
+    const plan = endgame(mode, { [taskKey('673f4e956f1b89c7bc0f56ef')]: { ...row, status: 'blocked' } });
+    const rows = plan.btr.groups.flatMap(g => g.rows);
+    assert.ok(rows.find(r => r.task.name === "Hot Wheels - Let's Try Again")!.state.isAvailable);
+    assert.equal(rows.find(r => r.task.name === 'Swift Retribution')!.state.isAvailable, false);
+  });
   test(`${mode.mode}: Collector links to its prerequisites and distinct item checks`, () => {
     const plan = endgame(mode, {});
     assert.ok(plan.collector && plan.items.length && plan.quests.length);
