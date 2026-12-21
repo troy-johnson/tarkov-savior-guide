@@ -179,6 +179,7 @@ function App() {
       ) : null}
       {route.view === 'quests' && !needsPick ? (
         <QuestsView players={players} me={me} progressByPlayer={p.progressByPlayer} mapSlugParam={route.map} taskParam={route.task} go={go}
+          profile={p.run.id} mode={p.mode} importQuests={p.importQuests} connected={!session || p.sync === 'live'}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
           setTaskStatuses={(taskIds, status, playerId) => p.setStatusMany(taskIds.map(taskKey), status, playerId ?? me)}
           ask={ask} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { seedQuestSteps, seedStoryQuests } from '../data/tasks';
 import { evaluateSteps, linkedStepIds, openPrerequisites } from '../lib/dependencies';
 import { connectSquad, createSquad, readSession, writeSession, type Connection, type Player, type ServerMessage, type Session } from '../lib/squad';
-import { LEVELS_KEY, TASK_KEY } from '../lib/traderTasks';
+import { LEVELS_KEY, TASK_KEY, taskKey } from '../lib/traderTasks';
+import type { Change } from '../lib/questHistory';
 import { PLAY_MODE_KEY, isPlayMode, modeView, rawKey, replaceMode, type PlayMode } from '../lib/playMode';
 import { HIDEOUT_KEY } from '../lib/hideout';
 import { TIMER_KEY } from '../lib/hideoutTimers';
@@ -266,7 +267,7 @@ export function useProgress() {
   }, [commit, me, runId]);
 
   // Undo only the exact batch that this browser wrote. Keep later edits intact.
-  const finishChapter = (changes: StepView[]) => {
+  const applyBatch = (changes: { id: string; status: StepStatus }[]) => {
     const records: ProgressMap = {};
     const previous: ProgressMap = {};
     const now = new Date().toISOString();
@@ -274,20 +275,23 @@ export function useProgress() {
       const key = rawKey(mode, step.id);
       const row = ref.current[me]?.[key] ?? createDefaultProgress(runId, key);
       previous[key] = row;
-      records[key] = { ...row, status: 'done', updated_at: now };
+      records[key] = { ...row, status: step.status, updated_at: now };
     }
     commit(me, records);
     return () => {
       const restore: ProgressMap = {};
       for (const [key, row] of Object.entries(previous)) {
         const latest = ref.current[me]?.[key];
-        if (latest?.updated_at !== now || latest.status !== 'done') return false;
+        if (latest?.updated_at !== now || latest.status !== records[key].status) return false;
         restore[key] = { ...latest, status: row.status, updated_at: new Date().toISOString() };
       }
       commit(me, restore);
       return true;
     };
   };
+
+  const finishChapter = (changes: StepView[]) => applyBatch(changes.map(({ id }) => ({ id, status: 'done' })));
+  const importQuests = (changes: Change[]) => applyBatch(changes.map(({ id, status }) => ({ id: taskKey(id), status })));
 
   // Story steps before `stepId` in its chain that this player has not done.
   const openPrereqs = useCallback((stepId: string, player = me) =>
@@ -430,7 +434,7 @@ export function useProgress() {
     // progressByPlayer: the current mode's records. rawProgress: every mode, raw keys (for the squad panel).
     progressByPlayer: modeProgress, rawProgress: progressByPlayer, mode, setMode,
     run: { id: session ? (players.find((p) => p.id === me)?.name ?? 'Squad') : runId },
-    session, players, me, sync, finishChapter,
+    session, players, me, sync, finishChapter, importQuests,
     setStatus, setStatusMany, openPrereqs, setSubstep, updateStep, updateRaw, exportProgress, importProgress, selectRun,
     startSquad, openSquad, chooseMe, joinAs, leaveSquad,
   };

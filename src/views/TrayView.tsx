@@ -23,6 +23,7 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
         <div><h1 className="h2">Exfil tray app</h1><span className="small muted">Live raid status for your squad, from the game's log files.</span></div>
       </div>
       <section className="card pad traystatus" aria-live="polite">
+        <a href="#/quests/catch-up">Catch up my quests from logs or screenshots</a>
         <p className="traystatus__line">
           {mine?.live ? <>Last event from the tray app: <b>{eventText(mine.live)}</b>, {agoText(mine.live.updatedAt, now)}.</> : 'No tray app events yet.'}
         </p>
