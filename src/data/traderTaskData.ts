@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { applyTaskDiff, type TraderTaskDiff, type TraderTaskFile } from '../lib/traderTasks';
 import type { GameMode } from './mapIntel';
+import { withLighthouseBtr } from '../lib/lighthouseBtr';
 
 // Loads src/data/trader-tasks.json once (about 60 kB gzip), for the Quests tab and the raid planner. PvE mode also
 // loads trader-tasks-pve.json (about 4 kB gzip: only the quests that differ) and applies it on top.
@@ -11,8 +12,8 @@ const loading: Partial<Record<GameMode, Promise<TraderTaskFile>>> = {};
 const loadBase = () => import('./trader-tasks.json').then((m) => m.default as unknown as TraderTaskFile);
 function load(mode: GameMode): Promise<TraderTaskFile> {
   loading[mode] ??= (mode === 'pve'
-    ? Promise.all([load('regular'), import('./trader-tasks-pve.json')]).then(([base, d]) => applyTaskDiff(base, d.default as unknown as TraderTaskDiff))
-    : loadBase()).then((d) => (cache[mode] = d));
+    ? Promise.all([loadBase(), import('./trader-tasks-pve.json')]).then(([base, d]) => applyTaskDiff(base, d.default as unknown as TraderTaskDiff))
+    : loadBase()).then((d) => (cache[mode] = withLighthouseBtr(d)));
   return loading[mode]!;
 }
 

@@ -70,7 +70,7 @@ export function applyTaskDiff(base: TraderTaskFile, diff: TraderTaskDiff): Trade
 // Status meaning for a quest: not_started = not taken, in_progress = active (taken), done = complete, blocked = failed.
 export type TaskStatus = 'not_started' | 'in_progress' | 'blocked' | 'done';
 export const taskKey = (taskId: string) => `task-${taskId}`;
-export const TASK_KEY = /^task-[0-9a-f]{24}$/;
+export const TASK_KEY = /^task-(?:[0-9a-f]{24}|btr-honest-review|btr-myself)$/;
 
 export const ANY_MAP = 'Any map';
 

@@ -2,13 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import base from '../src/data/trader-tasks.json' with { type: 'json' };
 import diff from '../src/data/trader-tasks-pve.json' with { type: 'json' };
-import { applyTaskDiff, taskKey, type TraderTaskFile, type TraderTaskDiff } from '../src/lib/traderTasks.ts';
+import { applyTaskDiff, taskKey, TASK_KEY, type TraderTaskFile, type TraderTaskDiff } from '../src/lib/traderTasks.ts';
+import { withLighthouseBtr } from '../src/lib/lighthouseBtr.ts';
 import { ACCESS, endgame, lightSteps } from '../src/lib/endgame.ts';
 import type { StepProgressRecord } from '../src/types.ts';
 
 const data = base as TraderTaskFile;
 const row: StepProgressRecord = { step_id: '', status: 'not_started', run_id: 'test', current_note: '', updated_at: '' };
 for (const mode of [data, applyTaskDiff(data, diff as TraderTaskDiff)]) {
+  test(`${mode.mode}: Honest Review unlocks the Lighthouse follow-up`, () => {
+    const full = withLighthouseBtr(mode);
+    const group = endgame(full, {}).btr.groups.find(g => g.title === 'Lighthouse')!;
+    const [review, next] = group.rows;
+    assert.equal(group.rows.length, 2);
+    assert.equal(review.task.name, 'Honest Review');
+    assert.deepEqual(review.task.maps, ['Lighthouse']);
+    assert.equal(review.task.objectives.filter(o => o.type === 'visit').length, 3);
+    assert.ok(group.rows.every(r => TASK_KEY.test(taskKey(r.task.id))));
+    assert.equal(next.state.isAvailable, false);
+    const done = endgame(full, { [taskKey(review.task.id)]: { ...row, status: 'done' } });
+    assert.ok(done.btr.groups.flatMap(g => g.rows).find(r => r.task.id === next.task.id)?.state.isAvailable);
+    assert.equal(withLighthouseBtr(full).tasks.length, full.tasks.length);
+  });
   test(`${mode.mode}: BTR covers each Driver quest once and separates the two finales`, () => {
     const rows = endgame(mode, {}).btr.groups.flatMap(g => g.rows);
     assert.equal(new Set(rows.map(r => r.task.id)).size, rows.length);
