@@ -17,8 +17,15 @@ import {
 } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 import { useTaskData } from '../data/traderTaskData';
+import { QuestCatchup } from '../components/QuestCatchup';
+import type { PlayMode } from '../lib/playMode';
+import type { Change } from '../lib/questHistory';
 
 type Props = {
+  profile: string;
+  connected: boolean;
+  mode: PlayMode;
+  importQuests: (changes: Change[]) => () => boolean;
   players: Player[];
   me: string;
   progressByPlayer: Record<string, Record<string, StepProgressRecord>>;
@@ -246,7 +253,7 @@ function LevelsPanel({ data, mine, squad, onChange }: {
   );
 }
 
-export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskParam, go, setTaskStatus, setTaskStatuses, ask, setLevels, dataMode }: Props) {
+export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskParam, go, setTaskStatus, setTaskStatuses, ask, setLevels, dataMode, mode, profile, connected, importQuests }: Props) {
   const { data, error } = useTaskData(dataMode);
   const [filters, setFiltersState] = useState<Filters>(() => {
     try { return { ...defaultFilters, ...JSON.parse(window.localStorage.getItem(FILTER_KEY) ?? '{}') }; } catch { return defaultFilters; }
@@ -379,6 +386,8 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
 
   return (
     <main className="page quests" data-domain="quest">
+      <QuestCatchup key={`${me}:${profile}:${mode}`} data={data} mode={mode} player={profile} expanded={mapSlugParam === 'catch-up'}
+        connected={connected} status={id => progressByPlayer[me]?.[taskKey(id)]?.status ?? 'not_started'} apply={importQuests} />
       <section className="pick">
         <div className="sectionhead">
           <h1 className="h2">Trader quests by map</h1>
