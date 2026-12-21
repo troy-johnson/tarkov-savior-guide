@@ -19,6 +19,7 @@ import (
 	"github.com/troy-johnson/tarkov-savior-guide/tray/com"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/icon"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/install"
+	"github.com/troy-johnson/tarkov-savior-guide/tray/update"
 	"github.com/troy-johnson/tarkov-savior-guide/tray/window"
 )
 
@@ -31,6 +32,16 @@ func prepare() bool {
 	paths, pathErr := install.DefaultPaths()
 	installed := pathErr == nil && samePath(self, paths.Exe)
 	mutex, err := windows.CreateMutex(nil, false, com.String(install.MutexName))
+	if installed && len(os.Args) == 2 && os.Args[1] == "--after-update" {
+		// The previous version quits only after it starts this process successfully.
+		for i := 0; i < 100 && err == windows.ERROR_ALREADY_EXISTS; i++ {
+			if mutex != 0 {
+				windows.CloseHandle(mutex)
+			}
+			time.Sleep(100 * time.Millisecond)
+			mutex, err = windows.CreateMutex(nil, false, com.String(install.MutexName))
+		}
+	}
 	if err == windows.ERROR_ALREADY_EXISTS {
 		// A second start of the installed app (Start Menu, the exe): the running copy opens its window.
 		if installed && install.Signal(install.ShowEvent) {
@@ -43,6 +54,7 @@ func prepare() bool {
 		return true
 	}
 	if installed {
+		_ = os.Remove(paths.Exe + ".previous")
 		// Repair the shortcut and keep the "Apps & features" entry up to date.
 		if err := install.EnsureShortcut(paths); err != nil {
 			log.Printf("start menu shortcut: %v", err)
@@ -81,6 +93,28 @@ func samePath(a, b string) bool {
 }
 
 func uninstall() { install.Uninstall() }
+
+func checkUpdate(progress func(string)) []byte {
+	release, err := update.Latest(version)
+	if err != nil {
+		message("Exfil could not check for updates: "+err.Error(), windows.MB_ICONWARNING)
+		return nil
+	}
+	if release == nil {
+		message("Exfil "+version+" is up to date.", windows.MB_ICONINFORMATION)
+		return nil
+	}
+	if message("Update Exfil "+version+" to "+release.Version+"?\n\nExfil will download the update from GitHub, verify it and restart. Your settings will stay the same.", windows.MB_YESNO|windows.MB_ICONQUESTION) != 6 {
+		return nil
+	}
+	progress("Downloading " + release.Version + "…")
+	exe, err := release.Download()
+	if err != nil {
+		message("Exfil could not download the update: "+err.Error(), windows.MB_ICONWARNING)
+		return nil
+	}
+	return exe
+}
 
 func copyFile(from, to string) error {
 	if err := os.MkdirAll(filepath.Dir(to), 0o755); err != nil {
@@ -209,6 +243,11 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 		status := systray.AddMenuItem("Status", "Show the status page")
 		settingsItem := systray.AddMenuItem("Settings…", "Open the settings")
 		site := systray.AddMenuItem("Open Exfil", "Open the Exfil site")
+		paths, pathErr := install.DefaultPaths()
+		self, _ := os.Executable()
+		const checkTitle = "Check for updates…"
+		check := systray.AddMenuItem(checkTitle, "Exfil "+version)
+		ready := make(chan []byte, 1)
 		systray.AddSeparator()
 		pause := systray.AddMenuItemCheckbox("Pause", "Read and send nothing", a.Config().Paused)
 		quit := systray.AddMenuItem("Quit", "Quit Exfil")
@@ -218,7 +257,7 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 		if err := install.Listen(func() { openPage(srv.URL("/")) }, systray.Quit); err != nil {
 			log.Printf("listen for a second start: %v", err)
 		}
-		update := func() string {
+		refreshStatus := func() string {
 			s := a.Summary()
 			status.SetTitle("Status: " + s)
 			systray.SetTooltip(title + ": " + s)
@@ -240,13 +279,14 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 		}
 		go func() {
 			tick := time.NewTicker(2 * time.Second)
+			checking := false
 			defer tick.Stop()
-			last := update()
+			last := refreshStatus()
 			for {
 				select {
 				case <-tick.C:
 					if s := key(a); s != last {
-						last = update()
+						last = refreshStatus()
 					}
 				case <-status.ClickedCh:
 					openPage(srv.URL("/status"))
@@ -254,9 +294,37 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 					openPage(srv.URL("/"))
 				case <-site.ClickedCh:
 					openURL(app.SiteURL)
+				case <-check.ClickedCh:
+					if checking {
+						continue
+					}
+					if pathErr != nil || !samePath(self, paths.Exe) {
+						message("Install Exfil first. Restart this copy and choose Yes at the installation prompt.", windows.MB_ICONINFORMATION)
+						continue
+					}
+					checking = true
+					check.SetTitle("Checking for updates…")
+					go func() { ready <- checkUpdate(check.SetTitle) }()
+				case exe := <-ready:
+					checking = false
+					check.SetTitle(checkTitle)
+					if exe == nil {
+						continue
+					}
+					err := update.Replace(paths.Exe, exe, func() error {
+						cmd := exec.Command(paths.Exe, "--after-update")
+						cmd.Dir = paths.Dir
+						return cmd.Start()
+					})
+					if err != nil {
+						message("Exfil could not install the update: "+err.Error(), windows.MB_ICONWARNING)
+						continue
+					}
+					systray.Quit()
+					return
 				case <-pause.ClickedCh:
 					a.TogglePause()
-					last = update()
+					last = refreshStatus()
 				case <-quit.ClickedCh:
 					systray.Quit()
 					return
