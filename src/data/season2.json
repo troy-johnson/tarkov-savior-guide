@@ -2,7 +2,7 @@
  "built_at": "2026-12-25",
  "source": "https://escapefromtarkov.fandom.com/wiki/Season_2:_UNTAR_Control",
  "attribution": "Season 2 modifiers: Escape from Tarkov Wiki contributors (CC BY-NC-SA).",
- "official": "Official sheet: Nikita Buyanov on X, 19 November 2026. BSG says values may change before the season starts.",
+ "official": "Official sheet: Nikita Buyanov on X, 25 December 2026. BSG says values may change before the season starts.",
  "modifiers": [
   {
    "id": "untar-control",
@@ -185,7 +185,7 @@
    "name": "Sailor's Nostalgia",
    "kind": "positive",
    "points": -2,
-   "effect": "Consuming canned fish grants the Health Regeneration (+1) effect for 500 seconds",
+   "effect": "Consuming canned fish grants the Health Regeneration (+1) effect for 600 seconds",
    "note": ""
   },
   {
@@ -466,7 +466,7 @@
    "kind": "negative",
    "points": 2,
    "effect": "Become allergic to 4 random items from the Provisions or Medication category",
-   "note": "The three items are determined on character creation and may be any drug, injector, drink, or food.\nThe effect can be tested in the practice mode.\nAllergens can be consumed in the Hideout without any negative effects.\nRandom three of the following health effects get applied upon consuming an allergen:\nPain for 30 seconds\nTremor for 20 seconds\nTunnel vision for 20 seconds\nDecreased health regeneration (-6/s) for 30 seconds\nDecreased hydration recovery (-6/s) for 30 seconds\nDecreased energy recovery (-6/s) for 30 seconds"
+   "note": "The four items are determined on character creation and may be any drug, injector, drink, or food.\nThe effect can be tested in the practice mode.\nAllergens can be consumed in the Hideout without any negative effects.\nRandom three of the following health effects get applied upon consuming an allergen:\nPain for 30 seconds\nTremor for 20 seconds\nTunnel vision for 20 seconds\nDecreased health regeneration (-6/s) for 30 seconds\nDecreased hydration recovery (-6/s) for 30 seconds\nDecreased energy recovery (-6/s) for 30 seconds"
   },
   {
    "id": "broken-secure-container",

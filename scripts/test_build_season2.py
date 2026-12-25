@@ -100,6 +100,11 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(mods[2]["note"], "Every week, Fence sends 150,000 Roubles.")
         self.assertEqual(mods[3]["note"], "Random effects:\nPain for 30 seconds")
 
+    def test_wiki_errors_are_set_to_the_official_sheet(self):
+        self.assertEqual(b.plain("Consuming canned fish grants the Health Regeneration (+1) effect for 500 seconds"),
+                         "Consuming canned fish grants the Health Regeneration (+1) effect for 600 seconds")
+        self.assertEqual(b.plain("The three items are determined on character creation"), "The four items are determined on character creation")
+
     def test_check_reports_a_broken_parse(self):
         mods = b.parse_modifiers(PAGE)
         self.assertIn("global: 1 modifiers, expected 6", b.check(mods))

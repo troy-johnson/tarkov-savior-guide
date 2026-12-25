@@ -226,7 +226,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
         </div>
       </div>
       <p className="small muted">
-        Modifier data from the <a href={data.source}>Escape from Tarkov Wiki</a> ({data.attribution} Changed: wiki spellings set to the official sheet), as of {data.built_at}. {data.official}
+        Modifier data from the <a href={data.source}>Escape from Tarkov Wiki</a> ({data.attribution} Changed: wiki spellings and values set to the official sheet), as of {data.built_at}. {data.official}
       </p>
     </main>
   );
