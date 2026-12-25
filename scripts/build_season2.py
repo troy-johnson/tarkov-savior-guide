@@ -3,7 +3,8 @@
 The wiki page "Season 2: UNTAR Control" has three tables under "Seasonal Modifiers": Global Modifiers (no points),
 Personal Positive Modifiers (they cost points, shown as -1 to -8), and Personal Negative Modifiers (they give points,
 +1 to +8). Each row is: icon, name, effect, and (personal tables) points and notes. Nikita Buyanov posted the
-official sheet on X on 19 November 2026; BSG says the values may change before the season starts.
+official sheet on X on 19 November 2026 and again on 25 December 2026 (https://x.com/nikgeneburn/status/2136418974850035845);
+BSG says the values may change before the season starts.
 
 The script stops, and keeps the old JSON, when the parse looks broken: the counts are not 6 / 31 / 25, a name or an
 effect is empty, or a point value has the wrong sign. When a name or a point value only differs from CROSS_CHECK (a
@@ -29,7 +30,14 @@ SECTIONS = {"Global Modifiers": "global", "Personal Positive Modifiers": "positi
 # Wiki spellings that differ from the official sheet. "Reps Builders" builds with Ref's currency (GP coins and Lega
 # Medals), and the sheet writes "UNTAR" and "PMCs" in capitals.
 NAME_FIX = {"Reps Builders": "Ref's Builders", "Untar Control": "UNTAR Control", "Smart Pmcs": "Smart PMCs"}
-TEXT_FIX = {"Liga Medals": "Lega Medals", "This skills progression": "This skill's progression"}
+# The last two are wiki errors against the sheet of 25 December 2026. Remove them when the wiki is right, or when BSG
+# changes the values.
+TEXT_FIX = {
+    "Liga Medals": "Lega Medals",
+    "This skills progression": "This skill's progression",
+    "Health Regeneration (+1) effect for 500 seconds": "Health Regeneration (+1) effect for 600 seconds",
+    "The three items are determined on character creation": "The four items are determined on character creation",
+}
 
 # Names and points from a second source (timesaver.gg summary of the official sheet, checked 2026-12-09). Only the
 # names and numbers are used, as a check; no text is copied from it.
@@ -184,7 +192,7 @@ def main():
         "built_at": time.strftime("%Y-%m-%d", time.gmtime()),
         "source": "https://escapefromtarkov.fandom.com/wiki/Season_2:_UNTAR_Control",
         "attribution": "Season 2 modifiers: Escape from Tarkov Wiki contributors (CC BY-NC-SA).",
-        "official": "Official sheet: Nikita Buyanov on X, 19 November 2026. BSG says values may change before the season starts.",
+        "official": "Official sheet: Nikita Buyanov on X, 25 December 2026. BSG says values may change before the season starts.",
         "modifiers": mods,
     }
     # Write a temp file, then rename, so a failed write never leaves a half file.
