@@ -1,6 +1,35 @@
-# Session handoff (2026-12-12)
+# Exfil handoff (2026-12-26)
 
 Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
+
+## Resume here
+
+Season 2 (patch 1.4.0.0) started on 26 December 2026. PRs #98 to #108 are merged and live, and no PR is open. All 215 tests passed.
+
+**Season 2 facts to keep**
+
+- Perk points must be even (net exactly 0) and there is no cap. Troy confirmed this.
+- BSG changed seven point values at launch. The sheet of 25 December is out of date; `season2.json` has the launch values.
+- Official patch notes: https://telegra.ph/Patch-1400-12-26-2 (the escapefromtarkov.com page returns no text to scripts).
+- Extract rules changed on seven maps (`CHANGED_MAPS`). In Seasonal, car extracts cost euros. BSG gave no fees and named no extracts.
+
+**Season 2 data still missing:** End of the Line map, boss Povodyr, The Guiding Hand and UNTAR Control tasks, Season 2 document spots, car fees in euros, and the Street Tax amount. Check the wiki and tarkov.dev again.
+
+**Suggested next check:** Verify raid history after a real squad raid. Desktop and 390px Chrome checks used simulated tray reports.
+
+1. Keep Exfil open with the regular tray running for each player.
+2. Open **Pick a raid → Raid history** after extraction or death. Compare each player's map, outcome and duration with the game.
+3. Reload the page. Verify one result per player and check the player and mode filters.
+4. Toggle Story steps and Trader quests separately. Compare the recommended map and player counts with the active objectives.
+
+The browser keeps 100 results per squad. Each tray shares only its latest report. Closed browsers can miss raids.
+For missing results, check `src/lib/liveRaid.ts`, `src/lib/raidHistory.ts` and `tests/raidPlanning.test.ts`.
+For rankings, check `src/lib/raidPicks.ts` and `src/hooks/useRaid.ts`. Preserve separate Story and Quests filters.
+
+**Optional Windows trial:** Troy plays borderless and wants one Exfil tray executable. Exclude Overwolf and separate companion apps.
+Read [the prototype instructions](overlay-prototype.md) before packaging or testing. The standard release excludes the prototype.
+The isolated prototype skips squad sync. Test it separately from raid history.
+Check whether clicking the browser checklist interrupts game input. Stop if BattlEye blocks the app. Ban risk remains uncertain.
 
 ## Live now
 
@@ -11,8 +40,8 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 - Owner's real squad: `jplGldwJqcxxnwY8XveLnpCW` (Troy and Brendan). Never write to it from tests or workers.
 - Nightly data refresh: `.github/workflows/refresh-data.yml`, 09:23 UTC. It also saves daily flea prices in
   `public/history/` (price charts); check the first runs with the history step.
-- Tray app: `tray/` (Go, Windows, no cgo). Releases on tags `tray-v*` (`.github/workflows/tray-release.yml`). Latest:
-  `tray-v0.2.0` (settings window, folder picker, Start Menu, uninstall, new logo). NOT yet run on Windows.
+- Tray app: `tray/` (Go, Windows, no cgo). Releases on tags `tray-v*` (`.github/workflows/tray-release.yml`).
+  Troy used the regular tray during Windows raids. The overlay still needs a Windows trial.
 
 ## Working method (used all session)
 
@@ -42,30 +71,43 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 
 ## Waiting on the owner (or Brendan)
 
-1. First Windows run of the tray app (`#/tray` page → download → SmartScreen "More info → Run anyway" → paste the squad
-   invite link → pick the player). Check: tray icon green/grey, settings window, Browse, Start Menu, uninstall, follow
-   my raid, quest ticks. Log formats come from TarkovMonitor's source, not from real logs: fix the parser from what
-   the Status page shows.
+1. Verify Prapor LL3 and Fence +2 in game. Sources disagree. Lightkeeper uses manual milestones because the quest feed omits the reworked chain.
 2. Brendan's progress: import from his screenshots, with the owner's OK before writing.
 3. Lighthouse car extract fee (seen in game; the app says "amount not known").
 4. Troy's 3 unsaved trader quests (Collector, Kind of Sabotage need screenshots; "To the Light - Getting Acquainted" is
    not in tarkov.dev data).
 5. Check the Fallen/Debtor/Survivor steps in game (5 marked NOT VERIFIED).
 
-## Next work (suggested order)
+## Earlier backlog (recheck before starting)
 
-1. Fix what the first tray app run shows (parser, paths, icon states).
+1. Investigate raid clock drift if it recurs after a server restart. Manual corrections apply only to the current tab.
 2. Real-device check of design C and images: iPhone Safari, Firefox, and the Pop out over the game. The CSS uses
    `color-mix` and `:has`.
-3. Season 2 launch (late December 2026): re-check perk values and the point rule against the patch notes
-   (`scripts/build_season2.py` warns on changes), Season 2 extracts, battle pass documents and the daily cap
-   (30 vs 40), the reset rule.
+3. Season 2: add the missing data above. Also check the document daily cap (30 vs 40) and its reset rule in game.
 4. Item images: 66 of 372 Bring/Keys names have no item match (initials shown).
 5. PvE data for Hideout and How to get (still PvP crafts and barters).
 6. Profit: fuel cost and the Bitcoin Farm card count.
 7. Map pins for the Fallen, Debtor, and Survivor steps when a source has positions.
 8. Later: the private repo and a move to Cloudflare Pages (then add the new origin to `ALLOWED_ORIGINS` in
    `worker/src/index.ts`).
+
+## Merged since the previous handoff
+
+- #87–90: Follow my raid status, separate Story and Quests controls, optional overlay prototype and manual raid clock corrections.
+- #91–94: Post-raid review, universal search, shared wishlist and chapter completion with undo. Game logs omit story completion.
+- #95–97: Kappa and Lightkeeper plans, hideout timers, raid history and squad recommendations. Timer reminders appear only inside Exfil.
+
+## Merged after #97, up to 2026-12-26
+
+- #98–100: BTR quest plan, direct tray downloads, and quest progress catch-up from logs, screenshots and required quests.
+- #101: "Check for updates" in the tray app. It is not released: the latest release is still `tray-v0.2.0`. Publish a new
+  tray release, then test the replace and restart steps on Windows.
+- #102–103: Season 2 official sheet, rules banner and starter checklist.
+- #104–105: usability fixes, and the Loot button in the raid bar.
+- #106–108: patch 1.4.0.0 rules, the even-points rule, and the launch perk values.
+
+Possible next work from the usability review: larger squad badges, stacked phone tables, and a fresh-wipe quest level preset.
+Rejected there: hiding Scav extracts on phones, A/B/C quest pin labels, and one combined planner and raid page.
 
 ## Merged on 2026-12-09 to 2026-12-12
 
