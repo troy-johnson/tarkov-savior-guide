@@ -4,8 +4,8 @@ import { taskKey, type TraderTask } from '../lib/traderTasks';
 import type { StepView } from '../types';
 import { noteLevel } from './ui';
 
-export function RaidReview({ map, story, allSteps, quests, close, save }: {
-  map: string; story: StepView[]; allSteps: StepView[]; quests: TraderTask[];
+export function RaidReview({ map, savingTo, story, allSteps, quests, close, save }: {
+  map: string; savingTo: string; story: StepView[]; allSteps: StepView[]; quests: TraderTask[];
   close: () => void; save: (ids: string[]) => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -33,6 +33,7 @@ export function RaidReview({ map, story, allSteps, quests, close, save }: {
   return <dialog ref={ref} aria-labelledby="review-title" onCancel={close} className="card pad"
     style={{ position: 'fixed', color: 'var(--text)', width: 'min(560px, 94vw)', maxHeight: '85dvh', margin: 'auto' }}>
     <h2 id="review-title" className="h2">Post-raid review · {map}</h2>
+    <p>Saving to: <b>{savingTo}</b></p>
     <p>Check only what you completed in game. A quest mark completes the whole quest. Only your progress changes.</p>
     <div className="bringfilter">{['All', 'Story', 'Quests'].map(f =>
       <button key={f} className={filter === f ? 'btn primary' : 'btn'} aria-pressed={filter === f} onClick={() => setFilter(f)}>{f}</button>)}</div>

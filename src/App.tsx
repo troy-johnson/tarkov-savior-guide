@@ -143,6 +143,11 @@ function App() {
     setCounter: (c, playerId) => p.updateRaw(DOCS_RAW_KEY, { current_note: c.count ? JSON.stringify(c) : '' }, playerId),
   } : null;
 
+  // Seasonal mode uses PvP prices, but its flea market has its own rules.
+  const seasonal = p.mode === 'seasonal';
+  const myName = session ? players.find((pl) => pl.id === me)?.name : undefined;
+  const savingTo = [myName, playModeLabel(p.mode)].filter(Boolean).join(' · ');
+
   const needsPick = session && !session.me && route.view !== 'join';
   // The raid screen has its own one-line header, and shows the dialog itself (it can be in the pop-out window).
   const inRaid = route.view === 'raid' && !needsPick;
@@ -169,8 +174,8 @@ function App() {
         <RaidView storyQuests={storyQuests} allSteps={allSteps} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
           players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={p.mode === 'seasonal'}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
-          reviewRaid={(ids) => p.setStatusMany(ids, 'done')} reviewMode={p.mode}
-          syncNote={<><SyncDot sync={sync} /> {playModeLabel(p.mode)}</>} dialog={dialog} docs={docs} live={live} />
+          reviewRaid={(ids) => p.setStatusMany(ids, 'done')} reviewMode={p.mode} savingTo={savingTo}
+          syncNote={<><SyncDot sync={sync} /> {savingTo}</>} dialog={dialog} docs={docs} live={live} />
       ) : null}
       {route.view === 'journal' && !needsPick ? (
         <JournalView storyQuests={storyQuests} allSteps={allSteps} chapterParam={route.chapter} stepParam={route.step} go={go} actions={actions}
@@ -198,9 +203,9 @@ function App() {
           seasonal={p.mode === 'seasonal'} onSeasonal={() => p.setMode('seasonal')}
           setChecklist={(ids) => p.updateRaw(CHECKLIST_RAW_KEY, { current_note: JSON.stringify(ids) })} />
       ) : null}
-      {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} setNote={actions.setNote} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
-      {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
-      {route.view === 'circle' && !needsPick ? <CircleView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
+      {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} setNote={actions.setNote} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} /> : null}
+      {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} /> : null}
+      {route.view === 'circle' && !needsPick ? <CircleView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} /> : null}
       {route.view === 'goals' && !needsPick ? <GoalsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
         key={JSON.stringify([session?.squad, me, run.id, p.mode])} setCheck={p.setSubstep}
         modeLabel={`${playModeLabel(p.mode)} progress${p.mode === 'seasonal' ? ' (prestige list from PvP)' : ''}`} setTick={(id, done) => p.setStatus(achKey(id), done ? 'done' : 'not_started')} /> : null}

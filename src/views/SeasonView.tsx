@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import raw from '../data/season2.json';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { WarnIcon } from '../components/ui';
@@ -102,6 +102,8 @@ function StarterChecklist({ mine, others, seasonal, setChecklist, onSeasonal }: 
 export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setChecklist, onSeasonal, ask }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
+  const modsHead = useRef<HTMLHeadingElement>(null);
+  const toPerks = () => { modsHead.current?.scrollIntoView({ block: 'start' }); modsHead.current?.focus({ preventScroll: true }); };
   const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => ({
     ...p, isMe: p.id === me, picks: parsePerks(rawProgress[p.id]?.[PERKS_RAW_KEY]?.current_note, known),
     checked: parsePerks(rawProgress[p.id]?.[CHECKLIST_RAW_KEY]?.current_note, CHECKLIST_IDS),
@@ -130,6 +132,12 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
         <WarnIcon /> <span>BSG says the values can change before the season starts. BSG has not published a point cap or a pick limit. <b>This planner assumes that your net points must be {MIN_NET_POINTS} or more</b> (negative modifiers pay for positive ones).</span>
       </div>
 
+      <div className="s2jump">
+        <button type="button" className="btn primary" onClick={toPerks}>Plan my perks</button>
+        <span className="small">Your balance: <b className={mineBal.over ? 's2bad' : ''}>{pts(mineBal.net)}</b> · {mineBal.picks} pick{mineBal.picks === 1 ? '' : 's'}</span>
+        <span className="small muted">Perk picks always save to Seasonal{seasonal ? '' : ', even while you view another game mode'}.</span>
+      </div>
+
       <StarterChecklist mine={mine} others={others} seasonal={seasonal} setChecklist={setChecklist} onSeasonal={onSeasonal} />
 
       <div className="s2builds">
@@ -141,7 +149,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
       <div className="s2grid">
         <section className="card pad strip" data-domain="season" aria-label="Modifiers">
           <div className="sectionhead">
-            <h3 className="h3">Personal modifiers</h3><span className="count">{shown.length}</span>
+            <h3 className="h3" ref={modsHead} tabIndex={-1}>Personal modifiers</h3><span className="count">{shown.length}</span>
             <span className="small muted">Your balance: <b className={mineBal.over ? 's2bad' : ''}>{pts(mineBal.net)}</b></span>
           </div>
           <div className="questfilters s2filters">

@@ -4,6 +4,7 @@ import { wishes, wishKey } from '../lib/wishlist';
 import { HowToGet } from '../components/HowToGet';
 import { useRoute } from '../hooks/useRoute';
 import { ItemTrend } from '../components/Trends';
+import { Toggle, WarnIcon } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
 import { advise, needsInMode, openNeeds, searchItems, type ItemsIndex, type Need, type PriceFile } from '../lib/items';
@@ -12,7 +13,7 @@ import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
 // dataMode: price set, follows the header game mode (Seasonal uses PvP prices).
-type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode; setNote: (key: string, note: string) => void };
+type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode; seasonal?: boolean; setNote: (key: string, note: string) => void };
 
 let indexCache: ItemsIndex | null = null;
 const priceCache: Partial<Record<GameMode, PriceFile>> = {};
@@ -32,14 +33,20 @@ function useItemsData(mode: GameMode) {
   return { index, prices, error };
 }
 
+const FLEA_LOCKED_KEY = 'tarkov-savior-guide-seasonal-flea-locked';
+
 const rub = (n: number) => (n ? `${n.toLocaleString()} ₽` : '–');
 
 function NeedList({ needs }: { needs: Need[] }) {
   return <>{needs.map((n, i) => <span key={i} className="need">{n.count}× {n.name}{n.fir ? <span className="fir">FIR</span> : null}</span>)}</>;
 }
 
-export function ItemsView({ players, me, progressByPlayer, dataMode: mode, setNote }: Props) {
+export function ItemsView({ players, me, progressByPlayer, dataMode: mode, seasonal = false, setNote }: Props) {
   const { index, prices, error } = useItemsData(mode);
+  // The Seasonal flea market starts locked. The player turns this off after the global fuel task opens it.
+  const [fleaLocked, setFleaLockedState] = useState(() => window.localStorage.getItem(FLEA_LOCKED_KEY) !== '0');
+  const setFleaLocked = (on: boolean) => { window.localStorage.setItem(FLEA_LOCKED_KEY, on ? '1' : '0'); setFleaLockedState(on); };
+  const noFlea = seasonal && fleaLocked;
   const { route } = useRoute();
   const initial = route.view === 'items' ? route.query ?? '' : '';
   const [query, setQuery] = useState(initial);
@@ -88,10 +95,10 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode, setNo
     const mine = per.find((x) => x.p.isMe)?.open ?? [];
     const others = per.filter((x) => !x.p.isMe && x.open.length);
     const price = prices?.prices[id];
-    const a = advise(mine, price, slots, Boolean(fleaOk), traderName);
+    const a = advise(mine, price, slots, Boolean(fleaOk) && !noFlea, traderName);
     const verdict = a.verdict !== 'keep' && others.length
       ? { cls: 'keep', text: `You do not need it. ${others.map((x) => x.p.name).join(' and ')} still need${others.length === 1 ? 's' : ''} it: give it to them.` }
-      : { cls: a.verdict === 'keep' ? 'keep' : 'sell', text: a.text };
+      : { cls: a.verdict === 'keep' ? 'keep' : 'sell', text: seasonal && a.verdict === 'sell-flea' ? `${a.text} This is a PvP reference price.` : a.text };
     return (
       <article key={id} className="card pad itemcard" data-domain="gear">
         <div className="itemcard__head">
@@ -108,8 +115,8 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode, setNo
           </div>
         ) : null}
         <dl className="prices">
-          <div><dt>Flea, 24 h average</dt><dd>{fleaOk ? rub(price?.[0] ?? 0) : 'Not on flea'}</dd></div>
-          <div><dt>Flea, last low</dt><dd>{fleaOk ? rub(price?.[1] ?? 0) : '–'}</dd></div>
+          <div><dt>{seasonal ? 'PvP flea, 24 h average' : 'Flea, 24 h average'}</dt><dd>{fleaOk ? rub(price?.[0] ?? 0) : 'Not on flea'}</dd></div>
+          <div><dt>{seasonal ? 'PvP flea, last low' : 'Flea, last low'}</dt><dd>{fleaOk ? rub(price?.[1] ?? 0) : '–'}</dd></div>
           <div><dt>Best trader</dt><dd>{price?.[2] ? `${rub(price[2])} (${traderName(price[3])})` : '–'}</dd></div>
           <div><dt>Per slot</dt><dd>{rub(a.perSlot)}</dd></div>
         </dl>
@@ -123,8 +130,14 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode, setNo
     <main className="page items" data-domain="gear">
       <div className="sectionhead">
         <h1 className="h2">Items: keep or sell</h1>
-        <span className="small muted">{mode === 'pve' ? 'PvE' : 'PvP'} prices (switch the game mode in the header)</span>
+        <span className="small muted">{seasonal ? 'PvP reference' : mode === 'pve' ? 'PvE' : 'PvP'} prices (switch the game mode in the header)</span>
       </div>
+      {seasonal ? (
+        <div className="s2caveat small" role="note"><WarnIcon /><div>
+          The Seasonal flea market starts locked and uses only euros. The prices here come from PvP, so use them only as a reference.
+          <div><Toggle on={fleaLocked} label="Flea locked (advise traders only)" onChange={setFleaLocked} /></div>
+        </div></div>
+      ) : null}
       <input className="field itemsearch" type="search" placeholder="Search an item, for example “gas analyzer” or “GasAn”" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
       <section className="card pad strip" aria-label="Wishlist">
         <h2 className="h3">{multi ? 'Squad wishlist' : 'Wishlist'} · {list.size}</h2>
@@ -140,7 +153,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode, setNo
         <section className="card pad strip" data-domain="gear">
           <div className="sectionhead"><h3 className="h3">Don't sell</h3><span className="count">{keepList.length}</span></div>
           <p className="small muted">Items that an open trader quest or an unbuilt hideout level still needs{multi ? ' for someone in the squad' : ''}. FIR items first. Done quests and built levels drop off.</p>
-          <table className="shop">
+          <div className="shopscroll" tabIndex={0} role="region" aria-label="Items that the squad still needs"><table className="shop">
             <thead><tr><th>Item</th>{squad.map((p) => <th key={p.id}>{multi ? p.name : 'Needed for'}</th>)}</tr></thead>
             <tbody>
               {keepList.map(({ id, per }) => (
@@ -150,7 +163,7 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode, setNo
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </section>
       )}
       <p className="small muted">

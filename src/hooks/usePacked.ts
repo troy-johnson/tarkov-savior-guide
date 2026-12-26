@@ -1,18 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 
-// "Packed" ticks for the raid kit, saved per run profile and map in this browser.
-const key = (runId: string, map: string) => `tarkov-savior-guide-packed:${runId}:${map}`;
+const readKey = (key: string) => {
+  try {
+    return new Set<string>(JSON.parse(window.localStorage.getItem(key) ?? '[]'));
+  } catch {
+    return new Set<string>();
+  }
+};
 
-export function usePacked(runId: string, map: string) {
-  const read = useCallback(() => {
-    try {
-      return new Set<string>(JSON.parse(window.localStorage.getItem(key(runId, map)) ?? '[]'));
-    } catch {
-      return new Set<string>();
-    }
-  }, [runId, map]);
-  const [packed, setPacked] = useState<Set<string>>(read);
-  useEffect(() => setPacked(read()), [read]);
+// "Packed" ticks for the raid kit, saved in this browser under `key` (see packedKey in src/lib/packed.ts).
+export function usePacked(key: string) {
+  const [packed, setPacked] = useState<Set<string>>(() => readKey(key));
+  useEffect(() => setPacked(readKey(key)), [key]);
 
   const toggle = useCallback(
     (item: string, on: boolean) => {
@@ -20,11 +19,15 @@ export function usePacked(runId: string, map: string) {
         const next = new Set(prev);
         if (on) next.add(item);
         else next.delete(item);
-        window.localStorage.setItem(key(runId, map), JSON.stringify([...next]));
+        window.localStorage.setItem(key, JSON.stringify([...next]));
         return next;
       });
     },
-    [runId, map],
+    [key],
   );
-  return { packed, toggle };
+  const clear = useCallback(() => {
+    window.localStorage.removeItem(key);
+    setPacked(new Set());
+  }, [key]);
+  return { packed, toggle, clear };
 }

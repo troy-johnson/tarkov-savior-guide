@@ -23,6 +23,8 @@ import { useMapDocs } from '../data/battlepass';
 import { DocsCard, type DocsSquad } from '../components/Documents';
 import { raidForMap, useRaidRoster, type ProgressByPlayer } from '../hooks/useRaid';
 import { rankRaids } from '../lib/raidPicks';
+import { packedKey } from '../lib/packed';
+import { numbersFor, pinNumbers } from '../lib/pinNumbers';
 import { RaidHistory, type useRaidHistory } from '../components/RaidHistory';
 import { TopBlockersLine } from '../components/QuestBlockers';
 import { LEVELS_KEY, parseLevels, taskKey, type TaskStatus } from '../lib/traderTasks';
@@ -122,9 +124,9 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
   const stops = routeStops(map, overlays.steps ? availPinned : [], overlays.quests ? raid.activeQuests : []);
   const routeState = useRaidRoute(map, mode, stops, routeOpen, season);
   const todoCount = (overlays.steps ? raid.available.length : 0) + (overlays.quests ? raid.activeQuests.length : 0);
-  // With the route open, step numbers follow the route order.
+  // With the route open, step numbers follow the route order. If not, each step has one fixed number per map.
   const routed = routeOnMap(routeOpen ? routeState.plan : null);
-  const numbers = routed.route ? routed.numbers : new Map(availPinned.map((s, i) => [s.id, i + 1]));
+  const numbers = routed.route ? routed.numbers : numbersFor(pinNumbers(allSteps, hasPin), availPinned);
   const doneHere = allSteps.filter((s) => s.is_required && s.isComplete && stepMaps(s).includes(map));
   const listed = [...availPinned, ...availUnpinned, ...(showLocked ? summary.locked : []), ...(showDone ? doneHere : [])];
   const pins: PinItem[] = listed.flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
@@ -166,24 +168,23 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
         <div className="small">{map} · {selectedPick?.total
           ? raid.squad.map(p => `${p.name}: ${selectedPick.counts.get(p.id) ?? 0}`).join(' · ')
           : 'No objectives match your filters.'}</div>
+        <div className="maphead">
+          <h2 className="h1">{map}</h2>
+          <a className="btn primary go" href={`#/raid/${mapSlug(map)}`}>Start raid</a>
+          {live ? <FollowToggle on={follow.on} onChange={follow.setOn} /> : null}
+          <LiveChips live={live} />
+          <span className="chip avail">{summary.available.length} step{summary.available.length === 1 ? '' : 's'} available · {availPinned.length} with pins</span>
+        </div>
         {live && <RaidHistory key={runId} history={history} live={live} mode={seasonal ? 'seasonal' : mode} />}
       </section>
 
       <div className={`planner-grid${wide ? ' wide' : ''}`}>
         <section className="planner-map">
-          <div className="maphead">
-            <h2 className="h1">{map}</h2>
-            <span className="chip avail">{summary.available.length} step{summary.available.length === 1 ? '' : 's'} available · {availPinned.length} with pins</span>
-            <a className="btn primary go" href={`#/raid/${mapSlug(map)}`}>Start raid</a>
-            {live ? <FollowToggle on={follow.on} onChange={follow.setOn} /> : null}
-            <LiveChips live={live} />
-            <span className="spacer" />
-            <Toggle on={showLocked} label="Show locked" onChange={setShowLocked} />
-            <Toggle on={showDone} label="Show done" onChange={setShowDone} />
-          </div>
           <div className="overlaybar">
             <span className="label">Map and To do</span>
             <LayerToggles overlays={overlays} set={setOverlays} intel={intel} docs={mapDocs.length > 0} />
+            <Toggle on={showLocked} label="Show locked" onChange={setShowLocked} />
+            <Toggle on={showDone} label="Show done" onChange={setShowDone} />
           </div>
           <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
           <div className="mapbox">
@@ -249,7 +250,7 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
           <section className="card pad strip" data-domain="gear">
             <div className="sectionhead"><h3 className="h2">Bring</h3><span className="count">{raid.bringCount}</span></div>
             <p className="small muted">Keys and special equipment for the story steps, active trader quests, and extracts on {map}.</p>
-            <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} season={season} />
+            <BringList lines={raid.bring} packKey={packedKey(runId, map, seasonal ? 'seasonal' : mode, me)} map={map} needs={raid.extractNeeds} season={season} />
           </section>
           {season ? (
             <section className="card pad strip" data-domain="season">

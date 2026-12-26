@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
-import { Toggle } from '../components/ui';
+import { Toggle, WarnIcon } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import {
   SLOTS, GRID_CELLS, TARGETS, baseNeeded, bestValue, buyCost, candidates, cheapestCombo, groupItems, sacrificeValue, searchCircle, tally,
@@ -13,7 +13,7 @@ import { taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
 // Cultist Circle (#/circle): the cheapest items to reach a sacrifice value, at the prices of the header game mode.
-type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode };
+type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode; seasonal?: boolean };
 
 const STORE = 'tarkov-savior-guide-circle';
 const WIKI = 'https://escapefromtarkov.fandom.com/wiki/Hideout#Cultist_Circle';
@@ -57,7 +57,7 @@ function useCircleData(mode: GameMode) {
 
 const rub = (n: number) => `${Math.round(n).toLocaleString()} ₽`;
 
-export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Props) {
+export function CircleView({ players, me, progressByPlayer, dataMode: mode, seasonal = false }: Props) {
   const { data, index, error } = useCircleData(mode);
   const [s, setS] = useState<Settings>(loadSettings);
   const set = (patch: Partial<Settings>) => setS((old) => {
@@ -115,8 +115,9 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode }: Pr
     <main className="page circle" data-domain="gear">
       <div className="sectionhead">
         <h1 className="h2">Cultist Circle</h1>
-        <span className="small muted">{modeLabel} prices (switch the game mode in the header)</span>
+        <span className="small muted">{seasonal ? 'PvP reference' : modeLabel} prices (switch the game mode in the header)</span>
       </div>
+      {seasonal ? <div className="s2caveat small" role="note"><WarnIcon /> <span>The Seasonal flea market starts locked and uses only euros. The costs here use PvP prices. Turn on “No flea market” until it opens.</span></div> : null}
       <p className="small muted">
         Put up to {SLOTS} items in the circle (a 9×6 grid). The game adds up their base values (not the flea price). At {rub(400_000)} or more, there is a 25% chance of a
         6 h ritual that gives items for your active quests and unbuilt hideout levels; otherwise the ritual takes 14 h. At {rub(350_001)} or more, the ritual takes 14 h with a higher

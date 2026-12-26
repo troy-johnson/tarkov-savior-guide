@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
 import { CraftTrend } from '../components/Trends';
-import { Toggle } from '../components/ui';
+import { Toggle, WarnIcon } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import { useCraftData } from '../hooks/useCraftData';
 import { craftBlockers, duration, rankCrafts, rub, type CraftFile, type CraftProfit, type Maker, type ProfitSort } from '../lib/crafts';
@@ -11,7 +11,7 @@ import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
 // Hideout profit (#/profit): each station's crafts, best first by profit per hour or total profit per craft, at the prices of the header game mode.
-type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode };
+type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode; seasonal?: boolean };
 
 const INTEL = '5d484fdf654e7600691aadf8';
 const BITCOIN = '5d494a445b56502f18c98a10';
@@ -68,7 +68,7 @@ function CraftRow({ row, data, squad, best, by, mode, intel }: { row: CraftProfi
   );
 }
 
-export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Props) {
+export function ProfitView({ players, me, progressByPlayer, dataMode: mode, seasonal = false }: Props) {
   const { data, error } = useCraftData(mode);
   const [onlyNow, setOnlyNow] = useState(false);
   const [by, setByState] = useState<ProfitSort>(() => (window.localStorage.getItem('tarkov-savior-guide-profit-sort') === 'total' ? 'total' : 'hour'));
@@ -94,8 +94,9 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode }: Pr
     <main className="page profit" data-domain="craft">
       <div className="sectionhead">
         <h1 className="h2">Hideout profit</h1>
-        <span className="small muted">{modeLabel} prices (switch the game mode in the header)</span>
+        <span className="small muted">{seasonal ? 'PvP reference' : modeLabel} prices (switch the game mode in the header)</span>
       </div>
+      {seasonal ? <div className="s2caveat small" role="note"><WarnIcon /> <span>The Seasonal flea market starts locked and uses only euros. The profits here use PvP prices, so a craft can pay less or be impossible to sell.</span></div> : null}
       <p className="small muted">
         Profit = what the output sells for, minus what the inputs cost. Inputs: the cheaper of the flea 24 h average and a trader's cash price (any loyalty level).
         Output: the better of the flea 24 h average after the flea fee, and the best trader price. Tools are kept, so they cost nothing.
