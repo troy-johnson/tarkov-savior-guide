@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { MapLegend, MapView, type PinItem } from '../components/MapView';
-import { DontSell } from '../components/DontSell';
+import { DontSell, LootPanel } from '../components/DontSell';
 import { RaidReview } from '../components/RaidReview';
 import { TimerReminder } from '../components/HideoutTimers';
 import { TIMER_KEY } from '../lib/hideoutTimers';
@@ -77,6 +77,8 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   const small = useOverlays('tarkov-savior-guide-popout-overlays', { callouts: false, bosses: false, buildings: false, docs: false });
   const [overlays, setOverlays] = popOut.container ? small : full;
   const [layersOpen, setLayersOpen] = useState(false);
+  const [lootOpen, setLootOpen] = useState(false);
+  const lootButton = useRef<HTMLButtonElement>(null);
   const [bringOpen, setBringOpen] = useState(false);
   const [docsOpen, setDocsOpen] = useState(false);
   const [s2Open, setS2Open] = useState(false);
@@ -186,6 +188,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
         <span className="spacer" />
         {live ? <FollowToggle on={follow.on} onChange={follow.setOn} dark /> : null}
         <button type="button" className="btn dark" aria-expanded={layersOpen} onClick={() => setLayersOpen((o) => !o)}>Layers</button>
+        <button ref={lootButton} type="button" className="btn dark" aria-expanded={lootOpen} title="Check if the squad needs an item" onClick={() => setLootOpen((o) => !o)}>Loot</button>
         {popOut.supported ? (
           <button type="button" className="btn dark" title="Open in a small window that stays on top of other windows" onClick={() => (popOut.container ? popOut.close() : void popOut.open().catch(() => undefined))}>{popOut.container ? 'Dock' : 'Pop out'}</button>
         ) : null}
@@ -209,6 +212,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
         </section>
       ) : null}
       <div className="raidbody">
+        {lootOpen ? <LootPanel players={players} me={me} progressByPlayer={progressByPlayer} dataMode={dataMode} onClose={() => { setLootOpen(false); lootButton.current?.focus(); }} /> : null}
         <div className="raidmap">
           <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={openStep} mode={dataMode} overlays={overlays} floor={floor} onFloor={setFloor}
             questZones={listShow.quest ? raid.zonesFor(showUntaken ? [...active, ...untaken] : active) : []} onQuest={(id) => { showQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} season={season} docs={mapDocs} live={live} />
@@ -261,7 +265,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
               {showUntaken ? <div className="rows">{untaken.map((t) => questRow(t, false))}</div> : null}
             </section>
           ) : null}
-          <DontSell players={players} me={me} progressByPlayer={progressByPlayer} />
+          <DontSell players={players} me={me} progressByPlayer={progressByPlayer} dataMode={dataMode} />
           <GameArtCredit compact />
         </aside>
       </div>

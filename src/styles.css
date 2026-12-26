@@ -670,7 +670,7 @@ html, body, #root { min-height: 100%; }
 .raidbar__sync { font: var(--caption); text-transform: uppercase; letter-spacing: .06em; color: var(--secondary); white-space: nowrap; }
 .raidlayers { padding: 8px 12px; border-bottom: var(--boundary); background: var(--panel); max-height: 45vh; overflow: auto; }
 .raidlayers .overlaybar { margin: 0; }
-.raidbody { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; }
+.raidbody { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; }
 .raidmap { min-height: 0; min-width: 0; }
 .raid .map { height: 100%; min-height: 0; border: 0; border-radius: 0; }
 .raidlist { position: relative; min-height: 0; overflow: auto; padding: 12px 14px 24px; border-left: var(--boundary); background: var(--panel); display: grid; gap: 12px; align-content: start; }
@@ -756,7 +756,8 @@ button.routelist__t:disabled { cursor: default; }
 .routemk:hover em, .routemk:focus em { display: inline; }
 /* Raid screen: Don't sell (found in raid) */
 .dsell { display: grid; gap: 4px; }
-.dsell__search { min-height: 40px; margin-bottom: 4px; }
+.dsell__search { min-height: 44px; margin-bottom: 4px; font-size: 16px; }
+.lootpanel { position: absolute; z-index: 30; top: 0; right: 0; width: min(400px, 100%); max-height: 100%; overflow: auto; padding: 10px 14px 14px; background: var(--panel); border-left: var(--boundary); border-bottom: var(--boundary); }
 .dsrow { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: var(--divider); }
 .dsrow__main { min-width: 0; flex: 1; }
 .dsrow .t { font-size: 15px; line-height: 19px; }
