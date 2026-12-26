@@ -4,12 +4,15 @@ import { DurableObject } from 'cloudflare:workers';
 
 export interface Env {
   SQUAD: DurableObjectNamespace<Squad>;
+  // Set this secret only while you move a squad (see README.md). Without it, the move endpoints do not exist.
+  MOVE_KEY?: string;
 }
 
 type Status = 'not_started' | 'in_progress' | 'blocked' | 'done';
 type Rec = { status: Status; current_note: string; updated_at: string; substeps?: Record<string, boolean> };
 type Player = { id: string; name: string };
 type Meta = { created_at: string; players: Player[] };
+type Dump = { meta: Meta; rows: [string, Rec][] };
 
 const ALLOWED_ORIGINS = [/^https:\/\/troy-johnson\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^https:\/\/tarkov-savior-guide[a-z0-9-]*\.vercel\.app$/];
 const STATUSES = new Set<Status>(['not_started', 'in_progress', 'blocked', 'done']);
@@ -52,6 +55,36 @@ function cleanRec(v: unknown): Rec | null {
   };
 }
 
+// Compares hashes, so the time does not depend on the key.
+async function keyMatches(given: string, key: string): Promise<boolean> {
+  const hash = (s: string) => crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  const [a, b] = await Promise.all([hash(given), hash(key)]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+
+// POST /api/admin/copy {from} -> copy a squad to a new secret ID. The old squad does not change.
+// POST /api/admin/retire {from, to} -> shut off the old ID, but only if both squads hold the same data.
+async function admin(request: Request, env: Env, action: string): Promise<Response> {
+  if (!env.MOVE_KEY || request.method !== 'POST') return json({ error: 'not found' }, 404);
+  const given = request.headers.get('Authorization')?.replace(/^Bearer /, '') ?? '';
+  if (!(await keyMatches(given, env.MOVE_KEY))) return json({ error: 'forbidden' }, 403);
+  const body = (await request.json().catch(() => null)) as { from?: unknown; to?: unknown } | null;
+  const from = typeof body?.from === 'string' && SQUAD_ID.test(body.from) ? body.from : null;
+  if (!from) return json({ error: 'bad squad id' }, 400);
+  const old = env.SQUAD.get(env.SQUAD.idFromName(from));
+  if (action === 'copy') {
+    const dump = await old.dump();
+    if (!dump) return json({ error: 'squad not found' }, 404);
+    const to = randomId(18);
+    await env.SQUAD.get(env.SQUAD.idFromName(to)).load(dump as Dump);
+    return json({ squad: to, players: dump.meta.players.length, records: dump.rows.length }, 201);
+  }
+  const to = typeof body?.to === 'string' && SQUAD_ID.test(body.to) ? body.to : null;
+  if (!to || to === from) return json({ error: 'bad squad id' }, 400);
+  const result = await old.retire(to);
+  return json({ result }, result === 'retired' ? 200 : 409);
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
@@ -79,6 +112,9 @@ export default {
       return stub.fetch(request);
     }
 
+    const move = url.pathname.match(/^\/api\/admin\/(copy|retire)$/);
+    if (move) return admin(request, env, move[1]);
+
     if (url.pathname === '/' || url.pathname === '/api/health') return json({ ok: true }, 200, h);
     return json({ error: 'not found' }, 404, h);
   },
@@ -99,8 +135,45 @@ export class Squad extends DurableObject<Env> {
     return { player };
   }
 
+  // The squad's players, or undefined when there is no squad or its ID is retired.
+  private async activeMeta(): Promise<Meta | undefined> {
+    if (await this.ctx.storage.get('retired')) return undefined;
+    return this.ctx.storage.get<Meta>('meta');
+  }
+
+  async dump(): Promise<Dump | null> {
+    const meta = await this.activeMeta();
+    return meta ? { meta, rows: [...(await this.ctx.storage.list<Rec>({ prefix: 'p:' }))] } : null;
+  }
+
+  async load(dump: Dump): Promise<void> {
+    if (await this.ctx.storage.get('meta')) throw new Error('squad exists');
+    for (let i = 0; i < dump.rows.length; i += 128) await this.ctx.storage.put(Object.fromEntries(dump.rows.slice(i, i + 128)));
+    await this.ctx.storage.put('meta', dump.meta);
+  }
+
+  // Stops writes first, then compares, so no change can arrive between the check and the shutdown.
+  // The data stays in storage, but no client can read it.
+  async retire(to: string): Promise<'retired' | 'different' | 'squad not found'> {
+    const mine = await this.dump();
+    if (!mine) return 'squad not found';
+    await this.ctx.storage.put('retired', new Date().toISOString());
+    let same = false;
+    try {
+      const other = await this.env.SQUAD.get(this.env.SQUAD.idFromName(to)).dump();
+      same = JSON.stringify(other) === JSON.stringify(mine);
+    } finally {
+      if (!same) await this.ctx.storage.delete('retired');
+    }
+    if (!same) return 'different';
+    for (const ws of this.ctx.getWebSockets()) {
+      try { ws.close(4004, 'squad moved'); } catch { /* closed */ }
+    }
+    return 'retired';
+  }
+
   async fetch(): Promise<Response> {
-    const meta = await this.ctx.storage.get<Meta>('meta');
+    const meta = await this.activeMeta();
     if (!meta) return json({ error: 'squad not found' }, 404);
     const pair = new WebSocketPair();
     const [client, server] = Object.values(pair);
@@ -133,7 +206,7 @@ export class Squad extends DurableObject<Env> {
     if (typeof raw !== 'string' || raw.length > 400_000) return;
     let msg: { t?: string; [k: string]: unknown };
     try { msg = JSON.parse(raw); } catch { return; }
-    const meta = await this.ctx.storage.get<Meta>('meta');
+    const meta = await this.activeMeta();
     if (!meta) return;
     const isPlayer = (id: unknown): id is string => typeof id === 'string' && meta.players.some((p) => p.id === id);
 

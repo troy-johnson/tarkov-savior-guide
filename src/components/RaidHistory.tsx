@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react';
 import type { LivePlayer } from '../hooks/useLiveRaid';
-import { readHistory, recordRaids, type RaidEntry } from '../lib/raidHistory';
+import { carriedHistory, readHistory, recordRaids, type RaidEntry } from '../lib/raidHistory';
+
+const PREFIX = 'tarkov-savior-guide-raid-history:';
 
 export function useRaidHistory(squad: string | undefined, live: LivePlayer[] | null) {
   const [saved, setSaved] = useState<{ squad: string; rows: RaidEntry[]; failed: boolean }>();
   useEffect(() => {
     if (!squad || !live) return;
-    const key = `tarkov-savior-guide-raid-history:${squad}`;
+    const key = PREFIX + squad;
     try {
       const raw = localStorage.getItem(key);
-      const rows = recordRaids(readHistory(raw), live);
+      const rows = recordRaids(raw === null
+        ? carriedHistory(Object.keys(localStorage).filter(k => k.startsWith(PREFIX)).map(k => localStorage.getItem(k)), live.map(p => p.id))
+        : readHistory(raw), live);
       const next = JSON.stringify(rows);
       if ((raw ?? '[]') !== next) localStorage.setItem(key, next);
       setSaved({ squad, rows, failed: false });

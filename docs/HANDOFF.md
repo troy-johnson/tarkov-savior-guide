@@ -37,7 +37,10 @@ Check whether clicking the browser checklist interrupts game input. Stop if Batt
   and the address keep the old name `tarkov-savior-guide`; localStorage keys keep the old prefix.
 - Squad sync Worker: https://tarkov-savior-sync.troyjohnson.workers.dev (`worker/`, deploy with `cd worker && npx wrangler deploy`).
   Native clients (the tray app) connect with no Origin header; the Worker accepts that.
-- Owner's real squad: `jplGldwJqcxxnwY8XveLnpCW` (Troy and Brendan). Never write to it from tests or workers.
+- Owner's real squad (Troy and Brendan): its ID works like a password, and this repo is public. Never write the ID in a
+  file, commit, PR or log. Never write to the squad from tests or workers. Troy keeps the invite link outside the repo.
+  `scripts/check-squad-ids.mjs` blocks squad IDs in commits (hook in `.githooks/`, set by `npm install`) and in `npm test`.
+- To move a squad to a new ID, see "Move a squad" in `worker/README.md`.
 - Nightly data refresh: `.github/workflows/refresh-data.yml`, 09:23 UTC. It also saves daily flea prices in
   `public/history/` (price charts); check the first runs with the history step.
 - Tray app: `tray/` (Go, Windows, no cgo). Releases on tags `tray-v*` (`.github/workflows/tray-release.yml`).

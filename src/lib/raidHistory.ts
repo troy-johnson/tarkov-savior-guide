@@ -21,6 +21,14 @@ export function readHistory(raw: string | null): RaidEntry[] {
   } catch { return []; }
 }
 
+// A squad can move to a new ID and keep its player IDs. Player IDs are random, so a raid of one of these
+// players in another squad's saved history is this squad's raid.
+export function carriedHistory(saved: (string | null)[], playerIds: string[]): RaidEntry[] {
+  const rows = new Map<string, RaidEntry>();
+  for (const r of saved.flatMap(readHistory)) if (playerIds.includes(r.player)) rows.set(`${r.player}:${r.end}`, r);
+  return [...rows.values()].sort((a, b) => b.end - a.end).slice(0, 100);
+}
+
 export function recordRaids(previous: RaidEntry[], players: { id: string; live: LiveRaid | null }[]) {
   const rows = [...previous];
   for (const { id, live } of players) {
