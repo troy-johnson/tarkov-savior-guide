@@ -21,8 +21,8 @@ Read `AGENTS.md`, `CURRENT_STATE.md`, and `docs/HANDOFF.md` in the repo first.
   api.tarkov.dev GraphQL (`https://api.tarkov.dev/graphql`), and the Escape from Tarkov Wiki API
   (`https://escapefromtarkov.fandom.com/api.php`). Wiki content is CC BY-NC-SA: show attribution in the UI.
 - Do NOT read game memory, logs, or game traffic. Do not scrape sites whose terms you have not read.
-- Never write to the real squad on the Worker (`wss://tarkov-savior-sync.troyjohnson.workers.dev`). Squad id
-  `jplGldwJqcxxnwY8XveLnpCW` is the owner's real data: read-only at most.
+- Never write to the real squad on the Worker (`wss://tarkov-savior-sync.troyjohnson.workers.dev`). A squad ID
+  works like a password: never write one in a file, commit, PR or log.
 - Progress record keys: PvP plain (`task-<id>`, `levels`, `hideout`, story ids); PvE / Seasonal use the `pve--` /
   `seasonal--` prefix (see `src/lib/playMode.ts`). Record keys must match `^[a-z0-9-]{1,160}$`.
 - Before finishing: `npm run check`, `npm test`, `npm run build` must pass.
