@@ -124,7 +124,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
     <main className="page season" data-domain="season">
       <div className="sectionhead">
         <h1 className="h2">Season 2: UNTAR Control</h1>
-        <span className="small muted">Plan your seasonal PvP modifiers. Starts late December 2026. Picks sync with the squad; each player sets their own.</span>
+        <span className="small muted">Plan your seasonal PvP modifiers. Starts 26 December 2026. Picks sync with the squad; each player sets their own.</span>
       </div>
       <div className="s2caveat small" role="note">
         <WarnIcon /> <span>BSG says the values can change before the season starts. BSG has not published a point cap or a pick limit. <b>This planner assumes that your net points must be {MIN_NET_POINTS} or more</b> (negative modifiers pay for positive ones).</span>
