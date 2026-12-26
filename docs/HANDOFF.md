@@ -4,7 +4,7 @@ Read this first in a new session, then `CURRENT_STATE.md` and `README.md`.
 
 ## Resume here
 
-Season 2 (patch 1.4.0.0) started on 26 December 2026. PRs #98 to #108 are merged and live, and no PR is open. All 215 tests passed.
+Season 2 (patch 1.4.0.0) started on 26 December 2026. PRs #98 to #109 are merged and live, and no PR is open. All 218 tests passed.
 
 **Season 2 facts to keep**
 
@@ -103,11 +103,12 @@ Check whether clicking the browser checklist interrupts game input. Stop if Batt
 ## Merged after #97, up to 2026-12-26
 
 - #98–100: BTR quest plan, direct tray downloads, and quest progress catch-up from logs, screenshots and required quests.
-- #101: "Check for updates" in the tray app. It is not released: the latest release is still `tray-v0.2.0`. Publish a new
-  tray release, then test the replace and restart steps on Windows.
+- #101: "Check for updates" in the tray app. Released in `tray-v0.3.0` on 26 December. The replace and restart steps still
+  need a test on Windows, from v0.3.0 to the next release.
 - #102–103: Season 2 official sheet, rules banner and starter checklist.
 - #104–105: usability fixes, and the Loot button in the raid bar.
 - #106–108: patch 1.4.0.0 rules, the even-points rule, and the launch perk values.
+- #109: squad move tool. The squad moved to a new secret ID, and the old public ID is shut off.
 
 Possible next work from the usability review: larger squad badges, stacked phone tables, and a fresh-wipe quest level preset.
 Rejected there: hiding Scav extracts on phones, A/B/C quest pin labels, and one combined planner and raid page.
