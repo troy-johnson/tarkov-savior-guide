@@ -28,7 +28,7 @@ export function useSeasonExtracts(map: string, seasonal: boolean, players: Playe
     return {
       key,
       statusOf: (name) => statusFor(all, name),
-      lineOf: (name) => seasonLine(statusFor(all, name)),
+      lineOf: (name) => seasonLine(statusFor(all, name), map),
       mine: (name) => mineReports[extractId(name)]?.s ?? null,
       mark: (name, status) => setNote(id, JSON.stringify(setReport(mineReports, name, status, new Date().toISOString()))),
     };

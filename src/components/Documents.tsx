@@ -11,7 +11,7 @@ export type DocsSquad = {
   setCounter: (c: DocCounter, playerId: string) => void;
 };
 
-export const SEASON_NOTE = 'Document spots are Season 1 (Kord Breach) positions. They may differ in Season 2.';
+export const SEASON_NOTE = 'These are Season 1 (Kord Breach) document spots. Season 2 has new documents, and nobody has mapped their spots here yet. The Battle Pass that is active in game decides which documents you find.';
 
 // The time now, updated every minute, so "resets in" and an expired window stay correct.
 function useNow() {

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { conditionsOnly, extractKey, mapNeedsSummary, needFor, needParts } from '../src/lib/extractNeeds.ts';
+import { conditionsOnly, extractKey, mapNeedsSummary, needFor, needParts, seasonNeeds, SEASON_CAR_FEE } from '../src/lib/extractNeeds.ts';
 
 const intel = JSON.parse(readFileSync(new URL('../src/data/map-intel.json', import.meta.url), 'utf8')).maps;
 const loot = JSON.parse(readFileSync(new URL('../src/data/map-loot.json', import.meta.url), 'utf8')).maps;
@@ -59,4 +59,17 @@ test('built data: keys without a "behind the lock" note get the wiki lock locati
   assert.match(loot.Customs.keys['Trailer park portable cabin key'].note, /^Lock: /);
   assert.match(loot.Customs.keys['VAZ car key'].note, /^Notes: /);
   assert.match(loot['The Labyrinth'].keys['Ariadne symbol key'].note, /Ariadne's Path/);
+});
+
+test('in Seasonal mode every car extract costs euros, and nothing else changes', () => {
+  const needs = [
+    { extract: 'Dorms V-Ex', bring: ['20,000 roubles'], conditions: ['Up to 4 players'], text: 'x' },
+    { extract: 'ZB-1013', bring: ['Factory emergency exit key'], text: 'y' },
+  ];
+  assert.deepEqual(seasonNeeds(needs, false), needs);
+  const s = seasonNeeds(needs, true);
+  assert.deepEqual(s[0].bring, [SEASON_CAR_FEE]);
+  assert.deepEqual(needParts(s[0]), ['euros for the car']);
+  assert.deepEqual(s[1], needs[1]);
+  assert.deepEqual(seasonNeeds(undefined, true), []);
 });

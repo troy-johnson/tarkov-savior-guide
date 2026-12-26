@@ -7,7 +7,7 @@ export type ModifierKind = 'global' | 'positive' | 'negative';
 export type Modifier = { id: string; name: string; kind: ModifierKind; points: number; effect: string; note: string };
 export type Season2File = { built_at: string; source: string; attribution: string; official: string; modifiers: Modifier[] };
 
-// ASSUMPTION: BSG has not published a point cap or a pick limit for Season 2. The planner assumes that the net points
+// ASSUMPTION: BSG has not published a point cap or a pick limit for Season 2 (the patch 1.4.0.0 notes have none). The planner assumes that the net points
 // must not go below MIN_NET_POINTS (0: the positives must be paid for by negatives). Change it here when BSG says more.
 export const MIN_NET_POINTS = 0;
 // No pick limit is known. Set a number to warn when a build has more personal modifiers than that.
@@ -132,26 +132,28 @@ export const CHECKLIST_RAW_KEY = rawKey('seasonal', CHECKLIST_KEY);
 export const STARTER_CHECKLIST: ChecklistItem[] = [
   { id: 'pick-perks', rule: 'Personal modifiers', title: 'Pick your perks before the first raid',
     text: 'Use the perk planner on this page. Agree on a build with your squad, so you do not both pay for the same thing.' },
+  { id: 'un-radio', rule: 'UNTAR Control', title: 'Get the UN radio first',
+    text: 'You get the radio at the start of the UNTAR Control task line. Without it, any kill makes the UN hostile to you for the rest of the raid. With it equipped, the UN checks each kill, and forgives you if the target was a Scav or attacked first. Until the check ends, you count as an enemy.' },
   { id: 'keep-fir', rule: 'Peace Market', title: 'Keep found-in-raid items',
     text: 'The flea market stays closed until the new global task is done. Quest and hideout items must come from raids, so do not sell FIR items that you still need.' },
   { id: 'fuel-task', rule: 'Peace Market', title: 'Gather fuel for Peacekeeper',
     text: 'The global task asks all players to gather fuel for Peacekeeper. More fuel opens the flea market sooner and gives better trading conditions. BSG has not said which fuel items count, so read the task before you hand anything in.' },
   { id: 'save-euros', rule: 'Peace Market', title: 'Save your euros',
-    text: 'The seasonal flea market uses only euros, and Peacekeeper sells for euros in every game mode. Keep the euros that you find.' },
+    text: 'The seasonal flea market uses only euros, and Peacekeeper sells for euros in every game mode. Car extracts cost euros too, and they no longer raise Fence reputation. Keep the euros that you find.' },
   { id: 'buy-traders', rule: 'Peace Market', title: 'Buy from traders',
     text: 'Without the flea market, traders are the only shop. Buy ammo, armor, and meds at each restock, and check barters.' },
   { id: 'cheap-kits', rule: 'No Insurance', title: 'Run cheap kits',
     text: 'Insurance is off, so gear that you lose does not come back. Take kits that you can lose until your stash can pay for better ones.' },
   { id: 'stock-meds', rule: 'Supply Shortage', title: 'Stock meds and food',
-    text: 'Food, meds, large backpacks, and explosives are scarce. Keep spare meds, food, and water, and do not sell them early.' },
+    text: 'Food, meds, large backpacks, and explosives are scarce. Most traders no longer sell the valuable ones, but Peacekeeper has some of them. Keep spare meds, food, and water, and do not sell them early.' },
   { id: 'scav-cooldown', rule: 'Tough Times', title: 'Plan for a long Scav cooldown',
     text: 'At the start of the season, the player Scav cooldown is much longer. Do not count on Scav runs for money or loot in the first days.' },
   { id: 'check-extracts', rule: 'Tough Times', title: 'Check extracts in every raid',
-    text: 'Familiar extracts are closed early in a raid. They can also need an item, a skill level, or that you leave some gear behind. Check the list before you move out. After a raid, mark each extract that you saw open or closed (raid planner, Prepare tab, in Seasonal mode). The squad sees your marks.' },
+    text: 'The rules changed on Ground Zero, Interchange, Customs, Woods, Shoreline, Lighthouse, and Streets. Some extracts open late, or need a skill level or certain gear. Check the list before you move out. A GPS navigator (from the introductory raid, or Ragman) shows the way to an extract, but it does not work on every map. After a raid, mark each extract that you saw open or closed (raid planner, Prepare tab, in Seasonal mode). The squad sees your marks.' },
   { id: 'squad-extracts', rule: 'Tough Times', title: 'Do not plan on solo extracts in a squad',
     text: 'Some new extracts are for solo players only. They do not work for anyone who queued in a group, so agree on an extract that your whole squad can use.' },
-  { id: 'un-troops', rule: 'UNTAR Control', title: 'Watch for UN troops',
-    text: 'UN troops control areas on the maps. They shoot all Scavs and the PMCs who break the rules. Do not make them hostile: some maps have a UN extract that is open for the whole raid, but only while the UN is not hostile to you.' },
+  { id: 'un-troops', rule: 'UNTAR Control', title: 'Follow the UN rules',
+    text: 'At a UN checkpoint, do not run, aim, or stay long, and do not fire near the troops. Obey a warning at once. Do not enter areas marked "Sealed by UNTAR", and do not open UN crates. If you do, the UN is hostile for the rest of the raid and its extracts are closed to you.' },
 ];
 export const CHECKLIST_IDS = new Set(STARTER_CHECKLIST.map((c) => c.id));
 

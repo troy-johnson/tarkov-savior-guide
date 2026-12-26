@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { stepField } from '../data/fieldData';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import { chooseExtracts, planRoute, spawnAreas, type Danger, type Extract, type Stop } from '../lib/route';
+import { seasonNeeds } from '../lib/extractNeeds';
 import type { SeasonExtracts } from './useSeasonExtracts';
 import type { TraderTask } from '../lib/traderTasks';
 import type { StepView } from '../types';
@@ -18,7 +19,7 @@ export function routeStops(map: string, steps: StepView[], quests: TraderTask[])
 // adds what the squad saw of each extract in Season 2.
 export function mapExtracts(map: string, season?: SeasonExtracts | null): Array<Extract & { restricted: boolean }> {
   const intel = mapIntel(map);
-  const needs = intel?.extractNeeds ?? [];
+  const needs = seasonNeeds(intel?.extractNeeds, Boolean(season));
   return (intel?.extracts ?? []).filter((e) => e.faction !== 'scav').map((e) => {
     const n = needs.find((x) => x.extract === e.name);
     const restricted = Boolean(n?.bring.length) || /co-?op/i.test(e.name ?? '');

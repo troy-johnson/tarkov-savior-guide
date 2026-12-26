@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { rawKey } from '../src/lib/playMode.ts';
 import { chooseExtracts, type Extract } from '../src/lib/route.ts';
 import { CHECKLIST_RAW_KEY, STARTER_CHECKLIST, toggleChecked } from '../src/lib/season2.ts';
-import { extractId, extractsRecordId, isExtractsRecordId, parseReports, seasonLine, setReport, squadReports, statusFor } from '../src/lib/seasonExtracts.ts';
+import { CHANGED_MAPS, extractId, extractsRecordId, isExtractsRecordId, parseReports, seasonLine, setReport, squadReports, statusFor } from '../src/lib/seasonExtracts.ts';
 
 const KEY = /^[a-z0-9-]{1,160}$/;
 const MAPS = ['Streets of Tarkov', 'Woods', 'Shoreline', 'Lighthouse', 'Reserve', 'Customs', 'Interchange', 'Factory', 'Ground Zero', 'Icebreaker', 'Terminal', 'The Lab', 'The Labyrinth'];
@@ -58,6 +58,9 @@ test('the squad sees the newest report of any player', () => {
   assert.equal(statusFor(sq, 'Smugglers Boat')?.by, 'Troy');
   assert.equal(statusFor(sq, 'Crossroads'), null);
   assert.equal(seasonLine(null), 'Not confirmed for Season 2');
+  assert.equal(seasonLine(null, 'Customs'), 'Not confirmed for Season 2');
+  assert.match(seasonLine(null, 'Reserve'), /no extract changes/);
+  assert.ok(CHANGED_MAPS.length === 7 && CHANGED_MAPS.every((m) => MAPS.includes(m)));
   assert.match(seasonLine(statusFor(sq, 'ZB-1011')), /^Season 2: closed \(Brendan, 29 Dec\)$/);
 });
 
@@ -93,7 +96,7 @@ test('the starter checklist has unique ids and toggles', () => {
   const ids = STARTER_CHECKLIST.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.every((id) => /^[a-z0-9-]{1,60}$/.test(id)));
-  for (const id of ['fuel-task', 'save-euros', 'squad-extracts']) assert.ok(ids.includes(id), id);
+  for (const id of ['fuel-task', 'save-euros', 'squad-extracts', 'un-radio']) assert.ok(ids.includes(id), id);
   assert.deepEqual(toggleChecked([], 'stock-meds'), ['stock-meds']);
   assert.deepEqual(toggleChecked(['stock-meds', 'gone'], 'stock-meds'), []);
   assert.deepEqual(toggleChecked([], 'unknown'), []);
