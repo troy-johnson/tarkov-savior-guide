@@ -39,7 +39,8 @@ TEXT_FIX = {
     "The three items are determined on character creation": "The four items are determined on character creation",
 }
 
-# Names and points from a second source (timesaver.gg summary of the official sheet, checked 2026-12-09). Only the
+# Names and points from a second source (tarkov101.com/perks, which says it checked the in-game character screen on
+# 26 December 2026). BSG changed seven point values at launch, so the sheet of 25 December is out of date. Only the
 # names and numbers are used, as a check; no text is copied from it.
 CROSS_CHECK = {
     "global": {n: 0 for n in ["UNTAR Control", "Tough Times", "Peace Market", "No Insurance", "Supply Shortage", "Smart PMCs"]},
@@ -47,15 +48,15 @@ CROSS_CHECK = {
         "Lockpicker": -1, "Introvert": -1, "Tap, Rack, Roll": -1, "Juice Time": -1, "Diet": -1, "Lucky": -1,
         "Enhanced Secure Container": -2, "Fast Crafting": -2, "Ref's Builders": -2, "Kleptomaniac": -2, "Friend's Extract": -2,
         "Heavyweight": -2, "Sailor's Nostalgia": -2, "Street Tax": -2, "The Tarkov Shooter": -2, "Hypodipsia": -2,
-        "Polyphagia": -2, "Sturdy Bones": -2, "Cold-Blooded": -4, "Advanced Hideout": -4, "Peacekeeper's Insurance": -4,
-        "Safecracker": -4, "Bushborne": -4, "Sprinter": -4, "Prodigy": -4, "Marathon Runner": -5, "Youth": -6,
+        "Polyphagia": -2, "Sturdy Bones": -2, "Cold-Blooded": -2, "Advanced Hideout": -4, "Peacekeeper's Insurance": -3,
+        "Safecracker": -4, "Bushborne": -4, "Sprinter": -4, "Prodigy": -3, "Marathon Runner": -5, "Youth": -6,
         "Hercules": -6, "Thrombophilia": -6, "Average": -8, "Kappa Protocol": -8,
     },
     "negative": {
-        "Schizo": 2, "No Repairs": 2, "Loose Tongue": 2, "Three-Fingered": 2, "No Love From Fence": 2, "Zero To Hero": 2,
-        "Extrovert": 3, "Shaky Aim": 3, "No Scav Runs": 3, "Coagulopathy": 3, "Deadline": 4, "Well That Hurt!": 1,
+        "Schizo": 2, "No Repairs": 2, "Loose Tongue": 2, "Three-Fingered": 2, "No Love from Fence": 2, "Zero to Hero": 2,
+        "Extrovert": 1, "Shaky Aim": 3, "No Scav Runs": 3, "Coagulopathy": 3, "Deadline": 3, "Well That Hurt!": 1,
         "Polydipsia": 1, "Chronic Fatigue Syndrome": 1, "Third Leg": 1, "Unlucky": 1, "Hemophilia": 2, "Osteoporosis": 2,
-        "Dr. Jekyll": 2, "Allergic": 2, "Exhaustion": 5, "Personality Vacuum": 6, "Broken Secure Container": 6,
+        "Dr. Jekyll": 2, "Allergic": 2, "Exhaustion": 4, "Personality Vacuum": 5, "Broken Secure Container": 6,
         "Incompetent": 8, "No Flea Market": 8,
     },
 }
@@ -192,7 +193,7 @@ def main():
         "built_at": time.strftime("%Y-%m-%d", time.gmtime()),
         "source": "https://escapefromtarkov.fandom.com/wiki/Season_2:_UNTAR_Control",
         "attribution": "Season 2 modifiers: Escape from Tarkov Wiki contributors (CC BY-NC-SA).",
-        "official": "Official sheet: Nikita Buyanov on X, 25 December 2026. The patch 1.4.0.0 notes give no point values.",
+        "official": "Launch values of 26 December 2026. They differ from Nikita Buyanov's sheet of 25 December. The character screen in game is final.",
         "modifiers": mods,
     }
     # Write a temp file, then rename, so a failed write never leaves a half file.

@@ -128,7 +128,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
         <span className="small muted">Plan your seasonal PvP modifiers. Started 26 December 2026 (patch 1.4.0.0). Picks sync with the squad; each player sets their own.</span>
       </div>
       <div className="s2caveat small" role="note">
-        <WarnIcon /> <span><b>Your points must be even:</b> the negative modifiers must pay for the positive ones exactly, so your balance must be 0. There is no cap. The point values come from BSG's sheet of 25 December.</span>
+        <WarnIcon /> <span><b>Your points must be even:</b> the negative modifiers must pay for the positive ones exactly, so your balance must be 0. There is no cap. These are the launch values, which differ from BSG's sheet of 25 December. The character screen in game is final.</span>
       </div>
 
       <div className="s2jump">
