@@ -7,11 +7,8 @@ export type ModifierKind = 'global' | 'positive' | 'negative';
 export type Modifier = { id: string; name: string; kind: ModifierKind; points: number; effect: string; note: string };
 export type Season2File = { built_at: string; source: string; attribution: string; official: string; modifiers: Modifier[] };
 
-// ASSUMPTION: BSG has not published a point cap or a pick limit for Season 2 (the patch 1.4.0.0 notes have none). The planner assumes that the net points
-// must not go below MIN_NET_POINTS (0: the positives must be paid for by negatives). Change it here when BSG says more.
-export const MIN_NET_POINTS = 0;
-// No pick limit is known. Set a number to warn when a build has more personal modifiers than that.
-export const MAX_PICKS: number | null = null;
+// The budget rule, confirmed by the squad in game on 26 December 2026: there is no cap, but the points must be even.
+// Net points must be exactly 0, so the negatives pay for the positives with nothing left over.
 
 // Each player's picks are saved as JSON (a list of modifier ids) in the note of the Seasonal record "perks", so it
 // syncs with the squad. The raw key is "seasonal--perks" in every game mode.
@@ -30,10 +27,10 @@ export function parsePerks(note: string | undefined, known?: ReadonlySet<string>
   }
 }
 
-export type Balance = { cost: number; gain: number; net: number; picks: number; over: boolean; tooMany: boolean };
+export type Balance = { cost: number; gain: number; net: number; picks: number };
 
 // The point balance of a build. Global modifiers and unknown ids count for nothing.
-export function balance(picks: readonly string[], mods: readonly Modifier[], minNet = MIN_NET_POINTS, maxPicks = MAX_PICKS): Balance {
+export function balance(picks: readonly string[], mods: readonly Modifier[]): Balance {
   const byId = new Map(mods.map((m) => [m.id, m]));
   let cost = 0;
   let gain = 0;
@@ -45,8 +42,15 @@ export function balance(picks: readonly string[], mods: readonly Modifier[], min
     if (m.points < 0) cost += -m.points;
     else gain += m.points;
   }
-  const net = gain - cost;
-  return { cost, gain, net, picks: n, over: net < minNet, tooMany: maxPicks != null && n > maxPicks };
+  return { cost, gain, net: gain - cost, picks: n };
+}
+
+// What to change when a build is not even; null when it is.
+export function unevenText(net: number): string | null {
+  if (!net) return null;
+  const n = Math.abs(net);
+  const points = `${n} point${n === 1 ? '' : 's'}`;
+  return net < 0 ? `${points} short. Add negative modifiers or remove positive ones.` : `${points} left over. Add positive modifiers or remove negative ones.`;
 }
 
 // Adds or removes one modifier. Global modifiers cannot be picked.
