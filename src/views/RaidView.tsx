@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { MapLegend, MapView, type PinItem } from '../components/MapView';
 import { DontSell } from '../components/DontSell';
@@ -23,6 +23,8 @@ import { SeasonExtractsCard } from '../components/SeasonExtractsCard';
 import type { Route } from '../hooks/useRoute';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { questKeys } from '../lib/bring';
+import { packedKey } from '../lib/packed';
+import { numbersFor, pinNumbers } from '../lib/pinNumbers';
 import { RAID_MAPS, mapFromSlug, mapSlug } from '../lib/maps';
 import type { Player } from '../lib/squad';
 import { taskKey, type TaskStatus, type TraderTask } from '../lib/traderTasks';
@@ -32,6 +34,9 @@ import { FollowToggle, LiveChips } from '../components/LiveRaid';
 import { GameArtCredit, GameImage } from '../components/GameImage';
 import { useImageData } from '../hooks/useGameImages';
 import { taskImage } from '../lib/gameImages';
+
+// Phones start without boss markers, because they cover the objectives on a small map. A saved choice wins.
+const PHONE = '(max-width: 820px)';
 
 type Props = {
   storyQuests: StoryQuestView[];
@@ -50,6 +55,8 @@ type Props = {
   setTaskStatus: (taskId: string, status: TaskStatus, playerId?: string) => void;
   reviewRaid: (ids: string[]) => void;
   reviewMode: string;
+  // Whose progress the review saves, and in which game mode: "Name · Seasonal".
+  savingTo: string;
   // Sync state, and the app's confirm dialog: both must show inside the pop-out window too.
   syncNote: ReactNode;
   dialog: ReactNode;
@@ -60,13 +67,13 @@ type Props = {
 };
 
 // The screen to use while you play: one map and one list, on a second monitor, a phone, or an always-on-top window.
-export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, seasonal = false, setTaskStatus, syncNote, dialog, docs, live = null, reviewRaid, reviewMode }: Props) {
+export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, seasonal = false, setTaskStatus, syncNote, dialog, docs, live = null, reviewRaid, reviewMode, savingTo }: Props) {
   const [review, setReview] = useState(false);
   const map = mapFromSlug(mapSlugParam) ?? 'Woods';
   const raid = useRaid(map, allSteps, players, me, progressByPlayer, dataMode);
   // The pop-out window is small: it starts with your objectives only, and keeps its own layer choices.
   const popOut = usePopOut();
-  const full = useOverlays('tarkov-savior-guide-raid-overlays', { extracts: true });
+  const full = useOverlays('tarkov-savior-guide-raid-overlays', { extracts: true, ...(window.matchMedia(PHONE).matches ? { bosses: false } : {}) });
   const small = useOverlays('tarkov-savior-guide-popout-overlays', { callouts: false, bosses: false, buildings: false, docs: false });
   const [overlays, setOverlays] = popOut.container ? small : full;
   const [layersOpen, setLayersOpen] = useState(false);
@@ -82,6 +89,12 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   });
   const setListShow = (k: 'quest' | 'story', on: boolean) => setListShowState((v) => { const n = { ...v, [k]: on }; window.localStorage.setItem('tarkov-savior-guide-raid-show', JSON.stringify(n)); return n; });
   const [openQuest, setOpenQuest] = useState<string | null>(null);
+  // A quest opened from the map or the route: bring its row into view. A second tap on the same marker scrolls again.
+  // The refs also work in the pop-out window, which is a separate document.
+  const questRows = useRef(new Map<string, HTMLDivElement>());
+  const [reveal, setReveal] = useState<{ id: string } | null>(null);
+  useEffect(() => { if (reveal) questRows.current.get(reveal.id)?.scrollIntoView({ block: 'start' }); }, [reveal]);
+  const showQuest = (id: string) => { setOpenQuest(id); setReveal({ id }); };
   const imgData = useImageData();
   const [floor, setFloor] = useState<string | null>(null);
   // Rows ticked on this screen stay in the list, so a wrong tick is easy to undo.
@@ -98,13 +111,13 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
   const onlyOthers = (s: StepView) => s.me.isComplete && !ticked.has(s.id);
   const steps = allSteps.filter((s) => availIds.has(s.id) || ticked.has(s.id))
     .sort((a, b) => Number(onlyOthers(a)) - Number(onlyOthers(b)) || Number(raid.hasPin(b)) - Number(raid.hasPin(a)));
-  // With the route open, step numbers follow the route order.
+  // With the route open, step numbers follow the route order. If not, each step has one fixed number per map.
   const season = useSeasonExtracts(map, seasonal, players, me, progressByPlayer, actions.setNote);
   const routeSteps = listShow.story && overlays.steps ? steps.filter((s) => raid.hasPin(s) && !s.isComplete) : [];
   const routeQuests = listShow.quest && overlays.quests ? raid.activeQuests : [];
   const routeState = useRaidRoute(map, dataMode, routeStops(map, routeSteps, routeQuests), routeOpen, season);
   const routed = routeOnMap(routeOpen ? routeState.plan : null);
-  const numbers = routed.route ? routed.numbers : new Map(steps.filter(raid.hasPin).map((s, i) => [s.id, i + 1]));
+  const numbers = routed.route ? routed.numbers : numbersFor(pinNumbers(allSteps, raid.hasPin), steps);
   const pins: PinItem[] = (listShow.story ? steps : []).flatMap((step) => (stepField(step.id).pins ?? []).filter((p) => p.map === map).map((pin) => ({ step, pin, number: numbers.get(step.id) })));
   const raidActions: StepActions = { ...actions, setStatus: (step, status, playerId) => { keep(step.id); actions.setStatus(step, status, playerId); } };
 
@@ -134,7 +147,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
     const keys = questKeys(t, map);
     const objectives = t.objectives.filter((o) => (o.maps?.length ? o.maps.includes(map) : true));
     return (
-      <div key={t.id} className={`row qraid${taken && holders.length && holders.every((p) => statusOf(t.id, p.id) === 'done') ? ' done' : ''}`}>
+      <div key={t.id} ref={(el) => { if (el) questRows.current.set(t.id, el); else questRows.current.delete(t.id); }} className={`row qraid${open ? ' selected' : ''}${taken && holders.length && holders.every((p) => statusOf(t.id, p.id) === 'done') ? ' done' : ''}`}>
         {taken ? <Checkbox state={mine === 'done' ? 'done' : iHold ? 'empty' : 'na'} disabled={!iHold} label={iHold ? `Mark quest done: ${t.name}` : `You do not have this quest: ${t.name}`} onChange={(c) => tickQuest(t, c, me)} /> : null}
         <span className={`qmark${iHold ? ' mine' : ''}`} aria-hidden="true">Q</span>
         <GameImage src={taskImage(t.id, imgData)} slot="raid" whenOff={null} />
@@ -179,7 +192,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
         <button type="button" className="btn dark" onClick={() => setReview(true)}>Review raid</button>
         <button type="button" className="btn dark" onClick={() => go({ view: 'planner', map: mapSlug(map) })}>Exit raid</button>
       </header>
-      {review && <RaidReview key={JSON.stringify([runId, me, map, reviewMode])} map={map}
+      {review && <RaidReview key={JSON.stringify([runId, me, map, reviewMode])} map={map} savingTo={savingTo}
         story={raid.available.filter(s => s.me.isAvailable)} allSteps={allSteps}
         quests={raid.activeQuests.filter(t => statusOf(t.id, me) === 'in_progress')}
         close={() => setReview(false)} save={ids => {
@@ -198,14 +211,14 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
       <div className="raidbody">
         <div className="raidmap">
           <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={openStep} mode={dataMode} overlays={overlays} floor={floor} onFloor={setFloor}
-            questZones={listShow.quest ? raid.zonesFor(showUntaken ? [...active, ...untaken] : active) : []} onQuest={(id) => { setOpenQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} season={season} docs={mapDocs} live={live} />
+            questZones={listShow.quest ? raid.zonesFor(showUntaken ? [...active, ...untaken] : active) : []} onQuest={(id) => { showQuest(id); if (!activeIds.has(id)) setShowUntaken(true); }} route={routed.route} season={season} docs={mapDocs} live={live} />
         </div>
         <aside className="raidlist" aria-label="Quests and story steps">
           <TimerReminder note={progressByPlayer[me]?.[TIMER_KEY]?.current_note} />
           {raid.bringCount ? (
             <section>
               <button type="button" className="raidlist__fold" aria-expanded={bringOpen} onClick={() => setBringOpen((o) => !o)}>Bring <Chip>{raid.bringCount}</Chip> {bringOpen ? '▴' : '▾'}</button>
-              {bringOpen ? <BringList lines={raid.bring} runId={runId} map={map} needs={raid.extractNeeds} season={season} /> : null}
+              {bringOpen ? <BringList lines={raid.bring} packKey={packedKey(runId, map, seasonal ? 'seasonal' : dataMode, me)} map={map} needs={raid.extractNeeds} season={season} /> : null}
             </section>
           ) : null}
           {season ? (
@@ -228,7 +241,7 @@ export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, a
           ) : null}
           <section>
             <button type="button" className="raidlist__fold" aria-expanded={routeOpen} onClick={() => setRouteOpen(!routeOpen)}>Route: spawn to extract {routeState.plan ? <Chip>{routeState.plan.stops.length} stop{routeState.plan.stops.length === 1 ? '' : 's'}</Chip> : null} {routeOpen ? '▴' : '▾'}</button>
-            {routeOpen ? <RoutePanel r={routeState} map={map} onOpen={(st) => (st.kind === 'step' ? openStep(st.id) : setOpenQuest(st.id.split(':')[0]))} /> : null}
+            {routeOpen ? <RoutePanel r={routeState} map={map} onOpen={(st) => (st.kind === 'step' ? openStep(st.id) : showQuest(st.id.split(':')[0]))} /> : null}
           </section>
           <h2 className="h2">Quests / Story <span className="count">{(listShow.quest ? active.length : 0) + (listShow.story ? steps.length : 0)}</span>{dataMode === 'pve' ? <span className="small muted modenote"> · PvE quest list</span> : null}</h2>
           <div className="bringfilter" role="group" aria-label="Show in the list and on the map">

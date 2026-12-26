@@ -53,8 +53,9 @@ const readShow = (): Record<BringSource, boolean> => {
 
 // `needs`: the map's extract needs, for the extract conditions (no armor vest, co-op, pull a lever).
 // `season` (Seasonal mode): each extract line also says whether the extract is confirmed for Season 2.
-export function BringList({ lines, runId, map, needs = [], season }: { lines: BringLine[]; runId: string; map: string; needs?: ExtractNeed[]; season?: SeasonExtracts | null }) {
-  const { packed, toggle } = usePacked(runId, map);
+// `packKey`: the browser record of the packed ticks (packedKey).
+export function BringList({ lines, packKey, map, needs = [], season }: { lines: BringLine[]; packKey: string; map: string; needs?: ExtractNeed[]; season?: SeasonExtracts | null }) {
+  const { packed, toggle, clear } = usePacked(packKey);
   const imgData = useImageData();
   const [show, setShowState] = useState(readShow);
   const setShow = (src: BringSource, on: boolean) => setShowState((s) => { const n = { ...s, [src]: on }; window.localStorage.setItem(SHOW_KEY, JSON.stringify(n)); return n; });
@@ -71,6 +72,7 @@ export function BringList({ lines, runId, map, needs = [], season }: { lines: Br
             {label} <span className="muted">{count(src)}</span>
           </button>
         ))}
+        {packed.size ? <button type="button" className="linkish small" onClick={clear}>Clear packed ({packed.size})</button> : null}
       </div>
       {shown.length || (show.extract && rulesOnly.length) ? null : <p className="small muted">Turn on Story, Side quests, or Extracts to see what to bring.</p>}
       {shown.map((l) => {
