@@ -54,24 +54,24 @@ test('saved picks are parsed safely', () => {
 });
 
 test('search matches every word in the name, effect, or note', () => {
-  const street = mods.find((m) => m.id === 'street-tax')!;
+  const street = { ...mod('street-tax', 'positive', -2), name: 'Street Tax', effect: 'Scavs pay you', note: 'Fence sends 150,000 Roubles' };
   assert.ok(matchesSearch(street, 'fence roubles'));
   assert.ok(matchesSearch(street, 'STREET'));
   assert.ok(!matchesSearch(street, 'street thermal'));
 });
 
-// The point values of 2026-12-09 (official sheet). The templates are checked against these, not against the built
+// The point values of 2026-12-26 (launch). The templates are checked against these, not against the built
 // file, so a changed value does not fail the nightly refresh; the page shows the live net points.
 const SNAPSHOT: Record<string, number> = {
-  'peacekeepers-insurance': -4, 'enhanced-secure-container': -2, lockpicker: -1, extrovert: 3, schizo: 2, 'loose-tongue': 2,
+  'peacekeepers-insurance': -3, 'enhanced-secure-container': -2, lockpicker: -1, extrovert: 1, schizo: 2, 'loose-tongue': 2,
   'advanced-hideout': -4, 'street-tax': -2, 'fast-crafting': -2, 'no-scav-runs': 3, 'no-love-from-fence': 2,
   sprinter: -4, 'marathon-runner': -5, 'sturdy-bones': -2, 'tap-rack-roll': -1, unlucky: 1, 'third-leg': 1,
-  introvert: -1, kleptomaniac: -2, prodigy: -4, 'refs-builders': -2, thrombophilia: -6, 'no-repairs': 2, deadline: 4,
+  introvert: -1, kleptomaniac: -2, prodigy: -3, 'refs-builders': -2, thrombophilia: -6, 'no-repairs': 2, deadline: 3,
   polydipsia: 1, 'chronic-fatigue-syndrome': 1, allergic: 2, osteoporosis: 2, coagulopathy: 3, 'no-flea-market': 8,
 };
 const snapshotMods = Object.entries(SNAPSHOT).map(([id, p]) => mod(id, p < 0 ? 'positive' : 'negative', p));
 
-test('every template nets to 0 points with the values of 2026-12-09', () => {
+test('every template nets to 0 points with the values of 2026-12-26', () => {
   for (const t of TEMPLATES) {
     assert.ok(t.picks.every((id) => id in SNAPSHOT), t.id);
     const b = balance(t.picks, snapshotMods);
@@ -80,7 +80,7 @@ test('every template nets to 0 points with the values of 2026-12-09', () => {
   }
 });
 
-test('creator builds use real modifier ids and keep 0 or more points with the values of 2026-12-09', () => {
+test('creator builds use real modifier ids and keep 0 or more points with the values of 2026-12-26', () => {
   const net = (ids: string[]) => balance(ids, snapshotMods).net;
   const ids = new Set(mods.map((m) => m.id));
   for (const c of CREATOR_BUILDS) {

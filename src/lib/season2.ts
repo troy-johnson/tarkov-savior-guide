@@ -66,24 +66,29 @@ export function matchesSearch(m: Modifier, q: string): boolean {
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
 }
 
-// Example builds for a two-player squad, in our own words. Each one nets to 0 points with the values of
-// 2026-12-09; the planner shows the live total, so a changed value shows up at once.
+// Example builds for a two-player squad, in our own words. Each one nets to 0 points with the launch
+// values of 2026-12-26; the planner shows the live total, so a changed value shows up at once.
 export type Template = { id: string; name: string; why: string; picks: string[] };
 export const TEMPLATES: Template[] = [
   {
+    id: 'flea-scav-duo', name: 'Flea and Scav duo, few hours',
+    why: 'For a duo with about 10 hours a week who use the flea market and Scav runs. The gains work while you are offline or protect quest items. The costs leave the flea market, Scav runs, and Fence reputation alone.',
+    picks: ['advanced-hideout', 'enhanced-secure-container', 'street-tax', 'schizo', 'no-repairs', 'extrovert', 'third-leg', 'polydipsia', 'chronic-fatigue-syndrome'],
+  },
+  {
     id: 'keep-gear', name: 'Keep your gear',
     why: 'Insurance is off for everyone, so buy it back through Peacekeeper and keep FIR loot in a bigger secure container. A duo rarely plays solo, so Extrovert costs little.',
-    picks: ['peacekeepers-insurance', 'enhanced-secure-container', 'lockpicker', 'extrovert', 'schizo', 'loose-tongue'],
+    picks: ['peacekeepers-insurance', 'enhanced-secure-container', 'lockpicker', 'extrovert', 'schizo', 'loose-tongue', 'third-leg'],
   },
   {
     id: 'hideout-money', name: 'Hideout and money',
     why: 'Start with a built hideout, weekly cash, and fast crafting. Pay with Scav runs and Fence standing: take it only if you plan to play PMC raids only.',
-    picks: ['advanced-hideout', 'street-tax', 'fast-crafting', 'no-scav-runs', 'no-love-from-fence', 'extrovert'],
+    picks: ['advanced-hideout', 'street-tax', 'fast-crafting', 'no-scav-runs', 'no-love-from-fence', 'extrovert', 'schizo'],
   },
   {
     id: 'fighter', name: 'PvP fighter',
     why: 'Move faster and longer and clear jams at once. The costs are mostly noise and small trade-offs, not combat stats.',
-    picks: ['sprinter', 'marathon-runner', 'sturdy-bones', 'tap-rack-roll', 'extrovert', 'no-scav-runs', 'schizo', 'loose-tongue', 'unlucky', 'third-leg'],
+    picks: ['sprinter', 'marathon-runner', 'sturdy-bones', 'tap-rack-roll', 'extrovert', 'no-scav-runs', 'schizo', 'loose-tongue', 'no-repairs', 'unlucky', 'third-leg'],
   },
 ];
 
