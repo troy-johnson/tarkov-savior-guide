@@ -3,7 +3,7 @@ import type { QuestZone } from '../components/MapView';
 import { stepField, stepMaps } from '../data/fieldData';
 import { useTaskData } from '../data/traderTaskData';
 import { bringList } from '../lib/bring';
-import { conditionsOnly } from '../lib/extractNeeds';
+import { conditionsOnly, seasonNeeds } from '../lib/extractNeeds';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import type { Player } from '../lib/squad';
 import { isArenaTask, squadAvailability, type TraderTask } from '../lib/traderTasks';
@@ -14,9 +14,9 @@ const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplet
 
 // Everything to do on one map, for the raid planner and the raid screen: story steps, trader quests that someone in
 // the squad can do now, their map zones, and what to bring. `mode` picks the PvP or PvE quest list.
-export function useRaid(map: string, allSteps: StepView[], players: Player[], me: string, progressByPlayer: ProgressByPlayer, mode: GameMode = 'regular') {
+export function useRaid(map: string, allSteps: StepView[], players: Player[], me: string, progressByPlayer: ProgressByPlayer, mode: GameMode = 'regular', seasonal = false) {
   const roster = useRaidRoster(players, me, progressByPlayer, mode);
-  return raidForMap(map, allSteps, roster);
+  return raidForMap(map, allSteps, roster, seasonal);
 }
 
 export function useRaidRoster(players: Player[], me: string, progressByPlayer: ProgressByPlayer, mode: GameMode) {
@@ -29,7 +29,7 @@ export function useRaidRoster(players: Player[], me: string, progressByPlayer: P
   return { taskData, squad, avail, me, questsOn };
 }
 
-export function raidForMap(map: string, allSteps: StepView[], { taskData, squad, avail, me, questsOn }: ReturnType<typeof useRaidRoster>) {
+export function raidForMap(map: string, allSteps: StepView[], { taskData, squad, avail, me, questsOn }: ReturnType<typeof useRaidRoster>, seasonal = false) {
   const here = allSteps.filter((s) => pending(s) && stepMaps(s).includes(map));
   const available = here.filter((s) => s.isAvailable);
   const locked = here.filter((s) => !s.isAvailable);
@@ -48,7 +48,7 @@ export function raidForMap(map: string, allSteps: StepView[], { taskData, squad,
   const doneIds = new Set(allSteps.filter((s) => s.isComplete).map((s) => s.id));
   const raidSteps = [...available, ...locked.filter((s) => (s.requires ?? []).every((id) => availIds.has(id) || doneIds.has(id)))];
   // Only active quests count for the bring list: a quest you have not taken cannot progress in raid.
-  const extractNeeds = mapIntel(map)?.extractNeeds ?? [];
+  const extractNeeds = seasonNeeds(mapIntel(map)?.extractNeeds, seasonal);
   const bring = bringList(raidSteps, activeQuests, map, extractNeeds);
   // Bring card count: items, plus extracts that have conditions but nothing to bring.
   const bringCount = bring.length + conditionsOnly(extractNeeds).length;

@@ -126,10 +126,10 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
     <main className="page season" data-domain="season">
       <div className="sectionhead">
         <h1 className="h2">Season 2: UNTAR Control</h1>
-        <span className="small muted">Plan your seasonal PvP modifiers. Starts 26 December 2026. Picks sync with the squad; each player sets their own.</span>
+        <span className="small muted">Plan your seasonal PvP modifiers. Started 26 December 2026 (patch 1.4.0.0). Picks sync with the squad; each player sets their own.</span>
       </div>
       <div className="s2caveat small" role="note">
-        <WarnIcon /> <span>BSG says the values can change before the season starts. BSG has not published a point cap or a pick limit. <b>This planner assumes that your net points must be {MIN_NET_POINTS} or more</b> (negative modifiers pay for positive ones).</span>
+        <WarnIcon /> <span>The point values come from BSG's sheet of 25 December. The patch notes give no point values, point cap, or pick limit, so check them on the selection screen in game. <b>This planner assumes that your net points must be {MIN_NET_POINTS} or more</b> (negative modifiers pay for positive ones).</span>
       </div>
 
       <div className="s2jump">
@@ -191,7 +191,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
             ))}
           </section>
           <section className="card pad strip" data-domain="season" aria-label="Creator builds">
-            <div className="sectionhead"><h3 className="h3">Creator builds</h3><span className="small muted">What streamers and guides picked. Values may change before launch.</span></div>
+            <div className="sectionhead"><h3 className="h3">Creator builds</h3><span className="small muted">What streamers and guides picked. Made before launch.</span></div>
             {CREATOR_BUILDS.map((c) => {
               const b = balance(c.picks, mods);
               const all = [...c.picks, ...(c.maybe ?? [])];

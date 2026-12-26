@@ -94,9 +94,9 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
   const setWide = (w: boolean) => { window.localStorage.setItem('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
   const intel = mapIntel(map);
   const mapDocs = useMapDocs(Boolean(docs), map);
-  const chipTip = useMapChipTip();
+  const chipTip = useMapChipTip(seasonal);
   const imgData = useImageData();
-  const raid = raidForMap(map, allSteps, roster);
+  const raid = raidForMap(map, allSteps, roster, seasonal);
   const blockPlayers = useMemo(() => raid.squad.map((p) => ({
     id: p.id, name: p.name,
     statusOf: (id: string) => (progressByPlayer[p.id]?.[taskKey(id)]?.status ?? 'not_started') as TaskStatus,

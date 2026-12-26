@@ -3,7 +3,7 @@ import { fieldData, stepField, type StepPin } from '../data/fieldData';
 import { buildingsAt, layerAt, mapIntel, type GameMode, type Layer, type MapIntel } from '../data/mapIntel';
 import { DEFAULT_LOOT, useMapLoot } from '../data/mapLoot';
 import type { MapDoc } from '../lib/battlepass';
-import { needFor, needParts } from '../lib/extractNeeds';
+import { needFor, needParts, seasonNeeds } from '../lib/extractNeeds';
 import { imageBox, tileGrid, toImageFraction, type MapInfo } from '../lib/mapProjection';
 import { pinchView, type Pt, type View } from '../lib/pinch';
 import type { StepView } from '../types';
@@ -456,7 +456,7 @@ export function MapView({ map, pins, selectedId, onSelect, mode, overlays, floor
           const f = frac(x.x, x.z);
           if (!inMap(f)) return null;
           const floorName = layerAt(intel, x.x, x.y, x.z);
-          const need = x.kind === 'transit' || x.kind === 'scav' ? null : needFor(intel?.extractNeeds, x.name ?? '');
+          const need = x.kind === 'transit' || x.kind === 'scav' ? null : needFor(seasonNeeds(intel?.extractNeeds, Boolean(season)), x.name ?? '');
           const parts = need ? needParts(need) : [];
           const s2 = season && x.kind !== 'transit' && x.kind !== 'scav' ? { st: season.statusOf(x.name ?? '')?.status ?? 'unconfirmed', line: season.lineOf(x.name ?? '') } : null;
           return (

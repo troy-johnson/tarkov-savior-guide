@@ -3,6 +3,9 @@
 // are saved as JSON in the note of the Seasonal record "extracts-<map slug>", so they sync with the squad.
 // Seasonal mode only. No runtime imports, so the tests can load it directly.
 
+// The maps whose extract rules changed, from the patch 1.4.0.0 notes. The notes do not name the extracts.
+export const CHANGED_MAPS: readonly string[] = ['Ground Zero', 'Interchange', 'Customs', 'Woods', 'Shoreline', 'Lighthouse', 'Streets of Tarkov'];
+
 export type ExtractStatus = 'open' | 'closed';
 export type ExtractReport = { s: ExtractStatus; at: string };
 // Extract id -> this player's latest report.
@@ -62,8 +65,8 @@ export function squadReports(players: Array<{ name: string; reports: ExtractRepo
 export const statusFor = (squad: Map<string, SquadExtract>, name: string) => squad.get(extractId(name)) ?? null;
 
 // A short line for the map hover, the bring list, and the route, for example "Season 2: seen open by Troy, 12 Jan".
-export function seasonLine(r: SquadExtract | null): string {
-  if (!r) return 'Not confirmed for Season 2';
+export function seasonLine(r: SquadExtract | null, map?: string): string {
+  if (!r) return map && !CHANGED_MAPS.includes(map) ? 'Not seen yet. The patch notes list no extract changes on this map' : 'Not confirmed for Season 2';
   const d = new Date(r.at);
   const day = Number.isNaN(d.getTime()) ? '' : `, ${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
   return `Season 2: ${r.status === 'open' ? 'seen open' : 'closed'} (${r.by}${day})`;

@@ -70,7 +70,7 @@ type Props = {
 export function RaidView({ storyQuests, allSteps, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode, seasonal = false, setTaskStatus, syncNote, dialog, docs, live = null, reviewRaid, reviewMode, savingTo }: Props) {
   const [review, setReview] = useState(false);
   const map = mapFromSlug(mapSlugParam) ?? 'Woods';
-  const raid = useRaid(map, allSteps, players, me, progressByPlayer, dataMode);
+  const raid = useRaid(map, allSteps, players, me, progressByPlayer, dataMode, seasonal);
   // The pop-out window is small: it starts with your objectives only, and keeps its own layer choices.
   const popOut = usePopOut();
   const full = useOverlays('tarkov-savior-guide-raid-overlays', { extracts: true, ...(window.matchMedia(PHONE).matches ? { bosses: false } : {}) });
