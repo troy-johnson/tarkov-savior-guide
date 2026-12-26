@@ -93,6 +93,7 @@ test('the starter checklist has unique ids and toggles', () => {
   const ids = STARTER_CHECKLIST.map((c) => c.id);
   assert.equal(new Set(ids).size, ids.length);
   assert.ok(ids.every((id) => /^[a-z0-9-]{1,60}$/.test(id)));
+  for (const id of ['fuel-task', 'save-euros', 'squad-extracts']) assert.ok(ids.includes(id), id);
   assert.deepEqual(toggleChecked([], 'stock-meds'), ['stock-meds']);
   assert.deepEqual(toggleChecked(['stock-meds', 'gone'], 'stock-meds'), []);
   assert.deepEqual(toggleChecked([], 'unknown'), []);

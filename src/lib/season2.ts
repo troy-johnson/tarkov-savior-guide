@@ -134,6 +134,10 @@ export const STARTER_CHECKLIST: ChecklistItem[] = [
     text: 'Use the perk planner on this page. Agree on a build with your squad, so you do not both pay for the same thing.' },
   { id: 'keep-fir', rule: 'Peace Market', title: 'Keep found-in-raid items',
     text: 'The flea market stays closed until the new global task is done. Quest and hideout items must come from raids, so do not sell FIR items that you still need.' },
+  { id: 'fuel-task', rule: 'Peace Market', title: 'Gather fuel for Peacekeeper',
+    text: 'The global task asks all players to gather fuel for Peacekeeper. More fuel opens the flea market sooner and gives better trading conditions. BSG has not said which fuel items count, so read the task before you hand anything in.' },
+  { id: 'save-euros', rule: 'Peace Market', title: 'Save your euros',
+    text: 'The seasonal flea market uses only euros, and Peacekeeper sells for euros in every game mode. Keep the euros that you find.' },
   { id: 'buy-traders', rule: 'Peace Market', title: 'Buy from traders',
     text: 'Without the flea market, traders are the only shop. Buy ammo, armor, and meds at each restock, and check barters.' },
   { id: 'cheap-kits', rule: 'No Insurance', title: 'Run cheap kits',
@@ -143,9 +147,11 @@ export const STARTER_CHECKLIST: ChecklistItem[] = [
   { id: 'scav-cooldown', rule: 'Tough Times', title: 'Plan for a long Scav cooldown',
     text: 'At the start of the season, the player Scav cooldown is much longer. Do not count on Scav runs for money or loot in the first days.' },
   { id: 'check-extracts', rule: 'Tough Times', title: 'Check extracts in every raid',
-    text: 'Access to extracts is limited. After a raid, mark each extract that you saw open or closed (raid planner, Prepare tab, in Seasonal mode). The squad sees your marks.' },
+    text: 'Familiar extracts are closed early in a raid. They can also need an item, a skill level, or that you leave some gear behind. Check the list before you move out. After a raid, mark each extract that you saw open or closed (raid planner, Prepare tab, in Seasonal mode). The squad sees your marks.' },
+  { id: 'squad-extracts', rule: 'Tough Times', title: 'Do not plan on solo extracts in a squad',
+    text: 'Some new extracts are for solo players only. They do not work for anyone who queued in a group, so agree on an extract that your whole squad can use.' },
   { id: 'un-troops', rule: 'UNTAR Control', title: 'Watch for UN troops',
-    text: 'UN troops control areas on the maps. They shoot all Scavs and the PMCs who break the rules. Note where they are and keep clear until you know the rules.' },
+    text: 'UN troops control areas on the maps. They shoot all Scavs and the PMCs who break the rules. Do not make them hostile: some maps have a UN extract that is open for the whole raid, but only while the UN is not hostile to you.' },
 ];
 export const CHECKLIST_IDS = new Set(STARTER_CHECKLIST.map((c) => c.id));
 

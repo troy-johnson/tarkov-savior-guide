@@ -15,7 +15,7 @@ export function SeasonExtractsCard({ map, season }: { map: string; season: Seaso
   };
   return (
     <div className="s2xcard">
-      <p className="small muted">Tough Times limits extracts in Season 2, so no extract is confirmed yet. After a raid, mark what you saw. The route uses extracts seen open first and skips closed ones.</p>
+      <p className="small muted">In Season 2, familiar extracts are closed early in a raid and can have extra conditions. Solo-only extracts do not work for a squad. After a raid, mark what you saw. The route uses extracts seen open first and skips closed ones.</p>
       {extracts.length ? (
         <ul className="s2xlist">
           {extracts.filter((e, i) => extracts.findIndex((x) => x.name === e.name) === i).map((e) => {
@@ -46,7 +46,8 @@ export function SeasonRulesBanner() {
       <b>Season 2 rules</b>
       <span>No insurance</span>
       <span>Extracts limited</span>
-      <span>Flea locked until a global task</span>
+      <span>Flea locked until the fuel task is done</span>
+      <span>Flea uses euros only</span>
       <span>Meds and food scarce</span>
       <a href="#/season">Season 2 page and starter checklist</a>
     </div>
