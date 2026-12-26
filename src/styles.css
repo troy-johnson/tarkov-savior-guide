@@ -805,7 +805,6 @@ button.routelist__t:disabled { cursor: default; }
 .s2build.over { box-shadow: inset 0 0 0 1px var(--danger); }
 .s2build .sectionhead { margin-bottom: 4px; }
 .s2net { margin-left: auto; font: 500 28px/32px var(--mono); color: var(--secondary); }
-.s2net.spare { color: var(--text); }
 .s2net.over, .s2bad { color: var(--danger); }
 .s2warn { display: flex; gap: 8px; align-items: center; margin: 8px 0; padding: 6px 10px; border-radius: var(--corner); background: var(--well); color: var(--danger); font-weight: 600; }
 .s2picks { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 4px; }

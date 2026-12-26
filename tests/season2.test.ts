@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { CREATOR_BUILDS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, type Modifier, type Season2File } from '../src/lib/season2.ts';
+import { CREATOR_BUILDS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, unevenText, type Modifier, type Season2File } from '../src/lib/season2.ts';
 
 const data = JSON.parse(readFileSync(new URL('../src/data/season2.json', import.meta.url), 'utf8')) as Season2File;
 const mods = data.modifiers;
@@ -21,18 +21,19 @@ test('the built file has 6 global, 31 positive, and 25 negative modifiers with t
   assert.ok(mods.every((m) => /^[a-z0-9-]{1,60}$/.test(m.id) && m.effect));
 });
 
-test('balance adds costs and gains, and a build below 0 is over budget', () => {
-  assert.deepEqual(balance([], sample), { cost: 0, gain: 0, net: 0, picks: 0, over: false, tooMany: false });
-  assert.deepEqual(balance(['a', 'x'], sample), { cost: 4, gain: 3, net: -1, picks: 2, over: true, tooMany: false });
-  assert.deepEqual(balance(['a', 'x', 'y'], sample), { cost: 4, gain: 5, net: 1, picks: 3, over: false, tooMany: false });
+test('balance adds costs and gains, and only a net of 0 is even', () => {
+  assert.deepEqual(balance([], sample), { cost: 0, gain: 0, net: 0, picks: 0 });
+  assert.deepEqual(balance(['a', 'x'], sample), { cost: 4, gain: 3, net: -1, picks: 2 });
+  assert.deepEqual(balance(['a', 'x', 'y'], sample), { cost: 4, gain: 5, net: 1, picks: 3 });
+  assert.equal(unevenText(0), null);
+  assert.match(unevenText(-1)!, /^1 point short/);
+  assert.match(unevenText(6)!, /^6 points left over/);
   assert.equal(balance(['a', 'b', 'x', 'y'], sample).net, -1);
 });
 
-test('balance ignores global modifiers, unknown ids, and repeats; the rule and pick limit can change', () => {
+test('balance ignores global modifiers, unknown ids, and repeats', () => {
   assert.equal(balance(['g', 'zzz', 'x', 'x'], sample).net, 3);
   assert.equal(balance(['g', 'zzz', 'x', 'x'], sample).picks, 1);
-  assert.equal(balance(['b'], sample, -2).over, false);
-  assert.equal(balance(['b', 'x', 'y'], sample, 0, 2).tooMany, true);
 });
 
 test('togglePick adds and removes, and never picks a global modifier', () => {

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import raw from '../data/season2.json';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { WarnIcon } from '../components/ui';
-import { CHECKLIST_IDS, CHECKLIST_RAW_KEY, STARTER_CHECKLIST, toggleChecked, CREATOR_BUILDS, CREATOR_VIDEOS, MAX_PICKS, MIN_NET_POINTS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, type Modifier, type Season2File } from '../lib/season2';
+import { CHECKLIST_IDS, CHECKLIST_RAW_KEY, STARTER_CHECKLIST, toggleChecked, CREATOR_BUILDS, CREATOR_VIDEOS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, unevenText, type Modifier, type Season2File } from '../lib/season2';
 import type { Player } from '../lib/squad';
 import type { StepProgressRecord } from '../types';
 
@@ -41,14 +41,13 @@ function Build({ name, isMe, picks, onClear }: { name: string; isMe: boolean; pi
   const b = balance(picks, mods);
   const list = picks.map((id) => byId.get(id)).filter((m): m is Modifier => Boolean(m)).sort((x, y) => x.points - y.points);
   return (
-    <article className={`card pad s2build${b.over ? ' over' : ''}${isMe ? ' me' : ''}`}>
+    <article className={`card pad s2build${b.net ? ' over' : ''}${isMe ? ' me' : ''}`}>
       <div className="sectionhead">
         <h3 className="h3">{name}{isMe ? ' (you)' : ''}</h3>
-        <span className={`s2net${b.over ? ' over' : b.net > 0 ? ' spare' : ''}`} aria-label={`Net points ${b.net}`}>{pts(b.net)}</span>
+        <span className={`s2net${b.net ? ' over' : ''}`} aria-label={`Net points ${b.net}`}>{pts(b.net)}</span>
       </div>
       <div className="small muted">Cost {b.cost} · Gain {b.gain} · {b.picks} pick{b.picks === 1 ? '' : 's'}</div>
-      {b.over ? <div className="s2warn small" role="alert"><WarnIcon /> Over budget by {MIN_NET_POINTS - b.net}. Add negative modifiers or remove positive ones.</div> : null}
-      {b.tooMany ? <div className="s2warn small" role="alert"><WarnIcon /> More than {MAX_PICKS} picks.</div> : null}
+      {b.net ? <div className="s2warn small" role="alert"><WarnIcon /> {unevenText(b.net)}</div> : null}
       {list.length ? (
         <ul className="s2picks">
           {list.map((m) => <li key={m.id}><span className={`s2pts ${m.kind}`}>{pts(m.points)}</span> {m.name}</li>)}
@@ -129,12 +128,12 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
         <span className="small muted">Plan your seasonal PvP modifiers. Started 26 December 2026 (patch 1.4.0.0). Picks sync with the squad; each player sets their own.</span>
       </div>
       <div className="s2caveat small" role="note">
-        <WarnIcon /> <span>The point values come from BSG's sheet of 25 December. The patch notes give no point values, point cap, or pick limit, so check them on the selection screen in game. <b>This planner assumes that your net points must be {MIN_NET_POINTS} or more</b> (negative modifiers pay for positive ones).</span>
+        <WarnIcon /> <span><b>Your points must be even:</b> the negative modifiers must pay for the positive ones exactly, so your balance must be 0. There is no cap. The point values come from BSG's sheet of 25 December.</span>
       </div>
 
       <div className="s2jump">
         <button type="button" className="btn primary" onClick={toPerks}>Plan my perks</button>
-        <span className="small">Your balance: <b className={mineBal.over ? 's2bad' : ''}>{pts(mineBal.net)}</b> · {mineBal.picks} pick{mineBal.picks === 1 ? '' : 's'}</span>
+        <span className="small">Your balance: <b className={mineBal.net ? 's2bad' : ''}>{pts(mineBal.net)}</b> · {mineBal.picks} pick{mineBal.picks === 1 ? '' : 's'}</span>
         <span className="small muted">Perk picks always save to Seasonal{seasonal ? '' : ', even while you view another game mode'}.</span>
       </div>
 
@@ -150,7 +149,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
         <section className="card pad strip" data-domain="season" aria-label="Modifiers">
           <div className="sectionhead">
             <h3 className="h3" ref={modsHead} tabIndex={-1}>Personal modifiers</h3><span className="count">{shown.length}</span>
-            <span className="small muted">Your balance: <b className={mineBal.over ? 's2bad' : ''}>{pts(mineBal.net)}</b></span>
+            <span className="small muted">Your balance: <b className={mineBal.net ? 's2bad' : ''}>{pts(mineBal.net)}</b></span>
           </div>
           <div className="questfilters s2filters">
             <span className="status small" role="radiogroup" aria-label="Show">
