@@ -482,7 +482,7 @@
    "kind": "negative",
    "points": 6,
    "effect": "Secure container can only be filled with cash, keys, dogtags, stimulants, special equipment, certain containers, and Battle Pass documents",
-   "note": "Secure containers can only hold:\nDogtags (including BD dogtag Ferrum, BD dogtag Green, BD dogtag Red)\nBattlePass documents\nSpecial equipment\nDogtag case, Twitch rare dogtag case\nSimple wallet, WZ Wallet, Loui Peeton deluxe wallet\nKey tool, Gingy keychain, Keycard holder case\nKeys & Keycards\nPoster tube\nCurrency\nPaper maps"
+   "note": "Secure containers can only hold:\nDogtags (including BD dogtag Ferrum, BD dogtag Green, BD dogtag Red)\nBattlePass documents\nSpecial equipment\nDogtag case, Twitch rare dogtag case\ninjectors, Injector case\nCurrency, Simple wallet, WZ Wallet, Loui Peeton deluxe wallet\nKey tool, Gingy keychain, Keycard holder case\nKeys & Keycards\nPoster tube\nPaper maps"
   },
   {
    "id": "no-flea-market",

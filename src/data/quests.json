@@ -380,7 +380,7 @@
           "time_gate": "",
           "required_items": [],
           "items_to_obtain": [],
-          "notes": "With Jaeger LL2, this also starts The Guiding Hand, the task line that opens End of the Line (patch 1.4.0.0, all game modes).",
+          "notes": "With Jaeger LL2, this also starts The Guiding Hand. This task line unlocks End of the Line in all modes. For Failed Retreat, check the Woods transit and both guard barracks on Reserve. For Trails, find notes at the Lighthouse–Shoreline, Lighthouse–Woods and Customs–Reserve transits.",
           "requires": [
             "tour--talk-to-skier-2",
             "tour--eliminate-any-3-targets-on-woods",

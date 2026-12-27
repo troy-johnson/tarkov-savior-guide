@@ -82,7 +82,7 @@ MAP_KEYS = {
     "Ground Zero": "ground-zero", "Customs": "customs", "Factory": "factory", "Interchange": "interchange",
     "The Lab": "the-lab", "Lighthouse": "lighthouse", "Reserve": "reserve", "Shoreline": "shoreline",
     "Streets of Tarkov": "streets-of-tarkov", "Terminal": "terminal", "The Labyrinth": "the-labyrinth",
-    "Woods": "woods", "Icebreaker": "icebreaker",
+    "Woods": "woods", "Icebreaker": "icebreaker", "End of the Line": "end-of-the-line",
 }
 
 

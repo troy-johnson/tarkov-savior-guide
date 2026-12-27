@@ -1,7 +1,7 @@
 // Raid map names, as used in quest data, field data, and routes.
 export const RAID_MAPS = [
   'Streets of Tarkov', 'Woods', 'Shoreline', 'Lighthouse', 'Reserve', 'Customs', 'Interchange', 'Factory',
-  'Ground Zero', 'Icebreaker', 'Terminal', 'The Lab', 'The Labyrinth',
+  'Ground Zero', 'Icebreaker', 'End of the Line', 'Terminal', 'The Lab', 'The Labyrinth',
 ] as const;
 
 const ALIASES: Array<[RegExp, string]> = [
@@ -10,6 +10,7 @@ const ALIASES: Array<[RegExp, string]> = [
   [/\bstreets\b/i, 'Streets of Tarkov'],
   [/\bground zero\b/i, 'Ground Zero'],
   [/\bicebreaker\b/i, 'Icebreaker'],
+  [/\bend of the line\b/i, 'End of the Line'],
   [/\bterminal\b/i, 'Terminal'],
   [/\bwoods\b/i, 'Woods'],
   [/\bshoreline\b/i, 'Shoreline'],

@@ -4,6 +4,8 @@
  "ids": {
   "bigmap": "Customs",
   "customs": "Customs",
+  "end-of-the-line": "End of the Line",
+  "end_of_line": "End of the Line",
   "factory": "Factory",
   "factory4_day": "Factory",
   "factory4_night": "Factory",

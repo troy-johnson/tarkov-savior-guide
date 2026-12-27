@@ -49,7 +49,7 @@ test('built data: conditions are short phrases, separate from items', () => {
   assert.ok(need('Customs', 'ZB-1013').conditions.some((c: string) => /^Pull the lever/.test(c)));
   assert.ok(need('Interchange', 'Saferoom Exfil').conditions.some((c: string) => /^Turn on power/.test(c)));
   // tarkov.dev has no fee for this car, and the wiki icon is the same on every car: the amount is not known.
-  assert.equal(need('Lighthouse', 'Road to Military Base V-Ex').bring[0], 'Cash for the car fee (amount not known)');
+  assert.equal(need('Lighthouse', 'Road to Reserve V-Ex').bring[0], 'Cash for the car fee (amount not known)');
   assert.match(need('Customs', 'Dorms V-Ex').bring[0], /^[\d,]+ roubles$/);
   assert.ok(!need('Terminal', 'Zubr Boat').bring.length, 'the Alpha-1 container is a condition, not an item to bring');
   assert.ok(need('Icebreaker', 'Helicopter').bring.includes('2,400 euros'));

@@ -17,7 +17,7 @@ test('game location ids map to the app map names', () => {
   const want: Record<string, string> = {
     bigmap: 'Customs', Woods: 'Woods', factory4_day: 'Factory', factory4_night: 'Factory', RezervBase: 'Reserve', laboratory: 'The Lab',
     Shoreline: 'Shoreline', Interchange: 'Interchange', Lighthouse: 'Lighthouse', TarkovStreets: 'Streets of Tarkov', Sandbox: 'Ground Zero',
-    Sandbox_high: 'Ground Zero', Labyrinth: 'The Labyrinth', Terminal: 'Terminal', Icebreaker: 'Icebreaker',
+    Sandbox_high: 'Ground Zero', Labyrinth: 'The Labyrinth', Terminal: 'Terminal', Icebreaker: 'Icebreaker', End_of_line: 'End of the Line',
   };
   for (const [id, map] of Object.entries(want)) assert.equal(mapForLocation(id, ids), map, id);
   // tarkov.dev normalizedNames and our own names work too.

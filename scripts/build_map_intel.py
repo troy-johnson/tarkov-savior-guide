@@ -58,6 +58,7 @@ MAPS = {
     "Reserve": ("reserve", "reserve"), "Shoreline": ("shoreline", "shoreline"), "Streets of Tarkov": ("streets-of-tarkov", "streets-of-tarkov"),
     "Terminal": ("terminal", "terminal"), "The Labyrinth": ("the-labyrinth", "the-labyrinth"), "Woods": ("woods", "woods"),
     "Icebreaker": ("icebreaker", "icebreaker"),
+    "End of the Line": ("end-of-the-line", "end-of-the-line"),
 }
 
 
@@ -290,7 +291,7 @@ def main():
                          "positions": [{"x": r1(p["x"]), "y": r1(p["y"]), "z": r1(p["z"])} for p in l.get("positions", [])[:8]]}
                         for l in b.get("spawnLocations", [])]
                 escorts = sum(max((a.get("count", 0) for a in e.get("amount", [])), default=0) for e in b.get("escorts", []))
-                bosses.append({"mob": b["mob"], "name": t(b["mob"]), "isBoss": b["mob"].startswith("boss"), "chance": b.get("spawnChance"),
+                bosses.append({"mob": b["mob"], "name": t(b["mob"]).replace("bossPovadyr", "Povodyr"), "isBoss": b["mob"].startswith("boss"), "chance": b.get("spawnChance"),
                                "locations": locs, "maxEscorts": escorts, "trigger": b.get("spawnTrigger")})
             entry["bosses"][mode] = sorted(bosses, key=lambda b: (-b["isBoss"], -(b["chance"] or 0)))
             if mode == "regular":

@@ -54,7 +54,7 @@ MAP_NAMES = {
     "interchange": "Interchange", "streets-of-tarkov": "Streets of Tarkov",
     "the-lab": "The Lab", "the-lab-dark": "The Lab", "infected-lab": "The Lab",
     "ground-zero": "Ground Zero", "ground-zero-21": "Ground Zero", "ground-zero-tutorial": "Ground Zero",
-    "terminal": "Terminal", "the-labyrinth": "The Labyrinth", "icebreaker": "Icebreaker",
+    "terminal": "Terminal", "the-labyrinth": "The Labyrinth", "icebreaker": "Icebreaker", "end-of-the-line": "End of the Line",
 }
 # Shown on the objective when the variant matters.
 MAP_VARIANTS = {"night-factory": "night", "ground-zero-21": "level 21+", "the-lab-dark": "dark", "infected-lab": "infected", "infected-factory": "infected"}

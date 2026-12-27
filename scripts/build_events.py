@@ -23,7 +23,7 @@ MAPS = {
     "Customs": "Customs", "Factory": "Factory", "Woods": "Woods", "Lighthouse": "Lighthouse", "Shoreline": "Shoreline",
     "Reserve": "Reserve", "Interchange": "Interchange", "Streets of Tarkov": "Streets of Tarkov", "Streets": "Streets of Tarkov",
     "The Lab": "The Lab", "Labs": "The Lab", "Ground Zero": "Ground Zero", "Terminal": "Terminal",
-    "The Labyrinth": "The Labyrinth", "Labyrinth": "The Labyrinth", "Icebreaker": "Icebreaker",
+    "The Labyrinth": "The Labyrinth", "Labyrinth": "The Labyrinth", "Icebreaker": "Icebreaker", "End of the Line": "End of the Line",
 }
 
 
