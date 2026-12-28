@@ -8,6 +8,7 @@ import { withLighthouseBtr } from '../src/lib/lighthouseBtr.ts';
 import { RAID_MAPS } from '../src/lib/maps.ts';
 import { evaluateTasks, taskKey, TASK_KEY, type TaskStatus, type TraderTaskFile } from '../src/lib/traderTasks.ts';
 import { addQuests, patchQuests } from '../src/lib/patchQuests.ts';
+import { questId, withGameIds } from '../src/lib/questIds.ts';
 import { withQuestGates } from '../src/lib/questGates.ts';
 import { untarQuests, withUntarQuests } from '../src/lib/untarQuests.ts';
 
@@ -110,4 +111,16 @@ test('The Guiding Hand opens in order, and its first quest needs the Tour interc
   for (const n of ['Junction Station', 'Risk Management', 'Suspicious Med History', 'Strategic Reserve - Reconnaissance']) assert.ok(states(line.slice(0, 4)).get(id(n))!.isAvailable, n);
   const mark = tasks.find((t) => t.name === `${H}The Mark`)!;
   assert.deepEqual(bringList([], [mark], 'Reserve').map((l) => [l.item, l.from[0].count]), [["Killer's knife", 1]]);
+});
+
+test('a quest with a known game ID uses it, and keeps progress saved under our old ID', () => {
+  const peace = '6b13e179f59dfc4a9f698e8d';
+  const old = 'untar-peace-begins-with-me';
+  assert.equal(byName('Peace Begins with Me').id, peace);
+  assert.equal(byName('Lay the Cable').requires![0].task, peace);
+  assert.equal(season.tasks.find((t) => t.name === 'Undesirable Elements')!.requires![0].task, peace);
+  assert.equal(questId('untar-lay-the-cable'), 'untar-lay-the-cable');
+  const rec = (key: string, status: string) => ({ [key]: { step_id: key, status } });
+  assert.deepEqual(withGameIds(rec(taskKey(old), 'done')), rec(taskKey(peace), 'done'));
+  assert.deepEqual(withGameIds({ ...rec(taskKey(old), 'in_progress'), ...rec(taskKey(peace), 'done') }), rec(taskKey(peace), 'done'));
 });

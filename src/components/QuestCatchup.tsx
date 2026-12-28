@@ -16,6 +16,7 @@ export function QuestCatchup({ data, mode, player, expanded, connected, status, 
   const [since, setSince] = useState('');
   const [kind, setKind] = useState<'done' | 'in_progress'>('in_progress');
   const [found, setFound] = useState<Change[]>([]);
+  const [unknown, setUnknown] = useState<Change[]>([]);
   const [omit, setOmit] = useState(new Set<string>());
   const [undo, setUndo] = useState<null | (() => boolean)>(null);
   const [saved, setSaved] = useState(false);
@@ -31,7 +32,7 @@ export function QuestCatchup({ data, mode, player, expanded, connected, status, 
 
   async function scan(files: File[], logs: boolean) {
     if (!files.length) return;
-    setBusy(true); setFound([]); setSaved(false); setOmit(new Set());
+    setBusy(true); setFound([]); setUnknown([]); setSaved(false); setOmit(new Set());
     try {
       let results: Change[];
       let skipped = 0;
@@ -59,6 +60,7 @@ export function QuestCatchup({ data, mode, player, expanded, connected, status, 
       const known = results.filter(c => byId.has(c.id));
       skipped += results.length - known.length;
       setFound(known);
+      if (logs) setUnknown(results.filter(c => !byId.has(c.id)));
       setMessage(`${known.length} ${known.length === 1 ? 'quest' : 'quests'} matched. ${skipped} unknown or ambiguous matches skipped. ${logs ? 'Logs without a matching session mode are ignored.' : 'Check the names before applying.'}`);
     } catch (e) {
       setMessage(logs && e instanceof Error ? e.message : 'Could not read the screenshots. Try a cropped PNG or JPEG.');
@@ -101,6 +103,11 @@ export function QuestCatchup({ data, mode, player, expanded, connected, status, 
       <button className="btn" onClick={() => { setSaved(true); setFound([]); setOmit(new Set()); setMessage('Checking saved active and completed quests.'); }}>Find prerequisites from saved quests</button>
     </fieldset>
     <p role="status" className="small">{message}</p>
+    {unknown.length > 0 && <details className="small">
+      <summary>Quests in your logs that the app does not know · {unknown.length}</summary>
+      <p>The logs give only an ID. It can be a new quest, or a daily or weekly task.</p>
+      <ul>{unknown.map(c => <li key={c.id}><code>{c.id}</code> · {labels[c.status]}</li>)}</ul>
+    </details>}
     {list('Matches', found)}
     {list('Inferred completions', inferred)}
     {(saved || found.length > 0) && <button className="btn primary" disabled={!connected || !changes.length} onClick={() => {

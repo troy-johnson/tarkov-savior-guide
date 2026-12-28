@@ -12,7 +12,7 @@ import (
 
 func main() {
 	seen := map[string]string{}
-	for _, f := range []string{"trader-tasks.json", "trader-tasks-pve.json"} {
+	for _, f := range []string{"trader-tasks.json", "trader-tasks-pve.json", "quest-game-ids.json"} {
 		b, err := os.ReadFile(filepath.Join("..", "..", "src", "data", f))
 		if err != nil {
 			log.Fatal(err)

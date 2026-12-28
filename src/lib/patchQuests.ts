@@ -1,3 +1,4 @@
+import { questId } from './questIds.ts';
 import type { TaskObjective, TraderTask, TraderTaskFile } from './traderTasks.ts';
 
 // Quests that came with patch 1.4.0.0 (26 December 2026) and that the tarkov.dev feed does not have yet: the End of
@@ -19,7 +20,7 @@ const KNIFE = "Killer's knife";
 const LINE = 'End of the Line';
 const DROPS = 'Twitch drops';
 
-const slug = (name: string) => `p14-${name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+const slug = (name: string) => questId(`p14-${name.toLowerCase().replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`);
 const quest = (trader: string, name: string, line: string, xp: number, objectives: TaskObjective[], rest: Partial<TraderTask> = {}): TraderTask => ({
   id: slug(name), name, trader, minLevel: 0, tab: 1, xp, wiki: '', line, objectives,
   maps: [...new Set(objectives.flatMap((o) => o.maps ?? []))].sort(), ...rest,
@@ -135,7 +136,7 @@ const drop = (trader: string, name: string, objectives: TaskObjective[], rest: P
   quest(trader, name, DROPS, 3000, objectives, { season: true, ...after('Undesirable Elements'), ...rest });
 const winterDrops: TraderTask[] = [
   drop(PEACEKEEPER, 'Undesirable Elements', [{ type: 'shoot', count: 30, text: 'Eliminate Scavs with a 5.56x45 weapon' }], {
-    requires: [{ task: 'untar-peace-begins-with-me', status: ['complete'] }],
+    requires: [{ task: questId('untar-peace-begins-with-me'), status: ['complete'] }],
     gates: [{ kind: 'manual', text: 'Watch Escape from Tarkov on Twitch for 15 minutes (drops run from 27 December 2026 to 5 January 2027)' }],
     note: 'Link your Twitch account first, and claim the drop on Twitch.',
   }),
