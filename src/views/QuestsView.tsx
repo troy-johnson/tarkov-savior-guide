@@ -7,7 +7,7 @@ import { Checkbox, Chip, Toggle, type CheckState } from '../components/ui';
 import { GameImage } from '../components/GameImage';
 import { useImageData } from '../hooks/useGameImages';
 import { taskImage, traderImage, wikiThumb } from '../lib/gameImages';
-import { buildingsAt, layerAt, mapIntel, type GameMode } from '../data/mapIntel';
+import { buildingsAt, layerAt, mapIntel } from '../data/mapIntel';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
 import type { Player } from '../lib/squad';
@@ -24,6 +24,7 @@ import type { Change } from '../lib/questHistory';
 type Props = {
   profile: string;
   connected: boolean;
+  // The header game mode. The quest list follows it (Seasonal: the PvP list plus the season's quests).
   mode: PlayMode;
   importQuests: (changes: Change[]) => () => boolean;
   players: Player[];
@@ -36,8 +37,6 @@ type Props = {
   setTaskStatuses: (taskIds: string[], status: TaskStatus, playerId?: string) => void;
   ask: (o: ConfirmOptions) => Promise<boolean>;
   setLevels: (levels: PlayerLevels) => void;
-  // Quest list: follows the header game mode (Seasonal uses the PvP list).
-  dataMode: GameMode;
 };
 
 type Mark = { playerId: string; name: string; isMe: boolean; status: TaskStatus; isDone: boolean; isAvailable: boolean; isGated: boolean };
@@ -131,7 +130,7 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
           <span className="t">{row.name}</span>
           <span className="task__sub small muted">
             <GameImage src={traderImage(row.trader, imgData)} slot="portrait" whenOff={null} />
-            {traders[row.trader]?.name ?? 'Unknown trader'} LL{row.tab} · Level {row.minLevel || 1}
+            {traders[row.trader]?.name ?? 'Unknown trader'}{row.season ? ' · Season 2 quest' : ` LL${row.tab} · Level ${row.minLevel || 1}`}
             {!row.isAvailable && !row.isDone && row.waitingFor[0] ? ` · Waiting for: ${row.waitingFor[0]}${row.waitingFor.length > 1 ? ` +${row.waitingFor.length - 1}` : ''}` : ''}
           </span>
         </button>
@@ -141,12 +140,13 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
           {mine.status === 'blocked' ? <Chip kind="na">Failed</Chip> : null}
           {row.isGated && !mine.isDone ? <Chip kind="wait">Check in game</Chip> : null}
           {row.gates?.some((g) => g.kind === 'dialogue') && !mine.isDone && mine.status !== 'in_progress' ? <Chip kind="wait">Talk first</Chip> : null}
+          {row.season ? <Chip kind="ev">UNTAR</Chip> : null}
           {row.kappa ? <Chip kind="ev">Kappa</Chip> : null}
           {row.lightkeeper ? <Chip>Lightkeeper</Chip> : null}
           {row.faction ? <Chip kind="wait">{row.faction} only</Chip> : null}
           {keys.length ? <Chip kind="wait">Key</Chip> : null}
           {fir ? <Chip>FIR</Chip> : null}
-          <span className="xp num">{xpText(row.xp)} XP</span>
+          <span className="xp num">{row.season && !row.xp ? 'XP not known' : `${xpText(row.xp)} XP`}</span>
         </span>
         <button type="button" className="chev" aria-label={open ? 'Collapse' : 'Expand'} onClick={() => onOpen(!open)}>{open ? '▴' : '▾'}</button>
       </div>
@@ -159,7 +159,9 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
           </div>
           <div className="detail-block">
             <div className="label">Objectives</div>
-            <ul className="objs">{row.objectives.map((o, i) => <ObjectiveLine key={i} o={o} map={map} />)}</ul>
+            {row.objectives.length ? <ul className="objs">{row.objectives.map((o, i) => <ObjectiveLine key={i} o={o} map={map} />)}</ul>
+              : <p className="small muted">Not published yet. If you have this quest, read the objectives in game.</p>}
+            {row.note ? <p className="small muted">{row.note}</p> : null}
           </div>
           {keys.length ? (
             <div className="detail-block">
@@ -175,14 +177,16 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
                 {loyaltyNeeds(row).map((n) => <li key={n.trader}>{traders[n.trader]?.name ?? 'Trader'} loyalty level {n.level}</li>)}
                 {(row.gates ?? []).map((g, i) => (
                   <li key={`g${i}`}>
-                    {g.kind === 'dialogue'
+                    {g.kind === 'unpublished'
+                      ? <>Not published yet <span className="s">· if the trader offers it, mark it Active</span></>
+                      : g.kind === 'dialogue'
                       ? <>Talk to {g.traders.map((id) => traders[id]?.name ?? 'the trader').join(' or ')} in game first <span className="s">· not tracked</span></>
                       : g.tab == null
                         ? <>{g.min} {traders[row.trader]?.name ?? 'trader'} quest{g.min === 1 ? '' : 's'} done on one loyalty tab <span className="s">· the app cannot tell which tab: if the trader offers it, mark it Active</span></>
                         : <>{g.min} {traders[row.trader]?.name ?? 'trader'} LL{g.tab} quest{g.min === 1 ? '' : 's'} done <span className="s">· worked out from the quest data, not confirmed in game</span></>}
                   </li>
                 ))}
-                {row.waitingFor.length ? row.waitingFor.map((w) => <li key={w}>Waiting for: {w}</li>) : row.requires?.length || row.gates?.some((g) => g.kind === 'loyaltyTab') ? <li className="s">Met.</li> : null}
+                {row.waitingFor.length ? row.waitingFor.map((w) => <li key={w}>Waiting for: {w}</li>) : !row.isGated && (row.requires?.length || row.gates?.some((g) => g.kind === 'loyaltyTab')) ? <li className="s">Met.</li> : null}
               </ul>
             </div>
           ) : null}
@@ -253,8 +257,8 @@ function LevelsPanel({ data, mine, squad, onChange }: {
   );
 }
 
-export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskParam, go, setTaskStatus, setTaskStatuses, ask, setLevels, dataMode, mode, profile, connected, importQuests }: Props) {
-  const { data, error } = useTaskData(dataMode);
+export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskParam, go, setTaskStatus, setTaskStatuses, ask, setLevels, mode, profile, connected, importQuests }: Props) {
+  const { data, error } = useTaskData(mode);
   const [filters, setFiltersState] = useState<Filters>(() => {
     try { return { ...defaultFilters, ...JSON.parse(window.localStorage.getItem(FILTER_KEY) ?? '{}') }; } catch { return defaultFilters; }
   });
@@ -330,7 +334,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
   const summary = summaries.find((s) => s.map === map)!;
 
   const q = search.trim().toLowerCase();
-  const matches = (r: TaskRow) => !q || r.name.toLowerCase().includes(q) || r.objectives.some((o) => o.text.toLowerCase().includes(q));
+  const matches = (r: TaskRow) => !q || r.name.toLowerCase().includes(q) || (r.season && 'untar control'.includes(q)) || r.objectives.some((o) => o.text.toLowerCase().includes(q));
   const byXp = (a: TaskRow, b: TaskRow) => Number(b.mine.status === 'in_progress') - Number(a.mine.status === 'in_progress') || b.xp - a.xp || a.name.localeCompare(b.name);
   const byLevel = (a: TaskRow, b: TaskRow) => a.minLevel - b.minLevel || a.name.localeCompare(b.name);
   // A search looks through every map, so you can find any quest by name (for example to mark it Active).
@@ -391,7 +395,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       <section className="pick">
         <div className="sectionhead">
           <h1 className="h2">Trader quests by map</h1>
-          {dataMode === 'pve' ? <Chip kind="ev">PvE quest list</Chip> : null}
+          {mode === 'pve' ? <Chip kind="ev">PvE quest list</Chip> : null}
           <span className="small muted">Quests that {players.length > 1 ? 'anyone in the squad' : 'you'} can take now, and their XP. A quest with objectives on more than one map is listed on each map.</span>
         </div>
         <nav className="mapchips" aria-label="Maps">
@@ -442,7 +446,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       {(filters.showGated || searching) && gated.length ? (
         <section className="jsection quests__more">
           <h3 className="h3">Check in game</h3>
-          <p className="small muted">Every other prerequisite is met, but these quests have a loyalty gate that the app cannot match to a tab. If the trader offers the quest, mark it Active.</p>
+          <p className="small muted">Every other prerequisite is met, but the app does not know the last gate of these quests: a loyalty gate it cannot match to a tab{mode === 'seasonal' ? ', or a Season 2 unlock that nobody has published' : ''}. If the trader offers the quest, mark it Active.</p>
           <div className="jlist">{gated.map(card)}</div>
         </section>
       ) : null}
@@ -460,7 +464,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       ) : null}
 
       <p className="small muted quests__note">
-        {dataMode === 'pve' ? 'PvE' : 'PvP'} quest data from tarkov.dev, as of {data.built_at}.{dataMode === 'pve' ? ' PvE has its own Arena quests and a few changed quests; switch the game mode in the header for the PvP list.' : ''} Loyalty tabs from the Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0). Objective markers: tarkov.dev, with position fixes and false markers removed by szepiz/tarkov-quest-data (CC0). If the game offers a quest that shows here as locked, mark it Active.
+        {mode === 'pve' ? 'PvE' : 'PvP'} quest data from tarkov.dev, as of {data.built_at}.{mode === 'seasonal' ? ' The UNTAR Control quests are added by hand from the Escape from Tarkov Wiki and tarkov-changes.com, as of 2026-12-27. Quests with unknown goals show only a name.' : ''}{mode === 'pve' ? ' PvE has its own Arena quests and a few changed quests; switch the game mode in the header for the PvP list.' : ''} Loyalty tabs from the Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0). Objective markers: tarkov.dev, with position fixes and false markers removed by szepiz/tarkov-quest-data (CC0). If the game offers a quest that shows here as locked, mark it Active.
       </p>
     </main>
   );

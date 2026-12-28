@@ -75,7 +75,7 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
   [allSteps]);
 
   const [overlays, setOverlays] = useOverlays('tarkov-savior-guide-overlays');
-  const roster = useRaidRoster(players, me, progressByPlayer, mode);
+  const roster = useRaidRoster(players, me, progressByPlayer, seasonal ? 'seasonal' : mode);
   const chips = rankRaids(RAID_MAPS.map(map => {
     const story = summaries.find(s => s.map === map);
     return { map, steps: story?.available ?? [], locked: story?.locked.length ?? 0,

@@ -1,0 +1,70 @@
+// Checks the hand-kept Season 2 UNTAR Control quests. Run with `npm test`.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { topUnlockers } from '../src/lib/blockers.ts';
+import { bringList } from '../src/lib/bring.ts';
+import { withLighthouseBtr } from '../src/lib/lighthouseBtr.ts';
+import { RAID_MAPS } from '../src/lib/maps.ts';
+import { evaluateTasks, taskKey, TASK_KEY, type TaskStatus, type TraderTaskFile } from '../src/lib/traderTasks.ts';
+import { untarQuests, withUntarQuests } from '../src/lib/untarQuests.ts';
+
+const pvp = withLighthouseBtr(JSON.parse(readFileSync(new URL('../src/data/trader-tasks.json', import.meta.url), 'utf8')) as TraderTaskFile);
+const season = withUntarQuests(pvp);
+const byName = (name: string) => untarQuests.find((t) => t.name === name)!;
+const stateOf = (done: string[]) => evaluateTasks(season.tasks, (id): TaskStatus => (done.includes(id) ? 'done' : 'not_started'));
+
+test('Seasonal adds the UNTAR quests, and the PvP list stays the same', () => {
+  assert.equal(untarQuests.length, 26);
+  assert.equal(season.mode, 'seasonal');
+  assert.equal(pvp.tasks.some((t) => t.season), false);
+  assert.equal(new Set(season.tasks.map((t) => t.id)).size, season.tasks.length);
+  const ids = new Set(season.tasks.map((t) => t.id));
+  const maps = new Set<string>(RAID_MAPS);
+  for (const q of untarQuests) {
+    assert.match(taskKey(q.id), TASK_KEY);
+    assert.ok(season.traders[q.trader]);
+    for (const m of [...q.maps, ...q.objectives.flatMap((o) => o.maps ?? [])]) assert.ok(maps.has(m), `${q.name}: ${m}`);
+    for (const r of q.requires ?? []) assert.ok(ids.has(r.task), `${q.name} needs ${r.task}`);
+    // A quest has goals and XP, or it says that they are not published.
+    const unpublished = Boolean(q.gates?.some((g) => g.kind === 'unpublished'));
+    assert.equal(q.objectives.length === 0, unpublished, q.name);
+    assert.equal(q.xp === 0, unpublished, q.name);
+  }
+});
+
+test('the known quests open in order', () => {
+  const line = ['Peace Begins with Me', 'Lay the Cable', 'Rerouting...', 'Decapitate the Hydra', 'Full Disclosure'].map((n) => byName(n).id);
+  line.forEach((id, i) => {
+    const states = stateOf(line.slice(0, i));
+    assert.ok(states.get(id)!.isAvailable);
+    if (line[i + 1]) assert.equal(states.get(line[i + 1])!.isAvailable, false);
+  });
+  assert.equal(stateOf(line.slice(0, 2)).get(byName('In and Out').id)!.isAvailable, false);
+  assert.ok(stateOf(line.slice(0, 3)).get(byName('In and Out').id)!.isAvailable);
+  // The next quest has an unpublished unlock, so it is "check in game" and never "available".
+  const next = stateOf(line).get(byName('Vanguard').id)!;
+  assert.deepEqual([next.isAvailable, next.isGated], [false, true]);
+});
+
+test('UNTAR quests do not count for Peacekeeper loyalty-tab gates', () => {
+  const none = stateOf([]);
+  const all = stateOf(untarQuests.map((q) => q.id));
+  for (const t of pvp.tasks) assert.deepEqual(all.get(t.id), none.get(t.id), t.name);
+  const player = { id: 'a', name: 'A', levels: {}, statusOf: () => 'not_started' as TaskStatus };
+  for (const u of topUnlockers(season.tasks, player, season.traders, Infinity)) if (u.kind === 'tab') assert.ok(u.open.every((t) => !t.season));
+});
+
+test('the bring list has what each map needs', () => {
+  const items = (name: string, map: string) => bringList([], [byName(name)], map).map((l) => [l.item, l.kind, l.from[0].count]);
+  assert.deepEqual(items('Lay the Cable', 'Customs'), [['Any Electronics or Energy item', 'gear', 2], ['UNTAR radio (special slot)', 'gear', 1]]);
+  assert.deepEqual(items('In and Out', 'Reserve'), [['RB-PSP1 key or RB-PSP2 key', 'key', 1], ['RB-PSV1 key or RB-PSV2 key', 'key', 1]]);
+});
+
+test('a feed quest with the same trader and name replaces ours', () => {
+  const ours = byName('Lay the Cable');
+  const feed = { ...ours, id: 'a'.repeat(24), season: undefined };
+  const out = withUntarQuests({ ...pvp, tasks: [...pvp.tasks, feed] });
+  assert.deepEqual(out.tasks.filter((t) => t.name === ours.name).map((t) => t.id), [feed.id]);
+  assert.equal(out.tasks.find((t) => t.name === 'Rerouting...')!.requires![0].task, feed.id);
+});

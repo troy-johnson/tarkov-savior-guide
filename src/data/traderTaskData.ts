@@ -1,23 +1,24 @@
 import { useEffect, useState } from 'react';
 import { applyTaskDiff, type TraderTaskDiff, type TraderTaskFile } from '../lib/traderTasks';
-import type { GameMode } from './mapIntel';
 import { withLighthouseBtr } from '../lib/lighthouseBtr';
+import { withUntarQuests } from '../lib/untarQuests';
+import type { PlayMode } from '../lib/playMode';
 
 // Loads src/data/trader-tasks.json once (about 60 kB gzip), for the Quests tab and the raid planner. PvE mode also
 // loads trader-tasks-pve.json (about 4 kB gzip: only the quests that differ) and applies it on top.
-// Seasonal uses the PvP list (the caller passes 'regular').
-const cache: Partial<Record<GameMode, TraderTaskFile>> = {};
-const loading: Partial<Record<GameMode, Promise<TraderTaskFile>>> = {};
+// Seasonal uses the PvP list plus the season's quests (lib/untarQuests.ts).
+const cache: Partial<Record<PlayMode, TraderTaskFile>> = {};
+const loading: Partial<Record<PlayMode, Promise<TraderTaskFile>>> = {};
 
 const loadBase = () => import('./trader-tasks.json').then((m) => m.default as unknown as TraderTaskFile);
-function load(mode: GameMode): Promise<TraderTaskFile> {
+function load(mode: PlayMode): Promise<TraderTaskFile> {
   loading[mode] ??= (mode === 'pve'
     ? Promise.all([loadBase(), import('./trader-tasks-pve.json')]).then(([base, d]) => applyTaskDiff(base, d.default as unknown as TraderTaskDiff))
-    : loadBase()).then((d) => (cache[mode] = withLighthouseBtr(d)));
+    : loadBase()).then((d) => (cache[mode] = mode === 'seasonal' ? withUntarQuests(withLighthouseBtr(d)) : withLighthouseBtr(d)));
   return loading[mode]!;
 }
 
-export function useTaskData(mode: GameMode = 'regular', enabled = true) {
+export function useTaskData(mode: PlayMode = 'regular', enabled = true) {
   const [data, setData] = useState<TraderTaskFile | null>(cache[mode] ?? null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {

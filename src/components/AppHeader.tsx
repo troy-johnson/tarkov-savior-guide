@@ -165,7 +165,7 @@ export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImpo
             <a key={view} className="tab" href={href} aria-current={route.view === view ? 'page' : undefined} onClick={() => setMenu(false)}>{label}</a>
           ))}
         </nav>
-        <UniversalSearch mode={mode === 'pve' ? 'pve' : 'regular'} />
+        <UniversalSearch mode={mode} />
         <button type="button" className="runstats" onClick={() => go({ view: 'overview' })} aria-label="Open run overview">
           <span className="stat"><span className="v">{stats.requiredPct}%</span><span className="k">Required steps</span></span>
           <span className="stat"><span className="v">{stats.chaptersDone} / {stats.chaptersTotal}</span><span className="k">Chapters</span></span>

@@ -5,6 +5,7 @@ import { useTaskData } from '../data/traderTaskData';
 import { bringList } from '../lib/bring';
 import { conditionsOnly, seasonNeeds } from '../lib/extractNeeds';
 import { mapIntel, type GameMode } from '../data/mapIntel';
+import type { PlayMode } from '../lib/playMode';
 import type { Player } from '../lib/squad';
 import { isArenaTask, squadAvailability, type TraderTask } from '../lib/traderTasks';
 import type { StepProgressRecord, StepView } from '../types';
@@ -13,13 +14,13 @@ export type ProgressByPlayer = Record<string, Record<string, StepProgressRecord>
 const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplete;
 
 // Everything to do on one map, for the raid planner and the raid screen: story steps, trader quests that someone in
-// the squad can do now, their map zones, and what to bring. `mode` picks the PvP or PvE quest list.
+// the squad can do now, their map zones, and what to bring. `mode` picks the PvP or PvE quest list; `seasonal` adds the season's quests.
 export function useRaid(map: string, allSteps: StepView[], players: Player[], me: string, progressByPlayer: ProgressByPlayer, mode: GameMode = 'regular', seasonal = false) {
-  const roster = useRaidRoster(players, me, progressByPlayer, mode);
+  const roster = useRaidRoster(players, me, progressByPlayer, seasonal ? 'seasonal' : mode);
   return raidForMap(map, allSteps, roster, seasonal);
 }
 
-export function useRaidRoster(players: Player[], me: string, progressByPlayer: ProgressByPlayer, mode: GameMode) {
+export function useRaidRoster(players: Player[], me: string, progressByPlayer: ProgressByPlayer, mode: PlayMode) {
   const { data: taskData } = useTaskData(mode);
   const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]), [players, me]);
   const avail = useMemo(() => (taskData ? squadAvailability(taskData.tasks, squad, (p, k) => progressByPlayer[p]?.[k], (id) => taskData.traders[id]?.name ?? 'Trader') : null),
