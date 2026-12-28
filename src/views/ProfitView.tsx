@@ -123,7 +123,7 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode, seas
             </li>
           ))}
         </ol>
-        {stations.every((s) => !s.rows.length) ? <p className="small muted">No craft you can do now. Set your hideout levels on the Hideout tab.</p> : null}
+        {stations.every((s) => !s.rows.length) ? <p className="small muted">No craft you can do now. Set your hideout levels in <a href="#/hideout">Stations</a>.</p> : null}
       </section>
 
       {stations.filter((s) => s.rows.length).map((s) => {

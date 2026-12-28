@@ -12,7 +12,7 @@ import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
 import type { Player } from '../lib/squad';
 import {
-  ANY_MAP, LEVELS_KEY, evaluateTasks, isArenaTask, loyaltyNeeds, openPrerequisiteTasks, parseLevels, playerLevels, tabCount, taskGroups, taskKey,
+  ANY_MAP, LEVELS_KEY, evaluateTasks, isStandardTask, loyaltyNeeds, openPrerequisiteTasks, parseLevels, playerLevels, tabCount, taskGroups, taskKey,
   type PlayerLevels, type TaskObjective, type TaskStatus, type TraderTask, type TraderTaskFile,
 } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
@@ -318,7 +318,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
   })), [players, me, progressByPlayer]);
 
   const visible = (r: TaskRow) =>
-    (filters.showExtra || (!isArenaTask(r) && !r.prestige))
+    (filters.showExtra || isStandardTask(r))
     && (!myLevels.side || !r.faction || r.faction === myLevels.side)
     && (!filters.kappaOnly || r.kappa)
     && (!filters.trader || r.trader === filters.trader);

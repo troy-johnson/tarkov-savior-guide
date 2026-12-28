@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { AppHeader, type RunStats } from './components/AppHeader';
+import { AppHeader } from './components/AppHeader';
 import { useConfirm } from './components/ConfirmDialog';
 import { SquadPanel, SyncDot } from './components/SquadPanel';
 import type { StepActions } from './components/StepDetail';
 import { criticalHeading, noteLevel, stepVerdict } from './components/ui';
-import { TARGET_ENDING_KEY, endingLabel, evidenceNeed, parseEnding } from './lib/endings';
+import { TARGET_ENDING_KEY, endingLabel, parseEnding } from './lib/endings';
 import { fieldData } from './data/fieldData';
 import { questDataGamePatch, questDataVerifiedOn } from './data/tasks';
 import { useProgress } from './hooks/useProgress';
@@ -78,20 +78,7 @@ function App() {
     setNote: (stepId: string, note: string) => p.updateStep(stepId, { current_note: note }),
   }), [allSteps, ask, me, p]);
 
-  // Header stats are for this browser's player; "available now" is for the whole squad.
-  const evidence = allSteps.filter((s) => s.major_evidence);
   const warnings = allSteps.filter((s) => s.me.isApplicable && !s.me.isComplete && noteLevel(s.notes) === 'critical');
-  const counted = allSteps.filter((s) => s.is_required && s.me.isApplicable);
-  const stats: RunStats = {
-    requiredPct: counted.length ? Math.round((100 * counted.filter((s) => s.me.isComplete).length) / counted.length) : 0,
-    chaptersDone: storyQuests.filter((q) => q.steps.filter((s) => s.is_required && s.me.isApplicable).every((s) => s.me.isComplete)).length,
-    chaptersTotal: storyQuests.length,
-    evidenceDone: evidence.filter((s) => s.me.isComplete).length,
-    evidenceTotal: evidence.length,
-    evidenceNeed: evidenceNeed(p.myEnding),
-    availableNow: allSteps.filter((s) => s.isActive).length,
-    warningsAhead: warnings.length,
-  };
 
   const onExport = useCallback(() => {
     const blob = new Blob([p.exportProgress()], { type: 'application/json' });
@@ -152,12 +139,13 @@ function App() {
   const needsPick = session && !session.me && route.view !== 'join';
   // The raid screen has its own one-line header, and shows the dialog itself (it can be in the pop-out window).
   const inRaid = route.view === 'raid' && !needsPick;
+  const showMenu = !inRaid;
 
   return (
-    <div className="app">
-      {inRaid ? null : <AppHeader route={route} go={go} stats={stats} runId={run.id} onLoadRun={p.selectRun} onExport={onExport}
+    <div className={`app${showMenu ? ' app--menu' : ''}`}>
+      {showMenu ? <AppHeader route={needsPick && session ? { view: 'join', squad: session.squad } : route} warningsAhead={warnings.length} runId={run.id} onLoadRun={p.selectRun} onExport={onExport}
         onImport={(f) => void onImport(f)} importMessage={importMessage} squadPanel={squadPanel} sync={sync} isSquad={Boolean(session)}
-        mode={p.mode} onMode={p.setMode} />}
+        mode={p.mode} onMode={p.setMode} /> : null}
       {p.error ? <div className="crit savefail" role="alert">{p.error}</div> : null}
       {!needsPick && !inRaid && route.view !== 'hideout' && route.view !== 'join' &&
         <TimerReminder note={p.progressByPlayer[me]?.[TIMER_KEY]?.current_note} />}
@@ -213,8 +201,9 @@ function App() {
         modeLabel={`${playModeLabel(p.mode)} progress${p.mode === 'seasonal' ? ' (prestige list from PvP)' : ''}`} setTick={(id, done) => p.setStatus(achKey(id), done ? 'done' : 'not_started')} /> : null}
       {route.view === 'tray' && !needsPick ? <TrayView live={live} /> : null}
       {route.view === 'credits' && !needsPick ? <CreditsView /> : null}
-      {route.view === 'overview' && !needsPick ? <OverviewView stats={stats} storyQuests={storyQuests} allSteps={allSteps} warnings={warnings}
-        ending={p.myEnding} onEnding={p.setTargetEnding} players={players} me={me} targets={p.targets} /> : null}
+      {route.view === 'overview' && !needsPick ? <OverviewView storyQuests={storyQuests} allSteps={allSteps} warnings={warnings}
+        ending={p.myEnding} onEnding={p.setTargetEnding} players={players} me={me} targets={p.targets}
+        mode={p.mode} progressByPlayer={p.progressByPlayer} section={route.section} /> : null}
 
       {inRaid ? null : dialog}
       {inRaid ? null : <footer className="credits small">

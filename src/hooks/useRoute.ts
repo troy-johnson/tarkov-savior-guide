@@ -14,7 +14,7 @@ export type Route =
   | { view: 'guns'; gun?: string }
   | { view: 'circle' }
   | { view: 'goals' }
-  | { view: 'overview' }
+  | { view: 'overview'; section?: 'warnings' }
   | { view: 'tray' }
   | { view: 'credits' }
   | { view: 'join'; squad: string };
@@ -25,7 +25,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'quests') return { view: 'quests', map: parts[1], task: parts[2] };
   if (parts[0] === 'intel') return { view: 'intel' };
   if (parts[0] === 'season') return { view: 'season' };
-  if (parts[0] === 'overview') return { view: 'overview' };
+  if (parts[0] === 'overview') return parts[1] === 'warnings' ? { view: 'overview', section: 'warnings' } : { view: 'overview' };
   if (parts[0] === 'hideout') return { view: 'hideout' };
   if (parts[0] === 'raid' && parts[1]) return { view: 'raid', map: parts[1], step: parts[2] };
   if (parts[0] === 'items') return { view: 'items', query: parts[1] };
@@ -45,7 +45,7 @@ export function routeHash(route: Route): string {
   if (route.view === 'quests') return `#/quests${enc(route.map)}${route.map ? enc(route.task) : ''}`;
   if (route.view === 'intel') return '#/intel';
   if (route.view === 'season') return '#/season';
-  if (route.view === 'overview') return '#/overview';
+  if (route.view === 'overview') return `#/overview${enc(route.section)}`;
   if (route.view === 'hideout') return '#/hideout';
   if (route.view === 'raid') return `#/raid${enc(route.map)}${enc(route.step)}`;
   if (route.view === 'items') return `#/items${enc(route.query)}`;

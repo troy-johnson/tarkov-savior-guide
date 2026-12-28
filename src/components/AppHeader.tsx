@@ -6,20 +6,11 @@ import { UniversalSearch } from './UniversalSearch';
 import type { Route } from '../hooks/useRoute';
 import { Toggle, WarnIcon } from './ui';
 import { useShowImages } from '../hooks/useGameImages';
-import { PLAY_MODES, type PlayMode } from '../lib/playMode';
+import { isPlayMode, PLAY_MODES, type PlayMode } from '../lib/playMode';
+import { currentGroup, navGroups, type NavGroup } from '../lib/nav';
 import { THEME_CHOICES } from '../lib/theme';
 import { useTheme } from '../hooks/useTheme';
-
-export type RunStats = {
-  requiredPct: number;
-  chaptersDone: number;
-  chaptersTotal: number;
-  evidenceDone: number;
-  evidenceTotal: number;
-  evidenceNeed: number;
-  availableNow: number;
-  warningsAhead: number;
-};
+import { DesktopNav } from './DesktopNav';
 
 function ThemeSwitch() {
   const [theme, setTheme] = useTheme();
@@ -39,16 +30,6 @@ function ThemeSwitch() {
 function ImagesSwitch() {
   const [show, setShow] = useShowImages();
   return <Toggle on={show} label="Show game images" onChange={setShow} />;
-}
-
-export function EvidenceDots({ done, total, need }: { done: number; total: number; need: number }) {
-  return (
-    <span className="ev-dots" aria-label={`${done} of ${total} major evidence, ${need} needed`}>
-      {Array.from({ length: total }, (_, i) => (
-        <i key={i} className={`ev-dot${i < done ? ' on' : i < need ? ' need' : ''}`} />
-      ))}
-    </span>
-  );
 }
 
 function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel, sync, isSquad }: {
@@ -113,75 +94,81 @@ function ProfileMenu({ runId, onLoadRun, onExport, onImport, message, squadPanel
   );
 }
 
-// Main tabs: route view, link, label.
-const TABS: Array<[Route['view'], string, string]> = [
-  ['planner', '#/planner', 'Raid planner'], ['journal', '#/journal', 'Journal'], ['quests', '#/quests', 'Quests'], ['intel', '#/intel', 'Intel'],
-  ['hideout', '#/hideout', 'Hideout'], ['items', '#/items', 'Items'], ['guns', '#/guns', 'Guns'], ['profit', '#/profit', 'Profit'], ['circle', '#/circle', 'Circle'], ['season', '#/season', 'Season 2'],
-  ['goals', '#/goals', 'Goals'],
-];
+const groupIcons: Record<NavGroup['id'], string> = {
+  raid: 'M12 2l6 16-6-3-6 3 6-16zM4 22h16',
+  quests: 'M9 4H5v17h14V4h-4M9 3h6v4H9zM8 13l2 2 5-5',
+  gear: 'M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9M7.5 5.5l9 5',
+  hideout: 'M3 11l9-8 9 8v10H3zM9 21v-7h6v7',
+  seasonal: 'M12 2v20M2 12h20M5 5l14 14M19 5L5 19',
+};
 
-export function AppHeader({ route, go, stats, runId, onLoadRun, onExport, onImport, importMessage, squadPanel, sync, isSquad, mode, onMode }: {
+const modeLabel = 'Game mode: progress is kept separately per mode';
+
+export function AppHeader({ route, warningsAhead, runId, onLoadRun, onExport, onImport, importMessage, squadPanel, sync, isSquad, mode, onMode }: {
   mode: PlayMode;
   onMode: (m: PlayMode) => void;
   squadPanel: ReactNode;
   sync: SyncStatus;
   isSquad: boolean;
   route: Route;
-  go: (r: Route) => void;
-  stats: RunStats;
+  warningsAhead: number;
   runId: string;
   onLoadRun: (id: string) => void;
   onExport: () => void;
   onImport: (file: File) => void;
   importMessage: string | null;
 }) {
-  // Phones: the tabs fold into a menu button beside the app name. The menu closes when the page changes.
-  const [menu, setMenu] = useState(false);
-  const routeKey = JSON.stringify(route);
-  useEffect(() => { setMenu(false); }, [routeKey]);
-  useEffect(() => {
-    if (!menu) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [menu]);
-  const current = TABS.find(([view]) => view === route.view)?.[2];
+  const current = currentGroup(route, mode);
+  const groups = navGroups(mode);
+  const showWarning = warningsAhead > 0 && (current?.id === 'raid' || current?.id === 'quests');
+  const warning = `${warningsAhead} point${warningsAhead === 1 ? '' : 's'} of no return ahead`;
+  const warningLink = (className: string) => <a className={`noreturn ${className}`} href="#/overview/warnings" aria-label={warning} title={warning}>
+    <WarnIcon /> {warningsAhead}
+  </a>;
   return (
     <header className="appbar">
       <div className="appbar__inner">
-        <button type="button" className="menubtn" aria-expanded={menu} aria-controls="main-tabs" aria-label={menu ? 'Close the menu' : 'Open the menu'} onClick={() => setMenu(!menu)}>
-          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">{menu
-            ? <path d="M5 5l12 12M17 5L5 17" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-            : <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />}</svg>
-        </button>
         <a className="brand" href="#/planner">
           {/* The logo art is made in tray/icon (go generate writes public/favicon.svg). */}
           <img className="brand__logo" src={`${import.meta.env.BASE_URL}favicon.svg`} width="30" height="30" alt="" />
           <span>Exfil</span>
-          {current ? <span className="brand__page">{current}</span> : null}
         </a>
-        <nav id="main-tabs" className={`tabs${menu ? ' open' : ''}`} aria-label="Main">
-          {TABS.map(([view, href, label]) => (
-            <a key={view} className="tab" href={href} aria-current={route.view === view ? 'page' : undefined} onClick={() => setMenu(false)}>{label}</a>
+        <DesktopNav key={JSON.stringify([mode, route])} groups={groups} view={route.view} current={current} />
+        <nav className="appbar__groups" aria-label="Main groups">
+          {groups.map(group => (
+            <a key={group.id} className="navlink" href={group.pages[0].href} aria-current={current?.id === group.id ? (group.pages.length === 1 ? 'page' : 'true') : undefined}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d={groupIcons[group.id]} />
+              </svg>
+              {group.label}
+            </a>
           ))}
         </nav>
+        {showWarning ? warningLink('noreturn--desktop') : null}
         <UniversalSearch mode={mode} />
-        <button type="button" className="runstats" onClick={() => go({ view: 'overview' })} aria-label="Open run overview">
-          <span className="stat"><span className="v">{stats.requiredPct}%</span><span className="k">Required steps</span></span>
-          <span className="stat"><span className="v">{stats.chaptersDone} / {stats.chaptersTotal}</span><span className="k">Chapters</span></span>
-          <span className="stat"><span className="v">{stats.evidenceDone} / {stats.evidenceTotal} <EvidenceDots done={stats.evidenceDone} total={stats.evidenceTotal} need={stats.evidenceNeed} /></span><span className="k">Major evidence · need {stats.evidenceNeed}</span></span>
-          <span className="stat"><span className="v avail">{stats.availableNow}</span><span className="k">Available now</span></span>
-        </button>
-        {stats.warningsAhead ? (
-          <a className="noreturn" href="#/overview"><WarnIcon /> {stats.warningsAhead} point{stats.warningsAhead === 1 ? '' : 's'} of no return ahead</a>
-        ) : null}
-        <span className="status small modeswitch" role="radiogroup" aria-label="Game mode: progress is kept separately per mode">
+        <span className="status small modeswitch" role="radiogroup" aria-label={modeLabel}>
           {PLAY_MODES.map(([k, label]) => (
             <button key={k} type="button" role="radio" aria-checked={mode === k} className={mode === k ? 'on' : ''} onClick={() => onMode(k)}>{label}</button>
           ))}
         </span>
+        <select className="modepick" aria-label={modeLabel} value={mode} onChange={e => {
+          const value = e.target.value;
+          if (isPlayMode(value)) onMode(value);
+        }}>
+          {PLAY_MODES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
         <ProfileMenu runId={runId} onLoadRun={onLoadRun} onExport={onExport} onImport={onImport} message={importMessage} squadPanel={squadPanel} sync={sync} isSquad={isSquad} />
       </div>
+      {current && current.pages.length > 1 ? (
+        <div className="appbar__sub">
+          <nav className="appbar__pages" aria-label={`${current.label} pages`}>
+            {current.pages.map(p => (
+              <a key={p.view} className="navlink" href={p.href} aria-current={p.view === route.view ? 'page' : undefined}>{p.label}</a>
+            ))}
+          </nav>
+          {showWarning ? warningLink('noreturn--phone') : null}
+        </div>
+      ) : null}
     </header>
   );
 }

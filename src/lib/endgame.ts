@@ -1,4 +1,4 @@
-import { evaluateTasks, playerLevels, taskKey, type TraderTaskFile } from './traderTasks.ts';
+import { evaluateTasks, playerLevels, taskKey, type TraderTask, type TraderTaskFile } from './traderTasks.ts';
 import type { StepProgressRecord } from '../types';
 
 export const ACCESS = 'batya--gain-access-to-lightkeeper';
@@ -32,6 +32,12 @@ const btrGroups = [
   ['Other Driver quests', ['Stick to It', 'Saving Private Roman', 'A Bitter Victory', 'Hangover', 'Sensory Analysis - Part 1', 'Sensory Analysis - Part 2']],
 ] as const;
 
+export function collectorTasks(tasks: TraderTask[], side?: TraderTask['faction']) {
+  const collector = tasks.find(t => t.name === 'Collector');
+  const prerequisites = tasks.filter(t => t.kappa && t !== collector && (!side || !t.faction || t.faction === side));
+  return { collector, prerequisites };
+}
+
 export function endgame(data: TraderTaskFile, records: Record<string, StepProgressRecord>) {
   const levels = playerLevels(key => records[key]);
   const status = (id: string) => records[taskKey(id)]?.status ?? 'not_started';
@@ -57,9 +63,8 @@ export function endgame(data: TraderTaskFile, records: Record<string, StepProgre
   groups.at(-1)!.rows.push(...extra.map(btrRow));
   const driverDone = main.some(r => r.task.name === finale && r.state.isDone);
   const skierDone = main.some(r => r.task.name === skier && r.state.isDone);
-  const collector = data.tasks.find(t => t.name === 'Collector');
-  const quests = data.tasks.filter(t => t.kappa && t !== collector && (!levels.side || !t.faction || t.faction === levels.side))
-    .map(t => ({ task: t, state: states.get(t.id)!, trader: trader(t.trader) }));
+  const { collector, prerequisites } = collectorTasks(data.tasks, levels.side);
+  const quests = prerequisites.map(t => ({ task: t, state: states.get(t.id)!, trader: trader(t.trader) }));
   const key = collector ? taskKey(collector.id) : '';
   const items = (collector?.objectives ?? []).filter(o => !o.optional && o.type === 'giveItem').map(o => ({
     id: `fir:${o.items?.[0] ?? o.text}`, label: o.text.replace(/^Hand over the found in raid item:\s*/i, ''),
