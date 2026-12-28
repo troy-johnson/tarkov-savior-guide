@@ -174,6 +174,10 @@ def extract_conditions(raw):
     return out
 
 
+# Extracts that the wiki names differently from tarkov.dev (and the game).
+WIKI_EXTRACT_NAMES = {"Povodyr's pass": "Povodyr's Path"}
+
+
 def wiki_extracts(page):
     """Rows of the Extractions table: name, faction, requirement text, linked items."""
     i = page.find("==Extraction")
@@ -190,8 +194,9 @@ def wiki_extracts(page):
         name = wiki_plain(re.sub(r"^.*?\|", "", cell.get("Name", ""))) if "text-align" in cell.get("Name", "") else wiki_plain(cell.get("Name", ""))
         if "not work" in name:
             continue
-        rows.append({"name": re.sub(r"\s*Note:.*$", "", name).strip(), "faction": wiki_plain(cell.get("Faction", "All")) or "All",
-                     "raw": cell.get("Requirements", "")})
+        name = re.sub(r"\s*Note:.*$", "", name).strip()
+        rows.append({"name": WIKI_EXTRACT_NAMES.get(name, name), "faction": wiki_plain(cell.get("Faction", "All")) or "All",
+                     "raw": cell.get("Requirements", "").lstrip("| ")})
     return rows
 
 

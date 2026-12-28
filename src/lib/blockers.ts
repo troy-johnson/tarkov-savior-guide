@@ -17,7 +17,7 @@ export type Blocker =
   // N quests done on a trader's loyalty tab. `open`: the player's quests on that tab that are available now.
   | { kind: 'tab'; trader: string; tab: number; need: number; have: number; open: number }
   // A gate the app cannot work out (loyalty-tab counter without a tab).
-  | { kind: 'unknown'; trader: string; unpublished?: boolean }
+  | { kind: 'unknown'; trader: string; unpublished?: boolean; text?: string }
   // A prerequisite that can no longer be met (for example it had to fail, but it is done).
   | { kind: 'closed'; task: TraderTask }
   | { kind: 'faction'; faction: 'USEC' | 'BEAR' };
@@ -28,7 +28,7 @@ export const blockerKey = (b: Blocker): string => {
     case 'level': return `level:${b.need}`;
     case 'loyalty': return `loyalty:${b.trader}:${b.need}`;
     case 'tab': return `tab:${b.trader}:${b.tab}:${b.need}`;
-    case 'unknown': return `unknown:${b.trader}${b.unpublished ? ':unpublished' : ''}`;
+    case 'unknown': return `unknown:${b.trader}${b.unpublished ? ':unpublished' : b.text ? `:${b.text}` : ''}`;
     case 'faction': return `faction:${b.faction}`;
   }
 };
@@ -54,7 +54,7 @@ function context(tasks: TraderTask[], p: BlockPlayer, traders: TraderTaskFile['t
   const doneOnTab = new Map<string, number>();
   const openOnTab = new Map<string, number>();
   for (const t of tasks) {
-    if (t.season) continue;
+    if (t.line) continue;
     const k = `${t.trader}:${t.tab}`;
     const st = states.get(t.id)!;
     if (st.isDone) doneOnTab.set(k, (doneOnTab.get(k) ?? 0) + 1);
@@ -85,6 +85,7 @@ function directBlockers(t: TraderTask, c: Ctx): Array<Blocker | { kind: 'prereq'
   }
   for (const g of t.gates ?? []) {
     if (g.kind === 'unpublished') { out.push({ kind: 'unknown', trader: t.trader, unpublished: true }); continue; }
+    if (g.kind === 'manual') { out.push({ kind: 'unknown', trader: t.trader, text: g.text }); continue; }
     if (g.kind !== 'loyaltyTab') continue;
     if (g.tab == null) { out.push({ kind: 'unknown', trader: t.trader }); continue; }
     const tab = g.tab;
@@ -186,7 +187,7 @@ export function topUnlockers(tasks: TraderTask[], p: BlockPlayer, traders: Trade
     const b = roots[0];
     if (roots.length !== 1 || b.kind !== 'tab' || b.open === 0) continue;
     const key = blockerKey(b);
-    const open = pool.filter((x) => !x.season && x.trader === b.trader && x.tab === b.tab && c.states.get(x.id)!.isAvailable && !c.states.get(x.id)!.isDone);
+    const open = pool.filter((x) => !x.line && x.trader === b.trader && x.tab === b.tab && c.states.get(x.id)!.isAvailable && !c.states.get(x.id)!.isDone);
     const u = tabs.get(key) ?? { kind: 'tab' as const, trader: b.trader, tab: b.tab, more: b.need - b.have, open, opensNow: [] };
     u.opensNow.push(t);
     tabs.set(key, u);
@@ -272,7 +273,7 @@ export function blockerText(b: Blocker, traderName: (id: string) => string): str
     case 'level': return `Player level ${b.need} (level ${b.have} now)`;
     case 'loyalty': return `${traderName(b.trader)} LL${b.need} (LL${b.have} now${b.levelMet ? `; level ${b.atPlayerLevel} met, needs reputation and money spent` : b.atPlayerLevel ? `, needs player level ${b.atPlayerLevel}` : ''})`;
     case 'tab': return `${b.need - b.have} more ${traderName(b.trader)} LL${b.tab} quest${b.need - b.have === 1 ? '' : 's'} (${b.have} of ${b.need} done, ${b.open} open now)`;
-    case 'unknown': return b.unpublished ? 'An unlock that nobody has published (check in game)' : `A ${traderName(b.trader)} loyalty gate (check in game)`;
+    case 'unknown': return b.text ? `${b.text} (check in game)` : b.unpublished ? 'An unlock that nobody has published (check in game)' : `A ${traderName(b.trader)} loyalty gate (check in game)`;
     case 'faction': return `${b.faction} only`;
   }
 }

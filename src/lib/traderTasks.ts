@@ -39,10 +39,14 @@ export type TraderTask = {
   canFail?: boolean;
   delayHours?: [number, number];
   // See scripts/build_trader_tasks.py. A loyalty-tab gate with tab null could not be matched to a tab.
-  // "unpublished": nobody has published what opens the quest (lib/untarQuests.ts).
-  gates?: Array<{ kind: 'loyaltyTab'; counter: string; tab: number | null; min: number } | { kind: 'dialogue'; traders: string[] } | { kind: 'unpublished' }>;
-  // A quest of the current season (Seasonal mode only). It does not count for the loyalty-tab gates.
+  // "unpublished": nobody has published what opens the quest (lib/untarQuests.ts, lib/patchQuests.ts).
+  // "manual": a known step that the app does not track for quests (lib/patchQuests.ts).
+  gates?: Array<{ kind: 'loyaltyTab'; counter: string; tab: number | null; min: number } | { kind: 'dialogue'; traders: string[] } | { kind: 'unpublished' } | { kind: 'manual'; text: string }>;
+  // A quest of the current season (Seasonal mode only).
   season?: true;
+  // The quest line of a hand-kept quest, for the chip. Nobody has published its loyalty tab, so it does not count for
+  // the loyalty-tab gates.
+  line?: string;
   // A short remark for the quest card.
   note?: string;
 };
@@ -75,7 +79,7 @@ export function applyTaskDiff(base: TraderTaskFile, diff: TraderTaskDiff): Trade
 // Status meaning for a quest: not_started = not taken, in_progress = active (taken), done = complete, blocked = failed.
 export type TaskStatus = 'not_started' | 'in_progress' | 'blocked' | 'done';
 export const taskKey = (taskId: string) => `task-${taskId}`;
-export const TASK_KEY = /^task-(?:[0-9a-f]{24}|btr-honest-review|btr-myself|untar-[a-z0-9-]+)$/;
+export const TASK_KEY = /^task-(?:[0-9a-f]{24}|btr-honest-review|btr-myself|(?:untar|p14)-[a-z0-9-]+)$/;
 
 export const ANY_MAP = 'Any map';
 
@@ -128,7 +132,7 @@ export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) =>
   // Done quests per trader loyalty tab: the counters behind the loyalty-tab gates.
   const doneOnTab = new Map<string, number>();
   for (const t of tasks) {
-    if (!t.season && statusOf(t.id) === 'done') doneOnTab.set(`${t.trader}:${t.tab}`, (doneOnTab.get(`${t.trader}:${t.tab}`) ?? 0) + 1);
+    if (!t.line && statusOf(t.id) === 'done') doneOnTab.set(`${t.trader}:${t.tab}`, (doneOnTab.get(`${t.trader}:${t.tab}`) ?? 0) + 1);
   }
   const met = (req: { task: string; status: TaskRequirementStatus[] }) => {
     const s = statusOf(req.task);
@@ -160,7 +164,7 @@ export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) =>
     waitingFor.push(...(t.requires ?? []).filter((r) => !met(r)).map(label));
     let unknownGate = false;
     for (const g of t.gates ?? []) {
-      if (g.kind === 'unpublished') { unknownGate = true; continue; }
+      if (g.kind === 'unpublished' || g.kind === 'manual') { unknownGate = true; continue; }
       if (g.kind !== 'loyaltyTab') continue;
       if (g.tab == null) { unknownGate = true; continue; }
       const n = doneOnTab.get(`${t.trader}:${g.tab}`) ?? 0;

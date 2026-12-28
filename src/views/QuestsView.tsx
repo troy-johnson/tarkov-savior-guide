@@ -130,7 +130,7 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
           <span className="t">{row.name}</span>
           <span className="task__sub small muted">
             <GameImage src={traderImage(row.trader, imgData)} slot="portrait" whenOff={null} />
-            {traders[row.trader]?.name ?? 'Unknown trader'}{row.season ? ' · Season 2 quest' : ` LL${row.tab} · Level ${row.minLevel || 1}`}
+            {traders[row.trader]?.name ?? 'Unknown trader'}{row.line ? `${row.tab > 1 ? ` LL${row.tab}` : ''}${row.season ? ' · Season 2 quest' : ''}` : ` LL${row.tab} · Level ${row.minLevel || 1}`}
             {!row.isAvailable && !row.isDone && row.waitingFor[0] ? ` · Waiting for: ${row.waitingFor[0]}${row.waitingFor.length > 1 ? ` +${row.waitingFor.length - 1}` : ''}` : ''}
           </span>
         </button>
@@ -140,13 +140,13 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
           {mine.status === 'blocked' ? <Chip kind="na">Failed</Chip> : null}
           {row.isGated && !mine.isDone ? <Chip kind="wait">Check in game</Chip> : null}
           {row.gates?.some((g) => g.kind === 'dialogue') && !mine.isDone && mine.status !== 'in_progress' ? <Chip kind="wait">Talk first</Chip> : null}
-          {row.season ? <Chip kind="ev">UNTAR</Chip> : null}
+          {row.line ? <Chip kind="ev">{row.line}</Chip> : null}
           {row.kappa ? <Chip kind="ev">Kappa</Chip> : null}
           {row.lightkeeper ? <Chip>Lightkeeper</Chip> : null}
           {row.faction ? <Chip kind="wait">{row.faction} only</Chip> : null}
           {keys.length ? <Chip kind="wait">Key</Chip> : null}
           {fir ? <Chip>FIR</Chip> : null}
-          <span className="xp num">{row.season && !row.xp ? 'XP not known' : `${xpText(row.xp)} XP`}</span>
+          <span className="xp num">{row.line && !row.xp ? 'XP not known' : `${xpText(row.xp)} XP`}</span>
         </span>
         <button type="button" className="chev" aria-label={open ? 'Collapse' : 'Expand'} onClick={() => onOpen(!open)}>{open ? '▴' : '▾'}</button>
       </div>
@@ -179,6 +179,8 @@ function TaskCard({ row, map, open, traders, onOpen, setStatus }: {
                   <li key={`g${i}`}>
                     {g.kind === 'unpublished'
                       ? <>Not published yet <span className="s">· if the trader offers it, mark it Active</span></>
+                      : g.kind === 'manual'
+                      ? <>{g.text} <span className="s">· not checked here: if the trader offers the quest, mark it Active</span></>
                       : g.kind === 'dialogue'
                       ? <>Talk to {g.traders.map((id) => traders[id]?.name ?? 'the trader').join(' or ')} in game first <span className="s">· not tracked</span></>
                       : g.tab == null
@@ -334,7 +336,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
   const summary = summaries.find((s) => s.map === map)!;
 
   const q = search.trim().toLowerCase();
-  const matches = (r: TaskRow) => !q || r.name.toLowerCase().includes(q) || (r.season && 'untar control'.includes(q)) || r.objectives.some((o) => o.text.toLowerCase().includes(q));
+  const matches = (r: TaskRow) => !q || r.name.toLowerCase().includes(q) || (r.line && (r.line === 'UNTAR' ? 'untar control' : r.line.toLowerCase()).includes(q)) || r.objectives.some((o) => o.text.toLowerCase().includes(q));
   const byXp = (a: TaskRow, b: TaskRow) => Number(b.mine.status === 'in_progress') - Number(a.mine.status === 'in_progress') || b.xp - a.xp || a.name.localeCompare(b.name);
   const byLevel = (a: TaskRow, b: TaskRow) => a.minLevel - b.minLevel || a.name.localeCompare(b.name);
   // A search looks through every map, so you can find any quest by name (for example to mark it Active).
@@ -446,7 +448,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       {(filters.showGated || searching) && gated.length ? (
         <section className="jsection quests__more">
           <h3 className="h3">Check in game</h3>
-          <p className="small muted">Every other prerequisite is met, but the app does not know the last gate of these quests: a loyalty gate it cannot match to a tab{mode === 'seasonal' ? ', or a Season 2 unlock that nobody has published' : ''}. If the trader offers the quest, mark it Active.</p>
+          <p className="small muted">Every other prerequisite is met, but the app does not know the last gate of these quests: a loyalty gate it cannot match to a tab, a step that it does not track, or an unlock that nobody has published. If the trader offers the quest, mark it Active.</p>
           <div className="jlist">{gated.map(card)}</div>
         </section>
       ) : null}
@@ -464,7 +466,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
       ) : null}
 
       <p className="small muted quests__note">
-        {mode === 'pve' ? 'PvE' : 'PvP'} quest data from tarkov.dev, as of {data.built_at}.{mode === 'seasonal' ? ' The UNTAR Control quests are added by hand from the Escape from Tarkov Wiki and tarkov-changes.com, as of 2026-12-27. Quests with unknown goals show only a name.' : ''}{mode === 'pve' ? ' PvE has its own Arena quests and a few changed quests; switch the game mode in the header for the PvP list.' : ''} Loyalty tabs from the Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0). Objective markers: tarkov.dev, with position fixes and false markers removed by szepiz/tarkov-quest-data (CC0). If the game offers a quest that shows here as locked, mark it Active.
+        {mode === 'pve' ? 'PvE' : 'PvP'} quest data from tarkov.dev, as of {data.built_at}. The End of the Line quests and Christmas Dinner are added by hand from the Escape from Tarkov Wiki, outputlag.com and tarkov.help, as of 2026-12-27.{mode === 'seasonal' ? ' The Twitch drop quests are from tarkov.help. The UNTAR Control quests are added by hand from the Escape from Tarkov Wiki and tarkov-changes.com, as of 2026-12-27. Quests with unknown goals show only a name.' : ''}{mode === 'pve' ? ' PvE has its own Arena quests and a few changed quests; switch the game mode in the header for the PvP list.' : ''} Loyalty tabs from the Escape from Tarkov Wiki (CC BY-NC-SA) and szepiz/tarkov-quest-data (CC0). Objective markers: tarkov.dev, with position fixes and false markers removed by szepiz/tarkov-quest-data (CC0). If the game offers a quest that shows here as locked, mark it Active.
       </p>
     </main>
   );

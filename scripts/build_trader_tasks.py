@@ -14,7 +14,8 @@ Sources (fetched at build time), all tarkov.dev data files (json.tarkov.dev):
 Objective markers ("zones") are the tarkov.dev objective zones, plus the possible item positions of "find quest item"
 objectives (`possibleLocations`).
 - Escape from Tarkov Wiki quest infoboxes (CC BY-NC-SA): "LL requirement" (the loyalty tab) and "LL quests" (the
-  gate count). The wiki is kept up to date by players, so it is the first source for the tab.
+  gate count). The wiki is the first source for the tab of a quest with no gate counter. A gated
+  quest sits on the tab of its counter, because the feed follows a patch before the wiki does.
 
 Loyalty tabs and gates. Each trader screen lists quests on loyalty tabs LL1 to LL4. 168 quests have a
 "globalVariable" requirement: a counter that must reach N. Each counter belongs to one trader, and the gated quests
@@ -156,14 +157,16 @@ def main():
             print(f"Gate tab differs for {raw[tid].get('normalizedName')}: wiki LL{w['tab']}, worked out LL{gate_of[tid]}")
 
     def loyalty_tab(t):
-        # Wiki tab, then the in-game tab (szepiz), then the tab of the quest's own gate, then its own trader's
-        # loyalty requirement in the feed.
+        # The tab of the quest's own gate, then the wiki tab, then the in-game tab (szepiz), then its own trader's
+        # loyalty requirement in the feed. The gate comes first because the feed follows a patch before the wiki does
+        # (patch 1.4.0.0 swapped the PvP gates of "Playing the Market" and "The Courier"). It is read per game mode.
+        for o in t.get("otherRequirements") or []:
+            if o.get("type") == "globalVariable" and o.get("variableId") in counter_tab:
+                return counter_tab[o["variableId"]]
         if wiki.get(t["id"], {}).get("tab"):
             return wiki[t["id"]]["tab"]
         if t["id"] in seen_tab:
             return seen_tab[t["id"]]
-        if t["id"] in gate_of:
-            return gate_of[t["id"]]
         own = [r["value"] for r in t.get("traderRequirements") or [] if r.get("trader") == t["trader"] and r.get("requirementType") == "level"]
         return max(own) if own else 1
 
