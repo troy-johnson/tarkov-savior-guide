@@ -1,4 +1,4 @@
-import { evaluateTasks, LEVELS_KEY, parseLevels, taskKey, type TraderTaskFile } from './traderTasks.ts';
+import { evaluateTasks, playerLevels, taskKey, type TraderTaskFile } from './traderTasks.ts';
 import type { StepProgressRecord } from '../types';
 
 export const ACCESS = 'batya--gain-access-to-lightkeeper';
@@ -33,7 +33,7 @@ const btrGroups = [
 ] as const;
 
 export function endgame(data: TraderTaskFile, records: Record<string, StepProgressRecord>) {
-  const levels = parseLevels(records[LEVELS_KEY]?.current_note);
+  const levels = playerLevels(key => records[key]);
   const status = (id: string) => records[taskKey(id)]?.status ?? 'not_started';
   const trader = (id: string) => data.traders[id]?.name ?? id;
   const states = evaluateTasks(data.tasks, status, trader, levels);

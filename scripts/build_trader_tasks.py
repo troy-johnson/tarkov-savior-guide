@@ -277,6 +277,10 @@ def main():
                     gates.append({"kind": "loyaltyTab", "counter": o.get("variableId"), "tab": counter_tab.get(o.get("variableId")), "min": o.get("value")})
                 elif o.get("type") == "dialogue":
                     gates.append({"kind": "dialogue", "traders": o.get("traders") or []})
+            # "karma": Fence reputation. Every reputation requirement in the feed is for Fence.
+            for r in t.get("traderRequirements") or []:
+                if r.get("requirementType") == "reputation":
+                    gates.append({"kind": "karma", "op": r["compareMethod"], "value": r["value"]})
             if gates:
                 rec["gates"] = gates
             if t.get("kappaRequired"):

@@ -53,7 +53,7 @@ test('PvE has its own Arena quests, and the PvP Arena quests are gone', () => {
 test('from an empty PvE profile, every quest opens except ones that need a failed quest', () => {
   const status = new Map<string, TaskStatus>();
   for (;;) {
-    const states = evaluateTasks(pve.tasks, (id) => status.get(id) ?? 'not_started');
+    const states = evaluateTasks(pve.tasks, (id) => status.get(id) ?? 'not_started', undefined, { level: 79, ll: Object.fromEntries(Object.keys(pve.traders).map((id) => [id, 4])), karma: 6 });
     const open = pve.tasks.filter((t) => !status.has(t.id) && states.get(t.id)!.isAvailable);
     if (!open.length) break;
     for (const t of open) status.set(t.id, 'done');
@@ -64,7 +64,8 @@ test('from an empty PvE profile, every quest opens except ones that need a faile
     seen.add(t.id);
     return (t.requires ?? []).some((r) => (!r.status.includes('complete') && !r.status.includes('active')) || needsFail(byId.get(r.task)!, seen));
   };
-  assert.deepEqual(pve.tasks.filter((t) => !status.has(t.id) && !needsFail(t)).map((t) => t.name), []);
+  // Compensation for Damage needs a low Fence reputation.
+  assert.deepEqual(pve.tasks.filter((t) => !status.has(t.id) && !needsFail(t) && !t.name.startsWith('Compensation for Damage')).map((t) => t.name), []);
 });
 
 test('applyTaskDiff removes, replaces, adds, and sorts', () => {
