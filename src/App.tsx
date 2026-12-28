@@ -187,7 +187,7 @@ function App() {
           profile={p.run.id} mode={p.mode} importQuests={p.importQuests} connected={!session || p.sync === 'live'}
           setTaskStatus={(taskId, status, playerId) => p.setStatus(taskKey(taskId), status, playerId ?? me)}
           setTaskStatuses={(taskIds, status, playerId) => p.setStatusMany(taskIds.map(taskKey), status, playerId ?? me)}
-          ask={ask} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
+          ask={ask}
           setLevels={(levels) => p.updateStep(LEVELS_KEY, { current_note: JSON.stringify(levels) })} />
       ) : null}
       {route.view === 'hideout' && !needsPick ? (

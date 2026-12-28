@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { seedStoryQuests, seedQuestSteps } from '../data/tasks';
 import { useTaskData } from '../data/traderTaskData';
-import type { GameMode } from '../data/mapIntel';
+import type { PlayMode } from '../lib/playMode';
 import { routeHash } from '../hooks/useRoute';
 import { searchItems, type ItemsIndex } from '../lib/items';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
 
-export function UniversalSearch({ mode }: { mode: GameMode }) {
+export function UniversalSearch({ mode }: { mode: PlayMode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     const shortcut = (e: KeyboardEvent) => {
@@ -23,7 +23,7 @@ export function UniversalSearch({ mode }: { mode: GameMode }) {
   </>;
 }
 
-function Results({ mode, close }: { mode: GameMode; close: () => void }) {
+function Results({ mode, close }: { mode: PlayMode; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');

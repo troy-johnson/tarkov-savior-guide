@@ -13,7 +13,7 @@ Season 2 (patch 1.4.0.0) started on 26 December 2026. PRs #98 to #109 are merged
 - Official patch notes: https://telegra.ph/Patch-1400-12-26-2 (the escapefromtarkov.com page returns no text to scripts).
 - Extract rules changed on seven maps (`CHANGED_MAPS`). In Seasonal, car extracts cost euros. BSG gave no fees and named no extracts.
 
-**Season 2 data still missing:** End of the Line map layers and extracts, full task data for The Guiding Hand and UNTAR Control, Season 2 document spots, car fees in euros, and the Street Tax amount. Check the wiki and tarkov.dev again.
+**Season 2 data still missing:** End of the Line map layers and extracts, full task data for The Guiding Hand, the goals of 20 UNTAR Control quests (`src/lib/untarQuests.ts` has the names), Season 2 document spots, car fees in euros, and the Street Tax amount. Check the wiki and tarkov.dev again.
 
 **Suggested next check:** Verify raid history after a real squad raid. Desktop and 390px Chrome checks used simulated tray reports.
 
