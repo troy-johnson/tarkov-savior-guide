@@ -4,6 +4,7 @@ import { evaluateSteps, linkedStepIds, openPrerequisites } from '../lib/dependen
 import { connectSquad, createSquad, readSession, writeSession, type Connection, type Player, type ServerMessage, type Session } from '../lib/squad';
 import { LEVELS_KEY, TASK_KEY, taskKey } from '../lib/traderTasks';
 import type { Change } from '../lib/questHistory';
+import { withGameIds } from '../lib/questIds';
 import { PLAY_MODE_KEY, isPlayMode, modeView, rawKey, replaceMode, type PlayMode } from '../lib/playMode';
 import { HIDEOUT_KEY } from '../lib/hideout';
 import { TIMER_KEY } from '../lib/hideoutTimers';
@@ -306,7 +307,7 @@ export function useProgress() {
 
   const exportProgress = useCallback(() => {
     // Exports the current mode only, with plain keys.
-    const view = modeView(ref.current[me] ?? {}, modeRef.current, (r, id) => ({ ...r, step_id: id }));
+    const view = withGameIds(modeView(ref.current[me] ?? {}, modeRef.current, (r, id) => ({ ...r, step_id: id })));
     const progress = Object.values(view).filter(hasContent)
       .map(({ step_id, status, current_note, updated_at, substeps }) => ({ step_id, status, current_note, updated_at, substeps }));
     return JSON.stringify({ run_id: runId, mode: modeRef.current, exported_at: new Date().toISOString(), progress }, null, 2);
@@ -407,7 +408,7 @@ export function useProgress() {
 
   // Every player's records in the current mode, with plain keys. All views read this.
   const modeProgress = useMemo(() => Object.fromEntries(Object.entries(progressByPlayer).map(([pid, recs]) =>
-    [pid, modeView(recs, mode, (r, id) => ({ ...r, step_id: id }))])), [progressByPlayer, mode]);
+    [pid, withGameIds(modeView(recs, mode, (r, id) => ({ ...r, step_id: id })))])), [progressByPlayer, mode]);
 
   const setMode = useCallback((m: PlayMode) => {
     window.localStorage.setItem(MODE_KEY, m);

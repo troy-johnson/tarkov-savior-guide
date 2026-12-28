@@ -1,8 +1,9 @@
 import { addQuests, patchQuests } from './patchQuests.ts';
+import { questId } from './questIds.ts';
 import type { TraderTask, TraderTaskFile } from './traderTasks.ts';
 
 // The Season 2 "UNTAR Control" quests (Seasonal mode only). The tarkov.dev feed does not have them yet, so this list
-// is kept by hand. The IDs are ours, not game IDs. A feed quest with the same trader and name replaces ours.
+// is kept by hand. The IDs are ours, except for the game IDs in src/data/quest-game-ids.json. A feed quest with the same trader and name replaces ours.
 // Goals, XP and links between quests: Escape from Tarkov Wiki (CC BY-NC-SA), read on 27 December 2026.
 // Quests with only a name: https://tarkov-changes.com/season. Nobody has published their goals or XP.
 const PEACEKEEPER = '5935c25fb3acc3127c3d8cd9';
@@ -13,7 +14,7 @@ const CABLE = 'Any Electronics or Energy item';
 const PATROLLED = ['Customs', 'Ground Zero', 'Interchange', 'Lighthouse', 'Shoreline', 'Streets of Tarkov', 'Woods'];
 const MAIN_LINE = 15;
 
-const slug = (name: string) => `untar-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+const slug = (name: string) => questId(`untar-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`);
 const quest = (name: string, rest: Partial<TraderTask>): TraderTask => ({
   id: slug(name), name, trader: PEACEKEEPER, minLevel: 0, tab: 1, xp: 0, maps: [], objectives: [], wiki: '', season: true, line: 'UNTAR', ...rest,
 });

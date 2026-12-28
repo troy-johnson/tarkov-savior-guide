@@ -9,7 +9,7 @@ import (
 )
 
 // ids.txt has one quest per line ("<id><TAB><name>"). "go generate" builds it from src/data/trader-tasks.json
-// and trader-tasks-pve.json.
+// trader-tasks-pve.json and quest-game-ids.json (hand-kept quests).
 //
 //go:embed ids.txt
 var idsText string

@@ -527,3 +527,5 @@
 6a7af2e48fddc3979d0510b8	Akimbo
 6a7b0df31ea00c9a980e2742	Sisyphus
 6a959d33b9b22567ed0d0a4e	Can't Drink Away Skill
+6b082d8218435408c90b9684	Reshaping the Market
+6b13e179f59dfc4a9f698e8d	Peace Begins with Me
