@@ -1,3 +1,4 @@
+import { addQuests, patchQuests } from './patchQuests.ts';
 import type { TraderTask, TraderTaskFile } from './traderTasks.ts';
 
 // The Season 2 "UNTAR Control" quests (Seasonal mode only). The tarkov.dev feed does not have them yet, so this list
@@ -5,6 +6,7 @@ import type { TraderTask, TraderTaskFile } from './traderTasks.ts';
 // Goals, XP and links between quests: Escape from Tarkov Wiki (CC BY-NC-SA), read on 27 December 2026.
 // Quests with only a name: https://tarkov-changes.com/season. Nobody has published their goals or XP.
 const PEACEKEEPER = '5935c25fb3acc3127c3d8cd9';
+const SKIER = '58330581ace78e27b8b10cee';
 const WIKI = 'https://escapefromtarkov.fandom.com/wiki/';
 const RADIO = 'UNTAR radio (special slot)';
 const CABLE = 'Any Electronics or Energy item';
@@ -13,7 +15,7 @@ const MAIN_LINE = 15;
 
 const slug = (name: string) => `untar-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
 const quest = (name: string, rest: Partial<TraderTask>): TraderTask => ({
-  id: slug(name), name, trader: PEACEKEEPER, minLevel: 0, tab: 1, xp: 0, maps: [], objectives: [], wiki: '', season: true, ...rest,
+  id: slug(name), name, trader: PEACEKEEPER, minLevel: 0, tab: 1, xp: 0, maps: [], objectives: [], wiki: '', season: true, line: 'UNTAR', ...rest,
 });
 const after = (name: string): Pick<TraderTask, 'requires'> => ({ requires: [{ task: slug(name), status: ['complete'] }] });
 const peace = { type: 'taskStatus', text: 'Do not attack UNTAR officers', bring: [RADIO] };
@@ -65,20 +67,28 @@ const known: TraderTask[] = [
     note: 'Main line, quest 5 of 15.',
   }),
   quest('In and Out', {
+    trader: SKIER,
     xp: 35000, maps: ['Reserve'], wiki: `${WIKI}In_and_Out_(UNTAR_Control)`, ...after('Rerouting...'),
     objectives: [
       { type: 'plantItem', maps: ['Reserve'], text: 'Stash an RB-PSP1 key or RB-PSP2 key in the lockers between the PSP warehouses on Reserve', bring: ['RB-PSP1 key', 'RB-PSP2 key'] },
       { type: 'plantItem', maps: ['Reserve'], text: 'Stash an RB-PSV1 key or RB-PSV2 key in the yellow forklift near the PSV2 warehouse on Reserve', bring: ['RB-PSV1 key', 'RB-PSV2 key'] },
       { type: 'extract', maps: ['Reserve'], text: 'Survive and extract from Reserve through the Exit to Woods' },
     ],
-    note: 'Side quest. The wiki lists Peacekeeper as the trader, but the quest text reads like another trader (one guide says Skier).',
+    note: 'Side quest. tarkov.help lists Skier, and the quest text reads like Skier. The wiki lists Peacekeeper. The exit needs the Minefield map (Reserve), found in the same raid.',
+  }),
+  quest('Reshaping the Market', {
+    objectives: [
+      { type: 'giveItem', text: 'Hand over Expeditionary fuel tanks (100% full)' },
+      { type: 'giveItem', text: 'Hand over Metal fuel tanks (100% full)' },
+    ],
+    note: 'A goal for all players together: 1,000,000 tanks of each type open the seasonal Flea Market. One tank is enough to take part, and it does not have to be found in raid. No XP is listed.',
   }),
 ];
 
 // Names only. The main-line order is from tarkov-changes.com; no player has confirmed it.
 const LATER_MAIN = ['Vanguard', 'Radio Silence', 'Roll Call', 'Battlefield Grapevine - Part 1', 'Battlefield Grapevine - Part 2',
   'Crisis of Confidence', 'Counterattack', 'Winter Fishing', 'Field Tribunal', 'Damage Control'];
-const SIDE = ['Reshaping the Market', 'A Contribution to a Worthy Cause', '"Quiet Shift!"', 'A Second Life', 'Catch Me If You Can',
+const SIDE = ['A Contribution to a Worthy Cause', '"Quiet Shift!"', 'A Second Life', 'Catch Me If You Can',
   'A Market of Our Own', 'Cash in Circulation', 'Unjustified Risk', 'Hardware Plant', 'The Powers That Be'];
 const nameOnly = (name: string, rest: Partial<TraderTask>) => quest(name, { gates: [{ kind: 'unpublished' }], ...rest });
 const unknown: TraderTask[] = [
@@ -91,15 +101,6 @@ const unknown: TraderTask[] = [
 
 export const untarQuests: readonly TraderTask[] = [...known, ...unknown];
 
-// The Seasonal list: the PvP list plus the UNTAR Control quests that the feed does not have.
-export function withUntarQuests(data: TraderTaskFile): TraderTaskFile {
-  const feedId = new Map<string, string>();
-  for (const q of untarQuests) {
-    const same = data.tasks.find((t) => t.trader === q.trader && t.name === q.name);
-    if (same) feedId.set(q.id, same.id);
-  }
-  const added = untarQuests.filter((q) => !feedId.has(q.id))
-    .map((q) => (q.requires ? { ...q, requires: q.requires.map((r) => ({ ...r, task: feedId.get(r.task) ?? r.task })) } : q));
-  const tasks = [...data.tasks, ...added].sort((a, b) => a.minLevel - b.minLevel || a.name.localeCompare(b.name));
-  return { ...data, mode: 'seasonal', tasks };
-}
+// The Seasonal list: the PvP list plus the quests of patch 1.4.0.0 and the UNTAR Control quests that the feed does not have.
+export const withUntarQuests = (data: TraderTaskFile): TraderTaskFile =>
+  ({ ...addQuests(data, [...untarQuests, ...patchQuests(true)]), mode: 'seasonal' });
