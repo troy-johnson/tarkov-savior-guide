@@ -1,8 +1,8 @@
 // Quest blockers: which open trader quests unlock the most other quests, and what holds one squad player back
 // behind another. No runtime imports except types, so the tests can load it directly.
 import {
-  evaluateTasks, isArenaTask, loyaltyNeeds,
-  type PlayerLevels, type TaskRequirementStatus, type TaskState, type TaskStatus, type TraderTask, type TraderTaskFile,
+  effectiveLevels, evaluateTasks, gateNeeds, isArenaTask, loyaltyNeeds, tabCount,
+  type EffectiveLevels, type PlayerLevels, type TaskRequirementStatus, type TaskState, type TaskStatus, type TraderTask, type TraderTaskFile,
 } from './traderTasks.ts';
 
 export type BlockPlayer = { id: string; name: string; statusOf: (taskId: string) => TaskStatus; levels: PlayerLevels };
@@ -11,13 +11,16 @@ export type BlockPlayer = { id: string; name: string; statusOf: (taskId: string)
 export type Blocker =
   // A prerequisite quest that the player can do (or take) now.
   | { kind: 'quest'; task: TraderTask; need: TaskRequirementStatus[] }
-  | { kind: 'level'; need: number; have: number }
+  // `unset`: the player has not set the value, so it counts as `have`.
+  | { kind: 'level'; need: number; have: number; unset?: boolean }
   // `atPlayerLevel`: the player level that the trader's loyalty level needs.
-  | { kind: 'loyalty'; trader: string; need: number; have: number; atPlayerLevel?: number; levelMet?: boolean }
+  | { kind: 'loyalty'; trader: string; need: number; have: number; atPlayerLevel?: number; levelMet?: boolean; unset?: boolean }
   // N quests done on a trader's loyalty tab. `open`: the player's quests on that tab that are available now.
   | { kind: 'tab'; trader: string; tab: number; need: number; have: number; open: number }
   // A gate the app cannot work out (loyalty-tab counter without a tab).
   | { kind: 'unknown'; trader: string; unpublished?: boolean; text?: string }
+  // A trader that is not open, a story step, Fence reputation, or one of several quests.
+  | { kind: 'step'; text: string }
   // A prerequisite that can no longer be met (for example it had to fail, but it is done).
   | { kind: 'closed'; task: TraderTask }
   | { kind: 'faction'; faction: 'USEC' | 'BEAR' };
@@ -29,12 +32,13 @@ export const blockerKey = (b: Blocker): string => {
     case 'loyalty': return `loyalty:${b.trader}:${b.need}`;
     case 'tab': return `tab:${b.trader}:${b.tab}:${b.need}`;
     case 'unknown': return `unknown:${b.trader}${b.unpublished ? ':unpublished' : b.text ? `:${b.text}` : ''}`;
+    case 'step': return `step:${b.text}`;
     case 'faction': return `faction:${b.faction}`;
   }
 };
 
 // The hardest blocker comes first: a level takes many raids, a quest one raid.
-const WEIGHT: Record<Blocker['kind'], number> = { faction: 0, closed: 1, level: 2, loyalty: 3, tab: 4, unknown: 5, quest: 6 };
+const WEIGHT: Record<Blocker['kind'], number> = { faction: 0, closed: 1, level: 2, loyalty: 3, tab: 4, step: 5, unknown: 6, quest: 7 };
 
 // Quests the blocker view counts: Arena and prestige quests are left out (as in the levelling plan).
 export const blockerPool = (tasks: TraderTask[]) => tasks.filter((t) => !isArenaTask(t) && !t.prestige);
@@ -44,6 +48,7 @@ type Ctx = {
   states: Map<string, TaskState>;
   statusOf: (id: string) => TaskStatus;
   levels: PlayerLevels;
+  eff: EffectiveLevels;
   doneOnTab: Map<string, number>;
   openOnTab: Map<string, number>;
   traders: TraderTaskFile['traders'];
@@ -60,7 +65,7 @@ function context(tasks: TraderTask[], p: BlockPlayer, traders: TraderTaskFile['t
     if (st.isDone) doneOnTab.set(k, (doneOnTab.get(k) ?? 0) + 1);
     else if (st.isAvailable) openOnTab.set(k, (openOnTab.get(k) ?? 0) + 1);
   }
-  return { byId: new Map(tasks.map((t) => [t.id, t])), states, statusOf: p.statusOf, levels: p.levels, doneOnTab, openOnTab, traders };
+  return { byId: new Map(tasks.map((t) => [t.id, t])), states, statusOf: p.statusOf, levels: p.levels, eff: effectiveLevels(tasks, p.statusOf, p.levels), doneOnTab, openOnTab, traders };
 }
 
 const reqMet = (s: TaskStatus, need: TaskRequirementStatus[]) =>
@@ -70,13 +75,13 @@ const reqMet = (s: TaskStatus, need: TaskRequirementStatus[]) =>
 function directBlockers(t: TraderTask, c: Ctx): Array<Blocker | { kind: 'prereq'; task: TraderTask; need: TaskRequirementStatus[] }> {
   if (c.levels.side && t.faction && t.faction !== c.levels.side) return [{ kind: 'faction', faction: t.faction }];
   const out: Array<Blocker | { kind: 'prereq'; task: TraderTask; need: TaskRequirementStatus[] }> = [];
-  if (c.levels.level != null && t.minLevel > c.levels.level) out.push({ kind: 'level', need: t.minLevel, have: c.levels.level });
+  if (t.minLevel > c.eff.level) out.push({ kind: 'level', need: t.minLevel, have: c.eff.level, unset: !c.eff.levelSet });
   for (const n of loyaltyNeeds(t)) {
-    const have = c.levels.ll?.[n.trader];
-    if (have != null && have < n.level) {
+    const have = c.eff.ll(n.trader);
+    if (have < n.level) {
       const atPlayerLevel = c.traders[n.trader]?.levels?.find((l) => l.level === n.level)?.player;
       const levelMet = atPlayerLevel != null && c.levels.level != null && c.levels.level >= atPlayerLevel;
-      out.push({ kind: 'loyalty', trader: n.trader, need: n.level, have, atPlayerLevel, levelMet });
+      out.push({ kind: 'loyalty', trader: n.trader, need: n.level, have, atPlayerLevel, levelMet, unset: !c.eff.llSet(n.trader) });
     }
   }
   for (const r of t.requires ?? []) {
@@ -86,6 +91,12 @@ function directBlockers(t: TraderTask, c: Ctx): Array<Blocker | { kind: 'prereq'
   for (const g of t.gates ?? []) {
     if (g.kind === 'unpublished') { out.push({ kind: 'unknown', trader: t.trader, unpublished: true }); continue; }
     if (g.kind === 'manual') { out.push({ kind: 'unknown', trader: t.trader, text: g.text }); continue; }
+    // A trader that one quest opens: follow that quest back to its own blockers.
+    const needs = gateNeeds(t, g, c.statusOf, c.levels, c.eff.openTraders, (id) => c.byId.get(id)?.name ?? id);
+    if (needs) {
+      const opener = g.kind === 'trader' && g.quests.length === 1 ? c.byId.get(g.quests[0]) : undefined;
+      out.push(opener && g.kind === 'trader' ? { kind: 'prereq', task: opener, need: [g.status] } : { kind: 'step', text: needs });
+    }
     if (g.kind !== 'loyaltyTab') continue;
     if (g.tab == null) { out.push({ kind: 'unknown', trader: t.trader }); continue; }
     const tab = g.tab;
@@ -93,7 +104,8 @@ function directBlockers(t: TraderTask, c: Ctx): Array<Blocker | { kind: 'prereq'
     const have = c.doneOnTab.get(k) ?? 0;
     // A tab above the player's loyalty level cannot gain done quests: the loyalty level is the blocker.
     if (out.some((b) => b.kind === 'loyalty' && b.trader === t.trader && b.have < tab)) continue;
-    if (have < g.min) out.push({ kind: 'tab', trader: t.trader, tab: g.tab, need: g.min, have, open: c.openOnTab.get(k) ?? 0 });
+    const min = tabCount(g, c.levels.side);
+    if (have < min) out.push({ kind: 'tab', trader: t.trader, tab: g.tab, need: min, have, open: c.openOnTab.get(k) ?? 0 });
   }
   return out;
 }
@@ -270,10 +282,11 @@ export function blockerText(b: Blocker, traderName: (id: string) => string): str
   switch (b.kind) {
     case 'quest': return b.need.length === 1 && b.need[0] === 'active' ? `Take ${b.task.name}` : b.need.length === 1 && b.need[0] === 'failed' ? `Fail ${b.task.name}` : `Do ${b.task.name}`;
     case 'closed': return `${b.task.name} can no longer be met`;
-    case 'level': return `Player level ${b.need} (level ${b.have} now)`;
-    case 'loyalty': return `${traderName(b.trader)} LL${b.need} (LL${b.have} now${b.levelMet ? `; level ${b.atPlayerLevel} met, needs reputation and money spent` : b.atPlayerLevel ? `, needs player level ${b.atPlayerLevel}` : ''})`;
+    case 'level': return `Player level ${b.need} (${b.unset ? 'level not set' : `level ${b.have} now`})`;
+    case 'loyalty': return `${traderName(b.trader)} LL${b.need} (${b.unset ? 'not set' : `LL${b.have} now`}${b.levelMet ? `; level ${b.atPlayerLevel} met, needs reputation and money spent` : b.atPlayerLevel ? `, needs player level ${b.atPlayerLevel}` : ''})`;
     case 'tab': return `${b.need - b.have} more ${traderName(b.trader)} LL${b.tab} quest${b.need - b.have === 1 ? '' : 's'} (${b.have} of ${b.need} done, ${b.open} open now)`;
     case 'unknown': return b.text ? `${b.text} (check in game)` : b.unpublished ? 'An unlock that nobody has published (check in game)' : `A ${traderName(b.trader)} loyalty gate (check in game)`;
+    case 'step': return b.text;
     case 'faction': return `${b.faction} only`;
   }
 }

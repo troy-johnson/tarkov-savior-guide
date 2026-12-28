@@ -97,7 +97,7 @@ export function QuestBlockers({ data, players }: { data: TraderTaskFile; players
               return (
                 <div key={p.id} className="lp-player bk-player">
                   <div className="t">{p.name}{p.isMe ? ' (you)' : ''}</div>
-                  {!p.levels.level || !Object.keys(p.levels.ll ?? {}).length ? <div className="small muted">Levels not set in Your levels, so no player level or loyalty level blocks a quest here.</div> : null}
+                  {!p.levels.level || !Object.keys(p.levels.ll ?? {}).length ? <div className="small muted">Your levels are not all set, so quests that need a higher level count as locked here.</div> : null}
                   {lead ? <Lead u={lead} traderName={traderName} /> : <p className="small muted">No open quest unlocks another quest.</p>}
                   {top.length > 1 ? <ol className="bk-list">{top.map((u) => <UnlockRow key={u.kind === 'quest' ? u.task.id : `${u.trader}:${u.tab}`} u={u} traderName={traderName} />)}</ol> : null}
                   {multi ? (

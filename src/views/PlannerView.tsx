@@ -27,7 +27,7 @@ import { packedKey } from '../lib/packed';
 import { numbersFor, pinNumbers } from '../lib/pinNumbers';
 import { RaidHistory, type useRaidHistory } from '../components/RaidHistory';
 import { TopBlockersLine } from '../components/QuestBlockers';
-import { LEVELS_KEY, parseLevels, taskKey, type TaskStatus } from '../lib/traderTasks';
+import { playerLevels, taskKey, type TaskStatus } from '../lib/traderTasks';
 import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapFromSlug, mapSlug, mapsForLabel } from '../lib/maps';
 import type { StepView, StoryQuestView } from '../types';
@@ -100,7 +100,7 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
   const blockPlayers = useMemo(() => raid.squad.map((p) => ({
     id: p.id, name: p.name,
     statusOf: (id: string) => (progressByPlayer[p.id]?.[taskKey(id)]?.status ?? 'not_started') as TaskStatus,
-    levels: parseLevels(progressByPlayer[p.id]?.[LEVELS_KEY]?.current_note),
+    levels: playerLevels((key) => progressByPlayer[p.id]?.[key]),
   })), [raid.squad, progressByPlayer]);
   const loot = useMapLoot(overlays.keys || overlays.loot || tab === 'prepare', map);
   const storyKeys = useMemo(() => {

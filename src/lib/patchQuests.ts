@@ -44,7 +44,6 @@ const guidingHand: TraderTask[] = [
     visit('Reserve', 'Investigate the second guard barracks on Reserve'),
   ], {
     ...wiki('The_Guiding_Hand_-_Failed_Retreat'), tab: 2,
-    gates: [{ kind: 'manual', text: 'Use the port intercom at the Terminal on Shoreline (Tour story chapter)' }],
     note: 'The three places are close together in the north-west of Reserve. Go into the barracks as far as the beds.',
   }),
   quest(JAEGER, `${HAND}Trails`, LINE, 28000, [

@@ -41,14 +41,15 @@ test('the quest that opens the most comes first, with direct and later counts', 
 });
 
 test('a loyalty-tab count is one entry, not one per quest on the tab', () => {
-  const top = topUnlockers(tasks, player('me', ['a'], {}), traders);
+  const levels = { level: 10, ll: { p: 1 } };
+  const top = topUnlockers(tasks, player('me', ['a'], levels), traders);
   const b = top.find((u) => u.kind === 'quest' && u.task.id === 'b')!;
   assert.deepEqual(b.opensNow.map((t) => t.id).sort(), ['c', 'd']);
   const tab = top.filter((u) => u.kind === 'tab');
   assert.equal(tab.length, 1);
   assert.ok(tab[0].kind === 'tab' && tab[0].more === 1 && tab[0].open.map((t) => t.id).sort().join() === 'b,g', 'h is on tab 2');
   // A bigger count on the same tab shows as "then" on the one entry.
-  const more = topUnlockers([...tasks, q('k', { gates: [{ kind: 'loyaltyTab', counter: 'z', tab: 1, min: 3 }] })], player('me', ['a'], {}), traders).filter((u) => u.kind === 'tab');
+  const more = topUnlockers([...tasks, q('k', { gates: [{ kind: 'loyaltyTab', counter: 'z', tab: 1, min: 3 }] })], player('me', ['a'], levels), traders).filter((u) => u.kind === 'tab');
   assert.equal(more.length, 1);
   assert.ok(more[0].kind === 'tab' && more[0].more === 1);
   assert.deepEqual(more[0].kind === 'tab' && more[0].then, { more: 2, opens: 2 });

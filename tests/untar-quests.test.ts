@@ -8,6 +8,7 @@ import { withLighthouseBtr } from '../src/lib/lighthouseBtr.ts';
 import { RAID_MAPS } from '../src/lib/maps.ts';
 import { evaluateTasks, taskKey, TASK_KEY, type TaskStatus, type TraderTaskFile } from '../src/lib/traderTasks.ts';
 import { addQuests, patchQuests } from '../src/lib/patchQuests.ts';
+import { withQuestGates } from '../src/lib/questGates.ts';
 import { untarQuests, withUntarQuests } from '../src/lib/untarQuests.ts';
 
 const pvp = withLighthouseBtr(JSON.parse(readFileSync(new URL('../src/data/trader-tasks.json', import.meta.url), 'utf8')) as TraderTaskFile);
@@ -90,13 +91,17 @@ test('every mode gets the patch 1.4.0.0 quests, and only Seasonal gets the Twitc
   assert.deepEqual([regular, season].map((d) => [dinner(d).xp, dinner(d).objectives[0].count]), [[10000, 5], [3000, 2]]);
 });
 
-test('The Guiding Hand opens in order, and its first quest needs a check in game', () => {
-  const tasks = addQuests(pvp, patchQuests(false)).tasks;
+const intercom = 'tour--use-the-intercom-to-contact-the-port-garrison';
+const levels = { level: 79, ll: Object.fromEntries(Object.keys(pvp.traders).map((id) => [id, 4])) };
+
+test('The Guiding Hand opens in order, and its first quest needs the Tour intercom', () => {
+  const tasks = withQuestGates(addQuests(pvp, patchQuests(false))).tasks;
   const id = (name: string) => tasks.find((t) => t.name === name)!.id;
-  const states = (done: string[]) => evaluateTasks(tasks, (x): TaskStatus => (done.map(id).includes(x) ? 'done' : 'not_started'));
+  const states = (done: string[]) => evaluateTasks(tasks, (x): TaskStatus => (done.map(id).includes(x) ? 'done' : 'not_started'), undefined, { ...levels, storyDone: (s) => s === intercom });
   const H = 'The Guiding Hand - ';
-  const first = states([]).get(id(`${H}Failed Retreat`))!;
-  assert.deepEqual([first.isAvailable, first.isGated], [false, true]);
+  const first = tasks.find((t) => t.name === `${H}Failed Retreat`)!;
+  assert.deepEqual(evaluateTasks(tasks, () => 'not_started', undefined, levels).get(first.id)!.waitingFor, ['Tour: use the port intercom at the Terminal']);
+  assert.ok(states([]).get(first.id)!.isAvailable);
   const line = ['Failed Retreat', 'Trails', "In Beast's Skin", 'Invitation', 'Price of Scientific Discovery', 'Last Trump Card'].map((n) => H + n);
   for (let i = 1; i < line.length; i++) {
     assert.ok(states(line.slice(0, i)).get(id(line[i]))!.isAvailable, line[i]);

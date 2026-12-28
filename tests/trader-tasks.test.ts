@@ -95,11 +95,15 @@ test('every loyalty-tab gate is matched to a tab', () => {
   assert.deepEqual(gates.filter(({ g }) => g.kind === 'loyaltyTab' && g.tab == null).map(({ t }) => t.name), []);
 });
 
+// Every level at the top. The story rules are in tests/quest-gates.test.ts.
+const karma = (value: number) => ({ level: 79, ll: Object.fromEntries(Object.keys(data.traders).map((id) => [id, 4])), karma: value });
+const maxed = karma(6);
+
 test('from an empty profile, every quest opens except ones that need a failed quest or a choice', () => {
   // Do every available quest, again and again, until nothing new opens.
   const status = new Map<string, TaskStatus>();
   for (;;) {
-    const states = evaluateTasks(data.tasks, (id) => status.get(id) ?? 'not_started');
+    const states = evaluateTasks(data.tasks, (id) => status.get(id) ?? 'not_started', undefined, maxed);
     const open = data.tasks.filter((t) => !status.has(t.id) && states.get(t.id)!.isAvailable);
     if (!open.length) break;
     for (const t of open) status.set(t.id, 'done');
@@ -111,7 +115,10 @@ test('from an empty profile, every quest opens except ones that need a failed qu
       || needsFail(data.tasks.find((x) => x.id === r.task)!, seen));
   };
   const stuck = data.tasks.filter((t) => !status.has(t.id) && !needsFail(t)).map((t) => t.name);
-  assert.deepEqual(stuck, []);
+  // Compensation for Damage needs a low Fence reputation.
+  assert.deepEqual([...new Set(stuck.map((n) => n.split(' - ')[0]))], ['Compensation for Damage']);
+  const low = evaluateTasks(data.tasks, () => 'not_started', undefined, karma(-4));
+  assert.deepEqual(data.tasks.filter((t) => stuck.includes(t.name) && !low.get(t.id)!.isAvailable && !t.requires).map((t) => t.name), []);
 });
 
 test('a gated quest sits on the loyalty tab its gate counts', () => {
@@ -120,11 +127,15 @@ test('a gated quest sits on the loyalty tab its gate counts', () => {
   }
 });
 
-test('player level and trader loyalty levels gate quests only when they are set', () => {
+test('a level that is not set locks the quests that need it', () => {
   const q: TraderTask = { id: 'q', name: 'Q', trader: 'p', minLevel: 20, tab: 3, xp: 0, maps: [], objectives: [], wiki: '', traderLevels: [{ trader: 's', level: 2 }] };
   assert.deepEqual(loyaltyNeeds(q), [{ trader: 'p', level: 3 }, { trader: 's', level: 2 }]);
   const run = (levels: object) => evaluateTasks([q], () => 'not_started', (id) => id.toUpperCase(), parseLevels(JSON.stringify(levels))).get('q')!;
-  assert.equal(run({}).isAvailable, true);
+  assert.equal(run({}).isAvailable, false);
+  assert.deepEqual(run({}).waitingFor, ['Player level 20 (your level is not set)', 'P LL3 (your loyalty level is not set)', 'S LL2 (your loyalty level is not set)']);
+  // A quest that the player has taken shows the levels they must have.
+  const other = { ...q, id: 'o' };
+  assert.equal(evaluateTasks([q, other], (id) => (id === 'o' ? 'in_progress' : 'not_started')).get('q')!.isAvailable, true);
   assert.deepEqual(run({ level: 15, ll: { p: 2, s: 2 } }).waitingFor, ['Player level 20 (you are 15)', 'P LL3 (you have LL2)']);
   assert.equal(run({ level: 20, ll: { p: 3, s: 2 } }).isAvailable, true);
   // Bad values are ignored.

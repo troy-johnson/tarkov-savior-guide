@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { applyTaskDiff, type TraderTaskDiff, type TraderTaskFile } from '../lib/traderTasks';
 import { withLighthouseBtr } from '../lib/lighthouseBtr';
+import { withQuestGates } from '../lib/questGates';
 import { addQuests, patchQuests } from '../lib/patchQuests';
 import { withUntarQuests } from '../lib/untarQuests';
 import type { PlayMode } from '../lib/playMode';
@@ -8,7 +9,7 @@ import type { PlayMode } from '../lib/playMode';
 // Loads src/data/trader-tasks.json once (about 60 kB gzip), for the Quests tab and the raid planner. PvE mode also
 // loads trader-tasks-pve.json (about 4 kB gzip: only the quests that differ) and applies it on top.
 // Every mode adds the patch 1.4.0.0 quests (lib/patchQuests.ts). Seasonal uses the PvP list plus the season's quests
-// (lib/untarQuests.ts).
+// (lib/untarQuests.ts). Every mode also gets the unlock rules that the feed leaves out (lib/questGates.ts).
 const cache: Partial<Record<PlayMode, TraderTaskFile>> = {};
 const loading: Partial<Record<PlayMode, Promise<TraderTaskFile>>> = {};
 
@@ -16,7 +17,7 @@ const loadBase = () => import('./trader-tasks.json').then((m) => m.default as un
 function load(mode: PlayMode): Promise<TraderTaskFile> {
   loading[mode] ??= (mode === 'pve'
     ? Promise.all([loadBase(), import('./trader-tasks-pve.json')]).then(([base, d]) => applyTaskDiff(base, d.default as unknown as TraderTaskDiff))
-    : loadBase()).then((d) => (cache[mode] = mode === 'seasonal' ? withUntarQuests(withLighthouseBtr(d)) : addQuests(withLighthouseBtr(d), patchQuests(false))));
+    : loadBase()).then((d) => (cache[mode] = withQuestGates(mode === 'seasonal' ? withUntarQuests(withLighthouseBtr(d)) : addQuests(withLighthouseBtr(d), patchQuests(false)))));
   return loading[mode]!;
 }
 

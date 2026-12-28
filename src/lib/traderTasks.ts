@@ -17,6 +17,24 @@ export type TaskObjective = {
   bring?: string[];
 };
 export type TaskRequirementStatus = 'complete' | 'active' | 'failed';
+// What opens a quest, on top of its prerequisite quests. See scripts/build_trader_tasks.py and lib/questGates.ts.
+export type TaskGate =
+  // N done quests of the trader on one loyalty tab. Tab null: the counter could not be matched to a tab.
+  // `bear`: the count for BEAR, when it is not the same as for USEC.
+  | { kind: 'loyaltyTab'; counter: string; tab: number | null; min: number; bear?: number }
+  | { kind: 'dialogue'; traders: string[] }
+  // Nobody has published what opens the quest (lib/untarQuests.ts, lib/patchQuests.ts).
+  | { kind: 'unpublished' }
+  // A known step that the app does not track.
+  | { kind: 'manual'; text: string }
+  // Fence reputation (Scav karma).
+  | { kind: 'karma'; op: '>=' | '<=' | '<' | '>'; value: number }
+  // Any one of these story steps is done.
+  | { kind: 'story'; steps: string[]; text: string }
+  // The trader is open: a story step or quest below, a loyalty level that is set, or any quest of the trader taken.
+  | { kind: 'trader'; steps: string[]; quests: string[]; status: 'active' | 'complete'; text: string }
+  // Any one of these quests has the status.
+  | { kind: 'anyQuest'; quests: string[]; status: 'active' | 'complete' };
 export type TraderTask = {
   id: string;
   name: string;
@@ -38,10 +56,7 @@ export type TraderTask = {
   restartable?: boolean;
   canFail?: boolean;
   delayHours?: [number, number];
-  // See scripts/build_trader_tasks.py. A loyalty-tab gate with tab null could not be matched to a tab.
-  // "unpublished": nobody has published what opens the quest (lib/untarQuests.ts, lib/patchQuests.ts).
-  // "manual": a known step that the app does not track for quests (lib/patchQuests.ts).
-  gates?: Array<{ kind: 'loyaltyTab'; counter: string; tab: number | null; min: number } | { kind: 'dialogue'; traders: string[] } | { kind: 'unpublished' } | { kind: 'manual'; text: string }>;
+  gates?: TaskGate[];
   // A quest of the current season (Seasonal mode only).
   season?: true;
   // The quest line of a hand-kept quest, for the chip. Nobody has published its loyalty tab, so it does not count for
@@ -84,8 +99,9 @@ export const TASK_KEY = /^task-(?:[0-9a-f]{24}|btr-honest-review|btr-myself|(?:u
 export const ANY_MAP = 'Any map';
 
 // A player's level and trader loyalty levels. Saved as JSON in the note of the progress record "levels", so they
-// sync with the squad like quest progress. A value that is not set does not gate anything.
-export type PlayerLevels = { level?: number; ll?: Record<string, number>; side?: 'USEC' | 'BEAR' };
+// sync with the squad like quest progress. A value that is not set comes from the quests that the player has taken or done
+// (see effectiveLevels). `karma`: Fence reputation. `storyDone`: is a story step done (not saved here).
+export type PlayerLevels = { level?: number; ll?: Record<string, number>; side?: 'USEC' | 'BEAR'; karma?: number; storyDone?: (stepId: string) => boolean };
 export const LEVELS_KEY = 'levels';
 export function parseLevels(note: string | undefined): PlayerLevels {
   try {
@@ -95,10 +111,16 @@ export function parseLevels(note: string | undefined): PlayerLevels {
     for (const [k, n] of Object.entries(v?.ll ?? {})) if (Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 4) ll[k] = n as number;
     const out: PlayerLevels = { level, ll };
     if (v?.side === 'USEC' || v?.side === 'BEAR') out.side = v.side;
+    if (typeof v?.karma === 'number' && Number.isFinite(v.karma)) out.karma = v.karma;
     return out;
   } catch {
     return {};
   }
+}
+
+// A player's levels and story progress, from the progress records of the current mode.
+export function playerLevels(recordOf: (key: string) => { status?: string; current_note?: string } | undefined): PlayerLevels {
+  return { ...parseLevels(recordOf(LEVELS_KEY)?.current_note), storyDone: (id) => recordOf(id)?.status === 'done' };
 }
 
 // The loyalty level a quest needs with each trader: its own tab, and the feed's requirements for other traders.
@@ -124,9 +146,50 @@ export type TaskState = {
   waitingFor: string[];
 };
 
+// The levels to check quests against. A value that the player has not set is the highest one that their taken or done
+// quests need, or 1. `openTraders`: traders that the player has a loyalty level or a quest with.
+export type EffectiveLevels = { level: number; levelSet: boolean; ll: (trader: string) => number; llSet: (trader: string) => boolean; openTraders: Set<string> };
+export function effectiveLevels(tasks: TraderTask[], statusOf: (taskId: string) => TaskStatus, levels: PlayerLevels): EffectiveLevels {
+  let level = 1;
+  const seen: Record<string, number> = {};
+  const openTraders = new Set(Object.keys(levels.ll ?? {}));
+  for (const t of tasks) {
+    if (statusOf(t.id) === 'not_started') continue;
+    openTraders.add(t.trader);
+    level = Math.max(level, t.minLevel);
+    for (const n of loyaltyNeeds(t)) seen[n.trader] = Math.max(seen[n.trader] ?? 1, n.level);
+  }
+  return {
+    level: levels.level ?? level, levelSet: levels.level != null,
+    ll: (trader) => levels.ll?.[trader] ?? seen[trader] ?? 1, llSet: (trader) => levels.ll?.[trader] != null, openTraders,
+  };
+}
+
+// The done quests that a loyalty-tab gate needs. With no side set, the higher count.
+export const tabCount = (g: Extract<TaskGate, { kind: 'loyaltyTab' }>, side?: 'USEC' | 'BEAR') =>
+  (g.bear == null ? g.min : side === 'BEAR' ? g.bear : side === 'USEC' ? g.min : Math.max(g.min, g.bear));
+
+// What a karma, story, trader or any-quest gate still needs, or null when it is met. Other gates: null.
+export function gateNeeds(t: TraderTask, g: TaskGate, statusOf: (taskId: string) => TaskStatus, levels: PlayerLevels, openTraders: Set<string>, questName: (id: string) => string): string | null {
+  const has = (id: string, status: 'active' | 'complete') => statusOf(id) === 'done' || (status === 'active' && statusOf(id) === 'in_progress');
+  switch (g.kind) {
+    case 'karma': {
+      const k = levels.karma;
+      if (k != null && (g.op === '>=' ? k >= g.value : g.op === '<=' ? k <= g.value : g.op === '<' ? k < g.value : k > g.value)) return null;
+      return `${karmaText(g)} (${k == null ? 'not set' : `you have ${k}`})`;
+    }
+    case 'story': return g.steps.some((s) => levels.storyDone?.(s)) ? null : g.text;
+    case 'trader': return openTraders.has(t.trader) || g.steps.some((s) => levels.storyDone?.(s)) || g.quests.some((q) => has(q, g.status)) ? null : g.text;
+    case 'anyQuest': return g.quests.some((q) => has(q, g.status)) ? null : `${g.quests.map(questName).join(' or ')}${g.status === 'active' ? ' (active or complete)' : ''}`;
+    default: return null;
+  }
+}
+const KARMA_WORDS = { '>=': 'at least', '<=': 'at most', '<': 'below', '>': 'above' };
+export const karmaText = (g: Extract<TaskGate, { kind: 'karma' }>) => `Fence reputation ${KARMA_WORDS[g.op]} ${g.value}`;
+
 // One player's state for every quest. `statusOf` reads that player's saved status for a task ID.
 // `traderName` turns a trader ID into a name for the "waiting for" text.
-// `levels` gates quests by player level and trader loyalty level, when they are set.
+// `levels` gates quests by player level, trader loyalty level, Fence reputation and story steps.
 export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) => TaskStatus, traderName: (id: string) => string = (id) => id, levels: PlayerLevels = {}): Map<string, TaskState> {
   const byId = new Map(tasks.map((t) => [t.id, t]));
   // Done quests per trader loyalty tab: the counters behind the loyalty-tab gates.
@@ -145,6 +208,7 @@ export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) =>
     const need = req.status.length === 1 && req.status[0] === 'complete' ? '' : ` (${req.status.join(' or ')})`;
     return `${name}${need}`;
   };
+  const eff = effectiveLevels(tasks, statusOf, levels);
   const out = new Map<string, TaskState>();
   for (const t of tasks) {
     const status = statusOf(t.id);
@@ -156,19 +220,22 @@ export function evaluateTasks(tasks: TraderTask[], statusOf: (taskId: string) =>
       out.set(t.id, { status, isDone, isFailed, isAvailable: false, isGated: false, waitingFor: [`${t.faction} only`] });
       continue;
     }
-    if (levels.level != null && t.minLevel > levels.level) waitingFor.push(`Player level ${t.minLevel} (you are ${levels.level})`);
+    if (t.minLevel > eff.level) waitingFor.push(`Player level ${t.minLevel} (${eff.levelSet ? `you are ${eff.level}` : 'your level is not set'})`);
     for (const n of loyaltyNeeds(t)) {
-      const have = levels.ll?.[n.trader];
-      if (have != null && have < n.level) waitingFor.push(`${traderName(n.trader)} LL${n.level} (you have LL${have})`);
+      const have = eff.ll(n.trader);
+      if (have < n.level) waitingFor.push(`${traderName(n.trader)} LL${n.level} (${eff.llSet(n.trader) ? `you have LL${have}` : 'your loyalty level is not set'})`);
     }
     waitingFor.push(...(t.requires ?? []).filter((r) => !met(r)).map(label));
     let unknownGate = false;
     for (const g of t.gates ?? []) {
       if (g.kind === 'unpublished' || g.kind === 'manual') { unknownGate = true; continue; }
+      const needs = gateNeeds(t, g, statusOf, levels, eff.openTraders, (id) => byId.get(id)?.name ?? id);
+      if (needs) waitingFor.push(needs);
       if (g.kind !== 'loyaltyTab') continue;
       if (g.tab == null) { unknownGate = true; continue; }
       const n = doneOnTab.get(`${t.trader}:${g.tab}`) ?? 0;
-      if (n < g.min) waitingFor.push(`${g.min} ${traderName(t.trader)} LL${g.tab} quest${g.min === 1 ? '' : 's'} done (${n} done)`);
+      const min = tabCount(g, levels.side);
+      if (n < min) waitingFor.push(`${min} ${traderName(t.trader)} LL${g.tab} quest${min === 1 ? '' : 's'} done (${n} done)`);
     }
     const open = !isDone && !isFailed && waitingFor.length === 0;
     const isActive = status === 'in_progress';
@@ -208,7 +275,7 @@ export function squadAvailability(
 ): Map<string, Array<{ id: string; name: string; active: boolean }>> {
   const out = new Map<string, Array<{ id: string; name: string; active: boolean }>>();
   for (const p of players) {
-    const levels = parseLevels(progressOf(p.id, LEVELS_KEY)?.current_note);
+    const levels = playerLevels((key) => progressOf(p.id, key));
     const states = evaluateTasks(tasks, (id) => (progressOf(p.id, taskKey(id))?.status ?? 'not_started') as TaskStatus, traderName, levels);
     for (const t of tasks) {
       const st = states.get(t.id)!;
