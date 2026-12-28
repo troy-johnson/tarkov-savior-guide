@@ -47,8 +47,10 @@ type Client struct {
 	LiveInterval time.Duration // at most one live-raid write per interval
 	PingInterval time.Duration
 	OnChange     func() // called after the players or the connection state change
+	OnSnapshot   func() // called after the Worker sends its current progress
 	Now          func() time.Time
 
+	sendMu    sync.Mutex // serializes writes with pause, player and log session changes
 	mu        sync.Mutex
 	player    string
 	players   []Player
@@ -57,7 +59,8 @@ type Client struct {
 	state     string
 	lastErr   string
 	lastWrite time.Time
-	tasks     map[string][]string // record key -> target statuses in log order
+	paused    bool
+	tasks     map[string][]TaskChange
 	live      *Rec
 	liveSent  time.Time
 	inflight  map[string]Rec // written, but the Worker has not echoed it yet
@@ -68,19 +71,45 @@ type Client struct {
 func New(server, squad string) *Client {
 	return &Client{
 		Server: server, Squad: squad, LiveInterval: 3 * time.Second, PingInterval: 30 * time.Second, Now: time.Now,
-		state: StateOff, all: map[string]map[string]Rec{}, tasks: map[string][]string{}, inflight: map[string]Rec{}, kick: make(chan struct{}, 1),
+		state: StateOff, all: map[string]map[string]Rec{}, tasks: map[string][]TaskChange{}, inflight: map[string]Rec{}, kick: make(chan struct{}, 1),
 	}
 }
 
 // SetPlayer chooses the player that the app writes for. A change drops the queued writes.
 func (c *Client) SetPlayer(id string) {
+	c.sendMu.Lock()
+	defer c.sendMu.Unlock()
 	c.mu.Lock()
 	if id != c.player {
 		c.player = id
-		c.tasks, c.live, c.inflight = map[string][]string{}, nil, map[string]Rec{}
+		clear(c.tasks)
+		c.live = nil
+		clear(c.inflight)
 	}
 	c.mu.Unlock()
 	c.poke()
+}
+
+// SetPaused stops sending game data and discards pending writes. The app recovers quests on resume.
+func (c *Client) SetPaused(paused bool) {
+	c.sendMu.Lock()
+	defer c.sendMu.Unlock()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.paused = paused
+	if paused {
+		clear(c.tasks)
+		c.live = nil
+	}
+}
+
+// ClearLogTasks drops unsent events from a log session that is no longer current.
+func (c *Client) ClearLogTasks() {
+	c.sendMu.Lock()
+	defer c.sendMu.Unlock()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	clear(c.tasks)
 }
 
 // Info is a copy of the client state.
@@ -112,19 +141,29 @@ func (c *Client) Record(key string) (Rec, bool) {
 	return r, ok
 }
 
-// QueueTask asks to move a quest record forward. The changes of one quest are kept in order (for example
-// started, then failed). Just before the write, they are applied one by one to the newest record from the
-// Worker, with the never-downgrade rule.
-func (c *Client) QueueTask(key, target string) {
-	if !ValidRecordID(key) || target == "" {
-		return
-	}
+// TaskChange asks to move a quest forward. Result receives a reason if the change was not sent.
+type TaskChange struct {
+	Key, Target string
+	At          time.Time
+	Recovered   bool
+	Result      func(reason string)
+}
+
+// QueueTasks keeps all changes from one poll together. Logged changes require a current snapshot;
+// the app can recover them from the session log when a snapshot arrives.
+func (c *Client) QueueTasks(changes []TaskChange) bool {
 	c.mu.Lock()
-	if c.player != "" && len(c.tasks[key]) < 20 {
-		c.tasks[key] = append(c.tasks[key], target)
+	defer c.mu.Unlock()
+	if c.paused || !c.snapshot || !c.hasPlayer(c.player) {
+		return false
 	}
-	c.mu.Unlock()
+	for _, change := range changes {
+		if ValidRecordID(change.Key) && change.Target != "" {
+			c.tasks[change.Key] = append(c.tasks[change.Key], change)
+		}
+	}
 	c.poke()
+	return true
 }
 
 // QueueLive replaces the pending live-raid record. Only the newest one is sent.
@@ -133,7 +172,7 @@ func (c *Client) QueueLive(status, note string) {
 		return
 	}
 	c.mu.Lock()
-	if c.player != "" {
+	if c.player != "" && !c.paused {
 		c.live = &Rec{Status: status, Note: note}
 	}
 	c.mu.Unlock()
@@ -153,6 +192,7 @@ func (c *Client) setState(s, err string) {
 	c.state, c.lastErr = s, err
 	if s != StateLive {
 		c.snapshot = false
+		clear(c.tasks)
 	}
 	c.mu.Unlock()
 	if changed && c.OnChange != nil {
@@ -254,17 +294,12 @@ func (c *Client) session(ctx context.Context) (opened bool, err error) {
 		case <-liveTimer.C:
 		case <-c.kick:
 		}
-		msgs, sent, retry := c.plan()
+		retry, err := c.flush(ctx, conn)
 		if retry > 0 {
 			liveTimer.Reset(retry)
 		}
-		for _, m := range msgs {
-			if err := c.write(ctx, conn, m); err != nil {
-				return true, err
-			}
-		}
-		if len(msgs) > 0 {
-			c.done(sent)
+		if err != nil {
+			return true, err
 		}
 	}
 }
@@ -290,7 +325,8 @@ func (c *Client) handle(data []byte) {
 			c.all = map[string]map[string]Rec{}
 		}
 		c.snapshot = true
-		c.inflight = map[string]Rec{} // a new connection: send again what had no echo
+		clear(c.inflight)
+		clear(c.tasks) // recover against this snapshot, from the current session only
 		c.state, c.lastErr = StateLive, ""
 	case "players":
 		c.players, changed = m.Players, true
@@ -301,7 +337,9 @@ func (c *Client) handle(data []byte) {
 			for k, r := range m.Records {
 				c.all[p][k] = r
 				if p == c.player {
-					delete(c.inflight, k)
+					if f, ok := c.inflight[k]; ok && f.UpdatedAt == r.UpdatedAt && f.Status == r.Status && f.Note == r.Note {
+						delete(c.inflight, k)
+					}
 					if k == LiveRaidKey && c.live != nil && c.live.Status == r.Status && c.live.Note == r.Note {
 						c.live = nil
 					}
@@ -312,6 +350,9 @@ func (c *Client) handle(data []byte) {
 		c.lastErr, changed = m.Error, true
 	}
 	c.mu.Unlock()
+	if m.T == "state" && c.OnSnapshot != nil {
+		c.OnSnapshot()
+	}
 	if m.T == "state" || m.T == "set" {
 		c.poke()
 	}
@@ -320,39 +361,60 @@ func (c *Client) handle(data []byte) {
 	}
 }
 
+func (c *Client) flush(ctx context.Context, conn *websocket.Conn) (time.Duration, error) {
+	c.sendMu.Lock()
+	msgs, sent, retry, results := c.plan()
+	var err error
+	for _, m := range msgs {
+		if err = c.write(ctx, conn, m); err != nil {
+			break
+		}
+	}
+	if len(sent) > 0 && err == nil {
+		c.mu.Lock()
+		c.lastWrite = c.Now()
+		c.mu.Unlock()
+	}
+	c.sendMu.Unlock()
+	for _, result := range results {
+		if result.report != nil && (err == nil || result.reason != "") {
+			result.report(result.reason)
+		}
+	}
+	if len(sent) > 0 && err == nil && c.OnChange != nil {
+		c.OnChange()
+	}
+	return retry, err
+}
+
+type taskResult struct {
+	report func(string)
+	reason string
+}
+
 // plan builds the set messages from the queued writes. It returns the records it put in them, and how
 // long to wait before a throttled live-raid write.
-func (c *Client) plan() (msgs [][]byte, sent map[string]Rec, retry time.Duration) {
+func (c *Client) plan() (msgs [][]byte, sent map[string]Rec, retry time.Duration, results []taskResult) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if !c.snapshot || c.player == "" || !c.hasPlayer(c.player) {
-		return nil, nil, 0
+	if c.paused || !c.snapshot || c.player == "" || !c.hasPlayer(c.player) {
+		return nil, nil, 0, nil
 	}
 	mine := c.mine(c.player)
 	now := c.Now()
 	stamp := now.UTC().Format("2006-01-02T15:04:05.000Z")
 	sent = map[string]Rec{}
 
-	for key, targets := range c.tasks {
+	for key, changes := range c.tasks {
 		if _, busy := c.inflight[key]; busy {
 			continue
 		}
-		cur, ok := mine[key]
-		status := cur.Status
-		for _, t := range targets {
-			if AllowTask(status, t) {
-				status = t
-			}
+		r, outcomes := planTask(mine[key], changes)
+		results = append(results, outcomes...)
+		delete(c.tasks, key)
+		if r.Status != mine[key].Status {
+			sent[key] = r
 		}
-		if status == cur.Status {
-			delete(c.tasks, key)
-			continue
-		}
-		r := Rec{Status: status, UpdatedAt: stamp}
-		if ok {
-			r.Note, r.Substeps = cur.Note, cur.Substeps
-		}
-		sent[key] = r
 	}
 	if f, busy := c.inflight[LiveRaidKey]; c.live != nil && !(busy && f.Status == c.live.Status && f.Note == c.live.Note) {
 		if wait := c.LiveInterval - now.Sub(c.liveSent); wait > 0 {
@@ -364,11 +426,15 @@ func (c *Client) plan() (msgs [][]byte, sent map[string]Rec, retry time.Duration
 		}
 	}
 	if len(sent) == 0 {
-		return nil, nil, retry
+		return nil, nil, retry, results
 	}
 	keys := make([]string, 0, len(sent))
 	for k := range sent {
 		keys = append(keys, k)
+		c.inflight[k] = sent[k] // reserve before a fast echo can arrive
+	}
+	if _, ok := sent[LiveRaidKey]; ok {
+		c.liveSent = now
 	}
 	sort.Strings(keys)
 	for i := 0; i < len(keys); i += MaxRecordsPerSet {
@@ -379,24 +445,42 @@ func (c *Client) plan() (msgs [][]byte, sent map[string]Rec, retry time.Duration
 		b, _ := json.Marshal(map[string]any{"t": "set", "player": c.player, "records": batch})
 		msgs = append(msgs, b)
 	}
-	return msgs, sent, retry
+	return msgs, sent, retry, results
 }
 
-// done marks written records as in flight. The Worker's echo applies them; until then they are not planned
-// again. After a reconnect, the new snapshot decides again.
-func (c *Client) done(sent map[string]Rec) {
-	c.mu.Lock()
-	for k, r := range sent {
-		c.inflight[k] = r
-		if k == LiveRaidKey {
-			c.liveSent = c.Now()
+// planTask reduces one quest's changes in log order against the latest squad record.
+func planTask(current Rec, changes []TaskChange) (Rec, []taskResult) {
+	next := current
+	last := -1
+	var results []taskResult
+	updated, err := time.Parse(time.RFC3339Nano, current.UpdatedAt)
+	for i, change := range changes {
+		reason := ""
+		switch {
+		case next.Status == change.Target:
+			reason = "quest already has this status"
+		case !updated.IsZero() && !change.At.After(updated):
+			reason = "same or newer squad progress"
+		case !AllowTask(next.Status, change.Target):
+			reason = "would not move quest progress forward"
+		case change.Recovered && current.Status == "blocked" && next.Status == "blocked" && change.Target == "in_progress":
+			reason = "a recovered start cannot reopen a failed quest"
+		case current.UpdatedAt != "" && err != nil:
+			reason = "squad progress has an unreadable update time"
+		default:
+			next.Status, last = change.Target, i
+			next.UpdatedAt = change.At.UTC().Format("2006-01-02T15:04:05.000Z")
+		}
+		results = append(results, taskResult{change.Result, reason})
+	}
+	for i := range results {
+		if results[i].reason == "" && next.Status == current.Status {
+			results[i].reason = "quest already has the final status"
+		} else if results[i].reason == "" && i != last {
+			results[i].reason = "a later quest event superseded it"
 		}
 	}
-	c.lastWrite = c.Now()
-	c.mu.Unlock()
-	if c.OnChange != nil {
-		c.OnChange()
-	}
+	return next, results
 }
 
 // mine returns a player's records, and makes the map when it is missing. Call it with c.mu held.

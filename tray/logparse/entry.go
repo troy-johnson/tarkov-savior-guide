@@ -22,6 +22,8 @@ type Entry struct {
 	Channel string
 	Message string
 	Body    string
+	// Historical marks an entry that started before the watcher began tailing a file.
+	Historical bool
 }
 
 var headerRe = regexp.MustCompile(`^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\.\d{3})( [+-]\d{2}:\d{2})?\|(.*)$`)
@@ -58,10 +60,19 @@ func parseHeader(line string) (Entry, bool) {
 // Splitter cuts a stream of appended log bytes into entries. Feed it the bytes as they arrive.
 // It keeps a partial last line, and an entry whose JSON body is not complete yet, until more bytes come.
 type Splitter struct {
-	partial []byte
-	cur     *Entry
-	body    strings.Builder
-	tooBig  bool
+	partial        []byte
+	historicalLine bool
+	cur            *Entry
+	body           strings.Builder
+	tooBig         bool
+}
+
+// MarkHistory keeps a partial entry across the start of a live tail without reporting it as live.
+func (s *Splitter) MarkHistory() {
+	s.historicalLine = len(s.partial) > 0
+	if s.cur != nil {
+		s.cur.Historical = true
+	}
 }
 
 // Feed adds bytes and returns the entries that are complete.
@@ -76,10 +87,12 @@ func (s *Splitter) Feed(b []byte) []Entry {
 		line := strings.TrimRight(string(s.partial[:i]), "\r")
 		s.partial = s.partial[i+1:]
 		out = s.line(line, out)
+		s.historicalLine = false
 	}
 	// Do not keep a huge buffer when a file has no newlines.
 	if len(s.partial) > maxBody {
 		s.partial = s.partial[:0]
+		s.historicalLine = false
 	}
 	return out
 }
@@ -96,6 +109,7 @@ func (s *Splitter) Flush() []Entry {
 func (s *Splitter) line(line string, out []Entry) []Entry {
 	if e, ok := parseHeader(line); ok {
 		out = s.emit(out)
+		e.Historical = s.historicalLine
 		s.cur = &e
 		return out
 	}

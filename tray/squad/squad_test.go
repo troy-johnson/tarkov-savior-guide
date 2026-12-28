@@ -193,17 +193,20 @@ func TestClientAgainstFakeWorker(t *testing.T) {
 	defer cancel()
 	go c.Run(ctx)
 	waitFor(t, "players", func() bool { return len(c.Info().Players) == 2 && c.Info().State == StateLive })
+	queue := func(key, target string) {
+		c.QueueTasks([]TaskChange{{Key: key, Target: target, At: time.Now()}})
+	}
 
 	// No player chosen: nothing is queued.
-	c.QueueTask("task-cccccccccccccccccccccccc", "done")
+	queue("task-cccccccccccccccccccccccc", "done")
 	c.SetPlayer("p1")
 	waitFor(t, "snapshot after player change", func() bool { _, ok := c.Record("task-aaaaaaaaaaaaaaaaaaaaaaaa"); return ok })
 
-	c.QueueTask("task-aaaaaaaaaaaaaaaaaaaaaaaa", "in_progress") // done -> in_progress: never
-	c.QueueTask("task-bbbbbbbbbbbbbbbbbbbbbbbb", "done")        // keeps note and substeps
-	c.QueueTask("task-dddddddddddddddddddddddd", "in_progress") // new record
-	c.QueueTask("task-ffffffffffffffffffffffff", "blocked")     // failed: in_progress -> blocked
-	c.QueueTask("task-999999999999999999999999", "blocked")     // never over done
+	queue("task-aaaaaaaaaaaaaaaaaaaaaaaa", "in_progress") // done -> in_progress: never
+	queue("task-bbbbbbbbbbbbbbbbbbbbbbbb", "done")        // keeps note and substeps
+	queue("task-dddddddddddddddddddddddd", "in_progress") // new record
+	queue("task-ffffffffffffffffffffffff", "blocked")     // failed: in_progress -> blocked
+	queue("task-999999999999999999999999", "blocked")     // never over done
 	c.QueueLive("in_progress", `{"v":1,"state":"matching"}`)
 
 	waitFor(t, "writes", func() bool {
@@ -238,14 +241,19 @@ func TestClientAgainstFakeWorker(t *testing.T) {
 	f.mu.Unlock()
 	waitFor(t, "pings", func() bool { f.mu.Lock(); defer f.mu.Unlock(); return f.pings > 0 })
 
-	// A dropped connection reconnects and gets a new snapshot. A queued write waits for it.
+	// A dropped connection reconnects and gets a new snapshot before it accepts quest changes.
 	f.mu.Lock()
 	for _, conn := range f.conns {
 		conn.CloseNow()
 	}
 	f.conns = nil
 	f.mu.Unlock()
-	c.QueueTask("task-eeeeeeeeeeeeeeeeeeeeeeee", "done")
+	waitFor(t, "disconnection", func() bool { return c.Info().State == StateOffline })
+	if c.QueueTasks([]TaskChange{{Key: "task-eeeeeeeeeeeeeeeeeeeeeeee", Target: "done", At: time.Now()}}) {
+		t.Fatal("accepted a quest without a current snapshot")
+	}
+	waitFor(t, "new snapshot", func() bool { return c.Info().State == StateLive })
+	queue("task-eeeeeeeeeeeeeeeeeeeeeeee", "done")
 	waitFor(t, "write after reconnect", func() bool { return f.rec("p1", "task-eeeeeeeeeeeeeeeeeeeeeeee").Status == "done" })
 	if c.Info().Pending != 0 {
 		t.Errorf("pending %d", c.Info().Pending)
@@ -267,9 +275,10 @@ func TestManyRecordsAreSplit(t *testing.T) {
 	c := New("ws://127.0.0.1:1", "TestSquadAAAAAAAAAAAAAAA")
 	c.player, c.players, c.snapshot = "p1", []Player{{ID: "p1"}}, true
 	for i := 0; i < 45; i++ {
-		c.tasks["task-"+strings.Repeat(string(rune('a'+i%26)), 12)+strings.Repeat(string(rune('a'+i/26)), 12)] = []string{"done"}
+		key := "task-" + strings.Repeat(string(rune('a'+i%26)), 12) + strings.Repeat(string(rune('a'+i/26)), 12)
+		c.tasks[key] = []TaskChange{{Key: key, Target: "done", At: time.Now()}}
 	}
-	msgs, sent, _ := c.plan()
+	msgs, sent, _, _ := c.plan()
 	if len(sent) != 45 || len(msgs) != 3 {
 		t.Fatalf("sent %d in %d messages", len(sent), len(msgs))
 	}
@@ -297,9 +306,9 @@ func TestTaskChangesInOrder(t *testing.T) {
 			c.mine("p1")["task-x"] = Rec{Status: tc.cur, Note: "n"}
 		}
 		for _, tg := range tc.targets {
-			c.QueueTask("task-x", tg)
+			c.QueueTasks([]TaskChange{{Key: "task-x", Target: tg, At: time.Now()}})
 		}
-		_, sent, _ := c.plan()
+		_, sent, _, _ := c.plan()
 		if got := sent["task-x"].Status; got != tc.want {
 			t.Errorf("%s + %v: wrote %q, want %q", tc.cur, tc.targets, got, tc.want)
 		}

@@ -4,7 +4,7 @@ Exfil is a small tray app for Windows. It reads the game's log files while you p
 to your private squad on the Exfil site:
 
 - your raid state (queuing, loading, in raid, raid over) and the map,
-- trader quests that you start or finish,
+- trader quests that you start, finish, or fail,
 - your position from a screenshot file name (only if you turn this on).
 
 Exfil is not affiliated with or approved by Battlestate Games. Use it at your own risk.
@@ -20,7 +20,7 @@ Exfil is not affiliated with or approved by Battlestate Games. Use it at your ow
    starts from there. You can then delete the downloaded file. This is for your user only and needs no
    admin rights.
 5. The Exfil settings window opens:
-   1. On the Exfil site, open Squad and copy the invite link. Paste it in "Squad invite link". Click **Save**.
+   1. On the Exfil site, open the profile menu and click **Copy invite link**. Paste it in "Squad invite link". Click **Save**.
    2. Choose your player in "You are". Click **Save**.
    3. Exfil finds the game's Logs folder by itself. If "Game Logs folder" shows a problem, click **Browse…**
       and choose the folder, for example `C:\Battlestate Games\Escape from Tarkov\Logs`. Exfil checks that
@@ -67,7 +67,12 @@ The uninstaller removes only these places. It never touches the game or its fold
 ## What Exfil reads
 
 - The newest session folder in the game's `Logs` folder: the `application` and `notifications` log files.
-  Exfil opens them read-only, with shared access, every 2 seconds, and reads only the new lines.
+  Exfil opens them read-only, with shared access, and polls for new lines every 2 seconds.
+  It reads this session from the beginning to recover quests, including from rotated files.
+  It does this on start, on resume, and when you choose a player or Exfil connects to your squad.
+- While paused, Exfil reads and sends no game data. When you resume, it recovers quests from the current session.
+  It does not replay earlier raids, map selections, or positions. For older sessions, use **Catch up my quests**.
+  The link opens the site in your default browser.
 - The registry uninstall entry of the game, only to find the `Logs` folder.
 - Only if you turn on "Share my position from screenshots": the **names** of new files in
   `Documents\Escape from Tarkov\Screenshots`. Exfil never opens the image files.
@@ -86,7 +91,11 @@ to your own player in your private squad:
 - `task-<quest id>`: a quest moves to "in progress" or "done". A failed quest becomes "blocked" (the site's
   status for failed), but only when it was "in progress". Exfil never changes a quest that is "done".
 
-Exfil does not send your player level. The game logs have no line with your own level.
+Exfil checks recovered quests against current squad progress after it connects. It keeps newer site edits,
+does not reopen a failed quest from a recovered start, and uses the play mode at the time of each event.
+It sends no event if the mode is unknown. The Status page marks recovered quests and shows why it skipped a change.
+
+The logs do not contain your player level. Set it under **Your levels** on the site's Quests page.
 
 Exfil never sends raw log lines, profile ids, account ids, tokens, or server addresses.
 
