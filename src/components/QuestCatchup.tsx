@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { playModeLabel, type PlayMode } from '../lib/playMode';
 import { matchNames, prerequisites, scanLogs, type Change } from '../lib/questHistory';
 import type { TaskStatus, TraderTaskFile } from '../lib/traderTasks';
+import { Fold } from './Fold';
 
 type Props = {
   data: TraderTaskFile; mode: PlayMode; player: string; expanded: boolean; connected: boolean;
@@ -81,8 +82,7 @@ export function QuestCatchup({ data, mode, player, expanded, connected, status, 
       })}</div>
     </div>;
   }
-  return <details className="card pad" open={expanded || undefined}>
-    <summary style={{ cursor: 'pointer' }}><strong>Catch up my quests</strong> · {player} · {playModeLabel(mode)}</summary>
+  return <Fold title="Catch up my quests" summary={`${player} · ${playModeLabel(mode)}`} forcedOpen={expanded}>
     <p className="small">Files stay in this browser. Only applied statuses sync with your squad. Use files from one account and wipe.</p>
     {!connected && <p role="alert">Reconnect to your squad before applying changes or using Undo.</p>}
     <fieldset disabled={busy} style={{ border: 0, padding: 0, minWidth: 0 }}>
@@ -118,5 +118,5 @@ export function QuestCatchup({ data, mode, player, expanded, connected, status, 
       setMessage(undo() ? 'Last import undone.' : 'Progress changed since import. No changes undone.');
       setUndo(null);
     }}>Undo last import</button>}
-  </details>;
+  </Fold>;
 }

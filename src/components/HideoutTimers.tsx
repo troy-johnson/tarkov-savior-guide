@@ -3,6 +3,7 @@ import { useCraftData } from '../hooks/useCraftData';
 import { countdown, kinds, MAX_TIMERS, parseTimers, remaining, togglePause, type Timer, type TimerKind } from '../lib/hideoutTimers';
 import type { Station } from '../lib/hideout';
 import type { GameMode } from '../data/mapIntel';
+import { Fold } from './Fold';
 
 function useTimers(note?: string) {
   const timers = useMemo(() => parseTimers(note), [note]);
@@ -30,8 +31,46 @@ export function TimerReminder({ note }: { note?: string }) {
 export function HideoutTimers({ mode, stations, note, save }: {
   mode: GameMode; stations: Station[]; note?: string; save: (note: string) => void;
 }) {
-  const { data, error } = useCraftData(mode);
   const { timers, now } = useTimers(note);
+  const [tooLong, setTooLong] = useState(false);
+  const write = (rows: Timer[]) => {
+    const note = rows.length ? JSON.stringify(rows) : '';
+    // Leave room for pause timestamps under the squad record limit.
+    if (note.length > 4000 - rows.filter(t => !t.paused).length * 26) {
+      setTooLong(true);
+      return false;
+    }
+    setTooLong(false);
+    save(note);
+    return true;
+  };
+  return <section className="card timer-panel" data-domain="craft" aria-label="Hideout timers">
+    {timers.length > 0 ? <div className="timer-panel__list">
+      <div className="sectionhead"><h2 className="h3">Timers</h2><span className="count">{timers.length}</span></div>
+      {[...timers].sort((a, b) => remaining(a, now) - remaining(b, now)).map(t => {
+        const left = remaining(t, now);
+        return <div className="sectionhead" key={t.id}>
+          <strong style={{ overflowWrap: 'anywhere' }}>{t.name}</strong>
+          <span className="small">{t.kind} · {left ? `${t.paused ? 'Paused · ' : ''}${countdown(left)}` : t.kind === 'Fuel' ? 'Check fuel' : 'Ready to check'}</span>
+          {left > 0 && !t.paused && <span className="small muted">Due {new Date(t.end).toLocaleString()}</span>}
+          <div className="bringfilter">
+            {left > 0 && <button className="btn" onClick={() => write(timers.map(row => row.id === t.id ? togglePause(row, Date.now()) : row))}>{t.paused ? 'Resume' : 'Pause'}</button>}
+            <button className="btn" onClick={() => write(timers.filter(row => row.id !== t.id))}>{left ? 'Cancel' : 'Dismiss'}</button>
+          </div>
+        </div>;
+      })}
+    </div> : null}
+    <Fold title="Add timer" summary={timers.length === 0 ? 'No timers' : undefined}>
+      <NewTimer mode={mode} stations={stations} full={timers.length >= MAX_TIMERS} tooLong={tooLong}
+        add={(timer) => write([...timers, timer])} />
+    </Fold>
+  </section>;
+}
+
+function NewTimer({ mode, stations, full, tooLong, add }: {
+  mode: GameMode; stations: Station[]; full: boolean; tooLong: boolean; add: (timer: Timer) => boolean;
+}) {
+  const { data, error } = useCraftData(mode);
   const [kind, setKind] = useState<TimerKind>('Craft');
   const [name, setName] = useState('');
   const [time, setTime] = useState(['0', '0', '0']);
@@ -45,37 +84,11 @@ export function HideoutTimers({ mode, stations, note, save }: {
     })).sort((a, b) => a.name.localeCompare(b.name)) ?? [];
   }, [kind, stations, data]);
   const seconds = Number(time[0]) * 3600 + Number(time[1]) * 60 + Number(time[2]);
-  const [tooLong, setTooLong] = useState(false);
-  const write = (rows: Timer[]) => {
-    const note = rows.length ? JSON.stringify(rows) : '';
-    // Leave room for pause timestamps under the squad record limit.
-    if (note.length > 4000 - rows.filter(t => !t.paused).length * 26) {
-      setTooLong(true);
-      return false;
-    }
-    setTooLong(false);
-    save(note);
-    return true;
-  };
-  return <section className="card pad strip" data-domain="craft" aria-label="Hideout timers">
-    <div className="sectionhead"><h2 className="h3">Timers</h2><span className="count">{timers.length}</span></div>
-    {[...timers].sort((a, b) => remaining(a, now) - remaining(b, now)).map(t => {
-      const left = remaining(t, now);
-      return <div className="sectionhead" key={t.id}>
-        <strong style={{ overflowWrap: 'anywhere' }}>{t.name}</strong>
-        <span className="small">{t.kind} · {left ? `${t.paused ? 'Paused · ' : ''}${countdown(left)}` : t.kind === 'Fuel' ? 'Check fuel' : 'Ready to check'}</span>
-        {left > 0 && !t.paused && <span className="small muted">Due {new Date(t.end).toLocaleString()}</span>}
-        <div className="bringfilter">
-          {left > 0 && <button className="btn" onClick={() => write(timers.map(row => row.id === t.id ? togglePause(row, Date.now()) : row))}>{t.paused ? 'Resume' : 'Pause'}</button>}
-          <button className="btn" onClick={() => write(timers.filter(row => row.id !== t.id))}>{left ? 'Cancel' : 'Dismiss'}</button>
-        </div>
-      </div>;
-    })}
-    <form onSubmit={e => {
+  return <form onSubmit={e => {
       e.preventDefault();
-      if (!name.trim() || seconds <= 0 || timers.length >= MAX_TIMERS) return;
+      if (!name.trim() || seconds <= 0 || full) return;
       const id = Date.now();
-      if (!write([...timers, { id, name: name.trim().slice(0, 80), kind, end: id + seconds * 1000 }])) return;
+      if (!add({ id, name: name.trim().slice(0, 80), kind, end: id + seconds * 1000 })) return;
       setPreset(''); setName(kind === 'Fuel' ? 'Generator' : ''); setTime(['0', '0', '0']);
     }}>
       <div className="bringfilter">{kinds.map(k => <button type="button" key={k} className={kind === k ? 'btn primary' : 'btn'} aria-pressed={kind === k}
@@ -99,10 +112,9 @@ export function HideoutTimers({ mode, stations, note, save }: {
         {['Hours', 'Minutes', 'Seconds'].map((unit, i) => <label key={unit} className="small">{unit}<br />
           <input className="field" style={{ width: '5em' }} type="number" min={0} max={i ? 59 : 9999} value={time[i]}
             onChange={e => setTime(time.map((v, j) => j === i ? e.target.value : v))} /></label>)}
-        <button className="btn primary" disabled={!name.trim() || !(seconds > 0) || timers.length >= MAX_TIMERS}>Start timer</button>
+        <button className="btn primary" disabled={!name.trim() || !(seconds > 0) || full}>Start timer</button>
       </div>
-      {timers.length >= MAX_TIMERS && <p>Remove a timer before adding another.</p>}
+      {full && <p>Remove a timer before adding another.</p>}
       {tooLong && <p role="alert">Shorten the timer name or remove another timer.</p>}
-    </form>
-  </section>;
+    </form>;
 }

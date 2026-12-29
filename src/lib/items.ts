@@ -38,6 +38,24 @@ export function openNeeds(needs: Need[], taskDone: (taskId: string) => boolean, 
   return needs.filter((n) => (n.task ? !taskDone(n.task) : n.station ? stationLevel(n.station) < (n.level ?? 1) : true));
 }
 
+export function isCloseNeed(need: Need, player: Pick<NeedPlayer, 'taskActive' | 'level'>): boolean {
+  if (need.task) return player.taskActive(need.task);
+  return Boolean(need.station && player.level(need.station) + 1 === (need.level ?? 1));
+}
+
+export function itemsToKeep<Player extends NeedPlayer>(index: ItemsIndex, squad: Player[], mode: 'regular' | 'pve') {
+  return Object.entries(index.needed).flatMap(([id, needs]) => {
+    if (!index.items[id]) return [];
+    const inMode = needsInMode(needs, mode);
+    const per = squad.map((p) => ({ p, open: openNeeds(inMode, p.taskDone, p.level) }));
+    const open = per.flatMap(({ p, open }) => open.map((need) => ({ p, need })));
+    if (!open.length) return [];
+    const close = open.some(({ p, need }) => isCloseNeed(need, p));
+    return [{ id, per, close, fir: open.some(({ need }) => need.fir) }];
+  }).sort((a, b) => Number(b.close) - Number(a.close) || Number(b.fir) - Number(a.fir)
+    || index.items[a.id][0].localeCompare(index.items[b.id][0]));
+}
+
 export type Advice = { verdict: 'keep' | 'sell-flea' | 'sell-trader' | 'no-price'; text: string; perSlot: number };
 
 // Keep it if an open need asks for it. Otherwise sell where it pays more. Found-in-raid matters only for keeping.
@@ -71,7 +89,7 @@ export function dontSellList(index: ItemsIndex, players: NeedPlayer[], mode: 're
     const needs = needsInMode(index.needed[id] ?? [], mode);
     const open: LootNeed[] = players.flatMap((p) => {
       const list: LootNeed[] = openNeeds(needs, p.taskDone, p.level).map((n) => ({
-        ...n, who: p.name, soon: n.task ? p.taskActive(n.task) : n.station ? p.level(n.station) + 1 === (n.level ?? 1) : false,
+        ...n, who: p.name, soon: isCloseNeed(n, p),
       }));
       const wish = p.wishes?.get(id);
       return wish ? [...list, { name: 'Wishlist', count: wish, fir: false, who: p.name, soon: true }] : list;

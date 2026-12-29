@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { Fold } from './Fold';
 import { useTaskData } from '../data/traderTaskData';
 import { ACCESS, endgame, lightSteps } from '../lib/endgame';
+import { QUEST_LEVELS_LINK } from '../lib/questSummaries';
 import type { Player } from '../lib/squad';
 import type { StepProgressRecord } from '../types';
 
@@ -26,7 +28,7 @@ export function EndgamePlans({ squad, me, mode, progress, setCheck }: Props) {
   const left = quests.filter(q => !q.state.isDone);
   const missing = items.filter(item => !checked(plan.key, item.id));
   const steps = lightSteps.filter(([id]) => !checked(ACCESS, id));
-  const tick = (record: string, id: string, label: string) => <label style={{ display: 'block', paddingBlock: 7 }}>
+  const tick = (record: string, id: string, label: string) => <label className="goal-check">
     <input type="checkbox" checked={checked(record, id)} disabled={who.id !== me}
       onChange={e => setCheck(record, id, e.target.checked)} /> {label}
   </label>;
@@ -38,13 +40,13 @@ export function EndgamePlans({ squad, me, mode, progress, setCheck }: Props) {
       {squad.length > 1 && <select className="field" style={{ width: 'auto', maxWidth: '100%' }} aria-label="Plan for" value={who.id} onChange={e => setPlayer(e.target.value)}>
         {squad.map(p => <option key={p.id} value={p.id}>{p.name}{p.id === me ? ' (you)' : ''}</option>)}
       </select>}
-      <label className="small"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Show completed</label>
+      <label className="goal-check small"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} /> Show completed</label>
     </div>
     {tab === 'BTR' ? <BtrPlan plan={plan.btr} all={all} /> : <>
     {who.id !== me && <p className="small muted">Viewing {who.name}’s plan. Only they can edit these checks here.</p>}
     <h3 className="h3">{light ? (plan.access ? 'Access marked complete in Batya' : `To the Light · ${steps.length} steps left`)
       : (plan.kappaDone ? 'Collector complete' : `${left.length} prerequisite quests · ${missing.length} items left`)}</h3>
-    <p className="small">Trader loyalty · {traders.filter(t => t.met).length}/{traders.length} at LL{light ? 3 : 4} or higher. <a href="#/quests">Update levels in Quests</a>.</p>
+    <p className="small">Trader loyalty · {traders.filter(t => t.met).length}/{traders.length} at LL{light ? 3 : 4} or higher. <a href={QUEST_LEVELS_LINK}>Update levels in Quests</a>.</p>
     <div className="bringfilter">{(all ? traders : outstanding).map(t => <span className="chip" key={t.name}>{t.name} · {t.current ? `LL${t.current}` : 'unset'} {t.met ? '✓' : `→ LL${t.required}`}</span>)}</div>
     {light ? <>
       <p className="small muted">The patch and wiki differ on Prapor and Fence. Check Prapor LL3 and Fence +2 in game. Treat the list as a guide.</p>
@@ -59,7 +61,8 @@ export function EndgamePlans({ squad, me, mode, progress, setCheck }: Props) {
         <span>Level {collector.minLevel} · {plan.level ? `current ${plan.level}` : 'current level unset'}</span>
         {tick(plan.key, 'karma', 'Scav karma +3 or higher')}
       </div>
-      <h3 className="h3">Prerequisites · {quests.length - left.length}/{quests.length}</h3>
+      <div className="list-folds">
+      <Fold title="Prerequisites" count={`${quests.length - left.length}/${quests.length} done`}>
       {left.length > 0 && <p className="small">{left.filter(q => q.state.isAvailable).length} open at recorded levels. Unset levels do not block quests.</p>}
       {(all ? quests : left).map(({ task, state, trader }) => <div className="row" key={task.id}>
         <div className="row__main">
@@ -68,13 +71,14 @@ export function EndgamePlans({ squad, me, mode, progress, setCheck }: Props) {
             : state.waitingFor.length ? `Needs: ${state.waitingFor.join(' · ')}` : state.isGated ? 'Check in game' : 'Open at recorded levels'}</div>
         </div>
       </div>)}
-      <details>
-        <summary style={{ cursor: 'pointer', paddingBlock: 12 }}>Found in raid · {items.length - missing.length}/{items.length} collected</summary>
+      </Fold>
+      <Fold title="Found in raid" count={`${items.length - missing.length}/${items.length} collected`}>
         <p className="small muted">Check items you have saved or handed over. This does not complete Collector.</p>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))' }}>
           {(all ? items : missing).map(item => <div key={item.id}>{tick(plan.key, item.id, item.label)}</div>)}
         </div>
-      </details>
+      </Fold>
+      </div>
     </> : <p role="alert">Collector is missing from the quest data for this mode.</p>}
     <p className="small muted">Sources: tarkov.dev · <a href={`https://escapefromtarkov.fandom.com/wiki/${light ? 'To_the_Light_-_Trust_but_Verify' : 'Collector'}`}>Escape from Tarkov Wiki</a> (CC BY-NC-SA).</p>
     </>}

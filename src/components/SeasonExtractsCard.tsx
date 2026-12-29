@@ -1,6 +1,7 @@
 import { mapIntel } from '../data/mapIntel';
 import type { SeasonExtracts } from '../hooks/useSeasonExtracts';
 import { CHANGED_MAPS, type ExtractStatus } from '../lib/seasonExtracts';
+import { Fold } from './Fold';
 
 // Seasonal mode: every PMC and shared extract on the map with what the squad saw in Season 2, and buttons to mark
 // it after a raid. Each player's marks sync with the squad; the newest mark of any player shows.
@@ -45,15 +46,11 @@ export function SeasonExtractsCard({ map, season }: { map: string; season: Seaso
 export function SeasonRulesBanner() {
   return (
     <div className="s2rules small" role="note" aria-label="Season 2 rules">
-      <b>Season 2 rules</b>
-      <span>No insurance</span>
-      <span>Extracts limited on 7 maps</span>
-      <span>Cars cost euros</span>
-      <span>Without the UN radio, any kill makes the UN hostile</span>
-      <span>Flea locked until the fuel task is done</span>
-      <span>Flea uses euros only</span>
-      <span>Meds and food scarce</span>
-      <a href="#/season">Season 2 page and starter checklist</a>
+      <Fold title="Season 2 rules" summary="No insurance. Limited extracts. Cars cost euros. Bring a UN radio." attention>
+        <p>Extracts are limited on seven maps. Without a UN radio, any kill makes the UN hostile.</p>
+        <p>The flea market stays locked until the fuel task is done. It uses euros only. Meds and food are scarce.</p>
+        <a className="btn" href="#/season">Seasonal starter checklist</a>
+      </Fold>
     </div>
   );
 }

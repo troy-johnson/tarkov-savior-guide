@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { stepField, stepMaps } from '../data/fieldData';
 import { bringList } from '../lib/bring';
+import { readSetting, writeSetting } from '../lib/browserStorage';
+import { Fold } from '../components/Fold';
 import { MapView, type PinItem } from '../components/MapView';
 import { BringList, KeysCard, LayerToggles, LootTypes, StepRow } from '../components/RaidParts';
 import { GameImage } from '../components/GameImage';
@@ -63,7 +65,7 @@ const pending = (s: StepView) => s.is_required && s.isApplicable && !s.isComplet
 // The rail shows one group of cards at a time.
 type RailTab = 'todo' | 'prepare' | 'intel';
 const TAB_KEY = 'tarkov-savior-guide-rail-tab';
-const readTab = (): RailTab => { const t = window.localStorage.getItem(TAB_KEY); return t === 'prepare' || t === 'intel' ? t : 'todo'; };
+const readTab = (): RailTab => { const t = readSetting(TAB_KEY); return t === 'prepare' || t === 'intel' ? t : 'todo'; };
 
 export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, docs, seasonal = false, live = null, dialogOpen = false }: Props) {
   const summaries = useMemo(() =>
@@ -88,10 +90,10 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
   const [showLocked, setShowLocked] = useState(false);
   const [showDone, setShowDone] = useState(false);
   const [tab, setTabState] = useState<RailTab>(readTab);
-  const setTab = (t: RailTab) => { window.localStorage.setItem(TAB_KEY, t); setTabState(t); };
+  const setTab = (t: RailTab) => { writeSetting(TAB_KEY, t); setTabState(t); };
   const [floor, setFloor] = useState<string | null>(null);
-  const [wide, setWideState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-map-wide') === '1');
-  const setWide = (w: boolean) => { window.localStorage.setItem('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
+  const [wide, setWideState] = useState(() => readSetting('tarkov-savior-guide-map-wide') === '1');
+  const setWide = (w: boolean) => { writeSetting('tarkov-savior-guide-map-wide', w ? '1' : '0'); setWideState(w); };
   const intel = mapIntel(map);
   const mapDocs = useMapDocs(Boolean(docs), map);
   const chipTip = useMapChipTip(seasonal);
@@ -118,8 +120,8 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
   const hasPin = (s: StepView) => (stepField(s.id).pins ?? []).some((p) => p.map === map);
   const availPinned = summary.available.filter(hasPin);
   const availUnpinned = summary.available.filter((s) => !hasPin(s));
-  const [routeOpen, setRouteOpenState] = useState(() => window.localStorage.getItem('tarkov-savior-guide-planner-route') === '1');
-  const setRouteOpen = (o: boolean) => { window.localStorage.setItem('tarkov-savior-guide-planner-route', o ? '1' : '0'); setRouteOpenState(o); };
+  const [routeOpen, setRouteOpenState] = useState(() => readSetting('tarkov-savior-guide-planner-route') === '1');
+  const setRouteOpen = (o: boolean) => { writeSetting('tarkov-savior-guide-planner-route', o ? '1' : '0'); setRouteOpenState(o); };
   const season = useSeasonExtracts(map, seasonal, players, me, progressByPlayer, actions.setNote);
   const stops = routeStops(map, overlays.steps ? availPinned : [], overlays.quests ? raid.activeQuests : []);
   const routeState = useRaidRoute(map, mode, stops, routeOpen, season);
@@ -148,9 +150,8 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
 
   return (
     <main className="page planner">
-      {seasonal ? <SeasonRulesBanner /> : null}
       <section className="pick">
-        <div className="sectionhead"><h1 className="h2">Pick a raid</h1><span className="small muted">Shared objectives first, then total available Story steps and active Quests. Use the map filters below.</span><RaidClocks /></div>
+        <h1 className="h2">Pick a raid</h1>
         <nav className="mapchips" aria-label="Maps">
           {chips.map((c) => (
             <a key={c.map} href={`#/planner/${mapSlug(c.map)}`} className={`mapchip${c.story + c.side ? '' : ' zero'}`} aria-current={c.map === map ? 'true' : undefined} {...chipTip.handlers(c.map)}
@@ -165,33 +166,42 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
           ))}
         </nav>
         {chipTip.card}
-        <div className="small">{map} · {selectedPick?.total
-          ? raid.squad.map(p => `${p.name}: ${selectedPick.counts.get(p.id) ?? 0}`).join(' · ')
-          : 'No objectives match your filters.'}</div>
         <div className="maphead">
           <h2 className="h1">{map}</h2>
           <a className="btn primary go" href={`#/raid/${mapSlug(map)}`}>Start raid</a>
           {live ? <FollowToggle on={follow.on} onChange={follow.setOn} /> : null}
           <LiveChips live={live} />
-          <span className="chip avail">{summary.available.length} step{summary.available.length === 1 ? '' : 's'} available · {availPinned.length} with pins</span>
+          {live && selectedPick?.total ? <span className="small">{raid.squad.map(p => `${p.name}: ${selectedPick.counts.get(p.id) ?? 0}`).join(' · ')}</span> : null}
         </div>
-        {live && <RaidHistory key={runId} history={history} live={live} mode={seasonal ? 'seasonal' : mode} />}
+        {seasonal ? <SeasonRulesBanner /> : null}
       </section>
 
       <div className={`planner-grid${wide ? ' wide' : ''}`}>
         <section className="planner-map">
-          <div className="overlaybar">
-            <span className="label">Map and To do</span>
-            <LayerToggles overlays={overlays} set={setOverlays} intel={intel} docs={mapDocs.length > 0} />
-            <Toggle on={showLocked} label="Show locked" onChange={setShowLocked} />
-            <Toggle on={showDone} label="Show done" onChange={setShowDone} />
-          </div>
-          <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
           <div className="mapbox">
             <MapView map={map} pins={pins} selectedId={selected?.id ?? null} onSelect={(id) => open(id)} mode={mode} overlays={overlays} floor={floor} onFloor={setFloor} wide={wide} onWide={setWide}
               questZones={raid.zonesFor(raid.quests)} onQuest={(id) => go({ view: 'quests', map: mapSlug(map), task: id })} route={routed.route} season={season} docs={mapDocs} live={live} />
           </div>
+          <div className="planner-layers card">
+            <Fold title="Map layers and filters">
+              <div className="overlaybar">
+                <span className="label">Map and To do</span>
+                <LayerToggles overlays={overlays} set={setOverlays} intel={intel} docs={mapDocs.length > 0} />
+                <Toggle on={showLocked} label="Show locked" onChange={setShowLocked} />
+                <Toggle on={showDone} label="Show done" onChange={setShowDone} />
+              </div>
+              <LootTypes loot={loot} overlays={overlays} set={setOverlays} />
+            </Fold>
+          </div>
+          <div className="sectionhead planner-map__info">
+            <span className="chip avail">{summary.available.length} step{summary.available.length === 1 ? '' : 's'} available · {availPinned.length} with pins</span>
+            {!selectedPick?.total ? <span className="small muted">No objectives match your filters.</span>
+              : !live ? <span className="small">Your objectives: {selectedPick.counts.get(me) ?? 0}</span> : null}
+            <RaidClocks />
+          </div>
+          <p className="small muted">Map picks rank shared objectives first, then available story steps and active quests. Map filters affect the order.</p>
           {overlays.steps && availUnpinned.length ? <p className="small muted">{availUnpinned.length} of the {summary.available.length} available steps on {map} have no map pin. They are in the list with “no pin”.</p> : null}
+          {live && <RaidHistory key={runId} history={history} live={live} mode={seasonal ? 'seasonal' : mode} />}
         </section>
 
         <aside className="planner-side">
@@ -211,7 +221,7 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
             </div>
             {routeOpen ? <RoutePanel r={routeState} map={map} onOpen={(st) => (st.kind === 'step' ? open(st.id) : go({ view: 'quests', map: mapSlug(map), task: st.id.split(':')[0] }))} /> : <p className="small muted">The order to do this raid's story steps and active trader quests, from a spawn to an extract. Opens on the map.</p>}
           </section>
-          {!overlays.steps && !overlays.quests ? <p className="small muted">Turn on Story steps or Trader quests above the map.</p> : null}
+          {!overlays.steps && !overlays.quests ? <p className="small muted">Turn on Story steps or Trader quests under Map layers and filters.</p> : null}
           {overlays.steps ? <section className="card pad strip" data-domain="story">
             <div className="sectionhead"><h3 className="h2">Steps on this map</h3><span className="count">{summary.available.length}</span></div>
             <div className="rows">
@@ -239,7 +249,7 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
                   </a>
                 ))}
               </div>
-              {raid.quests.length > 8 ? <a className="btn wide" href={`#/quests/${mapSlug(map)}`}>All {raid.quests.length} on the Quests tab</a> : null}
+              {raid.quests.length > 8 ? <a className="btn wide" href={`#/quests/${mapSlug(map)}`}>View all {raid.quests.length} in Quests</a> : null}
             </section>
           ) : null}
           {docs ? <DocsCard map={map} docs={mapDocs} squad={docs} on={overlays.docs} /> : null}
@@ -298,7 +308,7 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
               {numbers.get(selected.id) ? <span className="numb">{numbers.get(selected.id)}</span> : null}
               <span className="label">{numbers.get(selected.id) ? `Pin ${numbers.get(selected.id)} on ${map}` : selected.quest.title}</span>
               <span className="spacer" />
-              <a className="btn" href={`#/journal/${selected.quest_id}/${selected.id}`}>Open in journal</a>
+              <a className="btn" href={`#/journal/${selected.quest_id}/${selected.id}`}>Open in Story</a>
               <button type="button" className="btn icon dark-fill" onClick={() => open(null)} aria-label="Close">✕</button>
             </div>
             <StepDetail step={selected} questSteps={selectedQuest.steps} allSteps={allSteps} actions={actions} />

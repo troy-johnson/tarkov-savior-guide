@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { advise, openNeeds, searchItems, type ItemsIndex, type PriceFile } from '../src/lib/items.ts';
+import { advise, itemsToKeep, openNeeds, searchItems, type ItemsIndex, type PriceFile } from '../src/lib/items.ts';
 
 const index: ItemsIndex = JSON.parse(readFileSync(new URL('../src/data/items-index.json', import.meta.url), 'utf8'));
 const prices: PriceFile = JSON.parse(readFileSync(new URL('../src/data/prices-regular.json', import.meta.url), 'utf8'));
@@ -37,4 +37,30 @@ test('open needs and advice', () => {
   // Not sellable on the flea market: the trader price wins.
   assert.equal(advise([], [10000, 9000, 5000, 0], 1, false, name).verdict, 'sell-trader');
   assert.equal(advise([], undefined, 1, true, name).verdict, 'no-price');
+});
+
+test('the keep list puts active quests and the next station level first, then FIR within each group', () => {
+  const sample: ItemsIndex = {
+    built_at: '',
+    items: {
+      active: ['Zebra manual', 'manual', 1, 1], next: ['Yarn', 'yarn', 1, 1],
+      later: ['Aspirin', 'aspirin', 1, 1], done: ['Bottle', 'bottle', 1, 1],
+    },
+    needed: {
+      active: [{ task: 'active', name: 'Active quest', fir: true, count: 1, only: 'regular' }],
+      next: [{ station: 'workbench', level: 2, name: 'Workbench 2', fir: false, count: 1 }],
+      later: [{ station: 'workbench', level: 3, name: 'Workbench 3', fir: true, count: 1 }],
+      done: [{ task: 'done', name: 'Done quest', fir: true, count: 1 }],
+    },
+  };
+  const player = { name: 'Me', taskDone: (id: string) => id === 'done', taskActive: (id: string) => id === 'active', level: () => 1 };
+  assert.deepEqual(itemsToKeep(sample, [player], 'regular').map((r) => r.id), ['active', 'next', 'later']);
+  assert.deepEqual(itemsToKeep(sample, [player], 'pve').map((r) => r.id), ['next', 'later']);
+});
+
+test('item search finds an item below the keep preview', () => {
+  const all = itemsToKeep(index, [{ name: 'Me', taskDone: () => false, taskActive: () => false, level: () => 0 }], 'regular');
+  const outsidePreview = all.findIndex((r) => index.items[r.id][0] === 'Gas analyzer');
+  assert.ok(outsidePreview >= 8);
+  assert.ok(searchItems(index, 'GasAn').includes(all[outsidePreview].id));
 });

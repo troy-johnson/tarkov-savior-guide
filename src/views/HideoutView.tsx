@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
 import { HideoutTimers } from '../components/HideoutTimers';
 import { TIMER_KEY } from '../lib/hideoutTimers';
 import type { GameMode } from '../data/mapIntel';
 import { HowToGet } from '../components/HowToGet';
 import { Chip, Toggle } from '../components/ui';
-import { HIDEOUT_KEY, blockers, maxLevel, nextLevel, parseHideout, shoppingList, type HideoutFile, type HideoutLevels, type HideoutLevel } from '../lib/hideout';
+import { HIDEOUT_KEY, blockers, maxLevel, nextLevel, parseHideout, shoppingList, type HideoutLevels, type HideoutLevel } from '../lib/hideout';
+import { useHideoutData } from '../hooks/useHideoutData';
 import type { Player } from '../lib/squad';
 import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
@@ -18,17 +19,6 @@ type Props = {
   progressByPlayer: Record<string, Record<string, StepProgressRecord>>;
   setHideout: (levels: HideoutLevels) => void;
 };
-
-let cache: HideoutFile | null = null;
-function useHideoutData() {
-  const [data, setData] = useState<HideoutFile | null>(cache);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    if (cache) return;
-    import('../data/hideout.json').then((m) => { cache = m.default as unknown as HideoutFile; setData(cache); }).catch(() => setError(true));
-  }, []);
-  return { data, error };
-}
 
 const hours = (s: number) => (s >= 3600 ? `${Math.round((s / 3600) * 10) / 10} h` : `${Math.round(s / 60)} min`);
 const SCOPE_KEY = 'tarkov-savior-guide-hideout-scope';
@@ -166,7 +156,7 @@ export function HideoutView({ players, me, progressByPlayer, setHideout, mode, s
           );
         })}
       </div>
-      <p className="small muted">Hideout data from tarkov.dev, as of {data.built_at}. Trader loyalty uses your levels from the Quests tab; skills are not tracked.</p>
+      <p className="small muted">Hideout data from tarkov.dev, as of {data.built_at}. Trader loyalty uses your levels from Quests. Exfil does not track skills.</p>
     </main>
   );
 }

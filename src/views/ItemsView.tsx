@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
+import { Fold } from '../components/Fold';
 import { wishes, wishKey } from '../lib/wishlist';
 import { HowToGet } from '../components/HowToGet';
 import { useRoute } from '../hooks/useRoute';
@@ -7,7 +8,8 @@ import { ItemTrend } from '../components/Trends';
 import { Toggle, WarnIcon } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
-import { advise, needsInMode, openNeeds, searchItems, type ItemsIndex, type Need, type PriceFile } from '../lib/items';
+import { advise, itemsToKeep, needsInMode, openNeeds, searchItems, type ItemsIndex, type Need, type PriceFile } from '../lib/items';
+import { readSetting, writeSetting } from '../lib/browserStorage';
 import type { Player } from '../lib/squad';
 import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
@@ -34,6 +36,8 @@ function useItemsData(mode: GameMode) {
 }
 
 const FLEA_LOCKED_KEY = 'tarkov-savior-guide-seasonal-flea-locked';
+const KEEP_PREVIEW = 8;
+const SEARCH_PREVIEW = 6;
 
 const rub = (n: number) => (n ? `${n.toLocaleString()} ₽` : '–');
 
@@ -44,13 +48,18 @@ function NeedList({ needs }: { needs: Need[] }) {
 export function ItemsView({ players, me, progressByPlayer, dataMode: mode, seasonal = false, setNote }: Props) {
   const { index, prices, error } = useItemsData(mode);
   // The Seasonal flea market starts locked. The player turns this off after the global fuel task opens it.
-  const [fleaLocked, setFleaLockedState] = useState(() => window.localStorage.getItem(FLEA_LOCKED_KEY) !== '0');
-  const setFleaLocked = (on: boolean) => { window.localStorage.setItem(FLEA_LOCKED_KEY, on ? '1' : '0'); setFleaLockedState(on); };
+  const [fleaLocked, setFleaLockedState] = useState(() => readSetting(FLEA_LOCKED_KEY) !== '0');
+  const setFleaLocked = (on: boolean) => { writeSetting(FLEA_LOCKED_KEY, on ? '1' : '0'); setFleaLockedState(on); };
   const noFlea = seasonal && fleaLocked;
   const { route } = useRoute();
   const initial = route.view === 'items' ? route.query ?? '' : '';
   const [query, setQuery] = useState(initial);
+  const [showKeep, setShowKeep] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+  const search = useRef<HTMLInputElement>(null);
   useEffect(() => { setQuery(initial); }, [initial]);
+  useEffect(() => { setShowResults(false); }, [query]);
+  const pickItem = (name: string) => { setQuery(name); search.current?.focus(); };
 
   // Each player's quest and hideout state, for "still needed".
   const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => {
@@ -58,20 +67,14 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode, seaso
     const hideout = parseHideout(prog[HIDEOUT_KEY]?.current_note);
     const taskDone = (t: string) => prog[taskKey(t)]?.status === 'done';
     const maker = { levels: hideout, ll: parseLevels(prog[LEVELS_KEY]?.current_note).ll ?? {}, taskDone };
-    return { ...p, isMe: p.id === me, taskDone, level: (s: string) => hideout[s] ?? 0, maker };
+    return { ...p, isMe: p.id === me, taskDone, taskActive: (t: string) => prog[taskKey(t)]?.status === 'in_progress', level: (s: string) => hideout[s] ?? 0, maker };
   }), [players, me, progressByPlayer]);
   const multi = squad.length > 1;
   const list = useMemo(() => wishes(squad, progressByPlayer), [squad, progressByPlayer]);
 
-  const ids = useMemo(() => (index ? searchItems(index, query) : []), [index, query]);
+  const ids = useMemo(() => (index ? searchItems(index, query, Infinity) : []), [index, query]);
   // With no search: every item an open quest or hideout level of any squad member still needs.
-  const keepList = useMemo(() => {
-    if (!index || query.trim()) return [];
-    return Object.entries(index.needed)
-      .map(([id, needs]) => ({ id, per: squad.map((p) => ({ p, open: openNeeds(needsInMode(needs, mode), p.taskDone, p.level) })) }))
-      .filter((r) => r.per.some((x) => x.open.length))
-      .sort((a, b) => Number(b.per.some((x) => x.open.some((n) => n.fir))) - Number(a.per.some((x) => x.open.some((n) => n.fir))) || index.items[a.id][0].localeCompare(index.items[b.id][0]));
-  }, [index, query, squad, mode]);
+  const keepList = useMemo(() => index ? itemsToKeep(index, squad, mode) : [], [index, squad, mode]);
 
   if (error) return <main className="page"><div className="crit" role="alert">Could not load the item data. Reload the page to try again.</div></main>;
   if (!index) return <main className="page"><p className="muted">Loading items…</p></main>;
@@ -126,6 +129,12 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode, seaso
     );
   };
 
+  const wishRows = [...list.keys()].map((id) => <div className="sectionhead" key={id}>
+    <button className="btn" onClick={() => pickItem(index.items[id]?.[0] ?? id)}>{index.items[id]?.[0] ?? id}</button>
+    {controls(id)}
+  </div>);
+  const wishTitle = multi ? 'Squad wishlist' : 'Wishlist';
+
   return (
     <main className="page items" data-domain="gear">
       <div className="sectionhead">
@@ -138,27 +147,34 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode, seaso
           <div><Toggle on={fleaLocked} label="Flea locked (advise traders only)" onChange={setFleaLocked} /></div>
         </div></div>
       ) : null}
-      <input className="field itemsearch" type="search" placeholder="Search an item, for example “gas analyzer” or “GasAn”" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
-      <section className="card pad strip" aria-label="Wishlist">
-        <h2 className="h3">{multi ? 'Squad wishlist' : 'Wishlist'} · {list.size}</h2>
+      <input ref={search} className="field itemsearch" type="search" aria-label="Search items" placeholder="Search items, e.g. gas analyzer" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />
+      {wishRows.length > 5 ? <section className="card strip" aria-label={wishTitle}>
+        <Fold title={wishTitle} count={String(list.size)}>{wishRows}</Fold>
+      </section> : <section className="card pad strip" aria-label={wishTitle}>
+        <h2 className="h3">{wishTitle} · {list.size}</h2>
         {!list.size && <p className="small muted">Search for an item to add it. Each player controls their own quantity.</p>}
-        {[...list.keys()].map((id) => <div className="sectionhead" key={id}>
-          <button className="btn" onClick={() => setQuery(index.items[id]?.[0] ?? id)}>{index.items[id]?.[0] ?? id}</button>
-          {controls(id)}
-        </div>)}
-      </section>
+        {wishRows}
+      </section>}
       {query.trim() ? (
-        <div className="itemgrid">{ids.length ? ids.map(card) : <p className="small muted">No item matches “{query}”.</p>}</div>
+        <section aria-label="Search results">
+          {ids.length > SEARCH_PREVIEW && <button type="button" className="btn" aria-controls="item-results" aria-expanded={showResults} onClick={() => setShowResults(!showResults)}>
+            {showResults ? 'Show fewer results' : `Show all results (${ids.length})`}
+          </button>}
+          <div className="itemgrid" id="item-results">{ids.length ? (showResults ? ids : ids.slice(0, SEARCH_PREVIEW)).map(card) : <p className="small muted">No item matches “{query}”.</p>}</div>
+        </section>
       ) : (
         <section className="card pad strip" data-domain="gear">
           <div className="sectionhead"><h3 className="h3">Don't sell</h3><span className="count">{keepList.length}</span></div>
-          <p className="small muted">Items that an open trader quest or an unbuilt hideout level still needs{multi ? ' for someone in the squad' : ''}. FIR items first. Done quests and built levels drop off.</p>
-          <div className="shopscroll" tabIndex={0} role="region" aria-label="Items that the squad still needs"><table className="shop">
+          <p className="small muted">Active quests and next hideout levels come first, with found-in-raid needs first in those groups. Search checks every item.</p>
+          {keepList.length > KEEP_PREVIEW && <button type="button" className="btn" aria-controls="keep-items" aria-expanded={showKeep} onClick={() => setShowKeep(!showKeep)}>
+            {showKeep ? `Show first ${KEEP_PREVIEW}` : `Show all (${keepList.length})`}
+          </button>}
+          <div className="shopscroll" id="keep-items" tabIndex={0} role="region" aria-label="Items that the squad still needs"><table className="shop">
             <thead><tr><th>Item</th>{squad.map((p) => <th key={p.id}>{multi ? p.name : 'Needed for'}</th>)}</tr></thead>
             <tbody>
-              {keepList.map(({ id, per }) => (
+              {(showKeep ? keepList : keepList.slice(0, KEEP_PREVIEW)).map(({ id, per }) => (
                 <tr key={id}>
-                  <td><button type="button" className="linkish hitem" onClick={() => setQuery(index.items[id][0])}><ItemArt id={id} slot="tiny" /> {index.items[id][0]}</button></td>
+                  <td><button type="button" className="linkish hitem" onClick={() => pickItem(index.items[id][0])}><ItemArt id={id} slot="tiny" /> <span>{index.items[id][0]}</span></button></td>
                   {per.map(({ p, open }) => <td key={p.id} className="small">{open.length ? <NeedList needs={open} /> : <span className="muted">–</span>}</td>)}
                 </tr>
               ))}

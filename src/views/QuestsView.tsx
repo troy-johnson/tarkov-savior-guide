@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { HowToGet } from '../components/HowToGet';
+import { Fold } from '../components/Fold';
 import { LevelPlan } from '../components/LevelPlan';
 import { QuestBlockers } from '../components/QuestBlockers';
 import { Checkbox, Chip, Toggle, type CheckState } from '../components/ui';
@@ -12,7 +13,7 @@ import type { Route } from '../hooks/useRoute';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
 import type { Player } from '../lib/squad';
 import {
-  ANY_MAP, LEVELS_KEY, evaluateTasks, isArenaTask, loyaltyNeeds, openPrerequisiteTasks, parseLevels, playerLevels, tabCount, taskGroups, taskKey,
+  ANY_MAP, LEVELS_KEY, evaluateTasks, isStandardTask, loyaltyNeeds, openPrerequisiteTasks, parseLevels, playerLevels, tabCount, taskGroups, taskKey,
   type PlayerLevels, type TaskObjective, type TaskStatus, type TraderTask, type TraderTaskFile,
 } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
@@ -20,6 +21,7 @@ import { useTaskData } from '../data/traderTaskData';
 import { QuestCatchup } from '../components/QuestCatchup';
 import type { PlayMode } from '../lib/playMode';
 import type { Change } from '../lib/questHistory';
+import { levelsSummary } from '../lib/questSummaries';
 
 type Props = {
   profile: string;
@@ -215,21 +217,20 @@ function loyaltyTraders(data: TraderTaskFile) {
   return Object.keys(data.traders).filter((id) => ids.has(id));
 }
 
-function LevelsPanel({ data, mine, squad, onChange }: {
+function LevelsPanel({ data, mine, squad, onChange, expanded }: {
   data: TraderTaskFile;
   mine: PlayerLevels;
   squad: Array<{ name: string; isMe: boolean; levels: PlayerLevels }>;
   onChange: (l: PlayerLevels) => void;
+  expanded: boolean;
 }) {
   const ids = loyaltyTraders(data);
   const set = (patch: PlayerLevels) => onChange({ level: mine.level, ll: { ...(mine.ll ?? {}) }, side: mine.side, karma: mine.karma, ...patch });
   const missing = ids.filter((id) => mine.ll?.[id] == null).length + (mine.level == null ? 1 : 0) + (mine.side ? 0 : 1);
+  const summary = levelsSummary(mine, ids);
   return (
-    <section className="card pad levels" data-domain="quest" aria-label="Your levels">
-      <div className="sectionhead">
-        <h3 className="h3">Your levels</h3>
-        <span className="small muted">{missing ? `${missing} not set. Quests stay locked until you set the level they need. Leave a trader blank if you have not unlocked them.` : 'Quests that need a higher level are locked.'}</span>
-      </div>
+    <Fold title="Your levels" summary={summary.text} attention={summary.attention} storageKey="quest-levels" forcedOpen={expanded}>
+      <p className="small muted">{missing ? `${missing} not set. Quests stay locked until you set the level they need. Leave a trader blank if you have not unlocked them.` : 'Quests that need a higher level are locked.'}</p>
       <div className="levels__row">
         <label className="qf narrow"><span className="label">Side</span>
           <select className="field" value={mine.side ?? ''} onChange={(e) => set({ side: (e.target.value || undefined) as PlayerLevels['side'] })}>
@@ -262,7 +263,7 @@ function LevelsPanel({ data, mine, squad, onChange }: {
           {' '}Each player sets their own levels on their own device.
         </p>
       ) : null}
-    </section>
+    </Fold>
   );
 }
 
@@ -273,11 +274,16 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
   });
   const setFilter = <K extends keyof Filters>(k: K, v: Filters[K]) => setFiltersState((f) => {
     const n = { ...f, [k]: v };
-    window.localStorage.setItem(FILTER_KEY, JSON.stringify(n));
+    try { window.localStorage.setItem(FILTER_KEY, JSON.stringify(n)); } catch { /* Keep filters for this visit. */ }
     return n;
   });
   const [search, setSearch] = useState('');
   const direct = mapSlugParam === 'search' ? taskParam : undefined;
+  const showLevels = mapSlugParam === '!' && taskParam === 'levels';
+  const showCatchup = mapSlugParam === 'catch-up';
+  useEffect(() => {
+    if (showLevels || showCatchup) window.scrollTo(0, 0);
+  }, [showLevels, showCatchup]);
   useEffect(() => {
     if (direct && data) setSearch(data.tasks.find(t => t.id === direct)?.name ?? '');
   }, [direct, data]);
@@ -318,7 +324,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
   })), [players, me, progressByPlayer]);
 
   const visible = (r: TaskRow) =>
-    (filters.showExtra || (!isArenaTask(r) && !r.prestige))
+    (filters.showExtra || isStandardTask(r))
     && (!myLevels.side || !r.faction || r.faction === myLevels.side)
     && (!filters.kappaOnly || r.kappa)
     && (!filters.trader || r.trader === filters.trader);
@@ -364,8 +370,8 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
 
   // Open a linked task: scroll it into view once the list is drawn.
   useEffect(() => {
-    if (taskParam) document.getElementById(`task-${taskParam}`)?.scrollIntoView({ block: 'nearest' });
-  }, [taskParam, data, direct && search === data?.tasks.find(t => t.id === direct)?.name]);
+    if (taskParam && !showLevels) document.getElementById(`task-${taskParam}`)?.scrollIntoView({ block: 'nearest' });
+  }, [taskParam, showLevels, data, direct && search === data?.tasks.find(t => t.id === direct)?.name]);
 
   if (error) return <main className="page"><div className="crit" role="alert">{error}</div></main>;
   if (!data) return <main className="page"><p className="muted">Loading quests…</p></main>;
@@ -401,8 +407,6 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
 
   return (
     <main className="page quests" data-domain="quest">
-      <QuestCatchup key={`${me}:${profile}:${mode}`} data={data} mode={mode} player={profile} expanded={mapSlugParam === 'catch-up'}
-        connected={connected} status={id => progressByPlayer[me]?.[taskKey(id)]?.status ?? 'not_started'} apply={importQuests} />
       <section className="pick">
         <div className="sectionhead">
           <h1 className="h2">Trader quests by map</h1>
@@ -421,9 +425,13 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
         </nav>
       </section>
 
-      <LevelsPanel data={data} mine={myLevels} squad={squadLevels} onChange={setLevels} />
-      <LevelPlan data={data} players={planPlayers} />
-      <QuestBlockers data={data} players={planPlayers} />
+      <section className="card questfolds" data-domain="quest" aria-label="Quest setup and advice">
+        <LevelsPanel data={data} mine={myLevels} squad={squadLevels} onChange={setLevels} expanded={showLevels} />
+        <LevelPlan data={data} players={planPlayers} />
+        <QuestBlockers data={data} players={planPlayers} />
+        <QuestCatchup key={`${me}:${profile}:${mode}`} data={data} mode={mode} player={profile} expanded={showCatchup}
+          connected={connected} status={id => progressByPlayer[me]?.[taskKey(id)]?.status ?? 'not_started'} apply={importQuests} />
+      </section>
 
       <section className="questfilters card pad" aria-label="Filters">
         <label className="qf"><span className="label">Trader</span>
@@ -433,7 +441,7 @@ export function QuestsView({ players, me, progressByPlayer, mapSlugParam, taskPa
           </select>
         </label>
         <label className="qf grow"><span className="label">Search</span>
-          <input className="field" type="search" placeholder="Quest name or objective (searches all maps)" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input className="field" type="search" placeholder="All maps" title="Search quest names and objectives on all maps" value={search} onChange={(e) => setSearch(e.target.value)} />
         </label>
         <div className="qf toggles">
           <Toggle on={filters.kappaOnly} label="Kappa only" onChange={(v) => setFilter('kappaOnly', v)} />

@@ -2,10 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { GameImage } from '../components/GameImage';
 import { Chip } from '../components/ui';
 import { EndgamePlans } from '../components/EndgamePlans';
+import { Fold } from '../components/Fold';
+import { loadAchievements } from '../data/achievementData';
 import {
   RARITY_ORDER, conditionState, conditionText, levelProgress, matchesAchievement, prestigeFor, rarityLabel, tickedAchievements,
-  type AchievementFile, type CondState, type PlayerFacts, type PrestigeFile,
+  type Achievement, type AchievementFile, type CondState, type PlayerFacts, type PrestigeFile,
 } from '../lib/goals';
+import { GOALS_TABS, type GoalsTab } from '../lib/goalsTabs';
+import { routeHash } from '../hooks/useRoute';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
 import type { Player } from '../lib/squad';
 import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
@@ -19,14 +23,15 @@ function useGoalsData() {
   const [error, setError] = useState(false);
   useEffect(() => {
     if (cache) return;
-    Promise.all([import('../data/prestige.json'), import('../data/achievements.json')])
-      .then(([p, a]) => { cache = { prestige: p.default as unknown as PrestigeFile, ach: a.default as unknown as AchievementFile }; setData(cache); })
+    Promise.all([import('../data/prestige.json'), loadAchievements()])
+      .then(([p, ach]) => { cache = { prestige: p.default as unknown as PrestigeFile, ach }; setData(cache); })
       .catch(() => setError(true));
   }, []);
   return { data, error };
 }
 
 type Props = {
+  tab?: GoalsTab;
   setCheck: (record: string, id: string, checked: boolean) => void;
   players: Player[];
   me: string;
@@ -46,10 +51,11 @@ function AchIcon({ id }: { id: string }) {
 }
 
 // The Goals page (#/goals): prestige levels with each squad player's progress, and achievements with a tick per player.
-export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, setTick, setCheck }: Props) {
+export function GoalsView({ tab = 'plans', players, me, progressByPlayer, dataMode, modeLabel, setTick, setCheck }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const [rarity, setRarity] = useState<string>('all');
   const [search, setSearch] = useState('');
+  useEffect(() => { window.scrollTo(0, 0); }, [tab]);
 
   const squad = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => {
     const recs = progressByPlayer[p.id] ?? {};
@@ -73,30 +79,62 @@ export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, 
     .filter((a) => rarity === 'all' || a.rarity === rarity)
     .filter((a) => filter === 'all' || (filter === 'done') === mine.ticks.has(a.id))
     .filter((a) => matchesAchievement(a, search));
-  const rarities = RARITY_ORDER.filter((r) => all.some((a) => a.rarity === r));
+  const rarities = [...new Set([...RARITY_ORDER, ...all.map((a) => a.rarity)])].filter((r) => all.some((a) => a.rarity === r));
+  const counts = { plans: undefined, prestige: levels.length, achievements: all.length };
+
+  const achievementRows = (rows: Achievement[]) => (
+    <ul className="achlist">
+      {rows.map((a) => {
+        const on = mine.ticks.has(a.id);
+        const also = squad.filter((p) => !p.isMe && p.ticks.has(a.id));
+        return (
+          <li key={a.id} className={`achrow${on ? ' on' : ''}`}>
+            <label className="achpick" title={on ? 'Done (you). Click to clear.' : 'Mark done (you)'}>
+              <input type="checkbox" checked={on} onChange={() => setTick(a.id, !on)} aria-label={`${a.name}: done (you)`} />
+            </label>
+            <AchIcon id={a.id} />
+            <div className="achbody">
+              <div className="t">
+                {a.name}
+                <span className={`achrar ${a.rarity}`}>{rarityLabel(a.rarity)}</span>
+                {a.hidden ? <Chip kind="na">Hidden</Chip> : null}
+                {a.side === 'savage' ? <Chip kind="na">Scav</Chip> : a.side === 'pmc' ? <Chip kind="na">PMC</Chip> : null}
+                {also.map((p) => <span key={p.id} className="chip done s2also">✓ {p.name}</span>)}
+              </div>
+              <div className="s">{a.description}</div>
+            </div>
+            <span className="achpct num" title="Share of players who have it (tarkov.dev)">{a.pct != null ? `${a.pct}%` : '–'}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
     <main className="page goals" data-domain="proof">
       <div className="sectionhead">
         <h1 className="h2">Goals</h1>
-        <span className="small muted">{modeLabel}. Set player and trader levels in Quests. Set station levels in Hideout. Check prestige items and skills in game.</span>
+        <span className="small muted">{modeLabel}.</span>
       </div>
+      <nav className="railtabs goals__tabs" aria-label="Goals sections">
+        {GOALS_TABS.map(([id, label]) => (
+          <a key={id} href={routeHash({ view: 'goals', tab: id })} aria-current={tab === id ? 'page' : undefined}>
+            {label}{counts[id] != null && <span className="railtabs__n">{counts[id]}</span>}
+          </a>
+        ))}
+      </nav>
 
-      <EndgamePlans squad={squad} mode={dataMode} me={me} progress={progressByPlayer} setCheck={setCheck} />
-      <section aria-label="Prestige levels">
-        <div className="sectionhead"><h3 className="h3">Prestige</h3><span className="count">{levels.length}</span></div>
+      {tab === 'plans' && <EndgamePlans squad={squad} mode={dataMode} me={me} progress={progressByPlayer} setCheck={setCheck} />}
+      {tab === 'prestige' && <section aria-label="Prestige levels">
+        <p className="small muted">Set player and trader levels in Quests. Set station levels in Hideout. Check items and skills in game.</p>
         <div className="prlevels">
-          {levels.map((lv) => (
-            <article key={lv.level} className="card pad prlevel">
-              <div className="sectionhead">
-                <h4 className="h3">{lv.name}</h4>
-                <span className="prwho">
-                  {squad.map((p) => {
-                    const pr = levelProgress(lv, p.facts);
-                    return <Chip key={p.id} kind={pr.ready ? 'done' : pr.open ? 'na' : 'wait'}>{multi ? `${p.name}: ` : ''}{pr.done} of {pr.total}{pr.ready ? ' · all tracked done' : ''}</Chip>;
-                  })}
-                </span>
-              </div>
+          {levels.map((lv) => {
+            const progress = squad.map((p) => {
+              const pr = levelProgress(lv, p.facts);
+              return `${multi ? `${p.name}: ` : ''}${pr.done} of ${pr.total}${pr.ready ? ' (all tracked done)' : ''}`;
+            });
+            return <article key={lv.level} className="card">
+              <Fold title={lv.name} summary={progress.join(' · ')}>
               <table className="prconds">
                 {multi ? <thead><tr><th>Needs</th>{squad.map((p) => <th key={p.id} className="n">{p.name}</th>)}</tr></thead> : null}
                 <tbody>
@@ -122,13 +160,14 @@ export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, 
                   ) : null}
                 </ul>
               </details>
-            </article>
-          ))}
+              </Fold>
+            </article>;
+          })}
         </div>
         <p className="small muted">✓ done · ✗ not done · ? not tracked by the app, or not set. "All tracked done" means that nothing the app tracks is open; check the ? lines in game. A prestige also resets your character; check the full rules in game.</p>
-      </section>
+      </section>}
 
-      <section className="card pad strip" data-domain="proof" aria-label="Achievements">
+      {tab === 'achievements' && <section className="card pad strip" data-domain="proof" aria-label="Achievements">
         <div className="sectionhead">
           <h3 className="h3">Achievements</h3><span className="count">{shown.length}</span>
           <span className="small muted">{squad.map((p) => `${p.name}${p.isMe && multi ? ' (you)' : ''}: ${p.ticks.size} of ${all.length}`).join(' · ')}</span>
@@ -149,33 +188,16 @@ export function GoalsView({ players, me, progressByPlayer, dataMode, modeLabel, 
           </label>
         </div>
         {shown.length === 0 ? <p className="small muted">No achievements match.</p> : null}
-        <ul className="achlist">
-          {shown.map((a) => {
-            const on = mine.ticks.has(a.id);
-            const also = squad.filter((p) => !p.isMe && p.ticks.has(a.id));
-            return (
-              <li key={a.id} className={`achrow${on ? ' on' : ''}`}>
-                <label className="achpick" title={on ? 'Done (you). Click to clear.' : 'Mark done (you)'}>
-                  <input type="checkbox" checked={on} onChange={() => setTick(a.id, !on)} aria-label={`${a.name}: done (you)`} />
-                </label>
-                <AchIcon id={a.id} />
-                <div className="achbody">
-                  <div className="t">
-                    {a.name}
-                    <span className={`achrar ${a.rarity}`}>{rarityLabel(a.rarity)}</span>
-                    {a.hidden ? <Chip kind="na">Hidden</Chip> : null}
-                    {a.side === 'savage' ? <Chip kind="na">Scav</Chip> : a.side === 'pmc' ? <Chip kind="na">PMC</Chip> : null}
-                    {also.map((p) => <span key={p.id} className="chip done s2also">✓ {p.name}</span>)}
-                  </div>
-                  <div className="s">{a.description}</div>
-                </div>
-                <span className="achpct num" title="Share of players who have it (tarkov.dev)">{a.pct != null ? `${a.pct}%` : '–'}</span>
-              </li>
-            );
+        {search.trim() || rarity !== 'all' ? achievementRows(shown) : <div className="list-folds">
+          {rarities.map((r) => {
+            const group = shown.filter((a) => a.rarity === r);
+            return group.length ? <Fold key={r} title={rarityLabel(r)} count={String(group.length)}>
+              {achievementRows(group)}
+            </Fold> : null;
           })}
-        </ul>
+        </div>}
         <p className="small muted">Percent: share of players who have the achievement, from tarkov.dev. Ticks are kept per game mode and sync with the squad.</p>
-      </section>
+      </section>}
       <p className="small muted">{prestigeData.attribution} As of {prestigeData.built_at}.</p>
     </main>
   );

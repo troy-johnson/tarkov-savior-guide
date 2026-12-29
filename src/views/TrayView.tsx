@@ -1,6 +1,7 @@
 import { useNow, type LivePlayer } from '../hooks/useLiveRaid';
 import { agoText, type LiveRaid } from '../lib/liveRaid';
 import { TRAY_DOWNLOAD, TRAY_RELEASE } from '../lib/trayRelease';
+import { QUEST_LEVELS_LINK } from '../lib/questSummaries';
 
 // The last event, whatever its age: "In raid on Woods", "Queuing for Customs".
 function eventText(l: LiveRaid) {
@@ -24,6 +25,7 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
       </div>
       <section className="card pad traystatus" aria-live="polite">
         <a href="#/quests/catch-up">Catch up my quests from logs or screenshots</a>
+        {' · '}<a href={QUEST_LEVELS_LINK}>Set your levels</a>
         <p className="traystatus__line">
           {mine?.live ? <>Last event from the tray app: <b>{eventText(mine.live)}</b>, {agoText(mine.live.updatedAt, now)}.</> : 'No tray app events yet.'}
         </p>
@@ -35,7 +37,7 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
           <h2 className="h2">What it is</h2>
           <p>A small Windows program that sits in the system tray while you play. It reads the game's log files and tells your squad on this site:</p>
           <ul>
-            <li>when you queue, load, are in a raid, and leave it, with the map (the raid planner and In raid screen can switch to that map);</li>
+            <li>when you queue, load, are in a raid, and leave it, with the map (Planner and In raid can switch to that map);</li>
             <li>trader quests you start, finish, or fail;</li>
             <li>if you turn it on: your position from the file name of a screenshot you take in raid.</li>
           </ul>
