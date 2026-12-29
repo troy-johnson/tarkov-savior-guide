@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { fieldData, stepField, type StepPin } from '../data/fieldData';
+import { readSetting, writeSetting } from '../lib/browserStorage';
 import { buildingsAt, layerAt, mapIntel, type GameMode, type Layer, type MapIntel } from '../data/mapIntel';
 import { DEFAULT_LOOT, useMapLoot } from '../data/mapLoot';
 import type { MapDoc } from '../lib/battlepass';
@@ -138,8 +139,8 @@ const extractLetter = (kind: string) => ({ pmc: 'P', scav: 'S', shared: 'A', all
 export function MapLegend({ overlays, hasFloors, intel, seasonal, docs = [] }: { overlays: Overlays; hasFloors: boolean; intel: MapIntel | null; seasonal?: boolean; docs?: MapDoc[] }) {
   const docTypes = [...new Map(docs.map((d) => [d.t, d.type])).entries()];
   const hz = new Set((intel?.hazards ?? []).map((h) => h.type));
-  const [open, setOpen] = useState(() => window.localStorage.getItem('tarkov-savior-guide-legend') !== 'closed');
-  const toggle = () => setOpen((o) => { window.localStorage.setItem('tarkov-savior-guide-legend', o ? 'closed' : 'open'); return !o; });
+  const [open, setOpen] = useState(() => readSetting('tarkov-savior-guide-legend') !== 'closed');
+  const toggle = () => setOpen((o) => { writeSetting('tarkov-savior-guide-legend', o ? 'closed' : 'open'); return !o; });
   return (
     <div className={`map-legend${open ? '' : ' closed'}`}>
       <button type="button" className="map-legend__toggle" aria-expanded={open} onClick={toggle}>Legend {open ? '▾' : '▸'}</button>

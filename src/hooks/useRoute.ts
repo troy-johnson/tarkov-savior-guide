@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { goalsTab, type GoalsTab } from '../lib/goalsTabs.ts';
 
 // Hash routes: #/planner[/<map-slug>[/<step-id>]], #/raid/<map-slug>[/<step-id>], #/journal[/<chapter-id>[/<step-id>]], #/quests[/<map-slug>[/<task-id>]], #/intel, #/season, #/profit, #/guns[/<gun-id>], #/circle, #/goals, #/overview, #/tray, #/credits
 export type Route =
@@ -13,7 +14,7 @@ export type Route =
   | { view: 'profit' }
   | { view: 'guns'; gun?: string }
   | { view: 'circle' }
-  | { view: 'goals' }
+  | { view: 'goals'; tab?: GoalsTab }
   | { view: 'overview'; section?: 'warnings' }
   | { view: 'tray' }
   | { view: 'credits' }
@@ -32,7 +33,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'profit') return { view: 'profit' };
   if (parts[0] === 'guns') return { view: 'guns', gun: parts[1] };
   if (parts[0] === 'circle') return { view: 'circle' };
-  if (parts[0] === 'goals') return { view: 'goals' };
+  if (parts[0] === 'goals') return parts[1] ? { view: 'goals', tab: goalsTab(parts[1]) } : { view: 'goals' };
   if (parts[0] === 'tray') return { view: 'tray' };
   if (parts[0] === 'credits') return { view: 'credits' };
   if (parts[0] === 'join' && parts[1]) return { view: 'join', squad: parts[1] };
@@ -52,7 +53,7 @@ export function routeHash(route: Route): string {
   if (route.view === 'profit') return '#/profit';
   if (route.view === 'guns') return `#/guns${enc(route.gun)}`;
   if (route.view === 'circle') return '#/circle';
-  if (route.view === 'goals') return '#/goals';
+  if (route.view === 'goals') return `#/goals${enc(route.tab)}`;
   if (route.view === 'tray') return '#/tray';
   if (route.view === 'credits') return '#/credits';
   if (route.view === 'join') return `#/join/${encodeURIComponent(route.squad)}`;

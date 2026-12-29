@@ -215,8 +215,13 @@ html, body, #root { min-height: 100%; }
 /* Planner */
 .pick { margin-bottom: 20px; }
 .pick .maphead { margin: 8px 0; }
+.planner .pick { margin-bottom: 8px; }
+.planner-layers { margin-top: 8px; }
+.planner-layers .overlaybar { margin: 0; }
+.planner-layers .overlaybar .toggle { min-height: 44px; }
+.planner-map__info { margin-top: 8px; flex-wrap: wrap; }
 .raid-history { margin-top: 8px; padding: 10px 12px; border: var(--divider); border-radius: var(--corner); }
-.raid-history summary { cursor: pointer; font-weight: 600; }
+.raid-history summary { cursor: pointer; font-weight: 600; min-height: 44px; align-content: center; }
 .raid-results { max-height: 32vh; overflow: auto; }
 .raid-results > div { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 0; border-top: var(--divider); overflow-wrap: anywhere; }
 .raid-results .muted { margin-left: auto; }
@@ -396,14 +401,13 @@ html, body, #root { min-height: 100%; }
 
 /* Responsive */
 @media (max-width: 1100px) {
-  .planner-grid { grid-template-columns: 1fr; }
+  .planner-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 720px) {
   .page { padding: 16px; }
   .overview__headlines, .overview__breakdowns { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .overview__row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: 6px 12px; }
   .overview__row-figure { flex-basis: 148px; }
-  .planner-grid { display: flex; flex-direction: column-reverse; }
   .map { height: 380px; min-height: 0; }
   .journal { grid-template-columns: 1fr; }
   .rail { position: static; grid-auto-flow: column; grid-auto-columns: 200px; overflow-x: auto; }
@@ -558,7 +562,7 @@ html, body, #root { min-height: 100%; }
 /* Full-width map: the step cards move below the map. */
 .planner-grid.wide { grid-template-columns: 1fr; }
 .planner-grid.wide .map { height: min(82vh, 980px); }
-.planner-grid.wide .planner-side { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); align-items: start; }
+.planner-grid.wide .planner-side { grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); align-items: start; }
 /* Hazards, artillery, traps, BTR */
 .map-hazards { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .zone { vector-effect: non-scaling-stroke; stroke-width: 1.5; }
@@ -645,8 +649,16 @@ html, body, #root { min-height: 100%; }
 .linkish { all: unset; cursor: pointer; color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
 .linkish:focus-visible { outline: var(--ring); outline-offset: 2px; }
 .items .shop td:first-child { min-width: 260px; }
-@media (max-width: 720px) { .items .shop td:first-child { min-width: 0; } .items .shop td { vertical-align: top; } .items .shop .hitem { flex-wrap: wrap; } .items .shop .fir { display: inline-block; white-space: nowrap; } }
-.items .shop .hitem { display: inline-flex; align-items: center; gap: 8px; }
+@media (max-width: 720px) {
+  .items .shop { table-layout: fixed; overflow-wrap: anywhere; }
+  .items .shop th:first-child { width: 45%; }
+  .items .shop td:first-child { min-width: 0; }
+  .items .shop td { vertical-align: top; }
+  .items .shop .fir { display: inline-block; white-space: nowrap; }
+}
+.items .shop .hitem { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.items .shop .need { display: inline; overflow-wrap: anywhere; }
+.items :is([aria-controls="keep-items"], [aria-controls="item-results"]) { margin-bottom: 8px; }
 /* Trader quest zones */
 .qzone { display: inline-flex; align-items: center; gap: 4px; height: 16px; min-width: 16px; justify-content: center; padding: 0 2px; border-radius: 2px; transform: translate(-50%, -50%) rotate(0) scale(var(--inv)); background: var(--quest); color: var(--on-solid); border: 1.5px solid var(--canvas); font: 700 10px/1 var(--mono); cursor: pointer; }
 .qzone.active { box-shadow: 0 0 0 2px var(--text); }
@@ -681,13 +693,13 @@ html, body, #root { min-height: 100%; }
 /* Planner rail tabs */
 /* Planner rail tabs: To do neutral, Prepare brass, Intel rust; the active tab gets --well and a neutral underline. */
 .railtabs { grid-column: 1 / -1; display: flex; border: var(--divider); border-radius: var(--corner); overflow: hidden; background: var(--panel); }
-.railtabs button { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 17px/20px var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--secondary); transition: background-color var(--fade); }
+.railtabs :is(button, a) { all: unset; box-sizing: border-box; cursor: pointer; flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; font: 600 17px/20px var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--secondary); transition: background-color var(--fade); }
 .railtabs button:nth-child(2) { color: var(--gear); }
 .railtabs button:nth-child(3) { color: var(--intel); }
-.railtabs button:hover { background: var(--well); }
-.railtabs button.on { background: var(--well); box-shadow: inset 0 -2px 0 var(--selected); }
+.railtabs :is(button, a):hover { background: var(--well); }
+.railtabs :is(button.on, a[aria-current]) { background: var(--well); box-shadow: inset 0 -2px 0 var(--selected); }
 .railtabs button:first-child.on { color: var(--selected); }
-.railtabs button:focus-visible { outline: var(--ring); outline-offset: -4px; }
+.railtabs :is(button, a):focus-visible { outline: var(--ring); outline-offset: -4px; }
 .railtabs__n { font: var(--caption); padding: 0 2px; color: inherit; }
 .railtabs__live { font: var(--caption); font-size: 10px; text-transform: uppercase; padding: 0 6px; border-radius: var(--tag-end); background: var(--intel-bg); color: var(--intel); border: 1px solid var(--intel-mid); }
 .row__main { flex: 1; min-width: 0; display: grid; gap: 4px; padding-bottom: 4px; }
@@ -833,6 +845,9 @@ button.routelist__t:disabled { cursor: default; }
 .guns .sectionhead { margin-bottom: 0; }
 .guns .sectionhead > .btn { margin-left: auto; }
 .guns__find { display: grid; gap: 8px; }
+@media (max-width: 720px) {
+  .guns__find .lootchip, .planner-layers .lootchip { min-height: 44px; box-sizing: border-box; align-content: center; }
+}
 .guns__tile .muted::first-letter { text-transform: uppercase; }
 .guns__tile .muted { display: block; }
 .guns__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
@@ -1100,13 +1115,19 @@ button.routelist__t:disabled { cursor: default; }
 }
 
 /* Goals: prestige and achievements (#/goals) */
-.prlevels { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-bottom: 8px; }
-.prlevel .sectionhead { flex-wrap: wrap; margin-bottom: 6px; }
-.prwho { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.goals__tabs { margin-bottom: 12px; }
+.goals__tabs a { padding-inline: 6px; }
+.goals__tabs a[aria-current] { color: var(--selected); }
+.prlevels { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); align-items: start; gap: 8px; margin-bottom: 8px; }
+.list-folds { border-block: var(--divider); }
+.list-folds > .fold + .fold { border-top: var(--divider); }
+.list-folds .count, .guns .fold .count { margin-inline-start: 4px; }
+.goal-check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.goals :is(.status button, .prrewards summary) { min-height: 44px; }
 .prconds { width: 100%; border-collapse: collapse; font-size: 14px; }
 .prconds th { text-align: left; font: var(--detail); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--secondary); padding: 4px 0; }
 .prconds td { padding: 5px 0; border-top: var(--divider); vertical-align: top; }
-.prconds .n { text-align: center; width: 64px; }
+.prconds .n { text-align: center; width: 64px; overflow-wrap: anywhere; }
 .prmark { font-weight: 700; }
 .prmark.done { color: var(--complete); }
 .prmark.open { color: var(--danger); }
@@ -1118,7 +1139,7 @@ button.routelist__t:disabled { cursor: default; }
 .achlist { list-style: none; margin: 0; padding: 0; }
 .achrow { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: var(--divider); }
 .achrow.on { background: var(--well); margin: 0 -16px; padding: 10px 16px; }
-.achpick { display: flex; align-items: center; min-height: 40px; cursor: pointer; }
+.achpick { display: grid; flex: none; place-items: center; width: 44px; min-height: 44px; cursor: pointer; }
 .achpick input { width: 20px; height: 20px; margin: 0; }
 .achbody { flex: 1; min-width: 0; }
 .achbody .t { font-weight: 600; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -1130,7 +1151,6 @@ button.routelist__t:disabled { cursor: default; }
 .achrar.legendary { background: var(--gear-bg); color: var(--gear); }
 .achrar.seasonal { background: var(--season-bg); color: var(--season); }
 .achpct { flex: none; min-width: 56px; text-align: right; font: var(--amount); color: var(--secondary); padding-top: 8px; }
-@media (max-width: 520px) { .prlevels { grid-template-columns: 1fr; } }
 /* BattlePass documents (Seasonal mode): map markers, type list, and the daily counter */
 /* Seasonal documents: oxblood tag shape; the fill tells the document type apart (named in the legend). */
 .doc { display: inline-flex; align-items: center; gap: 4px; height: 15px; min-width: 15px; justify-content: center; padding: 0 2px; border-radius: 2px 7px 2px 2px; background: var(--season); color: var(--on-solid); border: 1.5px solid var(--canvas); font: 700 9px/1 var(--mono); cursor: help; }
@@ -1163,10 +1183,8 @@ button.routelist__t:disabled { cursor: default; }
 .raiddocs p { margin: 0; }
 .raidlayers__note { margin: 4px 0 0; }
 /* Season 2 rules (Seasonal mode): planner banner, extract reports, starter checklist */
-.s2rules { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 0 0 12px; padding: 8px 12px; border-radius: var(--corner); background: var(--season-bg); border: 1px solid var(--season-mid); border-top: 3px solid var(--season-mid); color: var(--text); }
-.s2rules b, .s2rules strong { color: var(--season); text-transform: uppercase; font-family: var(--display); letter-spacing: .04em; }
-.s2rules span::before { content: "·"; margin-right: 8px; font-weight: 700; color: var(--season); }
-.s2rules a { margin-left: auto; color: var(--text); font-weight: 600; }
+.s2rules { border-radius: var(--corner); background: var(--season-bg); border: 1px solid var(--season-mid); }
+.s2rules .fold__title { color: var(--season); }
 .extract.s2-unconfirmed { border-style: dashed; }
 .extract.s2-closed { background: var(--well); color: var(--inactive); border-color: var(--inactive); }
 .extract.s2-closed::after { content: "×"; margin-left: 1px; color: var(--danger); }
@@ -1203,7 +1221,7 @@ button.routelist__t:disabled { cursor: default; }
 .s2checkrow .s { font-size: 14px; color: var(--secondary); }
 .s2check__pk { margin-top: 4px; font-style: italic; }
 .s2check__mode { margin: 6px 0 0; color: var(--text); background: var(--gear-bg); border-left: 3px solid var(--gear-mid); border-radius: var(--corner); padding: 6px 8px; }
-@media (max-width: 520px) { .s2checklist { grid-template-columns: 1fr; } .s2rules a { margin-left: 0; } }
+@media (max-width: 520px) { .s2checklist { grid-template-columns: 1fr; } }
 
 /* szepiz credit link */
 .map-credit a { color: inherit; }

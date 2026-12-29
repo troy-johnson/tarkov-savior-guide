@@ -3,6 +3,7 @@ import { stepField } from '../data/fieldData';
 import { mapIntel, type GameMode } from '../data/mapIntel';
 import { chooseExtracts, planRoute, spawnAreas, type Danger, type Extract, type Stop } from '../lib/route';
 import { seasonNeeds } from '../lib/extractNeeds';
+import { readSetting, writeSetting } from '../lib/browserStorage';
 import type { SeasonExtracts } from './useSeasonExtracts';
 import type { TraderTask } from '../lib/traderTasks';
 import type { StepView } from '../types';
@@ -39,10 +40,10 @@ export function useRaidRoute(map: string, mode: GameMode, stops: Stop[], on: boo
   const intel = mapIntel(map);
   const areas = useMemo(() => spawnAreas(intel?.pmcSpawns ?? [], (intel?.labels ?? []).filter((l) => l.src === 'tarkov.dev')), [intel]);
   const [choice, setChoice] = useState<Record<string, string>>({});
-  const spawn = choice[map] ?? window.localStorage.getItem(SPAWN_KEY(map)) ?? '';
-  const setSpawn = (name: string) => { window.localStorage.setItem(SPAWN_KEY(map), name); setChoice((c) => ({ ...c, [map]: name })); };
-  const [allowNeeds, setAllowState] = useState(() => window.localStorage.getItem(NEEDS_KEY) === '1');
-  const setAllowNeeds = (v: boolean) => { window.localStorage.setItem(NEEDS_KEY, v ? '1' : '0'); setAllowState(v); };
+  const spawn = choice[map] ?? readSetting(SPAWN_KEY(map)) ?? '';
+  const setSpawn = (name: string) => { writeSetting(SPAWN_KEY(map), name); setChoice((c) => ({ ...c, [map]: name })); };
+  const [allowNeeds, setAllowState] = useState(() => readSetting(NEEDS_KEY) === '1');
+  const setAllowNeeds = (v: boolean) => { writeSetting(NEEDS_KEY, v ? '1' : '0'); setAllowState(v); };
 
   const stopsKey = JSON.stringify(stops);
   const seasonKey = season?.key ?? null;
