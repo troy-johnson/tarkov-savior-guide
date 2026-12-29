@@ -209,7 +209,7 @@
    "name": "Juice Time",
    "kind": "positive",
    "points": -1,
-   "effect": "Consuming Russian Army Pineapple Juice grants the Painkiller effect for 240 seconds",
+   "effect": "Consuming juice grants the Painkiller effect for 240 seconds",
    "note": "The amount of drink resource consumed doesn't influence the length of the effect."
   },
   {
@@ -433,7 +433,7 @@
    "name": "Incompetent",
    "kind": "negative",
    "points": 8,
-   "effect": "Skill progression speed is decreased by 100%",
+   "effect": "Skills cannot be progressed normally and can only be gained through other modifiers",
    "note": ""
   },
   {
@@ -457,7 +457,7 @@
    "name": "Personality Vacuum",
    "kind": "negative",
    "points": 5,
-   "effect": "Charisma skill cannot be increased\nAll trader items and services cost 50% more",
+   "effect": "Charisma skill cannot be increased\nAll trader items and services cost 50% more (+1 for barters)",
    "note": "The increased price applies to both direct purchases and barter trades."
   },
   {
