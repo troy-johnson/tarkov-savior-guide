@@ -3,6 +3,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -31,6 +32,15 @@ type Shown struct {
 type questEventID struct {
 	at                  int64
 	session, id, status string
+}
+
+type recentQuest struct {
+	id        questEventID
+	Time      time.Time
+	Name      string
+	Change    string
+	Recovered bool
+	reason    string
 }
 
 type loggedEvent struct {
@@ -65,6 +75,7 @@ type App struct {
 	stopClient   context.CancelFunc
 	tracker      raid.Tracker
 	events       []Shown
+	recentQuests []recentQuest
 	formatError  int
 	ctx          context.Context
 	logSession   string
@@ -201,6 +212,20 @@ func (a *App) Apply(next config.Config) error {
 	if next.Squad != prev.Squad {
 		next.Player, next.PlayerName = "", ""
 	}
+	autostartChanged := next.StartWithOS != prev.StartWithOS && a.SetAutostart != nil
+	if autostartChanged {
+		if err := a.SetAutostart(next.StartWithOS); err != nil {
+			a.mu.Unlock()
+			return fmt.Errorf("could not change start with Windows: %w", err)
+		}
+	}
+	if err := config.Save(a.ConfigPath, next); err != nil {
+		if autostartChanged {
+			err = errors.Join(err, a.SetAutostart(prev.StartWithOS))
+		}
+		a.mu.Unlock()
+		return fmt.Errorf("could not save the settings: %w", err)
+	}
 	a.cfg = next
 	a.watch.SetDir(next.LogsDir)
 	a.watch.SetPaused(next.Paused)
@@ -229,15 +254,7 @@ func (a *App) Apply(next config.Config) error {
 		a.retryQuestsLocked()
 	}
 	a.mu.Unlock()
-	defer a.changed()
-	if err := config.Save(a.ConfigPath, next); err != nil {
-		return fmt.Errorf("could not save the settings: %w", err)
-	}
-	if next.StartWithOS != prev.StartWithOS && a.SetAutostart != nil {
-		if err := a.SetAutostart(next.StartWithOS); err != nil {
-			return fmt.Errorf("could not change start with Windows: %w", err)
-		}
-	}
+	a.changed()
 	return nil
 }
 
@@ -282,6 +299,11 @@ func (a *App) handleBatch(b watcher.Batch) {
 		return
 	}
 	if b.Session != a.logSession {
+		for i := range a.recentQuests {
+			if a.recentQuests[i].reason == "waiting for current squad progress" {
+				a.recentQuests[i].reason = "the game started a new log session"
+			}
+		}
 		a.logSession, a.modes = b.Session, nil
 		a.questEpoch++
 		a.questSeen = map[questEventID]bool{}
@@ -400,11 +422,13 @@ func (a *App) taskChangeLocked(e logparse.Event, recovered bool) (squad.TaskChan
 		text += " (found in this session's log)"
 	}
 	show := func(reason string) {
+		isNew := !a.questSeen[id]
 		line := text
 		if reason != "" {
 			line += " (not sent: " + reason + ")"
 		}
 		a.showQuestLocked(id, e.Time, line)
+		a.showQuestResult(recentQuest{id, e.Time, tasks.Name(e.TaskID), e.Status, recovered, reason}, isNew)
 	}
 	key, knownMode := squad.TaskKey(a.modeAt(e.Time), e.TaskID)
 	switch {
@@ -416,7 +440,7 @@ func (a *App) taskChangeLocked(e logparse.Event, recovered bool) (squad.TaskChan
 		show("choose your squad and player in the settings")
 	default:
 		a.questQueued[id] = true
-		show("")
+		show("waiting for current squad progress")
 		epoch := a.questEpoch
 		return squad.TaskChange{Key: key, Target: squad.TaskTarget(e.Status), At: e.Time, Recovered: recovered, Result: func(reason string) {
 			a.mu.Lock()
@@ -427,6 +451,25 @@ func (a *App) taskChangeLocked(e logparse.Event, recovered bool) (squad.TaskChan
 		}}, true
 	}
 	return squad.TaskChange{}, false
+}
+
+func (a *App) showQuestResult(q recentQuest, isNew bool) {
+	for i := range a.recentQuests {
+		if a.recentQuests[i].id == q.id {
+			a.recentQuests[i] = q
+			return
+		}
+	}
+	if !isNew {
+		return
+	}
+	a.recentQuests = append(a.recentQuests, q)
+	sort.SliceStable(a.recentQuests, func(i, j int) bool {
+		return a.recentQuests[i].Time.After(a.recentQuests[j].Time)
+	})
+	if len(a.recentQuests) > keepEvents {
+		a.recentQuests = a.recentQuests[:keepEvents]
+	}
 }
 
 func (a *App) showQuestLocked(id questEventID, at time.Time, text string) {
@@ -464,6 +507,7 @@ type Status struct {
 	GameActive   bool
 	FormatErrors int
 	Events       []Shown // newest first
+	RecentQuests []recentQuest
 	ShotsDir     string
 	ShotsErr     string
 	Quests       int
@@ -479,6 +523,7 @@ func (a *App) Status() Status {
 		s.Connected = s.Squad.State == squad.StateLive
 	}
 	s.ShotsDir = a.shots.Dir()
+	s.RecentQuests = append([]recentQuest(nil), a.recentQuests...)
 	if a.cfg.SharePositions {
 		s.ShotsErr = a.shots.Err()
 	}
@@ -492,34 +537,12 @@ func (a *App) Status() Status {
 // Working is true when Exfil is connected to the squad as a player and reads a log session. The tray icon
 // is green then, and grey when it is paused, offline, has no squad or player, or does not find the logs.
 func (s Status) Working() bool {
-	return !s.Config.Paused && s.Config.Squad != "" && s.Config.Player != "" && s.Connected &&
-		s.Watcher.Err == "" && s.Watcher.Session != ""
+	_, hasPlayer := s.player(s.Config.Player)
+	return !s.Config.Paused && s.configured() && s.Connected && hasPlayer &&
+		s.Watcher.LogsDir == s.Config.LogsDir && s.Watcher.Err == "" && s.Watcher.Session != ""
 }
 
 // Summary is a short status line for the tray menu and tooltip.
 func (a *App) Summary() string {
-	s := a.Status()
-	var parts []string
-	switch {
-	case s.Config.Paused:
-		parts = append(parts, "Paused")
-	case s.Config.Squad == "":
-		parts = append(parts, "No squad")
-	case s.Connected && s.Config.Player == "":
-		parts = append(parts, "Choose your player")
-	case s.Connected:
-		parts = append(parts, "Connected")
-	default:
-		parts = append(parts, "Offline")
-	}
-	switch s.RaidState {
-	case raid.InRaid:
-		parts = append(parts, "in raid "+s.Map)
-	case raid.Loading, raid.Matching:
-		parts = append(parts, s.RaidState+" "+s.Map)
-	}
-	if s.Watcher.Err != "" {
-		parts = append(parts, "logs: problem")
-	}
-	return strings.TrimSpace(strings.Join(parts, " · "))
+	return strings.TrimSuffix(a.Status().message().headline, ".")
 }

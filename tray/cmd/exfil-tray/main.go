@@ -57,7 +57,6 @@ func main() {
 		return
 	}
 	a := app.New(path, cfg)
-	a.SetAutostart = setAutostart
 	setupUI(a, dir)
 	srv, err := app.Listen(a)
 	if err != nil {

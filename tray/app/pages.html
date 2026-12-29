@@ -1,0 +1,255 @@
+{{define "head"}}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exfil · {{if eq .Page "status"}}Status{{else if eq .Page "settings"}}Settings{{else}}Setup{{end}}</title>
+{{if or (and (eq .Page "status") (not .S.Config.Paused)) (and (eq .Page "player") (not .S.Connected) (ne .S.Squad.State "not_found") (ne .S.Squad.State "offline"))}}
+<meta http-equiv="refresh" content="5">{{end}}
+<style>
+/* Dark field kit colors from src/design/tokens.css. The tray uses local fonts only. */
+:root {
+  color-scheme: dark;
+  --canvas: #1c1f1c; --panel: #292a26; --well: #3a392e; --text: #f2efe6;
+  --quiet: #b0bab1; --line: #535348; --edge: #89968b; --go: #83dea1; --warning: #f6ca69;
+  --quest: #79d8cc; --maps: #9acbfa; --maps-bg: #213140;
+  --display: "Arial Narrow", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--text); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; overflow-wrap: anywhere; }
+main, .bar { width: min(100% - 40px, 640px); margin-inline: auto; }
+main { padding-block: 24px; }
+header { border-bottom: 1px solid var(--line); background: var(--panel); }
+.bar { min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.brand, h1, h2, .btn { font-family: var(--display); text-transform: uppercase; letter-spacing: .04em; }
+.brand { font-size: 20px; font-weight: 800; }
+nav, .actions { display: flex; gap: 8px 12px; flex-wrap: wrap; align-items: center; }
+nav a { padding: 8px 10px; text-decoration: none; color: var(--quiet); }
+nav a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px var(--quest); }
+a { color: var(--text); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--maps); outline-offset: 3px; }
+h1 { font-size: 28px; line-height: 1.15; margin: 0 0 12px; }
+h2 { font-size: 17px; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+.label, .tag { font: 12px/1.5 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+.label, dt, .hint { color: var(--quiet); }
+.label { margin-bottom: 6px; }
+.hint { font-size: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 2px; padding: 16px; margin-bottom: 16px; }
+.setup { padding: clamp(16px, 4vw, 28px); }
+.eyebrow { color: var(--quest); }
+.headline { border-left: 3px solid var(--warning); }
+.headline.ok { border-left-color: var(--go); }
+.headline strong { display: block; }
+.headline .actions { margin-top: 12px; }
+.msg { border-left: 3px solid var(--maps); background: var(--maps-bg); padding: 10px 12px; }
+.warning { border-left-color: var(--warning); }
+label:not(.check) { display: block; font-weight: 600; margin: 14px 0 4px; }
+input, select, button { font: inherit; color: inherit; }
+input[type="text"], select { width: 100%; min-height: 44px; padding: 8px 10px; background: var(--canvas); border: 1px solid var(--edge); border-radius: 2px; }
+.check { display: flex; align-items: flex-start; gap: 10px; padding-block: 10px; cursor: pointer; }
+.check input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--text); }
+.check .hint { display: block; }
+.actions { margin-top: 16px; }
+.btn { display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: 6px 14px; border: 1px solid var(--edge); border-radius: 2px; background: var(--panel); font-weight: 650; font-size: 14px; cursor: pointer; text-align: center; text-decoration: none; }
+.btn:hover { background: var(--well); }
+.btn.primary { background: var(--text); color: var(--canvas); border-color: var(--text); }
+.btn.primary:hover { text-decoration: underline; }
+details { border-top: 1px solid var(--line); margin-top: 16px; }
+summary { padding: 12px 0; font-weight: 600; cursor: pointer; }
+.field { display: flex; gap: 8px; align-items: flex-start; }
+.field input { min-width: 0; }
+.field .btn { flex: none; }
+.field + .hint { margin-top: 4px; }
+dl { display: grid; gap: 12px 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
+dt { font: 12px/1.5 ui-monospace, monospace; text-transform: uppercase; letter-spacing: .08em; }
+dd { margin: 3px 0 0; font-weight: 600; }
+.quests { list-style: none; margin: 0; padding: 0; }
+.quests li { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.quests .hint { margin: 3px 0 0; }
+time { flex: none; color: var(--quiet); font: 12px/1.5 ui-monospace, monospace; }
+.tag { display: inline-block; color: var(--quest); border: 1px solid var(--line); border-radius: 2px; padding: 0 5px; margin-left: 4px; }
+footer { margin-top: 20px; }
+@media (max-width: 440px) {
+  main, .bar { width: calc(100% - 32px); }
+  .bar { gap: 8px; }
+  dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  dl div:last-child { grid-column: 1 / -1; }
+}
+</style></head>
+<body>
+<header><div class="bar"><span class="brand">Exfil</span>
+{{if or (eq .Page "status") (eq .Page "settings")}}
+<nav aria-label="Exfil">
+  <a href="/status?t={{.Token}}"{{if eq .Page "status"}} aria-current="page"{{end}}>Status</a>
+  <a href="/settings?t={{.Token}}"{{if eq .Page "settings"}} aria-current="page"{{end}}>Settings</a>
+</nav>
+{{else}}<span class="label">Setup</span>{{end}}
+</div></header>
+<main>
+{{if .Notice}}<p class="msg hint">{{.Notice}}</p>{{end}}
+{{end}}
+
+{{define "foot"}}
+<footer class="hint">
+  <a href="/open-site?t={{.Token}}">Open Exfil website</a> ·
+  <a href="/open-site?t={{.Token}}&amp;destination=catch-up">{{.CatchUpLabel}}</a>
+</footer>
+</main></body></html>
+{{end}}
+
+{{define "token"}}<input type="hidden" name="t" value="{{.Token}}">{{end}}
+
+{{define "invite"}}
+<label for="invite">Squad invite link</label>
+<input type="text" id="invite" name="invite" value="{{.Invite}}" autocomplete="off" spellcheck="false" aria-describedby="invite-help">
+<p class="hint" id="invite-help">On the Exfil website, open the profile menu and select <b>Copy invite link</b>.</p>
+{{end}}
+
+{{define "players"}}
+<label for="player">Your player</label>
+<select id="player" name="player"{{if eq .Page "player"}} required{{end}}>
+  <option value="">Choose your player</option>
+  {{range .S.Squad.Players}}<option value="{{.ID}}"{{if eq .ID $.S.Config.Player}} selected{{end}}>{{.Name}}</option>{{end}}
+</select>
+{{end}}
+
+{{define "connect"}}{{template "head" .}}
+<section class="card setup">
+  <p class="label eyebrow">Step 1 of 2</p>
+  <h1>Connect to your squad</h1>
+  <p>Exfil shares your quest and raid progress with your private squad.</p>
+  {{if .Msg}}<p class="msg" role="status">{{.Msg}}</p>{{end}}
+  <form method="post" action="/save">
+    {{template "token" .}}<input type="hidden" name="form" value="connect">
+    {{template "invite" .}}
+    <div class="actions"><button class="btn primary">Connect squad</button></div>
+  </form>
+</section>
+{{template "foot" .}}{{end}}
+
+{{define "player"}}{{template "head" .}}
+<section class="card setup">
+  <p class="label eyebrow">Step 2 of 2</p>
+  <h1>Choose your player</h1>
+  {{if .Msg}}<p class="msg" role="status">{{.Msg}}</p>{{end}}
+  {{if and .S.Connected .S.Squad.Players}}
+  <form method="post" action="/save">
+    {{template "token" .}}<input type="hidden" name="form" value="player">
+    <input type="hidden" name="squad" value="{{.S.Config.Squad}}">
+    {{template "players" .}}
+    {{if .S.Config.FirstSetup}}
+    <label class="check"><input type="checkbox" name="startWithWindows" checked> Start with Windows</label>
+    {{end}}
+    <div class="actions"><button class="btn primary">Save setup</button></div>
+  </form>
+  {{else if eq .S.Squad.State "not_found"}}
+    <p>Squad not found. Check the invite link.</p>
+  {{else if .S.Connected}}
+    <p>This squad has no players yet. Add your player on the Exfil website, then reload.</p>
+    <div class="actions"><a class="btn primary" href="/setup?t={{.Token}}">Reload players</a></div>
+  {{else}}
+    <p>{{if eq .S.Squad.State "offline"}}Exfil is offline. Check your connection, then reload.{{else}}Exfil is connecting to your squad. Reload to see your players.{{end}}</p>
+    <div class="actions"><a class="btn primary" href="/setup?t={{.Token}}">Reload players</a></div>
+  {{end}}
+  <p class="actions"><a href="/setup?t={{.Token}}&amp;step=squad">Change invite link</a></p>
+</section>
+{{template "foot" .}}{{end}}
+
+{{define "logs-input"}}
+<input type="text" id="logsDir" name="logsDir" value="{{.S.Config.LogsDir}}" placeholder="C:\Battlestate Games\Escape from Tarkov\Logs" aria-describedby="logs-help">
+{{end}}
+
+{{define "logs"}}{{template "head" .}}
+<section class="card setup">
+  <p class="label eyebrow">One more step</p>
+  <h1>Find your game logs</h1>
+  <p id="logs-help">Exfil could not find the Logs folder. Choose it to share your quest and raid progress.</p>
+  {{if .Msg}}<p class="msg" role="status">{{.Msg}}</p>{{end}}
+  <form method="post" action="/save">
+    {{template "token" .}}<input type="hidden" name="form" value="logs">
+    <label for="logsDir">Game Logs folder</label>
+    {{template "logs-input" .}}
+    <div class="actions"><button class="btn primary">Save Logs folder</button>
+    {{if .Browse}}<button class="btn" name="browse" value="logs">Browse…</button>{{end}}</div>
+  </form>
+</section>
+{{template "foot" .}}{{end}}
+
+{{define "done"}}{{template "head" .}}
+<section class="card setup">
+  <p class="label eyebrow">Setup complete</p>
+  <h1>You're set</h1>
+  <p>Exfil will share progress for <strong>{{.PlayerName}}</strong> with your squad when you play.</p>
+  <div class="actions"><a class="btn primary" href="/status?t={{.Token}}">View Status</a></div>
+</section>
+{{template "foot" .}}{{end}}
+
+{{define "settings"}}{{template "head" .}}
+<h1>Settings</h1>
+{{if .Msg}}<p class="msg" role="status">{{.Msg}}</p>{{end}}
+<form method="post" action="/save" class="card">
+  {{template "token" .}}<input type="hidden" name="form" value="settings">
+  <h2>Preferences</h2>
+  <label class="check">
+    <input type="checkbox" name="sharePositions"{{if .S.Config.SharePositions}} checked{{end}}>
+    <span>Share my position from screenshots<span class="hint">In raid, Exfil shares your position from the file name of a screenshot you take.</span></span>
+  </label>
+  <label class="check"><input type="checkbox" name="startWithWindows"{{if .S.Config.StartWithOS}} checked{{end}}> Start with Windows</label>
+  <div class="actions"><button class="btn primary">Save settings</button></div>
+  <details{{if .AdvancedOpen}} open{{end}}><summary>Advanced</summary>
+    {{template "invite" .}}
+    {{if .S.Squad.Players}}{{template "players" .}}{{else}}
+    <input type="hidden" name="player" value="{{.S.Config.Player}}">
+    <p class="hint">The player list is unavailable. Your saved player will stay selected.</p>
+    {{end}}
+    <label for="logsDir">Game Logs folder</label>
+    <div class="field">{{template "logs-input" .}}
+      {{if .Browse}}<button class="btn" name="browse" value="logs">Browse…</button>{{end}}
+    </div>
+    <p class="hint" id="logs-help">Leave blank to find the folder automatically.{{if .S.Watcher.Err}} {{.S.Watcher.Err}}{{end}}</p>
+    <label for="screenshotsDir">Screenshots folder</label>
+    <div class="field">
+      <input type="text" id="screenshotsDir" name="screenshotsDir" value="{{.S.Config.ScreenshotsDir}}" placeholder="{{.S.ShotsDir}}" aria-describedby="screenshots-help">
+      {{if .Browse}}<button class="btn" name="browse" value="screenshots">Browse…</button>{{end}}
+    </div>
+    <p class="hint" id="screenshots-help">{{if .S.ShotsErr}}{{.S.ShotsErr}}{{else}}Leave blank to use the default folder.{{end}}</p>
+    {{if .Browse}}<p class="hint">Browse… also saves your other settings.</p>{{end}}
+    <label class="check"><input type="checkbox" name="paused"{{if .S.Config.Paused}} checked{{end}}> Pause reading and sending game data</label>
+    {{if .S.Squad.Err}}<p class="hint">{{.S.Squad.Err}}</p>{{end}}
+  </details>
+</form>
+<p class="hint">Exfil never opens the game process or changes game files. Exfil is not affiliated with Battlestate Games.</p>
+{{template "foot" .}}{{end}}
+
+{{define "status"}}{{template "head" .}}
+<h1>Status</h1>
+{{if .Msg}}<p class="msg" role="status">{{.Msg}}</p>{{end}}
+<section class="card headline{{if .S.Working}} ok{{end}}" aria-label="Exfil health">
+  <strong>{{.Status}}</strong>
+  {{if .ActionURL}}<div class="actions"><a href="{{.ActionURL}}">{{.Action}}</a></div>
+  {{else if eq .Action "Resume"}}
+    <form class="actions" method="post" action="/save">{{template "token" .}}
+      <input type="hidden" name="form" value="resume"><button class="btn">{{.Action}}</button>
+    </form>
+  {{end}}
+</section>
+<dl class="card">
+  <div><dt>Player</dt><dd>{{if .PlayerName}}{{.PlayerName}}{{else}}Selected player{{end}}</dd></div>
+  <div><dt>Squad</dt><dd>Private squad</dd></div>
+  <div><dt>Current raid</dt><dd>{{.Raid}}</dd></div>
+</dl>
+{{if .S.FormatErrors}}<p class="msg warning">{{.S.FormatErrors}} log entries had an unknown format. Exfil skipped them.</p>{{end}}
+{{if .S.ShotsErr}}<p class="msg warning">Exfil cannot read screenshot names. <a href="/settings?t={{.Token}}&amp;logs=1#screenshotsDir">Check the Screenshots folder</a>.</p>{{end}}
+<section class="card">
+  <h2>Recent quests</h2>
+  {{if .S.RecentQuests}}
+  <ul class="quests">
+    {{range .S.RecentQuests}}
+    <li><div><strong>{{.Name}}</strong>{{if .Recovered}} <span class="tag">Recovered</span>{{end}}
+      <p class="hint">{{result $.S .}}</p></div>
+      <span class="hint">{{questChange .Change}} · <time datetime="{{.Time.Format "2006-01-02T15:04:05Z07:00"}}">{{clock .Time}}</time></span>
+    </li>
+    {{end}}
+  </ul>
+  {{else}}<p class="hint">No quest changes yet. They will appear here as you play.</p>{{end}}
+</section>
+{{template "foot" .}}{{end}}

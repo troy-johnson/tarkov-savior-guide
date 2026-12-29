@@ -24,7 +24,7 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
         <div><h1 className="h2">Exfil tray app</h1><span className="small muted">Live raid status for your squad, from the game's log files.</span></div>
       </div>
       <section className="card pad traystatus" aria-live="polite">
-        <a href="#/quests/catch-up">Catch up my quests from logs or screenshots</a>
+        <a href="#/quests/catch-up">Catch up missed quests</a>
         {' · '}<a href={QUEST_LEVELS_LINK}>Set your levels</a>
         <p className="traystatus__line">
           {mine?.live ? <>Last event from the tray app: <b>{eventText(mine.live)}</b>, {agoText(mine.live.updatedAt, now)}.</> : 'No tray app events yet.'}
@@ -51,10 +51,10 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
             <li>Download the latest release from the link and unzip it.</li>
             <li>Start <code>exfil-tray.exe</code>. If Windows SmartScreen stops it, click <b>More info</b>, then <b>Run anyway</b>.</li>
             <li>Click <b>Yes</b> at the install prompt to install Exfil and add it to the Start Menu.</li>
-            <li>Settings open in the Exfil window. If the window cannot open, settings open in your default browser.</li>
-            <li>On the site, open the profile menu and click <b>Copy invite link</b>. Paste the link into Exfil and click <b>Save</b>.</li>
-            <li>Pick your player from the list and click <b>Save</b>.</li>
-            <li>Play. This page shows the last event the app sent.</li>
+            <li>Setup opens in the Exfil window or in your default browser.</li>
+            <li>On the site, open the profile menu and click <b>Copy invite link</b>. Paste the link into Exfil to connect your squad.</li>
+            <li>Choose your player and save. If Exfil cannot find the game's Logs folder, choose it when prompted.</li>
+            <li>Open <b>Status</b> from the tray icon to check the connection. This website shows the last raid event Exfil sent.</li>
           </ol>
         </section>
         <section className="card pad traysafe">
