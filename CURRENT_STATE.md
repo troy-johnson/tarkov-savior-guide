@@ -2,7 +2,9 @@
 
 New session? Read `docs/HANDOFF.md` first.
 
-Last updated: 2026-12-26.
+Last updated: 2026-12-28.
+
+**Compact pages:** Quests groups levels, advice, and catch-up above the list. Links to set levels open the levels row. The starter checklist, past Intel events, and Profit and Circle explanations start closed. Hideout keeps timers visible and folds the add form. This browser remembers quest setup and advice, the checklist, and the Profit and Circle explanations.
 
 **Pick a raid** ranks maps by shared objectives, then by available Story steps and active Quests combined. Each quest counts once per map. The map filters also control the ranking.
 

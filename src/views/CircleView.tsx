@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
+import { Fold } from '../components/Fold';
 import { Toggle, WarnIcon } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import {
@@ -62,7 +63,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode, seas
   const [s, setS] = useState<Settings>(loadSettings);
   const set = (patch: Partial<Settings>) => setS((old) => {
     const next = { ...old, ...patch };
-    window.localStorage.setItem(STORE, JSON.stringify(next));
+    try { window.localStorage.setItem(STORE, JSON.stringify(next)); } catch { /* Keep settings for this visit. */ }
     return next;
   });
   const [query, setQuery] = useState('');
@@ -116,13 +117,24 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode, seas
       <div className="sectionhead">
         <h1 className="h2">Cultist Circle</h1>
         <span className="small muted">{seasonal ? 'PvP reference' : modeLabel} prices (switch the game mode in the header)</span>
+        <span className="circle__warning small" role="note"><WarnIcon /> You lose the items you put in the Circle.</span>
       </div>
-      {seasonal ? <div className="s2caveat small" role="note"><WarnIcon /> <span>The Seasonal flea market starts locked and uses only euros. The costs here use PvP prices. Turn on “No flea market” until it opens.</span></div> : null}
-      <p className="small muted">
-        Put up to {SLOTS} items in the circle (a 9×6 grid). The game adds up their base values (not the flea price). At {rub(400_000)} or more, there is a 25% chance of a
-        6 h ritual that gives items for your active quests and unbuilt hideout levels; otherwise the ritual takes 14 h. At {rub(350_001)} or more, the ritual takes 14 h with a higher
-        chance of rare items. Below that, the wiki gives no timers. The Sacred Amulet adds 15%. Rules: <a href={WIKI} target="_blank" rel="noreferrer">EFT Wiki, Hideout</a>.
-      </p>
+      {seasonal ? <div className="s2caveat small" role="note"><WarnIcon /><span>Turn on “No flea market” while the Seasonal flea market is locked.</span></div> : null}
+      <div className="card" data-domain="gear">
+        <Fold title="How this works" storageKey="circle-explainer">
+          {seasonal ? <p className="small muted">The Seasonal flea market starts locked and uses only euros. The costs here use PvP prices.</p> : null}
+          <p className="small muted">
+            Put up to {SLOTS} items in the circle (a 9×6 grid). The game adds up their base values (not the flea price). At {rub(400_000)} or more, there is a 25% chance of a
+            6 h ritual that gives items for your active quests and unbuilt hideout levels; otherwise the ritual takes 14 h. At {rub(350_001)} or more, the ritual takes 14 h with a higher
+            chance of rare items. Below that, the wiki gives no timers. The Sacred Amulet adds 15%. Rules: <a href={WIKI} target="_blank" rel="noreferrer">EFT Wiki, Hideout</a>.
+          </p>
+          <p className="small muted">
+            Cost: {flea ? 'the cheaper of the flea 24 h average and a trader cash price' : 'trader cash prices only'} (the loyalty level is shown).
+            {' '}The same item can repeat. Buy limits, stock, and flea level 15 are not checked. Items do not need to be found in raid.
+          </p>
+          <p className="small muted">Not counted: the Hideout Management bonus to the amulet. Research notes: docs/cultist-circle.md in the repository.</p>
+        </Fold>
+      </div>
 
       <div className="profit__controls">
         <span className="bringfilter" role="radiogroup" aria-label="Target value">
@@ -164,10 +176,6 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode, seas
               <button type="button" className="btn" onClick={() => set({ picks: combo.items.map((x) => x.id) })}>Put in the builder</button>
             </>
           ) : <p className="small muted">No set of {SLOTS} items reaches {target.label} with these options.</p>}
-          <p className="small muted">
-            Cost: {flea ? 'the cheaper of the flea 24 h average and a trader cash price' : 'trader cash prices only'} (the loyalty level is shown).
-            {' '}The same item can repeat. Buy limits, stock, and flea level 15 are not checked. Items do not need to be found in raid.
-          </p>
         </section>
 
         <section className="card pad strip" data-domain="gear">
@@ -248,7 +256,6 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode, seas
       <p className="small muted">
         {data.attribution} {modeLabel} prices as of {data.updated_at.replace('T', ' ')} UTC; refreshed once a day, so check the flea market before you buy.
         {' '}Special rituals: <a href={WIKI} target="_blank" rel="noreferrer">EFT Wiki</a> (revision {data.wiki_revid}), licensed <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 3.0</a>.
-        {' '}Not counted: the Hideout Management bonus to the amulet. Research notes: docs/cultist-circle.md in the repository.
       </p>
     </main>
   );

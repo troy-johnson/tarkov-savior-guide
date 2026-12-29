@@ -3,8 +3,9 @@ import { blockerText, heldBack, outOfStep, topUnlockers, type BlockPlayer, type 
 import { mapSlug } from '../lib/maps';
 import { taskGroups, type TraderTask, type TraderTaskFile } from '../lib/traderTasks';
 import { Chip } from './ui';
+import { blockersSummary } from '../lib/questSummaries';
+import { Fold } from './Fold';
 
-const OPEN_KEY = 'tarkov-savior-guide-blockers-open';
 const link = (t: TraderTask) => `#/quests/${mapSlug(taskGroups(t)[0])}/${t.id}`;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const names = (ts: TraderTask[], n = 3) => `${ts.slice(0, n).map((t) => t.name).join(', ')}${ts.length > n ? ` +${ts.length - n}` : ''}`;
@@ -58,28 +59,33 @@ function BlockerLabel({ b, traderName }: { b: Blocker; traderName: (id: string) 
 
 // Quest blockers: for each player, the open quests that unlock the most other quests, and what holds the player
 // back behind the rest of the squad.
-export function QuestBlockers({ data, players }: { data: TraderTaskFile; players: Array<BlockPlayer & { isMe: boolean }> }) {
-  const [open, setOpen] = useState(() => window.localStorage.getItem(OPEN_KEY) !== 'closed');
+type Props = { data: TraderTaskFile; players: Array<BlockPlayer & { isMe: boolean }> };
+
+export function QuestBlockers({ data, players }: Props) {
+  const mine = players.find((p) => p.isMe) ?? players[0];
+  const top = useMemo(() => mine ? topUnlockers(data.tasks, mine, data.traders) : [], [data, mine]);
+  return (
+    <Fold title="Quest blockers" summary={blockersSummary(top[0], (id) => data.traders[id]?.name ?? 'Trader')} storageKey="quest-blockers">
+      <QuestBlockersBody data={data} players={players} leadId={mine?.id} top={top} />
+    </Fold>
+  );
+}
+
+function QuestBlockersBody({ data, players, leadId, top }: Props & { leadId?: string; top: Unlocker[] }) {
   const [allHeld, setAllHeld] = useState<Record<string, boolean>>({});
-  const toggle = () => setOpen((o) => { window.localStorage.setItem(OPEN_KEY, o ? 'closed' : 'open'); return !o; });
   const traderName = (id: string) => data.traders[id]?.name ?? 'Trader';
   const multi = players.length > 1;
-  const view = useMemo(() => (open ? {
+  const view = useMemo(() => ({
     per: players.map((p) => ({
       p,
-      top: topUnlockers(data.tasks, p, data.traders),
+      top: p.id === leadId ? top : topUnlockers(data.tasks, p, data.traders),
       held: multi ? heldBack(data.tasks, p, players.filter((o) => o.id !== p.id), data.traders) : [],
     })),
     steps: outOfStep(data.tasks, players),
-  } : null), [open, data, players, multi]);
+  }), [data, players, multi, leadId, top]);
 
   return (
-    <section className="card pad levelplan blockers" data-domain="quest" aria-label="Quest blockers">
-      <button type="button" className="levelplan__toggle" aria-expanded={open} onClick={toggle}>
-        <span className="h3">Quest blockers</span> <span className="small muted">{open ? '▾' : '▸'} the quests that open the most{multi ? ', and what holds each player back' : ''}</span>
-      </button>
-      {view ? (
-        <>
+    <>
           {view.steps.length ? (
             <div className="bk-steps" role="note">
               <span className="label">Squad out of step</span>
@@ -129,9 +135,7 @@ export function QuestBlockers({ data, players }: { data: TraderTaskFile; players
             })}
           </div>
           <p className="small muted">"Opens now" counts the quests whose every other gate is met, loyalty-tab counts included. "Later" follows the prerequisite links only. A blocker is the first thing in the chain that is not met: a quest you can do now, a player level, a trader loyalty level, or a count of loyalty-tab quests. A level that is not set does not block. Arena and prestige quests are left out.</p>
-        </>
-      ) : null}
-    </section>
+    </>
   );
 }
 

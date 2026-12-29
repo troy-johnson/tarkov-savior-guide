@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import raw from '../data/season2.json';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
+import { Fold } from '../components/Fold';
 import { WarnIcon } from '../components/ui';
 import { CHECKLIST_IDS, CHECKLIST_RAW_KEY, STARTER_CHECKLIST, toggleChecked, CREATOR_BUILDS, CREATOR_VIDEOS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, unevenText, type Modifier, type Season2File } from '../lib/season2';
 import type { Player } from '../lib/squad';
@@ -64,35 +65,37 @@ type Member = { id: string; name: string; isMe: boolean; picks: string[]; checke
 function StarterChecklist({ mine, others, seasonal, setChecklist, onSeasonal }: { mine: Member; others: Member[]; seasonal: boolean; setChecklist: (ids: string[]) => void; onSeasonal: () => void }) {
   const peacekeeper = mine.picks.includes('peacekeepers-insurance');
   return (
-    <section className="card pad s2check" data-domain="season" aria-label="Season 2 starter checklist">
-      <div className="sectionhead">
-        <h3 className="h3">Starter checklist</h3><span className="count">{mine.checked.length}/{STARTER_CHECKLIST.length}</span>
-        <span className="small muted">The first days of Season 2, from the global rules. Our advice, not official.</span>
-        {others.map((p) => <span key={p.id} className="chip na">{p.name}: {p.checked.length}/{STARTER_CHECKLIST.length}</span>)}
-      </div>
-      {seasonal ? null : (
-        <p className="small s2check__mode">Ticks are saved in Seasonal mode only. <button type="button" className="linkish" onClick={onSeasonal}>Switch to Seasonal</button></p>
-      )}
-      <ul className="s2checklist">
-        {STARTER_CHECKLIST.map((c) => {
-          const on = mine.checked.includes(c.id);
-          const also = others.filter((p) => p.checked.includes(c.id));
-          return (
-            <li key={c.id} className={`s2checkrow${on ? ' on' : ''}`}>
-              <label className="s2checkrow__pick">
-                <input type="checkbox" checked={on} disabled={!seasonal} onChange={() => setChecklist(toggleChecked(mine.checked, c.id))} aria-label={`Done: ${c.title}`} />
-              </label>
-              <div style={{ minWidth: 0 }}>
-                <div className="t">{c.title} <span className="small muted">· {c.rule}</span>{also.map((p) => <span key={p.id} className="chip na s2also">{p.name} ✓</span>)}</div>
-                <div className="s">{c.text}</div>
-                {c.id === 'cheap-kits' ? (
-                  <div className="s s2check__pk">{peacekeeper ? "You picked Peacekeeper's Insurance: insure the kits that you care about with Peacekeeper (for euros)." : "Peacekeeper's Insurance (a positive modifier) gives back insurance through Peacekeeper, for euros. You have not picked it."}</div>
-                ) : null}
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+    <section className="card s2check" data-domain="season" aria-label="Season 2 starter checklist">
+      <Fold title="Starter checklist" count={`${mine.checked.length}/${STARTER_CHECKLIST.length}`}
+        storageKey="season-checklist" startClosed={mine.checked.length === STARTER_CHECKLIST.length}>
+        <div className="sectionhead">
+          <span className="small muted">The first days of Season 2, from the global rules. Our advice, not official.</span>
+          {others.map((p) => <span key={p.id} className="chip na">{p.name}: {p.checked.length}/{STARTER_CHECKLIST.length}</span>)}
+        </div>
+        {seasonal ? null : (
+          <p className="small s2check__mode">Ticks are saved in Seasonal mode only. <button type="button" className="linkish" onClick={onSeasonal}>Switch to Seasonal</button></p>
+        )}
+        <ul className="s2checklist">
+          {STARTER_CHECKLIST.map((c) => {
+            const on = mine.checked.includes(c.id);
+            const also = others.filter((p) => p.checked.includes(c.id));
+            return (
+              <li key={c.id} className={`s2checkrow${on ? ' on' : ''}`}>
+                <label className="s2checkrow__pick">
+                  <input type="checkbox" checked={on} disabled={!seasonal} onChange={() => setChecklist(toggleChecked(mine.checked, c.id))} aria-label={`Done: ${c.title}`} />
+                </label>
+                <Fold title={<>{c.title}{also.map((p) => <span key={p.id} className="chip na s2also">{p.name} ✓</span>)}</>}>
+                  <div className="small muted">{c.rule}</div>
+                  <div className="s">{c.text}</div>
+                  {c.id === 'cheap-kits' ? (
+                    <div className="s s2check__pk">{peacekeeper ? "You picked Peacekeeper's Insurance: insure the kits that you care about with Peacekeeper (for euros)." : "Peacekeeper's Insurance (a positive modifier) gives back insurance through Peacekeeper, for euros. You have not picked it."}</div>
+                  ) : null}
+                </Fold>
+              </li>
+            );
+          })}
+        </ul>
+      </Fold>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import { useNow, type LivePlayer } from '../hooks/useLiveRaid';
 import { agoText, type LiveRaid } from '../lib/liveRaid';
 import { TRAY_DOWNLOAD, TRAY_RELEASE } from '../lib/trayRelease';
+import { QUEST_LEVELS_LINK } from '../lib/questSummaries';
 
 // The last event, whatever its age: "In raid on Woods", "Queuing for Customs".
 function eventText(l: LiveRaid) {
@@ -24,6 +25,7 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
       </div>
       <section className="card pad traystatus" aria-live="polite">
         <a href="#/quests/catch-up">Catch up my quests from logs or screenshots</a>
+        {' · '}<a href={QUEST_LEVELS_LINK}>Set your levels</a>
         <p className="traystatus__line">
           {mine?.live ? <>Last event from the tray app: <b>{eventText(mine.live)}</b>, {agoText(mine.live.updatedAt, now)}.</> : 'No tray app events yet.'}
         </p>

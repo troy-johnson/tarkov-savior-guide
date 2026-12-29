@@ -10,6 +10,7 @@ import { tickedAchievements, type AchievementFile } from '../lib/goals';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
 import { countTraderQuests, emptyQuestCount, progressLabel, progressPercent, type ProgressCount } from '../lib/overview';
 import type { PlayMode } from '../lib/playMode';
+import { QUEST_LEVELS_LINK } from '../lib/questSummaries';
 import type { Player } from '../lib/squad';
 import { playerLevels, taskKey } from '../lib/traderTasks';
 import type { Ending, StepProgressRecord, StepView, StoryQuestView } from '../types';
@@ -160,7 +161,7 @@ export function OverviewView({ storyQuests, allSteps, warnings, ending, onEnding
       </div>
       <p className="small muted overview__note">
         Counts progress you mark in Exfil. Trader totals exclude Arena and prestige quests.
-        {data && !mine.side ? <> <a href="#/quests">Set your side in Quests</a> to count unfinished quests for your side.</> : null}
+        {data && !mine.side ? <> <a href={QUEST_LEVELS_LINK}>Set your side in Quests</a> to count unfinished quests for your side.</> : null}
         {data && mine.quests.total.done === 0 ? <> <a href="#/quests/catch-up">Catch up on your quests</a>.</> : null}
       </p>
       <div className="overview__breakdowns">
