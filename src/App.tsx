@@ -20,6 +20,7 @@ import { HideoutView } from './views/HideoutView';
 import { TimerReminder } from './components/HideoutTimers';
 import { TIMER_KEY } from './lib/hideoutTimers';
 import { ItemsView } from './views/ItemsView';
+import { GunsView } from './views/GunsView';
 import { ProfitView } from './views/ProfitView';
 import { CircleView } from './views/CircleView';
 import { IntelView } from './views/IntelView';
@@ -205,6 +206,7 @@ function App() {
       ) : null}
       {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} setNote={actions.setNote} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} /> : null}
       {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} /> : null}
+      {route.view === 'guns' && !needsPick ? <GunsView gunParam={route.gun} go={go} progress={p.progressByPlayer[me] ?? {}} mode={p.mode} /> : null}
       {route.view === 'circle' && !needsPick ? <CircleView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} /> : null}
       {route.view === 'goals' && !needsPick ? <GoalsView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
         key={JSON.stringify([session?.squad, me, run.id, p.mode])} setCheck={p.setSubstep}

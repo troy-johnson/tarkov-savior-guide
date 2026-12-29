@@ -8,7 +8,7 @@ import { CREDIT_LINE, initials, itemImage, slotState } from '../lib/gameImages';
 // - "Show game images" off, or no URL: the `fallback` (step number, item initials) on --well, or nothing.
 // - Download error: grey Exfil tags in the same slot.
 // External images load lazily and send no referrer.
-export type ImageSlot = 'chip' | 'step' | 'raid' | 'pin' | 'quest' | 'portrait' | 'gear' | 'boss' | 'extract' | 'item' | 'chapter' | 'row' | 'icon' | 'tiny';
+export type ImageSlot = 'chip' | 'step' | 'raid' | 'pin' | 'quest' | 'portrait' | 'gear' | 'boss' | 'extract' | 'item' | 'chapter' | 'row' | 'icon' | 'tiny' | 'gun';
 
 // `whenOff`: what to show while game images are off (default: the fallback). Rows pass null, so they fall back to text.
 export function GameImage({ src, slot, alt = '', fallback, whenOff = fallback, eager, className = '', size }: {

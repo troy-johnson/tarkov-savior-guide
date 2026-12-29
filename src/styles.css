@@ -797,6 +797,146 @@ button.routelist__t:disabled { cursor: default; }
   .profit__in, .profit__sell, .profit__who { grid-column: 1 / -1; justify-content: flex-start; }
 }
 
+/* Gun builder */
+.guns { display: grid; gap: 16px; }
+.guns ul, .guns ol { list-style: none; margin: 0; padding: 0; }
+.guns .sectionhead { margin-bottom: 0; }
+.guns .sectionhead > .btn { margin-left: auto; }
+.guns__find { display: grid; gap: 8px; }
+.guns__tile .muted::first-letter { text-transform: uppercase; }
+.guns__tile .muted { display: block; }
+.guns__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.guns .strip > .sectionhead:first-child { margin-bottom: 12px; }
+.guns__tile { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; width: 100%; height: 100%; align-content: start; padding: 8px; border: var(--divider); border-radius: var(--corner); transition: background-color var(--fade); }
+.guns__tile:hover { background: var(--well); }
+.guns__tile:focus-visible { outline: var(--ring); outline-offset: 2px; }
+.guns__tile.locked .gimg { opacity: .55; }
+.gimg--gun { display: grid; place-items: center; width: 100%; height: 72px; background: var(--gear-bg); }
+.gimg--gun img { width: 100%; height: 100%; min-height: 0; object-fit: contain; padding: 4px; }
+.guns__controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.guns__controls p { margin: 0; }
+.guns__choice { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.guns__sub { margin: 4px 0 0; }
+.guns__builds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.guns__build { display: grid; gap: 10px; align-content: start; }
+.guns__build.on { border-color: var(--gear-mid); box-shadow: inset 0 3px 0 var(--gear-mid); }
+.guns__build p { margin: 0; }
+.guns__build > .btn { justify-self: start; }
+.guns__stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; }
+.guns__stats dd { margin: 0; display: grid; }
+.guns__stats dd b { font: 700 36px/40px var(--display); font-variant-numeric: tabular-nums; }
+.guns__stats .gain { color: var(--go); }
+.guns__stats .loss { color: var(--danger); }
+.guns__warn { display: flex; gap: 6px; align-items: flex-start; color: var(--warning); --warn-mark: var(--panel); }
+.guns__ups { display: grid; gap: 8px; }
+.guns__ups li { display: grid; margin-top: 8px; }
+.guns__shops { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px 24px; margin-top: 12px; }
+.guns__shops h4 { margin: 0 0 4px; }
+.guns__line { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 44px; padding: 4px 0; border-bottom: var(--divider); }
+.guns__part { display: grid; min-width: 0; }
+.guns__part .t { overflow-wrap: anywhere; line-height: 20px; }
+.guns__price { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.guns__tree { margin-top: 8px; }
+.guns__tree .guns__tree { margin: 0 0 0 15px; padding-left: 12px; border-left: var(--divider); }
+@media (max-width: 800px) {
+  .guns__builds { grid-template-columns: minmax(0, 1fr); }
+  .guns__grid { grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); }
+}
+
+/* Gun workbench */
+.bench { display: grid; gap: 12px; }
+.bench .gain { color: var(--go); }
+.bench .loss { color: var(--danger); }
+.bench__tools { display: flex; gap: 8px; margin-left: auto; }
+.bench__stats { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 0; }
+.bench__stats dd { margin: 0; display: flex; gap: 8px; align-items: baseline; font-variant-numeric: tabular-nums; }
+.bench__stats dd b { font: 700 30px/34px var(--display); }
+.bench__notes { display: grid; gap: 4px; }
+.bench__notes p { margin: 0; }
+.bench__setup { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.bench__pick { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; flex: 1 1 320px; min-height: 72px; padding: 8px 12px; background: var(--canvas); border: var(--boundary); border-radius: var(--corner); transition: background-color var(--fade); }
+.bench__pick > span:nth-child(2) { display: grid; min-width: 0; }
+.bench__pick b { font: 700 20px/24px var(--display); }
+.bench__pick:hover { background: var(--well); }
+.bench__pick:focus-visible, .bench__armor button:focus-visible { outline: var(--ring); outline-offset: 2px; }
+.bench__pick.on { border-color: var(--gear); box-shadow: inset 0 0 0 1px var(--gear); }
+.bench__go { font: var(--caption); color: var(--gear); }
+.bench__quiet { margin: 0; }
+.bench__kill { display: grid; gap: 8px; }
+.bench__kill p { margin: 0; }
+.bench__killhead { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+.bench__armor { display: grid; gap: 8px; }
+.bench__armor button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; gap: 2px; padding: 8px 12px; background: var(--canvas); border: var(--boundary); border-radius: var(--corner); font-variant-numeric: tabular-nums; }
+.bench__armor button:hover { background: var(--well); }
+.bench__armor button.on { border-color: var(--gear); box-shadow: inset 0 0 0 1px var(--gear); }
+.bench__armor b { font: 700 28px/32px var(--display); }
+.bench__armor small { font-size: 16px; }
+.bench__row.on { background: var(--well); }
+.bench__area { display: grid; gap: 16px; }
+.bench__area.open { grid-template-columns: minmax(0, 1fr) 400px; }
+.bench__board { display: grid; grid-template-columns: auto minmax(200px, 1fr) auto; grid-template-areas: "top top top" "left gun right" "bottom bottom bottom" "foot foot foot"; gap: 12px; align-content: start; align-items: center; }
+.bench__zone { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.bench__zone.top { grid-area: top; }
+.bench__zone.bottom { grid-area: bottom; }
+.bench__zone.left { grid-area: left; flex-direction: column; }
+.bench__zone.right { grid-area: right; flex-direction: column; }
+.bench__gun { grid-area: gun; margin: 0; display: grid; gap: 4px; text-align: center; }
+.bench__gun .gimg--gun { height: 260px; background: none; border: 0; }
+.bench__gun .gimg--gun img { width: 100%; height: 100%; object-fit: contain; }
+.gunart { --gunart-high: 380px; position: relative; width: 100%; margin: 0 auto; }
+.gunart img { position: absolute; height: auto; max-width: none; transform-origin: 0 0; filter: brightness(1.25); pointer-events: none; user-select: none; }
+.gunart img.on { filter: brightness(1.7) drop-shadow(0 0 3px var(--gear)); }
+.gunart__hit { position: absolute; cursor: pointer; border-radius: var(--corner); }
+.gunart__hit:hover, .gunart__hit.on { outline: 1px dashed var(--gear); }
+.gunart__plus { position: absolute; display: grid; place-items: center; width: 18px; height: 18px; margin: -9px 0 0 -9px; cursor: pointer; border: 1px dashed var(--quiet); border-radius: 50%; background: var(--panel); color: var(--quiet); font-size: 13px; line-height: 1; opacity: .75; }
+.gunart__plus:hover, .gunart__plus.on { opacity: 1; border-color: var(--gear); color: var(--gear); }
+.bench__foot { grid-area: foot; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
+.bench__tile { all: unset; box-sizing: border-box; cursor: pointer; width: 116px; min-height: 112px; padding: 6px; display: grid; justify-items: center; align-content: start; gap: 2px; text-align: center; background: var(--canvas); border: var(--boundary); border-radius: var(--corner); transition: background-color var(--fade); }
+.bench__tile:hover { background: var(--well); }
+.bench__tile:focus-visible, .bench__row:focus-visible { outline: var(--ring); outline-offset: 2px; }
+.bench__tile.on { border-color: var(--gear); box-shadow: inset 0 0 0 1px var(--gear); }
+.bench__tile.empty { border-style: dashed; color: var(--quiet); }
+.bench__tile.need { border-color: var(--danger); color: var(--danger); }
+.bench__slot { font: var(--caption); font-size: 11px; color: var(--quiet); }
+.bench__plus { display: grid; place-items: center; width: 40px; height: 40px; font-size: 24px; }
+.bench__name { font-weight: 600; font-size: 13px; line-height: 16px; overflow-wrap: anywhere; }
+.bench__fx { display: grid; font-size: 12px; line-height: 15px; font-variant-numeric: tabular-nums; }
+.bench__list { display: flex; flex-direction: column; gap: 8px; min-height: 0; height: 720px; max-height: 85vh; position: sticky; top: 8px; border: var(--boundary); border-radius: var(--corner); background: var(--canvas); padding: 12px; }
+.bench__list h3:focus { outline: none; }
+.bench__listhead { display: grid; gap: 8px; }
+.bench__listhead p { margin: 0; }
+.bench__listhead > .btn { justify-self: start; text-align: left; }
+.bench__scroll { overflow-y: auto; min-height: 0; flex: 1; overscroll-behavior: contain; }
+.bench__scroll h4 { margin: 8px 0 4px; }
+.bench__row { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; min-height: 56px; padding: 6px 4px; border-bottom: var(--divider); }
+.bench__row:hover:not(:disabled) { background: var(--well); }
+.bench__row:disabled { cursor: not-allowed; opacity: .6; }
+.bench__row.locked .gimg { opacity: .55; }
+.bench__info { display: grid; min-width: 0; }
+.bench__info b { font-weight: 600; font-size: 14px; line-height: 18px; overflow-wrap: anywhere; }
+.bench__off { color: var(--warning); }
+.bench__nums { display: grid; text-align: right; font-size: 13px; line-height: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 1100px) { .bench__area.open { grid-template-columns: minmax(0, 1fr) 340px; } }
+@media (max-width: 800px) {
+  .bench__area.open { grid-template-columns: minmax(0, 1fr); }
+  .bench__board { grid-template-columns: minmax(0, 1fr); grid-template-areas: "gun" "top" "left" "bottom" "right" "foot"; gap: 8px; }
+  .bench__zone, .bench__zone.left, .bench__zone.right { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bench__tile { width: 100%; }
+  .bench__armor { gap: 4px; }
+  .bench__armor b { font-size: 20px; line-height: 24px; }
+  .bench__armor small { font-size: 12px; }
+  .bench__armor .label { font-size: 10px; letter-spacing: 0; white-space: nowrap; }
+  .bench__armor .small { font-size: 12px; white-space: nowrap; }
+  .bench__armor button { padding: 6px 4px; }
+  .gunart__plus { display: none; }
+  .bench__gun .gimg--gun { height: 150px; }
+  .gunart { --gunart-high: 240px; }
+  .bench__stats { display: grid; grid-template-columns: 1fr 1fr; }
+  .bench__stats dd { flex-wrap: wrap; gap: 0 8px; }
+  .bench__stats dd b { font-size: 26px; line-height: 30px; }
+  .bench__list { position: fixed; inset: auto 0 0; z-index: 40; height: 72dvh; max-height: none; border-radius: 0; box-shadow: var(--float); }
+}
+
 /* Season 2 perk planner */
 .s2caveat { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin-bottom: 16px; border-radius: var(--corner); background: var(--gear-bg); color: var(--text); border-left: 3px solid var(--gear-mid); }
 .s2builds { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }

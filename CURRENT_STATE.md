@@ -35,6 +35,15 @@ Last updated: 2026-12-26.
 
 ## Views
 
+- **Gun builder** (`#/guns[/<gun-id>]`; `src/views/GunsView.tsx`, `src/lib/gunBuild.ts`, `src/lib/gunData.ts`, tests `tests/gun-build.test.ts`): pick a gun, then compare Stock, Best now (your trader levels, done quests, and the flea market) and Meta (everything unlocked).
+  - Rule: the lowest recoil without overswing. Overswing: loaded weight x (1 - ergonomics / 100) over 3 kg, with 15% less ergonomics for gear. The rule comes from EFTForge and tarkov-weapon-optimizer; Battlestate has not published it. The player can set a higher ergonomics minimum, and silenced or not silenced. A silenced build has exactly one silencer.
+  - Sight: the player picks one exact sight for each gun. The solver then builds around it, with a mount when it needs one. No pick: no sight.
+  - Workbench (`src/components/GunBench.tsx`, `src/components/GunPanel.tsx`, `src/lib/gunEdit.ts`, tests `tests/gun-edit.test.ts`): a tile for each slot, empty slots too, and lists for parts, sights, and ammo that show the change before a swap. Edits stay in this browser, one for each gun, start build, and set of choices.
+  - Time to kill (`src/lib/gunTtk.ts`, tests `tests/gun-ttk.test.ts`): the shot with at least a 50% chance of a kill, for the picked ammo and each armor class. The formulas come from the community. Limits: all shots hit one place, close range, new armor, no soft armor behind the plate. Guns that are not full auto show shots, not time, because the feed has no real fire rate for them.
+  - Gun picture (`src/components/GunArt.tsx`, `src/lib/gunArt.ts`, `src/data/gun-art.json`, tests `tests/gun-art.test.ts`): our own drawing from the tarkov.dev picture of each part. `scripts/gun-art/` works out the size, angle, and joining points from the factory guns. Run it again after a patch adds parts; see its README. Without data for a gun, the page shows the closest factory build.
+  - Data: `scripts/build_guns.py` (nightly) writes `gun-parts.json` (all modes) and `gun-offers-<mode>.json`. The Seasonal flea prices in the feed are in euros; the script converts them.
+  - Seasonal uses the same "flea locked" setting as the Items tab.
+
 - **Hideout timers**: each player can start, pause and dismiss up to 16 timers per mode. Craft and construction presets use base times. Enter the fuel time from the generator. Exfil shows reminders on open pages and in the raid list. Timers use the device clock and do not automate the game.
 
 - **Review raid** lists your available story steps and active quests on the raid map. Select completed entries before you exit. Exfil does not infer completions.
