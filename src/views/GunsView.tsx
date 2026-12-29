@@ -1,12 +1,14 @@
 import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ItemArt } from '../components/GameImage';
 import { Choice } from '../components/Choice';
+import { Fold } from '../components/Fold';
 import { GunBench } from '../components/GunBench';
 import { Toggle, WarnIcon } from '../components/ui';
 import { useTaskData } from '../data/traderTaskData';
 import { useGunData } from '../hooks/useGunData';
 import type { Route } from '../hooks/useRoute';
 import { rub } from '../lib/crafts';
+import { readSetting, writeSetting } from '../lib/browserStorage';
 import { ergoNeeded, flat, type Fitted } from '../lib/gunBuild';
 import { GEAR, META, nextSteps, planGun, type Access, type Armory, type GunGoal, type Plan, type Step } from '../lib/gunData';
 import { assemble, bill, fits, fitSight, sameBuild, type BillRow } from '../lib/gunEdit';
@@ -48,9 +50,9 @@ function Picker({ armory, who, go }: { armory: Armory; who: Access; go: Props['g
   }).sort((a, b) => a.g.n.localeCompare(b.g.n)), [armory, who]);
   const kinds = TYPES.find(([t]) => t === type)?.[1];
   const shown = rows.filter((r) => (!kinds || kinds.includes(r.g.k)) && (!q || `${r.g.n} ${r.g.f}`.toLowerCase().includes(q)));
-  const group = (title: string, list: typeof rows) => (list.length ? (
-    <section className="card pad strip" data-domain="gear">
-      <div className="sectionhead"><h2 className="h3">{title}</h2><span className="count">{list.length}</span></div>
+  const available = shown.filter((r) => r.price != null);
+  const locked = shown.filter((r) => r.price == null);
+  const tiles = (list: typeof rows) => (
       <ul className="guns__grid">
         {list.map((r) => (
           <li key={r.id}>
@@ -62,6 +64,11 @@ function Picker({ armory, who, go }: { armory: Armory; who: Access; go: Props['g
           </li>
         ))}
       </ul>
+  );
+  const group = (title: string, list: typeof rows) => (list.length ? (
+    <section className="card pad strip" data-domain="gear">
+      <div className="sectionhead"><h2 className="h3">{title}</h2><span className="count">{list.length}</span></div>
+      {tiles(list)}
     </section>
   ) : null);
   return (
@@ -72,8 +79,13 @@ function Picker({ armory, who, go }: { armory: Armory; who: Access; go: Props['g
           {TYPES.map(([t]) => <button key={t} type="button" aria-pressed={type === t} className={`lootchip${type === t ? ' on' : ''}`} onClick={() => setType(type === t ? null : t)}>{t}</button>)}
         </span>
       </div>
-      {group('You can buy now', shown.filter((r) => r.price != null))}
-      {group('Locked', shown.filter((r) => r.price == null))}
+      {!q && locked.length > 0 && (
+        <section className="card strip" data-domain="gear" aria-label="Locked guns">
+          <Fold title="Locked" count={String(locked.length)}>{tiles(locked)}</Fold>
+        </section>
+      )}
+      {group('You can buy now', available)}
+      {q && group('Locked', locked)}
       {shown.length ? null : <p className="muted">No gun matches. Try a shorter name.</p>}
     </>
   );
@@ -252,9 +264,9 @@ export function GunsView({ gunParam, go, progress, mode }: Props) {
   const { armory, error } = useGunData(mode);
   const { data: tasks, error: taskError } = useTaskData(mode);
   const [goal, setGoalState] = useState(loadGoal);
-  const setGoal = (g: Saved) => { window.localStorage.setItem(GOAL_KEY, JSON.stringify(g)); setGoalState(g); };
-  const [fleaLocked, setFleaLockedState] = useState(() => window.localStorage.getItem(FLEA_LOCKED_KEY) !== '0');
-  const setFleaLocked = (on: boolean) => { window.localStorage.setItem(FLEA_LOCKED_KEY, on ? '1' : '0'); setFleaLockedState(on); };
+  const setGoal = (g: Saved) => { writeSetting(GOAL_KEY, JSON.stringify(g)); setGoalState(g); };
+  const [fleaLocked, setFleaLockedState] = useState(() => readSetting(FLEA_LOCKED_KEY) !== '0');
+  const setFleaLocked = (on: boolean) => { writeSetting(FLEA_LOCKED_KEY, on ? '1' : '0'); setFleaLockedState(on); };
   const seasonal = mode === 'seasonal';
 
   // The levels that the player set, or the lowest levels that their quests show.

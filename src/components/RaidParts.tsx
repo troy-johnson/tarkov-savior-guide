@@ -9,6 +9,7 @@ import type { MapIntel } from '../data/mapIntel';
 import type { KeyRow, KeyUse, MapLoot } from '../data/mapLoot';
 import { usePacked } from '../hooks/usePacked';
 import { useState } from 'react';
+import { readSetting, writeSetting } from '../lib/browserStorage';
 import { filterBring, stepKeys, type BringLine, type BringSource } from '../lib/bring';
 import { conditionsOnly, needFor, type ExtractNeed } from '../lib/extractNeeds';
 import type { StepView } from '../types';
@@ -58,7 +59,7 @@ export function BringList({ lines, packKey, map, needs = [], season }: { lines: 
   const { packed, toggle, clear } = usePacked(packKey);
   const imgData = useImageData();
   const [show, setShowState] = useState(readShow);
-  const setShow = (src: BringSource, on: boolean) => setShowState((s) => { const n = { ...s, [src]: on }; window.localStorage.setItem(SHOW_KEY, JSON.stringify(n)); return n; });
+  const setShow = (src: BringSource, on: boolean) => setShowState((s) => { const n = { ...s, [src]: on }; writeSetting(SHOW_KEY, JSON.stringify(n)); return n; });
   const rulesOnly = conditionsOnly(needs);
   if (!lines.length && !rulesOnly.length) return <p className="small muted">No keys or special equipment for the story steps and active trader quests on {map}.</p>;
   const count = (src: BringSource) => lines.filter((l) => l.from.some((f) => f.src === src)).length + (src === 'extract' ? rulesOnly.length : 0);
@@ -147,8 +148,8 @@ export function LootTypes({ loot, overlays, set }: { loot: MapLoot | null; overl
 const USE_LABEL: Record<KeyUse, string> = { now: 'Needed now', story: 'Story', quest: 'Quests', extract: 'Extract', loot: 'Loot', other: 'Other' };
 const KEY_SHOW = 'tarkov-savior-guide-key-show';
 export function KeysCard({ rows, map }: { rows: KeyRow[]; map: string }) {
-  const [show, setShowState] = useState<KeyUse | 'all'>(() => (window.localStorage.getItem(KEY_SHOW) as KeyUse | null) ?? 'all');
-  const setShow = (u: KeyUse | 'all') => { window.localStorage.setItem(KEY_SHOW, u); setShowState(u); };
+  const [show, setShowState] = useState<KeyUse | 'all'>(() => (readSetting(KEY_SHOW) as KeyUse | null) ?? 'all');
+  const setShow = (u: KeyUse | 'all') => { writeSetting(KEY_SHOW, u); setShowState(u); };
   const count = (u: KeyUse) => rows.filter((r) => r.uses.includes(u)).length;
   const shown = show === 'all' ? rows : rows.filter((r) => r.uses.includes(show));
   const imgData = useImageData();

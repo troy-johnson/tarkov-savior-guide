@@ -129,7 +129,7 @@ export function OverviewView({ storyQuests, allSteps, warnings, ending, onEnding
   if (data) {
     const { collector, prerequisites } = collectorTasks(data.tasks, mine.side);
     if (collector && prerequisites.length && (mine.side || !prerequisites.some(t => t.faction))) {
-      otherGoals.push({ title: 'Collector (Kappa) prerequisites', href: '#/goals', count: {
+      otherGoals.push({ title: 'Collector (Kappa) prerequisites', href: '#/goals/plans', count: {
         done: prerequisites.filter(t => mine.statusOf(t.id) === 'done').length, total: prerequisites.length,
       } });
     }
@@ -143,7 +143,7 @@ export function OverviewView({ storyQuests, allSteps, warnings, ending, onEnding
   }
   if (achievements) {
     const ticks = tickedAchievements(mine.records);
-    otherGoals.push({ title: 'Achievements ticked', href: '#/goals', count: {
+    otherGoals.push({ title: 'Achievements ticked', href: '#/goals/achievements', count: {
       done: achievements.achievements.filter(a => ticks.has(a.id)).length, total: achievements.achievements.length,
     } });
   }
