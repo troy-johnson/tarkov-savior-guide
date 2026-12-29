@@ -55,6 +55,7 @@ type Props = {
   docs: DocsSquad | null;
   // Seasonal mode: Season 2 rules banner and extract reports.
   seasonal?: boolean;
+  fleaLocked: boolean;
   // Squad players' live raid state from the Exfil tray app (null in solo mode), and whether the app's dialog is open.
   live?: LivePlayer[] | null;
   dialogOpen?: boolean;
@@ -67,7 +68,7 @@ type RailTab = 'todo' | 'prepare' | 'intel';
 const TAB_KEY = 'tarkov-savior-guide-rail-tab';
 const readTab = (): RailTab => { const t = readSetting(TAB_KEY); return t === 'prepare' || t === 'intel' ? t : 'todo'; };
 
-export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, docs, seasonal = false, live = null, dialogOpen = false }: Props) {
+export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, stepParam, go, actions, runId, players, me, progressByPlayer, dataMode: mode, docs, seasonal = false, fleaLocked, live = null, dialogOpen = false }: Props) {
   const summaries = useMemo(() =>
     RAID_MAPS.map((map) => {
       const here = allSteps.filter((s) => pending(s) && stepMaps(s).includes(map));
@@ -173,7 +174,7 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
           <LiveChips live={live} />
           {live && selectedPick?.total ? <span className="small">{raid.squad.map(p => `${p.name}: ${selectedPick.counts.get(p.id) ?? 0}`).join(' · ')}</span> : null}
         </div>
-        {seasonal ? <SeasonRulesBanner /> : null}
+        {seasonal ? <SeasonRulesBanner fleaLocked={fleaLocked} /> : null}
       </section>
 
       <div className={`planner-grid${wide ? ' wide' : ''}`}>

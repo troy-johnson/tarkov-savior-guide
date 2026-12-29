@@ -2,7 +2,9 @@
 
 New session? Read `docs/HANDOFF.md` first.
 
-Last updated: 2026-12-28.
+Last updated: 2026-12-29.
+
+**Seasonal flea market:** The Seasonal page shows the global fuel counter from `counter-worker/`. The 8 million liter goal asks a player to check in game. The confirmation or manual switch saves one Seasonal mark per player; the newest squad mark wins. The browser uses its previous switch setting until a player makes a mark. The new Worker needs a separate deployment.
 
 **Compact pages:** Quests groups levels, advice, and catch-up above the list. Links to set levels open the levels row. The starter checklist, past Intel events, and Profit and Circle explanations start closed. Hideout keeps timers visible and folds the add form. This browser remembers quest setup and advice, the checklist, and the Profit and Circle explanations.
 
@@ -107,7 +109,7 @@ The UI uses [Exfil C, "field kit"](docs/design-system.md) (2026-12-11). It repla
   - Story pins sit above other markers. Phones start In raid without bosses; a saved layer choice wins.
   - A tap on a Q marker scrolls the list to that quest.
   - Packed ticks are separate per game mode and player (`src/lib/packed.ts`). PvP keeps the old browser key. **Clear packed** clears the list of the current map.
-  - Seasonal Items has a **Flea locked** switch, on by default and saved in the browser. While it is on, the advice names traders only. Turn it off when the global fuel task opens the flea market. Seasonal prices are PvP reference prices; Profit and Circle say so.
+   - Seasonal Items has a **Flea locked** switch. While it is on, the advice names traders only. Guns shares the switch, and Circle uses it as the default for each visit. Seasonal prices are PvP reference prices.
   - **Start raid** sits directly under the map choices. Raid history sits below the map.
 - **Season 2 rules in Seasonal mode** (`src/lib/seasonExtracts.ts`, `src/hooks/useSeasonExtracts.ts`, `src/components/SeasonExtractsCard.tsx`): only when the header switch is on Seasonal. PvP and PvE do not change.
   - The raid planner shows a rules banner (no insurance, extracts limited, flea locked until a global task, meds and food scarce) with a link to `#/season`.

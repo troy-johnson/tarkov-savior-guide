@@ -1185,6 +1185,25 @@ button.routelist__t:disabled { cursor: default; }
 /* Season 2 rules (Seasonal mode): planner banner, extract reports, starter checklist */
 .s2rules { border-radius: var(--corner); background: var(--season-bg); border: 1px solid var(--season-mid); }
 .s2rules .fold__title { color: var(--season); }
+.flea-counter { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; overflow-wrap: anywhere; }
+.flea-counter__row { display: flex; gap: 4px 12px; align-items: center; flex-wrap: wrap; }
+.flea-counter.flea-counter--open { flex-direction: row; align-items: center; gap: 12px; }
+.flea-counter--open .btn { flex: none; }
+.flea-counter .btn, .flea-counter__row .btn, .flea-counter__link { min-height: 44px; }
+.flea-counter__link { display: inline-flex; align-items: center; }
+.flea-counter__bar {
+  appearance: none;
+  width: min(100%, 400px);
+  height: 8px;
+  border: 0;
+  border-radius: var(--corner);
+  background: var(--well);
+  accent-color: var(--season);
+  overflow: hidden;
+}
+.flea-counter__bar::-webkit-progress-bar { background: var(--well); }
+.flea-counter__bar::-webkit-progress-value { background: var(--season); }
+.flea-counter__bar::-moz-progress-bar { background: var(--season); }
 .extract.s2-unconfirmed { border-style: dashed; }
 .extract.s2-closed { background: var(--well); color: var(--inactive); border-color: var(--inactive); }
 .extract.s2-closed::after { content: "×"; margin-left: 1px; color: var(--danger); }

@@ -14,7 +14,7 @@ import { taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
 // Cultist Circle (#/circle): the cheapest items to reach a sacrifice value, at the prices of the header game mode.
-type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode; seasonal?: boolean };
+type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode; seasonal?: boolean; fleaLocked: boolean };
 
 const STORE = 'tarkov-savior-guide-circle';
 const WIKI = 'https://escapefromtarkov.fandom.com/wiki/Hideout#Cultist_Circle';
@@ -58,9 +58,11 @@ function useCircleData(mode: GameMode) {
 
 const rub = (n: number) => `${Math.round(n).toLocaleString()} ₽`;
 
-export function CircleView({ players, me, progressByPlayer, dataMode: mode, seasonal = false }: Props) {
+export function CircleView({ players, me, progressByPlayer, dataMode: mode, seasonal = false, fleaLocked }: Props) {
   const { data, index, error } = useCircleData(mode);
   const [s, setS] = useState<Settings>(loadSettings);
+  const [seasonalOverride, setSeasonalOverride] = useState<boolean | null>(null);
+  useEffect(() => { if (!seasonal) setSeasonalOverride(null); }, [seasonal]);
   const set = (patch: Partial<Settings>) => setS((old) => {
     const next = { ...old, ...patch };
     try { window.localStorage.setItem(STORE, JSON.stringify(next)); } catch { /* Keep settings for this visit. */ }
@@ -86,7 +88,8 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode, seas
     return out;
   }, [index, players, me, progressByPlayer, mode]);
 
-  const flea = !s.noFlea;
+  const noFlea = seasonal ? seasonalOverride ?? fleaLocked : s.noFlea;
+  const flea = !noFlea;
   const list = useMemo(() => (data ? candidates(data, { flea, allowRituals: s.rituals, exclude: s.keepNeeded ? new Set(needed.keys()) : undefined }) : []),
     [data, flea, s.rituals, s.keepNeeded, needed]);
   const need = baseNeeded(s.target, s.amulet);
@@ -119,10 +122,9 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode, seas
         <span className="small muted">{seasonal ? 'PvP reference' : modeLabel} prices (switch the game mode in the header)</span>
         <span className="circle__warning small" role="note"><WarnIcon /> You lose the items you put in the Circle.</span>
       </div>
-      {seasonal ? <div className="s2caveat small" role="note"><WarnIcon /><span>Turn on “No flea market” while the Seasonal flea market is locked.</span></div> : null}
       <div className="card" data-domain="gear">
         <Fold title="How this works" storageKey="circle-explainer">
-          {seasonal ? <p className="small muted">The Seasonal flea market starts locked and uses only euros. The costs here use PvP prices.</p> : null}
+          {seasonal ? <p className="small muted">The Seasonal flea market uses euros only. Costs here use PvP prices.</p> : null}
           <p className="small muted">
             Put up to {SLOTS} items in the circle (a 9×6 grid). The game adds up their base values (not the flea price). At {rub(400_000)} or more, there is a 25% chance of a
             6 h ritual that gives items for your active quests and unbuilt hideout levels; otherwise the ritual takes 14 h. At {rub(350_001)} or more, the ritual takes 14 h with a higher
@@ -143,7 +145,7 @@ export function CircleView({ players, me, progressByPlayer, dataMode: mode, seas
             <button key={x.value} type="button" role="radio" aria-checked={s.target === x.value} className={`lootchip${s.target === x.value ? ' on' : ''}`} onClick={() => set({ target: x.value })}>{x.label}</button>
           ))}
         </span>
-        <Toggle on={s.noFlea} label="No flea market (trader prices only)" onChange={(v) => set({ noFlea: v })} />
+        <Toggle on={noFlea} label="No flea market (trader prices only)" onChange={(v) => seasonal ? setSeasonalOverride(v) : set({ noFlea: v })} />
         <Toggle on={s.keepNeeded} label="Keep items the squad still needs" onChange={(v) => set({ keepNeeded: v })} />
         <Toggle on={s.amulet} label="Sacred Amulet (+15%)" onChange={(v) => set({ amulet: v })} />
         <Toggle on={s.rituals} label="Allow special-ritual items" onChange={(v) => set({ rituals: v })} />
