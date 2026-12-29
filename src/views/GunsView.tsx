@@ -3,12 +3,13 @@ import { ItemArt } from '../components/GameImage';
 import { Choice } from '../components/Choice';
 import { Fold } from '../components/Fold';
 import { GunBench } from '../components/GunBench';
-import { Toggle, WarnIcon } from '../components/ui';
+import { WarnIcon } from '../components/ui';
+import { FleaSwitch, type FleaMarket } from '../components/FleaMarket';
 import { useTaskData } from '../data/traderTaskData';
 import { useGunData } from '../hooks/useGunData';
 import type { Route } from '../hooks/useRoute';
 import { rub } from '../lib/crafts';
-import { readSetting, writeSetting } from '../lib/browserStorage';
+import { writeSetting } from '../lib/browserStorage';
 import { ergoNeeded, flat, type Fitted } from '../lib/gunBuild';
 import { GEAR, META, nextSteps, planGun, type Access, type Armory, type GunGoal, type Plan, type Step } from '../lib/gunData';
 import { assemble, bill, fits, fitSight, sameBuild, type BillRow } from '../lib/gunEdit';
@@ -20,9 +21,8 @@ import type { StepProgressRecord } from '../types';
 
 // Gun builder (#/guns): pick a gun, then see its stock build, the best build that you can buy now, and the best build
 // with everything unlocked. The build rule is in lib/gunBuild.ts.
-type Props = { gunParam?: string; go: (r: Route) => void; progress: Record<string, StepProgressRecord>; mode: PlayMode };
+type Props = { gunParam?: string; go: (r: Route) => void; progress: Record<string, StepProgressRecord>; mode: PlayMode; flea: FleaMarket };
 
-const FLEA_LOCKED_KEY = 'tarkov-savior-guide-seasonal-flea-locked'; // Shared with the Items tab.
 const EDITS_KEY = 'tarkov-savior-guide-gun-edits';
 const GOAL_KEY = 'tarkov-savior-guide-gun-goal';
 const TYPES: Array<[string, string[]]> = [
@@ -260,14 +260,13 @@ function GunPage({ armory, gun, who, goal, onSight }: { armory: Armory; gun: str
   );
 }
 
-export function GunsView({ gunParam, go, progress, mode }: Props) {
+export function GunsView({ gunParam, go, progress, mode, flea }: Props) {
   const { armory, error } = useGunData(mode);
   const { data: tasks, error: taskError } = useTaskData(mode);
   const [goal, setGoalState] = useState(loadGoal);
   const setGoal = (g: Saved) => { writeSetting(GOAL_KEY, JSON.stringify(g)); setGoalState(g); };
-  const [fleaLocked, setFleaLockedState] = useState(() => readSetting(FLEA_LOCKED_KEY) !== '0');
-  const setFleaLocked = (on: boolean) => { writeSetting(FLEA_LOCKED_KEY, on ? '1' : '0'); setFleaLockedState(on); };
   const seasonal = mode === 'seasonal';
+  const fleaLocked = flea.locked;
 
   // The levels that the player set, or the lowest levels that their quests show.
   const mine = useMemo(() => {
@@ -302,7 +301,7 @@ export function GunsView({ gunParam, go, progress, mode }: Props) {
       <div className="card pad guns__controls">
         {gun ? <Choice label="Minimum ergonomics" options={ERGO} value={goal.minErgo} onChange={(minErgo) => setGoal({ ...goal, minErgo })} /> : null}
         {gun ? <Choice label="Silencer" options={[[false, 'Not silenced'], [true, 'Silenced']] as const} value={goal.silenced} onChange={(silenced) => setGoal({ ...goal, silenced })} /> : null}
-        {seasonal ? <Toggle on={fleaLocked} label="Flea market locked" onChange={setFleaLocked} /> : null}
+        {seasonal ? <FleaSwitch flea={flea} label="Flea market locked" /> : null}
         <p className="small muted">
           Your levels: player {who.level} · {armory.sellers.map((t) => `${t.name} ${who.ll[t.id]}`).join(' · ')}
         </p>

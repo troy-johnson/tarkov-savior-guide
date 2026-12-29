@@ -1185,6 +1185,12 @@ button.routelist__t:disabled { cursor: default; }
 /* Season 2 rules (Seasonal mode): planner banner, extract reports, starter checklist */
 .s2rules { border-radius: var(--corner); background: var(--season-bg); border: 1px solid var(--season-mid); }
 .s2rules .fold__title { color: var(--season); }
+.flea-market { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; overflow-wrap: anywhere; }
+.flea-market__row { display: flex; gap: 4px 12px; align-items: center; flex-wrap: wrap; }
+.flea-market.flea-market--open { flex-direction: row; align-items: center; gap: 12px; }
+.flea-market--open .btn { flex: none; }
+.flea-market .btn, .flea-market__link { min-height: 44px; }
+.flea-market__link { display: inline-flex; align-items: center; }
 .extract.s2-unconfirmed { border-style: dashed; }
 .extract.s2-closed { background: var(--well); color: var(--inactive); border-color: var(--inactive); }
 .extract.s2-closed::after { content: "×"; margin-left: 1px; color: var(--danger); }

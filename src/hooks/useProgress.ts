@@ -10,6 +10,7 @@ import { HIDEOUT_KEY } from '../lib/hideout';
 import { TIMER_KEY } from '../lib/hideoutTimers';
 import { CHECKLIST_KEY, PERKS_KEY } from '../lib/season2';
 import { isExtractsRecordId } from '../lib/seasonExtracts';
+import { FLEA_KEY, FLEA_RAW_KEY, fleaMarkTime, newestFleaMark } from '../lib/fleaMarket';
 import { DOCS_KEY } from '../lib/battlepass';
 import { ACH_KEY } from '../lib/goals';
 import { WISH_KEY } from '../lib/wishlist';
@@ -260,6 +261,18 @@ export function useProgress() {
     commit(player, { [key]: { ...rec, ...changes, updated_at: new Date().toISOString() } });
   }, [commit, me, runId]);
 
+  const setFleaLocked = (locked: boolean) => {
+    if (mode !== 'seasonal' || !me) return;
+    const newest = newestFleaMark(players, ref.current);
+    commit(me, {
+      [FLEA_RAW_KEY]: {
+        ...createDefaultProgress(runId, FLEA_RAW_KEY),
+        current_note: locked ? 'locked' : 'open',
+        updated_at: fleaMarkTime(newest, Date.now()),
+      },
+    });
+  };
+
   // Sets one status on many records at once (story steps with their linked steps, or trader quest keys).
   const setStatusMany = useCallback((ids: string[], status: StepStatus, player = me) => {
     const now = new Date().toISOString();
@@ -327,19 +340,21 @@ export function useProgress() {
     const next: ProgressMap = {};
     const unknown: string[] = [];
     for (const row of rows as Array<Partial<StepProgressRecord>>) {
-      if (typeof row?.step_id !== 'string' || !isKnownId(row.step_id)) { unknown.push(String(row?.step_id)); continue; }
+      const flea = row?.step_id === FLEA_KEY && modeRef.current === 'seasonal';
+      if (typeof row?.step_id !== 'string' || (!flea && !isKnownId(row.step_id))) { unknown.push(String(row?.step_id)); continue; }
       // Live raid state belongs to no mode and is kept as it is (replaceMode keeps it).
       if (row.step_id === LIVE_RAID_KEY) continue;
       next[row.step_id] = {
         run_id: runId, step_id: row.step_id,
-        status: row.status && VALID_STATUSES.has(row.status) ? row.status : 'not_started',
+        status: !flea && row.status && VALID_STATUSES.has(row.status) ? row.status : 'not_started',
         current_note: typeof row.current_note === 'string' ? row.current_note : '',
-        updated_at: typeof row.updated_at === 'string' ? row.updated_at : new Date().toISOString(),
+        updated_at: typeof row.updated_at === 'string' ? row.updated_at : flea ? '' : new Date().toISOString(),
         substeps: row.substeps && typeof row.substeps === 'object' ? row.substeps : undefined,
       };
     }
     replaceMine(next);
-    return { loaded: Object.keys(next).length, unknown };
+    const loadedFlea = Object.hasOwn(next, FLEA_KEY);
+    return { loaded: Object.keys(next).length - Number(loadedFlea), loadedFlea, unknown };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me, runId, session]);
 
@@ -443,7 +458,7 @@ export function useProgress() {
     progressByPlayer: modeProgress, rawProgress: progressByPlayer, mode, setMode,
     run: { id: session ? (players.find((p) => p.id === me)?.name ?? 'Squad') : runId },
     session, players, me, sync, finishChapter, importQuests,
-    setStatus, setStatusMany, openPrereqs, setSubstep, updateStep, updateRaw, exportProgress, importProgress, selectRun,
+    setStatus, setStatusMany, openPrereqs, setSubstep, updateStep, updateRaw, setFleaLocked, exportProgress, importProgress, selectRun,
     startSquad, openSquad, chooseMe, joinAs, leaveSquad,
   };
 }

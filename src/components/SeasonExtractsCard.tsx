@@ -43,12 +43,12 @@ export function SeasonExtractsCard({ map, season }: { map: string; season: Seaso
 }
 
 // Seasonal mode: the Season 2 global rules that change how to plan a raid. Links to the Season 2 page.
-export function SeasonRulesBanner() {
+export function SeasonRulesBanner({ fleaLocked }: { fleaLocked: boolean }) {
   return (
     <div className="s2rules small" role="note" aria-label="Season 2 rules">
       <Fold title="Season 2 rules" summary="No insurance. Limited extracts. Cars cost euros. Bring a UN radio." attention>
         <p>Extracts are limited on seven maps. Without a UN radio, any kill makes the UN hostile.</p>
-        <p>The flea market stays locked until the fuel task is done. It uses euros only. Meds and food are scarce.</p>
+        <p>The flea market is {fleaLocked ? 'locked' : 'open'}. It uses euros only. Meds and food are scarce.</p>
         <a className="btn" href="#/season">Seasonal starter checklist</a>
       </Fold>
     </div>

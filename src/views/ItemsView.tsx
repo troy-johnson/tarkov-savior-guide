@@ -1,21 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
 import { Fold } from '../components/Fold';
+import { FleaSwitch, type FleaMarket } from '../components/FleaMarket';
 import { wishes, wishKey } from '../lib/wishlist';
 import { HowToGet } from '../components/HowToGet';
 import { useRoute } from '../hooks/useRoute';
 import { ItemTrend } from '../components/Trends';
-import { Toggle, WarnIcon } from '../components/ui';
+import { WarnIcon } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import { HIDEOUT_KEY, parseHideout } from '../lib/hideout';
 import { advise, itemsToKeep, needsInMode, openNeeds, searchItems, type ItemsIndex, type Need, type PriceFile } from '../lib/items';
-import { readSetting, writeSetting } from '../lib/browserStorage';
 import type { Player } from '../lib/squad';
 import { LEVELS_KEY, parseLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
 // dataMode: price set, follows the header game mode (Seasonal uses PvP prices).
-type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode; seasonal?: boolean; setNote: (key: string, note: string) => void };
+type Props = { players: Player[]; me: string; progressByPlayer: Record<string, Record<string, StepProgressRecord>>; dataMode: GameMode; seasonal?: boolean; setNote: (key: string, note: string) => void; flea: FleaMarket };
 
 let indexCache: ItemsIndex | null = null;
 const priceCache: Partial<Record<GameMode, PriceFile>> = {};
@@ -35,7 +35,6 @@ function useItemsData(mode: GameMode) {
   return { index, prices, error };
 }
 
-const FLEA_LOCKED_KEY = 'tarkov-savior-guide-seasonal-flea-locked';
 const KEEP_PREVIEW = 8;
 const SEARCH_PREVIEW = 6;
 
@@ -45,12 +44,9 @@ function NeedList({ needs }: { needs: Need[] }) {
   return <>{needs.map((n, i) => <span key={i} className="need">{n.count}× {n.name}{n.fir ? <span className="fir">FIR</span> : null}</span>)}</>;
 }
 
-export function ItemsView({ players, me, progressByPlayer, dataMode: mode, seasonal = false, setNote }: Props) {
+export function ItemsView({ players, me, progressByPlayer, dataMode: mode, seasonal = false, setNote, flea }: Props) {
   const { index, prices, error } = useItemsData(mode);
-  // The Seasonal flea market starts locked. The player turns this off after the global fuel task opens it.
-  const [fleaLocked, setFleaLockedState] = useState(() => readSetting(FLEA_LOCKED_KEY) !== '0');
-  const setFleaLocked = (on: boolean) => { writeSetting(FLEA_LOCKED_KEY, on ? '1' : '0'); setFleaLockedState(on); };
-  const noFlea = seasonal && fleaLocked;
+  const noFlea = seasonal && flea.locked;
   const { route } = useRoute();
   const initial = route.view === 'items' ? route.query ?? '' : '';
   const [query, setQuery] = useState(initial);
@@ -143,8 +139,8 @@ export function ItemsView({ players, me, progressByPlayer, dataMode: mode, seaso
       </div>
       {seasonal ? (
         <div className="s2caveat small" role="note"><WarnIcon /><div>
-          The Seasonal flea market starts locked and uses only euros. The prices here come from PvP, so use them only as a reference.
-          <div><Toggle on={fleaLocked} label="Flea locked (advise traders only)" onChange={setFleaLocked} /></div>
+          The Seasonal flea market uses euros only. Prices here are a PvP reference.
+          <FleaSwitch flea={flea} label="Flea locked (advise traders only)" />
         </div></div>
       ) : null}
       <input ref={search} className="field itemsearch" type="search" aria-label="Search items" placeholder="Search items, e.g. gas analyzer" value={query} onChange={(e) => setQuery(e.target.value)} autoFocus />

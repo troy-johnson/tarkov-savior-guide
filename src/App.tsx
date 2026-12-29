@@ -8,6 +8,9 @@ import { TARGET_ENDING_KEY, endingLabel, parseEnding } from './lib/endings';
 import { fieldData } from './data/fieldData';
 import { questDataGamePatch, questDataVerifiedOn } from './data/tasks';
 import { useProgress } from './hooks/useProgress';
+import type { FleaMarket } from './components/FleaMarket';
+import { readSetting } from './lib/browserStorage';
+import { fleaIsLocked, LEGACY_FLEA_KEY, newestFleaMark } from './lib/fleaMarket';
 import { useRoute } from './hooks/useRoute';
 import type { StepStatus, StepView } from './types';
 import { JoinView } from './views/JoinView';
@@ -95,8 +98,8 @@ function App() {
     const ok = await ask({ title: 'Import progress', body: `Replace all progress in ${target} with ${file.name}?`, okLabel: 'Import' });
     if (!ok) { setImportMessage('Import cancelled. Nothing changed.'); return; }
     try {
-      const { loaded, unknown } = p.importProgress(await file.text());
-      setImportMessage(`Imported ${loaded} steps.${unknown.length ? ` Skipped ${unknown.length} unknown step IDs.` : ''}`);
+      const { loaded, loadedFlea, unknown } = p.importProgress(await file.text());
+      setImportMessage(`Imported ${loaded} steps.${loadedFlea ? ' Imported the flea market setting.' : ''}${unknown.length ? ` Skipped ${unknown.length} unknown step IDs.` : ''}`);
     } catch (e) {
       setImportMessage(`Import failed: ${e instanceof Error ? e.message : 'unknown error'}`);
     }
@@ -137,6 +140,12 @@ function App() {
   const savingTo = [myName, playModeLabel(p.mode)].filter(Boolean).join(' · ');
 
   const needsPick = session && !session.me && route.view !== 'join';
+  const mark = seasonal ? newestFleaMark(players, p.rawProgress) : null;
+  const locked = seasonal && fleaIsLocked(mark, readSetting(LEGACY_FLEA_KEY));
+  const flea: FleaMarket = {
+    locked, setLocked: p.setFleaLocked,
+    confirmedBy: mark?.player.id === me ? 'you' : mark?.player.name,
+  };
   // The raid screen has its own one-line header, and shows the dialog itself (it can be in the pop-out window).
   const inRaid = route.view === 'raid' && !needsPick;
   const showMenu = !inRaid;
@@ -157,7 +166,7 @@ function App() {
       {route.view === 'planner' && !needsPick ? (
         <PlannerView storyQuests={storyQuests} allSteps={allSteps} history={history} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
           players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={p.mode === 'seasonal'} docs={docs}
-          live={live} dialogOpen={Boolean(dialog)} />
+          live={live} dialogOpen={Boolean(dialog)} fleaLocked={locked} />
       ) : null}
       {route.view === 'raid' && !needsPick ? (
         <RaidView storyQuests={storyQuests} allSteps={allSteps} mapSlugParam={route.map} stepParam={route.step} go={go} actions={actions} runId={session ? session.squad : run.id}
@@ -187,15 +196,15 @@ function App() {
       ) : null}
       {route.view === 'intel' && !needsPick ? <IntelView dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'season' && !needsPick ? (
-        <SeasonView players={players} me={me} rawProgress={p.rawProgress} ask={ask}
+        <SeasonView players={players} me={me} rawProgress={p.rawProgress} ask={ask} flea={flea} isSquad={Boolean(session)}
           setPerks={(ids) => p.updateRaw(PERKS_RAW_KEY, { current_note: JSON.stringify(ids) })}
           seasonal={p.mode === 'seasonal'} onSeasonal={() => p.setMode('seasonal')}
           setChecklist={(ids) => p.updateRaw(CHECKLIST_RAW_KEY, { current_note: JSON.stringify(ids) })} />
       ) : null}
-      {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} setNote={actions.setNote} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} /> : null}
-      {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} /> : null}
-      {route.view === 'guns' && !needsPick ? <GunsView gunParam={route.gun} go={go} progress={p.progressByPlayer[me] ?? {}} mode={p.mode} /> : null}
-      {route.view === 'circle' && !needsPick ? <CircleView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} /> : null}
+      {route.view === 'items' && !needsPick ? <ItemsView players={players} me={me} progressByPlayer={p.progressByPlayer} setNote={actions.setNote} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} flea={flea} /> : null}
+      {route.view === 'profit' && !needsPick ? <ProfitView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} fleaLocked={locked} /> : null}
+      {route.view === 'guns' && !needsPick ? <GunsView gunParam={route.gun} go={go} progress={p.progressByPlayer[me] ?? {}} mode={p.mode} flea={flea} /> : null}
+      {route.view === 'circle' && !needsPick ? <CircleView players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'} seasonal={seasonal} fleaLocked={locked} /> : null}
       {route.view === 'goals' && !needsPick ? <GoalsView tab={route.tab} players={players} me={me} progressByPlayer={p.progressByPlayer} dataMode={p.mode === 'pve' ? 'pve' : 'regular'}
         key={JSON.stringify([session?.squad, me, run.id, p.mode])} setCheck={p.setSubstep}
         modeLabel={`${playModeLabel(p.mode)} progress${p.mode === 'seasonal' ? ' (prestige list from PvP)' : ''}`} setTick={(id, done) => p.setStatus(achKey(id), done ? 'done' : 'not_started')} /> : null}

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import raw from '../data/season2.json';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { Fold } from '../components/Fold';
+import { FleaMarketCard, type FleaMarket } from '../components/FleaMarket';
 import { WarnIcon } from '../components/ui';
 import { CHECKLIST_IDS, CHECKLIST_RAW_KEY, STARTER_CHECKLIST, toggleChecked, CREATOR_BUILDS, CREATOR_VIDEOS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, unevenText, type Modifier, type Season2File } from '../lib/season2';
 import type { Player } from '../lib/squad';
@@ -27,6 +28,8 @@ type Props = {
   setChecklist: (ids: string[]) => void;
   onSeasonal: () => void;
   ask: (o: ConfirmOptions) => Promise<boolean>;
+  flea: FleaMarket;
+  isSquad: boolean;
 };
 
 function Effect({ m }: { m: Modifier }) {
@@ -60,9 +63,14 @@ function Build({ name, isMe, picks, onClear }: { name: string; isMe: boolean; pi
 }
 
 type Member = { id: string; name: string; isMe: boolean; picks: string[]; checked: string[] };
+const OPEN_CHECKLIST_TEXT: Record<string, string> = {
+  'keep-fir': 'Keep found-in-raid items that you still need for quests or the hideout.',
+  'fuel-task': 'The flea market is open. Check Peacekeeper’s task in game before you hand in more fuel.',
+  'buy-traders': 'Check trader prices and barters before you buy on the flea market.',
+};
 
 // First-days steps for Season 2. Each player ticks their own; the squad's ticks show beside each item.
-function StarterChecklist({ mine, others, seasonal, setChecklist, onSeasonal }: { mine: Member; others: Member[]; seasonal: boolean; setChecklist: (ids: string[]) => void; onSeasonal: () => void }) {
+function StarterChecklist({ mine, others, seasonal, fleaOpen, setChecklist, onSeasonal }: { mine: Member; others: Member[]; seasonal: boolean; fleaOpen: boolean; setChecklist: (ids: string[]) => void; onSeasonal: () => void }) {
   const peacekeeper = mine.picks.includes('peacekeepers-insurance');
   return (
     <section className="card s2check" data-domain="season" aria-label="Season 2 starter checklist">
@@ -86,7 +94,7 @@ function StarterChecklist({ mine, others, seasonal, setChecklist, onSeasonal }: 
                 </label>
                 <Fold title={<>{c.title}{also.map((p) => <span key={p.id} className="chip na s2also">{p.name} ✓</span>)}</>}>
                   <div className="small muted">{c.rule}</div>
-                  <div className="s">{c.text}</div>
+                  <div className="s">{(fleaOpen && OPEN_CHECKLIST_TEXT[c.id]) || c.text}</div>
                   {c.id === 'cheap-kits' ? (
                     <div className="s s2check__pk">{peacekeeper ? "You picked Peacekeeper's Insurance: insure the kits that you care about with Peacekeeper (for euros)." : "Peacekeeper's Insurance (a positive modifier) gives back insurance through Peacekeeper, for euros. You have not picked it."}</div>
                   ) : null}
@@ -101,7 +109,7 @@ function StarterChecklist({ mine, others, seasonal, setChecklist, onSeasonal }: 
 }
 
 // The Season 2 page (#/season): global modifiers, and a perk planner where each squad player picks personal modifiers.
-export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setChecklist, onSeasonal, ask }: Props) {
+export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setChecklist, onSeasonal, ask, flea, isSquad }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const modsHead = useRef<HTMLHeadingElement>(null);
@@ -130,6 +138,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
         <h1 className="h2">Season 2: UNTAR Control</h1>
         <span className="small muted">Plan your seasonal PvP modifiers. Started 26 December 2026 (patch 1.4.0.0). Picks sync with the squad; each player sets their own.</span>
       </div>
+      {seasonal ? <FleaMarketCard flea={flea} isSquad={isSquad} /> : null}
       <div className="s2caveat small" role="note">
         <WarnIcon /> <span><b>Your points must be even:</b> the negative modifiers must pay for the positive ones exactly, so your balance must be 0. There is no cap. These are the launch values, which differ from BSG's sheet of 25 December. The character screen in game is final.</span>
       </div>
@@ -140,7 +149,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
         <span className="small muted">Perk picks always save to Seasonal{seasonal ? '' : ', even while you view another game mode'}.</span>
       </div>
 
-      <StarterChecklist mine={mine} others={others} seasonal={seasonal} setChecklist={setChecklist} onSeasonal={onSeasonal} />
+      <StarterChecklist mine={mine} others={others} seasonal={seasonal} fleaOpen={seasonal && !flea.locked} setChecklist={setChecklist} onSeasonal={onSeasonal} />
 
       <div className="s2builds">
         {[mine, ...others].map((p) => (
