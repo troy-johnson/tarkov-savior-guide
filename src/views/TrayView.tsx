@@ -38,9 +38,10 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
           <p>A small Windows program that sits in the system tray while you play. It reads the game's log files and tells your squad on this site:</p>
           <ul>
             <li>when you queue, load, are in a raid, and leave it, with the map (Planner and In raid can switch to that map);</li>
-            <li>trader quests you start or finish, and your player level;</li>
+            <li>trader quests you start, finish, or fail;</li>
             <li>if you turn it on: your position from the file name of a screenshot you take in raid.</li>
           </ul>
+          <p>The logs do not contain your player level. Set it under <b>Your levels</b> on the Quests page.</p>
           <a className="btn primary" href={TRAY_DOWNLOAD}>Download latest tray app (Windows ZIP)</a>
           <p className="small"><a href={TRAY_RELEASE} target="_blank" rel="noreferrer">Release notes and checksums on GitHub</a></p>
         </section>
@@ -49,8 +50,10 @@ export function TrayView({ live }: { live: LivePlayer[] | null }) {
           <ol className="traysteps">
             <li>Download the latest release from the link and unzip it.</li>
             <li>Start <code>exfil-tray.exe</code>. If Windows SmartScreen stops it, click <b>More info</b>, then <b>Run anyway</b>.</li>
-            <li>The settings page opens in your browser. Paste your squad invite link (profile menu, <b>Copy invite link</b>).</li>
-            <li>Pick your player from the list.</li>
+            <li>Click <b>Yes</b> at the install prompt to install Exfil and add it to the Start Menu.</li>
+            <li>Settings open in the Exfil window. If the window cannot open, settings open in your default browser.</li>
+            <li>On the site, open the profile menu and click <b>Copy invite link</b>. Paste the link into Exfil and click <b>Save</b>.</li>
+            <li>Pick your player from the list and click <b>Save</b>.</li>
             <li>Play. This page shows the last event the app sent.</li>
           </ol>
         </section>

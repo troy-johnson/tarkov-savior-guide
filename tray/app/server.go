@@ -90,8 +90,17 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.save(w, r)
 	case r.URL.Path == "/open-site" && r.Method == http.MethodGet:
 		// The site opens in the default browser, not in the settings window. 204 keeps the page as it is.
+		dest := SiteURL
+		switch r.URL.Query().Get("destination") {
+		case "":
+		case "catch-up":
+			dest += "#/quests/catch-up"
+		default:
+			http.NotFound(w, r)
+			return
+		}
 		if s.App.OpenURL != nil {
-			s.App.OpenURL(SiteURL)
+			s.App.OpenURL(dest)
 		}
 		w.WriteHeader(http.StatusNoContent)
 	default:
@@ -253,14 +262,14 @@ td.t{color:#666;white-space:nowrap;width:1%}
 <button type="submit" class="default" tabindex="-1" aria-hidden="true">Save</button>
 <label for="invite">Squad invite link</label>
 <input type="text" id="invite" name="invite" value="{{.Invite}}" placeholder="https://.../#/join/..." autocomplete="off">
-<p class="hint">Copy it on the Exfil site: Squad, then "Copy invite link".</p>
+<p class="hint">On the Exfil site, open the profile menu and click "Copy invite link".</p>
 <label for="player">You are</label>
 {{if .S.Squad.Players}}<select id="player" name="player"><option value="">Choose your player</option>
 {{range .S.Squad.Players}}<option value="{{.ID}}"{{if eq .ID $.S.Config.Player}} selected{{end}}>{{.Name}}</option>{{end}}</select>
 {{else if .S.Config.Squad}}<p class="hint">Connecting to the squad ({{.S.Squad.State}}{{if .S.Squad.Err}}: {{.S.Squad.Err}}{{end}}). <a href="/?t={{.Token}}">Reload</a> to see the players.</p>
 {{if .S.Config.Player}}<input type="hidden" name="player" value="{{.S.Config.Player}}">{{end}}
 {{else}}<p class="hint">Paste the invite link and save first.</p>{{end}}
-<p><a href="{{.Site}}#/quests/catch-up" target="_blank" rel="noreferrer">Catch up my quests from logs or screenshots</a></p>
+<p><a href="/open-site?t={{.Token}}&amp;destination=catch-up">Catch up my quests from logs or screenshots</a></p>
 <label for="logsDir">Game Logs folder</label>
 <div class="row"><input type="text" id="logsDir" name="logsDir" value="{{.S.Config.LogsDir}}" placeholder="C:\Battlestate Games\Escape from Tarkov\Logs">
 {{if .Browse}}<button type="submit" name="browse" value="logs">Browse…</button>{{end}}</div>
@@ -274,7 +283,7 @@ Exfil finds the folder by itself. Leave it empty to find it again{{if .Browse}},
 {{if .Browse}}<button type="submit" name="browse" value="screenshots">Browse…</button>{{end}}</div>
 <p class="hint">{{if .S.ShotsErr}}Problem: {{.S.ShotsErr}}{{else}}Empty means {{.S.ShotsDir}}.{{end}}</p>
 <label class="check"><input type="checkbox" name="startWithWindows"{{if .S.Config.StartWithOS}} checked{{end}}><span>Start with Windows</span></label>
-<label class="check"><input type="checkbox" name="paused"{{if .S.Config.Paused}} checked{{end}}><span>Pause (read and send nothing)</span></label>
+<label class="check"><input type="checkbox" name="paused"{{if .S.Config.Paused}} checked{{end}}><span>Pause. Exfil reads and sends no game data while paused. It picks up quests from the current game session when you resume.</span></label>
 <button type="submit">Save</button></form>
 <p class="hint">Exfil reads the game's log files and, if you turn it on, screenshot file names. It never touches the game process, its
 memory or its files. Not affiliated with or approved by Battlestate Games. Use at your own risk.</p>

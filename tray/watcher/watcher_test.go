@@ -30,13 +30,12 @@ type recorder struct {
 
 func (r *recorder) watch(w *Watcher) {
 	w.OnBatch = func(b Batch) {
+		for _, ev := range b.History {
+			r.initial = append(r.initial, string(ev.Kind))
+		}
 		for _, e := range b.Entries {
 			for _, ev := range logparse.Parse(e) {
-				if b.Initial {
-					r.initial = append(r.initial, string(ev.Kind))
-				} else {
-					r.live = append(r.live, string(ev.Kind))
-				}
+				r.live = append(r.live, string(ev.Kind))
 			}
 		}
 	}
@@ -60,7 +59,7 @@ func TestWatcher(t *testing.T) {
 	var r recorder
 	r.watch(w)
 	w.Poll()
-	if strings.Join(r.initial, ",") != "session_mode,game_started" || len(r.live) != 0 {
+	if strings.Join(r.initial, ",") != "session_mode" || len(r.live) != 0 {
 		t.Fatalf("first poll: initial %v live %v", r.initial, r.live)
 	}
 	if w.Status().Session != filepath.Base(s1) || len(w.Status().Files) != 2 {

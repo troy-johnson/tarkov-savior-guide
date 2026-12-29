@@ -62,7 +62,7 @@ func TestLocalWorker(t *testing.T) {
 	appLog := filepath.Join(sess, "s application_000.log")
 	notif := filepath.Join(sess, "s push-notifications_000.log")
 	appendLog(t, appLog, h+"application|Session mode: Regular\n")
-	appendLog(t, notif, "")
+	appendLog(t, notif, h+"push-notifications|Got notification | ChatMessageReceived\n{\n  \"message\": {\"type\": 10, \"templateId\": \"59689fbd86f7740d137ebfc4 description\"}\n}\n")
 
 	a := New(filepath.Join(t.TempDir(), "c.json"), config.Config{LogsDir: logs, Server: "ws" + strings.TrimPrefix(base, "http"), Squad: made.Squad, Player: made.Player.ID})
 	a.watch.Interval = 100 * time.Millisecond
@@ -106,7 +106,10 @@ read:
 			for k, r := range m.Records {
 				recs[k] = r
 			}
-			if recs["task-59674cd986f7744ab26e32f2"].Status == "done" && strings.Contains(recs["live-raid"].Note, "in_raid") && recs["task-5936da9e86f7742d65037edf"].Status == "blocked" {
+			if recs["task-59674cd986f7744ab26e32f2"].Status == "done" &&
+				recs["task-59689fbd86f7740d137ebfc4"].Status == "in_progress" &&
+				strings.Contains(recs["live-raid"].Note, "in_raid") &&
+				recs["task-5936da9e86f7742d65037edf"].Status == "blocked" {
 				break read
 			}
 		case <-timeout:
@@ -116,6 +119,9 @@ read:
 	t.Logf("records the site got: %v", recs)
 	if recs["task-59674cd986f7744ab26e32f2"].Status != "done" {
 		t.Error("finished quest not written")
+	}
+	if recs["task-59689fbd86f7740d137ebfc4"].Status != "in_progress" {
+		t.Error("quest started before the tray was not recovered")
 	}
 	if _, ok := recs["task-5936d90786f7742b1420ba5b"]; ok {
 		t.Error("a done quest was downgraded")

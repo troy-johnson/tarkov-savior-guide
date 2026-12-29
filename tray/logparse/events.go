@@ -46,6 +46,12 @@ type Event struct {
 	Detail  string // FormatError: which entry failed
 }
 
+// IsQuestHistory reports whether an event is useful for recovering quests.
+func (e Event) IsQuestHistory() bool {
+	return e.Kind == TaskChanged || e.Kind == SessionMode ||
+		(e.Kind == FormatError && e.Detail == "ChatMessageReceived")
+}
+
 // ModeFromLog maps a "Session mode:" value to a play mode.
 func ModeFromLog(raw string) string {
 	switch strings.ToLower(raw) {

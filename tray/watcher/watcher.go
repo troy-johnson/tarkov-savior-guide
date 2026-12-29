@@ -1,5 +1,5 @@
-// Package watcher reads new lines from the game's log files. It only reads: it opens each file with shared
-// read access, reads the bytes that were appended since the last poll, and closes it again.
+// Package watcher reads live lines and recovers quest history from the current game session.
+// It opens game logs with shared, read-only access.
 package watcher
 
 import (
@@ -17,12 +17,15 @@ import (
 	"github.com/troy-johnson/tarkov-savior-guide/tray/logparse"
 )
 
-// Batch is the entries from one poll, sorted by time.
+// Batch is the live entries and quest history from one poll, sorted by time.
 type Batch struct {
-	// Initial is true for the entries that were in the application log before the watcher started.
-	// Use them only for the session mode, not for raid or quest events.
-	Initial bool
-	Entries []logparse.Entry
+	// History is non-nil when the poll recovered the current session's logs from the start.
+	// It contains only mode and quest information.
+	History    []logparse.Event
+	Session    string
+	NewSession bool
+	Entries    []logparse.Entry
+	revision   uint64
 }
 
 // Status is what the status page shows.
@@ -41,20 +44,22 @@ type Watcher struct {
 	OnBatch   func(Batch)
 	OnSession func(name string)
 
-	mu      sync.Mutex
-	dir     string
-	paused  bool
-	status  Status
-	session string
-	started bool
-	tails   map[string]*tail // "application" / "notifications"
+	mu       sync.Mutex
+	dir      string
+	paused   bool
+	status   Status
+	session  string
+	started  bool
+	reset    bool
+	recover  bool
+	revision uint64
+	tails    map[string]*tail // "application" / "notifications"
 }
 
 type tail struct {
-	path       string
-	offset     int64
-	initialEnd int64 // bytes that were in the file before the watcher started
-	splitter   logparse.Splitter
+	path     string
+	offset   int64
+	splitter logparse.Splitter
 }
 
 // The two log kinds we read. "push-notifications_000.log" matches "notifications".
@@ -73,13 +78,34 @@ func (w *Watcher) SetDir(dir string) {
 	defer w.mu.Unlock()
 	if dir != w.dir {
 		w.dir, w.session, w.started, w.tails = dir, "", false, map[string]*tail{}
+		w.revision++
 	}
 }
 
-// SetPaused stops reporting entries. While paused, the watcher skips to the end of the files.
+// SetPaused stops reads. The first poll after a pause recovers quests and starts new live tails.
 func (w *Watcher) SetPaused(p bool) {
 	w.mu.Lock()
+	if w.paused && !p {
+		w.reset = true
+	}
+	if w.paused != p {
+		w.revision++
+	}
 	w.paused = p
+	w.mu.Unlock()
+}
+
+// Current reports whether settings changed between a poll and the delivery of its batch.
+func (w *Watcher) Current(b Batch) bool {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.revision == b.revision
+}
+
+// RequestRecovery asks the next poll to read the current session's quest history again.
+func (w *Watcher) RequestRecovery() {
+	w.mu.Lock()
+	w.recover = true
 	w.mu.Unlock()
 }
 
@@ -109,117 +135,174 @@ func (w *Watcher) Run(ctx context.Context) {
 // Poll does one read of the newest session folder.
 func (w *Watcher) Poll() {
 	w.mu.Lock()
-	dir, paused := w.dir, w.paused
-	w.status.LogsDir = dir
-	if dir == "" {
-		w.status.Err = "No Logs folder. Choose it in the settings."
+	if w.paused {
 		w.mu.Unlock()
 		return
 	}
-	session, err := newestSession(dir)
+	session, newSession, initial, live := w.pollLocked()
+	revision := w.revision
+	w.mu.Unlock()
+	if newSession && w.OnSession != nil {
+		w.OnSession(filepath.Base(session))
+	}
+	if w.OnBatch != nil && (initial != nil || len(live) > 0 || newSession) {
+		w.OnBatch(Batch{History: initial, Session: session, NewSession: newSession, Entries: live, revision: revision})
+	}
+}
+
+func (w *Watcher) pollLocked() (string, bool, []logparse.Event, []logparse.Entry) {
+	w.status.LogsDir = w.dir
+	if w.dir == "" {
+		w.status.Err = "No Logs folder. Choose it in the settings."
+		return "", false, nil, nil
+	}
+	session, err := newestSession(w.dir)
 	if err != nil || session == "" {
 		if err == nil {
 			err = errors.New("no session folder (log_...) in the Logs folder yet")
 		}
 		w.status.Err = err.Error()
-		w.mu.Unlock()
-		return
+		return "", false, nil, nil
 	}
 	newSession := session != w.session
-	firstRun := !w.started
-	var live []logparse.Entry
-	if newSession {
-		for _, t := range w.tails {
-			live = append(live, t.splitter.Flush()...)
-		}
-		w.session, w.tails = session, map[string]*tail{}
+	reset := !w.started || w.reset
+	paths, err := logFiles(session)
+	if err != nil {
+		w.status.Err = err.Error()
+		return "", false, nil, nil
 	}
-	w.started = true
-	w.status.Session, w.status.Err = filepath.Base(session), ""
-	w.mu.Unlock()
-
-	if newSession && !firstRun && w.OnSession != nil {
-		w.OnSession(filepath.Base(session))
-	}
-
-	var initial []logparse.Entry
+	recover := reset || w.recover
 	var files []string
-	active := false
 	for _, kind := range kinds {
-		path := newestFile(session, kind)
-		if path == "" {
+		ps := paths[kind]
+		if len(ps) == 0 {
 			continue
 		}
+		path := ps[len(ps)-1]
 		files = append(files, filepath.Base(path))
-		w.mu.Lock()
+		if t := w.tails[kind]; len(ps) > 1 && (newSession || t == nil || t.path != path) {
+			recover = true
+		}
+	}
+
+	w.status.Err = ""
+	var initial []logparse.Event
+	if recover {
+		history, tails, err := recoverQuests(paths)
+		if err != nil {
+			w.status.Err = err.Error()
+			w.recover = true
+			return "", false, nil, nil
+		}
+		if latest, err := newestSession(w.dir); err != nil || latest != session {
+			w.recover = true
+			return "", false, nil, nil
+		}
+		initial = history
+		if reset {
+			w.tails = tails
+		}
+		w.recover = false
+	}
+	if newSession && !reset {
+		w.tails = map[string]*tail{}
+	}
+	w.session, w.started, w.reset = session, true, false
+	w.status.Session, w.status.Files = filepath.Base(session), files
+	if reset {
+		w.status.LastActivity = time.Time{}
+		return session, false, initial, nil
+	}
+
+	var live []logparse.Entry
+	active := false
+	for _, kind := range kinds {
+		ps := paths[kind]
+		if len(ps) == 0 {
+			continue
+		}
+		path := ps[len(ps)-1]
 		t := w.tails[kind]
-		w.mu.Unlock()
 		if t == nil || t.path != path {
-			// A new file (a rotation or a new session) is read from the start. On the first run, the old
-			// application log is read only for the session mode, and old notifications are skipped.
 			if t != nil {
 				live = append(live, t.splitter.Flush()...)
 			}
 			t = &tail{path: path}
-			if firstRun {
-				if fi, err := os.Stat(path); err == nil {
-					if kind == "application" {
-						t.initialEnd = fi.Size()
-					} else {
-						t.offset = fi.Size()
-					}
-				}
-			}
-			w.mu.Lock()
 			w.tails[kind] = t
-			w.mu.Unlock()
 		}
-		wasInitial := t.offset < t.initialEnd
 		data, err := t.read()
 		if err != nil {
-			w.mu.Lock()
 			w.status.Err = "Could not read " + filepath.Base(path) + ": " + err.Error()
-			w.mu.Unlock()
 			continue
 		}
-		if len(data) > 0 && !wasInitial {
-			active = true
-		}
-		if paused {
-			t.splitter = logparse.Splitter{}
-			continue
-		}
-		var got []logparse.Entry
 		if len(data) > 0 {
-			got = t.splitter.Feed(data)
-		} else {
-			got = t.splitter.Flush()
+			active = true
+			live = append(live, t.splitter.Feed(data)...)
 		}
-		if wasInitial {
-			if t.offset >= t.initialEnd {
-				got = append(got, t.splitter.Flush()...)
-			}
-			initial = append(initial, got...)
-		} else {
-			live = append(live, got...)
-		}
+		live = append(live, t.splitter.Flush()...)
 	}
-	w.mu.Lock()
-	w.status.Files = files
 	if active {
 		w.status.LastActivity = time.Now()
 	}
-	w.mu.Unlock()
-	if w.OnBatch == nil {
-		return
+	sortEntries(live)
+	return session, newSession, initial, live
+}
+
+func sortEntries(entries []logparse.Entry) {
+	sort.SliceStable(entries, func(i, j int) bool { return entries[i].Time.Before(entries[j].Time) })
+}
+
+// recoverQuests scans all rotated logs, and keeps only the entries needed to recover quests.
+// Use a fixed end for each file. Bytes appended during the scan belong to the live tail.
+func recoverQuests(paths map[string][]string) ([]logparse.Event, map[string]*tail, error) {
+	history := []logparse.Event{}
+	tails := map[string]*tail{}
+	keep := func(entries []logparse.Entry) {
+		for _, entry := range entries {
+			for _, e := range logparse.Parse(entry) {
+				if e.IsQuestHistory() {
+					history = append(history, e)
+				}
+			}
+		}
 	}
-	if len(initial) > 0 {
-		w.OnBatch(Batch{Initial: true, Entries: initial})
+	for _, kind := range kinds {
+		for _, path := range paths[kind] {
+			t := &tail{path: path}
+			if err := t.scan(keep); err != nil {
+				return nil, nil, err
+			}
+			tails[kind] = t
+		}
+		if t := tails[kind]; t != nil {
+			t.splitter.MarkHistory()
+		}
 	}
-	if len(live) > 0 {
-		sort.SliceStable(live, func(i, j int) bool { return live[i].Time.Before(live[j].Time) })
-		w.OnBatch(Batch{Entries: live})
+	sort.SliceStable(history, func(i, j int) bool { return history[i].Time.Before(history[j].Time) })
+	return history, tails, nil
+}
+
+func (t *tail) scan(keep func([]logparse.Entry)) error {
+	f, err := openShared(t.path)
+	if err != nil {
+		return err
 	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return err
+	}
+	buf := make([]byte, min(fi.Size(), maxRead))
+	for t.offset < fi.Size() {
+		n, err := io.ReadFull(f, buf[:min(fi.Size()-t.offset, int64(len(buf)))])
+		if err != nil {
+			return err
+		}
+		t.offset += int64(n)
+		keep(t.splitter.Feed(buf[:n]))
+	}
+	keep(t.splitter.Flush())
+	return nil
 }
 
 // Reads at most this many new bytes per poll, so a huge file does not block the app.
@@ -284,25 +367,24 @@ func newestSession(dir string) (string, error) {
 	return best, nil
 }
 
-// newestFile returns the "*<kind>*.log" file with the highest name in the session folder. Rotated files
-// get a higher number ("_001.log"). Change times are not used: Windows updates them late for open files.
-func newestFile(session, kind string) string {
+// logFiles lists each kind of log in file name order. Rotated files get a higher number ("_001.log").
+// Change times are not used: Windows updates them late for open files.
+func logFiles(session string) (map[string][]string, error) {
 	ents, err := os.ReadDir(session)
 	if err != nil {
-		return ""
+		return nil, err
 	}
-	best := ""
+	paths := map[string][]string{}
 	for _, e := range ents {
 		name := strings.ToLower(e.Name())
-		if e.IsDir() || !strings.HasSuffix(name, ".log") || !strings.Contains(name, kind) {
+		if !e.Type().IsRegular() || !strings.HasSuffix(name, ".log") {
 			continue
 		}
-		if e.Name() > best {
-			best = e.Name()
+		for _, kind := range kinds {
+			if strings.Contains(name, kind) {
+				paths[kind] = append(paths[kind], filepath.Join(session, e.Name()))
+			}
 		}
 	}
-	if best == "" {
-		return ""
-	}
-	return filepath.Join(session, best)
+	return paths, nil
 }
