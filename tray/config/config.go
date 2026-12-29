@@ -18,6 +18,8 @@ type Config struct {
 	ScreenshotsDir string `json:"screenshotsDir"`
 	StartWithOS    bool   `json:"startWithWindows"`
 	Paused         bool   `json:"paused"`
+	// FirstSetup stays true from the first run until the user saves their player.
+	FirstSetup bool `json:"firstSetup,omitempty"`
 	// Server is for development only: the squad Worker, or a Worker on this computer.
 	Server string `json:"server,omitempty"`
 }
@@ -36,7 +38,7 @@ func Load(path string) (Config, error) {
 	var c Config
 	b, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
-		return c, nil
+		return Config{FirstSetup: true}, nil
 	}
 	if err != nil {
 		return c, err

@@ -30,11 +30,13 @@ type Batch struct {
 
 // Status is what the status page shows.
 type Status struct {
-	LogsDir      string
-	Session      string
-	Files        []string
-	LastActivity time.Time
-	Err          string
+	LogsDir           string
+	Session           string
+	Files             []string
+	LastActivity      time.Time
+	Err               string
+	FolderUnavailable bool
+	WaitingForSession bool
 }
 
 // Watcher polls the newest session folder in the Logs folder.
@@ -152,14 +154,19 @@ func (w *Watcher) Poll() {
 
 func (w *Watcher) pollLocked() (string, bool, []logparse.Event, []logparse.Entry) {
 	w.status.LogsDir = w.dir
+	w.status.FolderUnavailable, w.status.WaitingForSession = false, false
 	if w.dir == "" {
+		w.status.FolderUnavailable = true
 		w.status.Err = "No Logs folder. Choose it in the settings."
 		return "", false, nil, nil
 	}
 	session, err := newestSession(w.dir)
 	if err != nil || session == "" {
 		if err == nil {
+			w.status.WaitingForSession = true
 			err = errors.New("no session folder (log_...) in the Logs folder yet")
+		} else {
+			w.status.FolderUnavailable = true
 		}
 		w.status.Err = err.Error()
 		return "", false, nil, nil

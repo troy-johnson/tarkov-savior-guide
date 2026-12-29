@@ -14,7 +14,7 @@ import (
 func prepare() bool { return true }
 
 func runUI(a *app.App, srv *app.Server, stop func()) {
-	fmt.Println("Exfil (no tray on this system). Settings:", srv.URL("/"))
+	fmt.Println("Exfil (no tray on this system). Window:", srv.URL("/"))
 	ch := make(chan os.Signal, 1)
 	signal.Notify(ch, os.Interrupt)
 	<-ch
@@ -28,8 +28,6 @@ func openURL(u string) { fmt.Println("Open:", u) }
 func openPage(u string) { openURL(u) }
 
 func uninstall() { fmt.Println("Uninstall is only on Windows.") }
-
-func setAutostart(bool) error { return fmt.Errorf("only on Windows") }
 
 func fatal(msg string) {
 	fmt.Fprintln(os.Stderr, msg)

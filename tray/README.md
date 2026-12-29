@@ -19,15 +19,23 @@ Exfil is not affiliated with or approved by Battlestate Games. Use it at your ow
    Exfil copies itself there, adds **Exfil** to the Start Menu, adds an entry in Settings > Apps, and
    starts from there. You can then delete the downloaded file. This is for your user only and needs no
    admin rights.
-5. The Exfil settings window opens:
-   1. On the Exfil site, open the profile menu and click **Copy invite link**. Paste it in "Squad invite link". Click **Save**.
-   2. Choose your player in "You are". Click **Save**.
-   3. Exfil finds the game's Logs folder by itself. If "Game Logs folder" shows a problem, click **Browse…**
-      and choose the folder, for example `C:\Battlestate Games\Escape from Tarkov\Logs`. Exfil checks that
-      the folder holds the game's log folders (`log_…`). Click **Save**.
-6. Find the Exfil icon in the tray, next to the clock. Right-click it for Status, Settings…, Pause and Quit.
-   The icon is green when Exfil is connected to your squad and reads the game logs. It is grey when Exfil
-   is paused, offline or connecting, has no squad or player, or does not find the logs.
+5. The Exfil setup window opens:
+   1. On the Exfil site, open the profile menu and click **Copy invite link**. Paste it into Exfil.
+      Click **Connect squad**.
+   2. Choose your player. For a new install, **Start with Windows** starts checked. Clear it if you
+      want to start Exfil yourself. Click **Save setup** to apply the setting.
+   3. Exfil looks for the Logs folder. If it cannot find the folder, click **Browse…** and choose
+      it, for example `C:\Battlestate Games\Escape from Tarkov\Logs`. Exfil checks that it holds the
+      game's log folders (`log_…`). Start the game first if it has not created any logs yet.
+   4. At **You're set**, click **View Status**.
+6. Find the Exfil icon in the tray, next to the clock. Right-click it for **Status**, **Settings…**,
+   **Open Exfil**, **Catch up missed quests**, **Check for updates…**, **Pause** and **Quit**.
+   The icon is green when Exfil is connected to your squad and reads the game logs. It is grey otherwise.
+   The tooltip shows the reason.
+
+Status shows your player, squad, current raid and recent quest results. It marks quests recovered from
+the current session's logs. Open **Advanced** in Settings to change the squad, player or game folders.
+Updates keep your **Start with Windows** choice.
 
 The settings window needs the Microsoft Edge WebView2 Runtime. Windows 10 and 11 usually have it. If it
 is missing, Exfil opens the same pages in your default browser and says so at the top of the page.
@@ -46,8 +54,8 @@ This setting is off by default. When you turn it on:
 Exfil never opens, changes, renames, or deletes a screenshot. Screenshots from before you turned the setting
 on do not count. Exfil never takes a screenshot for you.
 
-To open the window again, start Exfil from the Start Menu. If Exfil is already running, it opens its
-settings window. It does not start a second copy.
+To open the window again, start Exfil from the Start Menu. If Exfil is already running, it opens
+Status or resumes setup. It does not start a second copy.
 
 To update an installed copy, click **Check for updates…** in the tray menu. Check the version and click **Yes**.
 Exfil verifies the ZIP against the SHA-256 checksum from GitHub, replaces the program and restarts. It keeps your settings.
@@ -71,7 +79,7 @@ The uninstaller removes only these places. It never touches the game or its fold
   It reads this session from the beginning to recover quests, including from rotated files.
   It does this on start, on resume, and when you choose a player or Exfil connects to your squad.
 - While paused, Exfil reads and sends no game data. When you resume, it recovers quests from the current session.
-  It does not replay earlier raids, map selections, or positions. For older sessions, use **Catch up my quests**.
+  It does not replay earlier raids, map selections, or positions. For older sessions, use **Catch up missed quests**.
   The link opens the site in your default browser.
 - The registry uninstall entry of the game, only to find the `Logs` folder.
 - Only if you turn on "Share my position from screenshots": the **names** of new files in
@@ -194,8 +202,8 @@ go test ./...
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-H windowsgui -s -w -X main.version=0.0.0-dev" -o exfil-tray.exe ./cmd/exfil-tray
 ```
 
-`go generate ./...` refreshes the quest list (`tasks/ids.txt`) from `src/data/trader-tasks*.json`, and the
-icon files (see below).
+`go generate ./...` refreshes the quest list (`tasks/ids.txt`) from `src/data/trader-tasks*.json`, the
+tray map names from `src/data/location-ids.json`, and the icon files (see below).
 
 ### Change the logo
 
@@ -212,7 +220,7 @@ with transparency). Green means "connected and reading the logs"; grey is every 
 3. Commit the changed files. The tray icon needs no extra step: the app embeds `png/` and builds its
    `.ico` (16 to 48 px) at start.
 
-On macOS and Linux, `go run ./cmd/exfil-tray` runs the app without a tray icon and prints the settings URL.
+On macOS and Linux, `go run ./cmd/exfil-tray` runs the app without a tray icon and prints the window URL.
 That is only for development.
 
 To test against a squad server on your own computer, run `cd worker && npx wrangler dev`, then run

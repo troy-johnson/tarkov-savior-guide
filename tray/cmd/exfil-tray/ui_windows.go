@@ -170,6 +170,7 @@ var (
 func setupUI(a *app.App, dir string) {
 	settings = &window.Window{DataDir: filepath.Join(dir, "WebView2"), Fallback: openURL}
 	inBrowser = !window.Available()
+	a.SetAutostart = setAutostart
 	a.OpenURL = openURL
 	a.PickFolder = settings.PickFolder
 	a.Notice = func() string {
@@ -243,6 +244,7 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 		status := systray.AddMenuItem("Status", "Show the status page")
 		settingsItem := systray.AddMenuItem("Settings…", "Open the settings")
 		site := systray.AddMenuItem("Open Exfil", "Open the Exfil site")
+		catchUp := systray.AddMenuItem(app.CatchUpLabel, "Open the Exfil catch-up page")
 		paths, pathErr := install.DefaultPaths()
 		self, _ := os.Executable()
 		const checkTitle = "Check for updates…"
@@ -291,9 +293,11 @@ func runUI(a *app.App, srv *app.Server, stop func()) {
 				case <-status.ClickedCh:
 					openPage(srv.URL("/status"))
 				case <-settingsItem.ClickedCh:
-					openPage(srv.URL("/"))
+					openPage(srv.URL("/settings"))
 				case <-site.ClickedCh:
 					openURL(app.SiteURL)
+				case <-catchUp.ClickedCh:
+					openURL(app.CatchUpURL)
 				case <-check.ClickedCh:
 					if checking {
 						continue

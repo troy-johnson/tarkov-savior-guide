@@ -144,9 +144,9 @@ func TestEndToEnd(t *testing.T) {
 		resp.Body.Close()
 		return resp
 	}
-	post(url.Values{"invite": {"https://troy-johnson.github.io/tarkov-savior-guide/#/join/" + testSquad}})
+	post(url.Values{"form": {"connect"}, "invite": {SiteURL + "#/join/" + testSquad}})
 	wait(t, "players", func() bool { return len(a.Status().Squad.Players) == 2 })
-	post(url.Values{"invite": {testSquad}, "player": {"p1"}})
+	post(url.Values{"form": {"player"}, "squad": {testSquad}, "player": {"p1"}})
 	if c := a.Config(); c.Player != "p1" || c.PlayerName != "Troy" || c.Squad != testSquad {
 		t.Fatalf("config %+v", c)
 	}
@@ -183,7 +183,7 @@ func TestEndToEnd(t *testing.T) {
 	resp, _ := http.Get(s.URL("/status"))
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if !strings.Contains(string(body), "Quest started: Shootout Picnic") || strings.Contains(string(body), "templateId") || strings.Contains(string(body), "|Info|") {
+	if !strings.Contains(string(body), "Shootout Picnic") || strings.Contains(string(body), "templateId") || strings.Contains(string(body), "|Info|") {
 		t.Fatalf("status page:\n%s", body)
 	}
 	for _, u := range []string{"http://" + s.host + "/status", "http://" + s.host + "/status?t=wrong"} {

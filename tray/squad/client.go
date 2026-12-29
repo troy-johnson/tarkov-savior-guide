@@ -457,12 +457,17 @@ func planTask(current Rec, changes []TaskChange) (Rec, []taskResult) {
 	for i, change := range changes {
 		reason := ""
 		switch {
+		case next.Status == change.Target && next.Status != current.Status:
+			reason = "another quest event has the same status"
 		case next.Status == change.Target:
 			reason = "quest already has this status"
 		case !updated.IsZero() && !change.At.After(updated):
 			reason = "same or newer squad progress"
 		case !AllowTask(next.Status, change.Target):
 			reason = "would not move quest progress forward"
+			if current.Status == "done" {
+				reason = "quest is already done"
+			}
 		case change.Recovered && current.Status == "blocked" && next.Status == "blocked" && change.Target == "in_progress":
 			reason = "a recovered start cannot reopen a failed quest"
 		case current.UpdatedAt != "" && err != nil:
