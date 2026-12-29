@@ -12,6 +12,7 @@ import { GEAR, META, nextSteps, planGun, type Access, type Armory, type GunGoal,
 import { assemble, bill, fits, fitSight, sameBuild, type BillRow } from '../lib/gunEdit';
 import { questName, slotName, traderName, unlockText, where } from '../lib/gunText';
 import type { PlayMode } from '../lib/playMode';
+import { QUEST_LEVELS_LINK } from '../lib/questSummaries';
 import { effectiveLevels, playerLevels, taskKey } from '../lib/traderTasks';
 import type { StepProgressRecord } from '../types';
 
@@ -285,7 +286,7 @@ export function GunsView({ gunParam, go, progress, mode }: Props) {
         <h1 className="h2">Gun builder</h1>
         {gun ? <a className="btn" href="#/guns">Change gun</a> : <span className="small muted">Pick a gun to see the best build that you can buy now.</span>}
       </div>
-      {mine.set ? null : <div className="caution"><WarnIcon dark /><div><b>Trader levels not set.</b> Best now counts only what your quests show. <a href="#/quests">Set your levels on the Quests tab</a>.</div></div>}
+      {mine.set ? null : <div className="caution"><WarnIcon dark /><div><b>Trader levels not set.</b> Best now counts only what your quests show. <a href={QUEST_LEVELS_LINK}>Set your levels on the Quests tab</a>.</div></div>}
       <div className="card pad guns__controls">
         {gun ? <Choice label="Minimum ergonomics" options={ERGO} value={goal.minErgo} onChange={(minErgo) => setGoal({ ...goal, minErgo })} /> : null}
         {gun ? <Choice label="Silencer" options={[[false, 'Not silenced'], [true, 'Silenced']] as const} value={goal.silenced} onChange={(silenced) => setGoal({ ...goal, silenced })} /> : null}

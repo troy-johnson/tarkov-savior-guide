@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTaskData } from '../data/traderTaskData';
 import { ACCESS, endgame, lightSteps } from '../lib/endgame';
+import { QUEST_LEVELS_LINK } from '../lib/questSummaries';
 import type { Player } from '../lib/squad';
 import type { StepProgressRecord } from '../types';
 
@@ -44,7 +45,7 @@ export function EndgamePlans({ squad, me, mode, progress, setCheck }: Props) {
     {who.id !== me && <p className="small muted">Viewing {who.name}’s plan. Only they can edit these checks here.</p>}
     <h3 className="h3">{light ? (plan.access ? 'Access marked complete in Batya' : `To the Light · ${steps.length} steps left`)
       : (plan.kappaDone ? 'Collector complete' : `${left.length} prerequisite quests · ${missing.length} items left`)}</h3>
-    <p className="small">Trader loyalty · {traders.filter(t => t.met).length}/{traders.length} at LL{light ? 3 : 4} or higher. <a href="#/quests">Update levels in Quests</a>.</p>
+    <p className="small">Trader loyalty · {traders.filter(t => t.met).length}/{traders.length} at LL{light ? 3 : 4} or higher. <a href={QUEST_LEVELS_LINK}>Update levels in Quests</a>.</p>
     <div className="bringfilter">{(all ? traders : outstanding).map(t => <span className="chip" key={t.name}>{t.name} · {t.current ? `LL${t.current}` : 'unset'} {t.met ? '✓' : `→ LL${t.required}`}</span>)}</div>
     {light ? <>
       <p className="small muted">The patch and wiki differ on Prapor and Fence. Check Prapor LL3 and Fence +2 in game. Treat the list as a guide.</p>

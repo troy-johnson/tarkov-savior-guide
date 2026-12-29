@@ -67,6 +67,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card.strip[data-domain] { background: var(--panel); }
 .card.strip[data-domain] > .sectionhead:first-child { margin: -16px -16px 12px; padding: 10px 16px; background: var(--tint); }
 .card[data-domain] > .sectionhead:first-child .h2, .card[data-domain] > .sectionhead:first-child .h3, .card[data-domain] > .sectionhead:first-child .count { color: var(--label); }
+.fold__toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 6px 12px; border: 0; border-radius: var(--corner); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fold__toggle:focus-visible { outline-offset: -3px; }
+.fold__toggle:hover { background: var(--well); }
+.fold__text { min-width: 0; overflow-wrap: anywhere; }
+.fold__title { color: var(--label, var(--text)); font: var(--subhead); letter-spacing: .03em; text-transform: uppercase; }
+.fold .count { color: var(--quiet); font: var(--amount); }
+.fold__summary, .fold__arrow { color: var(--secondary); }
+.fold__summary { margin-left: 3px; }
+.fold__summary.attention { color: var(--warning); font-weight: 700; }
+.fold__body { padding: 0 12px 12px; }
+.fold__body > p:first-child { margin-top: 4px; }
+.fold__body > p:last-child { margin-bottom: 0; }
 .eyebrow { display: block; font: var(--caption); letter-spacing: var(--tracking); text-transform: uppercase; color: var(--label, var(--secondary)); }
 .hovercard { background: var(--panel); border-radius: var(--badge); box-shadow: var(--float); border: var(--boundary); }
 
@@ -498,6 +510,8 @@ html, body, #root { min-height: 100%; }
 
 /* Trader quests */
 .questfilters { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin-bottom: 20px; }
+.questfolds { margin-bottom: 12px; }
+.questfolds > .fold + .fold { border-top: var(--divider); }
 .qf { display: grid; gap: 4px; min-width: 160px; }
 .qf.narrow { min-width: 0; width: 96px; }
 .qf.grow { flex: 1 1 220px; }
@@ -519,11 +533,16 @@ html, body, #root { min-height: 100%; }
   .qf.narrow { width: auto; }
   .qf.grow, .qf.toggles { flex: 1 1 100%; }
   .task .jstep__chips { flex: 1 1 auto; justify-content: flex-start; padding-left: 44px; }
+  .quests .questfilters { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0 8px; padding: 8px 10px 0; margin-bottom: 12px; }
+  .quests .questfilters .field { width: 100%; }
+  .quests .questfilters .toggles { grid-column: 1 / -1; gap: 0 12px; }
+  .quests .pick { margin-bottom: 12px; }
+  .quests .maphead { gap: 0 8px; }
+  .quests .maphead .h1 { font-size: 26px; }
+  .questfolds .fold__title { font-size: 16px; }
 }
 .task.gated { border-style: dashed; }
 .sq.gated { border-style: dashed; }
-.levels { margin-bottom: 16px; }
-.levels .sectionhead { margin-bottom: 8px; }
 .levels__row { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; }
 .qf.ll { min-width: 0; width: 112px; }
 @media (max-width: 720px) { .qf.ll { flex: 1 1 96px; width: auto; } }
@@ -585,6 +604,7 @@ html, body, #root { min-height: 100%; }
 .keyrow .s { font-size: 13px; color: var(--quiet); }
 /* Hideout */
 .hideout .card { margin-bottom: 16px; }
+.timer-panel__list { border-bottom: var(--divider); padding: 12px 12px 0; }
 .shop { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .shop th { text-align: left; font: var(--detail); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--secondary); border-bottom: var(--boundary); padding: 4px 6px; }
 .shop td { border-bottom: var(--divider); padding: 3px 6px; vertical-align: middle; }
@@ -637,9 +657,6 @@ html, body, #root { min-height: 100%; }
 .qrow { display: block; text-decoration: none; color: var(--text); }
 .qrow:hover .t { text-decoration: underline; }
 /* Levelling plan */
-.levelplan { margin-bottom: 16px; }
-.levelplan__toggle { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 10px; }
-.levelplan__toggle:focus-visible { outline: var(--ring); outline-offset: var(--offset); }
 .lp-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 8px 24px; margin: 10px 0; }
 .lp-player .t { font-weight: 700; }
 .lp-steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
@@ -1175,12 +1192,14 @@ button.routelist__t:disabled { cursor: default; }
 .s2check { margin-bottom: 16px; }
 .s2jump { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 16px; }
 .season .s2grid h3[tabindex]:focus { outline: none; }
-.s2check .sectionhead { flex-wrap: wrap; }
 .s2checklist { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 8px 16px; }
-.s2checkrow { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border-radius: var(--corner); background: var(--well); }
-.s2checkrow.on .t { text-decoration: line-through; color: var(--complete); }
-.s2checkrow__pick input { width: 20px; height: 20px; margin: 2px 0 0; }
-.s2checkrow .t { font-weight: 600; }
+.s2checkrow { display: flex; align-items: flex-start; border-radius: var(--corner); background: var(--well); }
+.s2checkrow > .fold { flex: 1; min-width: 0; }
+.s2checkrow .fold__toggle, .s2checkrow .fold__body { padding-left: 0; }
+.s2checkrow .fold__title { color: var(--text); font: inherit; font-weight: 600; letter-spacing: normal; text-transform: none; }
+.s2checkrow.on .fold__title { text-decoration: line-through; color: var(--complete); }
+.s2checkrow__pick { display: grid; flex: none; place-items: center; width: 44px; min-height: 44px; cursor: pointer; }
+.s2checkrow__pick input { width: 20px; height: 20px; margin: 0; }
 .s2checkrow .s { font-size: 14px; color: var(--secondary); }
 .s2check__pk { margin-top: 4px; font-style: italic; }
 .s2check__mode { margin: 6px 0 0; color: var(--text); background: var(--gear-bg); border-left: 3px solid var(--gear-mid); border-radius: var(--corner); padding: 6px 8px; }
@@ -1200,6 +1219,8 @@ button.routelist__t:disabled { cursor: default; }
 
 /* Cultist Circle */
 .circle { display: grid; gap: 16px; }
+.profit > .s2caveat, .circle > .s2caveat { margin: 0; }
+.circle__warning { display: inline-flex; align-items: center; gap: 6px; color: var(--warning); --warn-mark: var(--canvas); }
 .circle__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .circle__list { list-style: none; margin: 8px 0; padding: 0; display: grid; }
 .circle__row { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto; gap: 4px 10px; align-items: center; padding: 6px 0; border-bottom: var(--divider); }

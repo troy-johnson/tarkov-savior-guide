@@ -37,7 +37,9 @@ const createDefaultProgress = (runId: string, stepId: string): StepProgressRecor
 });
 const hasContent = (row: StepProgressRecord) => row.status !== 'not_started' || row.current_note !== '' || Object.values(row.substeps ?? {}).some(Boolean);
 
-const readLocalRunId = () => window.localStorage.getItem(STORAGE_KEY) ?? DEFAULT_RUN_ID;
+const readLocalRunId = () => {
+  try { return window.localStorage.getItem(STORAGE_KEY) ?? DEFAULT_RUN_ID; } catch { return DEFAULT_RUN_ID; }
+};
 const writeLocalRunId = (runId: string) => window.localStorage.setItem(STORAGE_KEY, runId);
 
 function rowsToMap(rows: unknown, runId: string): ProgressMap {
@@ -140,7 +142,12 @@ const toSync = (r: StepProgressRecord) => ({ status: r.status, current_note: r.c
 export function useProgress() {
   const [runId, setRunId] = useState(readLocalRunId);
   // Game mode switch (per browser). Every read and write below uses this mode's records (lib/playMode.ts).
-  const [mode, setModeState] = useState<PlayMode>(() => { const m = window.localStorage.getItem(MODE_KEY); return isPlayMode(m) ? m : 'regular'; });
+  const [mode, setModeState] = useState<PlayMode>(() => {
+    try {
+      const m = window.localStorage.getItem(MODE_KEY);
+      return isPlayMode(m) ? m : 'regular';
+    } catch { return 'regular'; }
+  });
   const modeRef = useRef(mode);
   modeRef.current = mode;
   const [session, setSession] = useState<Session | null>(readSession);
@@ -411,8 +418,8 @@ export function useProgress() {
     [pid, withGameIds(modeView(recs, mode, (r, id) => ({ ...r, step_id: id })))])), [progressByPlayer, mode]);
 
   const setMode = useCallback((m: PlayMode) => {
-    window.localStorage.setItem(MODE_KEY, m);
     setModeState(m);
+    try { window.localStorage.setItem(MODE_KEY, m); } catch { /* Keep the mode for this visit. */ }
     // Let the squad see which mode each player is on.
     if (session?.me) {
       const rec = ref.current[session.me]?.[PLAY_MODE_KEY] ?? createDefaultProgress(runId, PLAY_MODE_KEY);

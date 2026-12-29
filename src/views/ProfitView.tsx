@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
 import { CraftTrend } from '../components/Trends';
+import { Fold } from '../components/Fold';
 import { Toggle, WarnIcon } from '../components/ui';
 import type { GameMode } from '../data/mapIntel';
 import { useCraftData } from '../hooks/useCraftData';
@@ -71,8 +72,13 @@ function CraftRow({ row, data, squad, best, by, mode, intel }: { row: CraftProfi
 export function ProfitView({ players, me, progressByPlayer, dataMode: mode, seasonal = false }: Props) {
   const { data, error } = useCraftData(mode);
   const [onlyNow, setOnlyNow] = useState(false);
-  const [by, setByState] = useState<ProfitSort>(() => (window.localStorage.getItem('tarkov-savior-guide-profit-sort') === 'total' ? 'total' : 'hour'));
-  const setBy = (v: ProfitSort) => { window.localStorage.setItem('tarkov-savior-guide-profit-sort', v); setByState(v); };
+  const [by, setByState] = useState<ProfitSort>(() => {
+    try { return window.localStorage.getItem('tarkov-savior-guide-profit-sort') === 'total' ? 'total' : 'hour'; } catch { return 'hour'; }
+  });
+  const setBy = (v: ProfitSort) => {
+    setByState(v);
+    try { window.localStorage.setItem('tarkov-savior-guide-profit-sort', v); } catch { /* Keep the sort for this visit. */ }
+  };
   const [openAll, setOpenAll] = useState<Record<string, boolean>>({});
 
   const squad: SquadRow[] = useMemo(() => (players.length ? players : [{ id: me, name: 'Me' }]).map((p) => {
@@ -96,13 +102,19 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode, seas
         <h1 className="h2">Hideout profit</h1>
         <span className="small muted">{seasonal ? 'PvP reference' : modeLabel} prices (switch the game mode in the header)</span>
       </div>
-      {seasonal ? <div className="s2caveat small" role="note"><WarnIcon /> <span>The Seasonal flea market starts locked and uses only euros. The profits here use PvP prices, so a craft can pay less or be impossible to sell.</span></div> : null}
-      <p className="small muted">
-        Profit = what the output sells for, minus what the inputs cost. Inputs: the cheaper of the flea 24 h average and a trader's cash price (any loyalty level).
-        Output: the better of the flea 24 h average after the flea fee, and the best trader price. Tools are kept, so they cost nothing.
-        {' '}{intel >= 3 ? 'Your Intelligence Center 3 takes 30% off the flea fee.' : 'Flea fee without the Intelligence Center 3 discount.'}
-        {' '}Not counted: fuel, the Hideout Management and Crafting skills, flea market level 15, and buy limits.
-      </p>
+      {seasonal ? <div className="s2caveat small" role="note"><WarnIcon /> <span>While the Seasonal flea market is locked, you may get less than the profit shown.</span></div> : null}
+      <div className="card" data-domain="craft">
+        <Fold title="How this works" storageKey="profit-explainer">
+          {seasonal ? <p className="small muted">The Seasonal flea market starts locked and uses only euros. The profits here use PvP prices, so a craft can pay less or be impossible to sell.</p> : null}
+          <p className="small muted">
+            Profit = what the output sells for, minus what the inputs cost. Inputs: the cheaper of the flea 24 h average and a trader's cash price (any loyalty level).
+            Output: the better of the flea 24 h average after the flea fee, and the best trader price. Tools are kept, so they cost nothing.
+            {' '}{intel >= 3 ? 'Your Intelligence Center 3 takes 30% off the flea fee.' : 'Flea fee without the Intelligence Center 3 discount.'}
+            {' '}Not counted: fuel, the Hideout Management and Crafting skills, flea market level 15, and buy limits.
+          </p>
+          <p className="small muted">Bitcoin Farm time is for 1 graphics card. Water Collector filter counts are a share of one filter.</p>
+        </Fold>
+      </div>
       <div className="profit__controls">
         <span className="bringfilter" role="radiogroup" aria-label="Sort crafts by">
           <span className="small muted">Sort by</span>
@@ -147,7 +159,6 @@ export function ProfitView({ players, me, progressByPlayer, dataMode: mode, seas
 
       <p className="small muted">
         {data.attribution} {modeLabel} prices as of {data.updated_at.replace('T', ' ')} UTC; refreshed once a day, so check the flea market before you buy.
-        {' '}Bitcoin Farm time is for 1 graphics card. Water Collector filter counts are a share of one filter.
       </p>
     </main>
   );

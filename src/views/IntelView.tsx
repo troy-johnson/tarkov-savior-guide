@@ -1,24 +1,16 @@
 import { GoonsLastSeen } from '../components/GoonsLastSeen';
 import { GameImage } from '../components/GameImage';
+import { IntelEvents } from '../components/IntelCards';
 import { useImageData } from '../hooks/useGameImages';
 import { bossPortrait } from '../lib/gameImages';
 import { RaidClocks, TraderRestocks } from '../components/RaidTimers';
-import { currentEvents, eventsBuiltAt, eventsSource, recentEvents, type GameEvent } from '../data/events';
+import { currentEvents } from '../data/events';
 import { intelBuiltAt, mapIntel, type GameMode } from '../data/mapIntel';
 import { GOONS } from '../lib/goons';
 import { bossesAcrossMaps, pct } from '../lib/intel';
 import { RAID_MAPS, mapSlug } from '../lib/maps';
 
 const modeName = (mode: GameMode) => (mode === 'pve' ? 'PvE' : 'PvP');
-
-function EventRow({ e, live }: { e: GameEvent; live: boolean }) {
-  return (
-    <div className={`eventrow${live ? ' live' : ''}`}>
-      <div className="t">{e.name}<span className="small muted"> · {live ? 'live now' : e.date}{e.maps.length ? ` · ${e.maps.join(', ')}` : ''}</span></div>
-      <div className="s">{[e.modes, ...e.changes.filter((c) => c.level === 1).slice(0, 4).map((c) => c.text)].filter(Boolean).join(' ')}</div>
-    </div>
-  );
-}
 
 // The Intel page (#/intel): every boss with its chance and locations on each map, game-wide events, and trader restocks.
 export function IntelView({ dataMode: mode }: { dataMode: GameMode }) {
@@ -56,14 +48,7 @@ export function IntelView({ dataMode: mode }: { dataMode: GameMode }) {
           <p className="small muted">Spawn chances from tarkov.dev (the data eftboss.com shows), as of {intelBuiltAt}. They change with patches and events.</p>
         </section>
         <div className="intel-col">
-          <section className="card pad strip" data-domain="intel">
-            <div className="sectionhead"><h3 className="h2">Events</h3></div>
-            {currentEvents.map((e) => <EventRow key={e.name} e={e} live />)}
-            {currentEvents.length ? null : <p className="small">No event is live now.</p>}
-            {recentEvents.length ? <div className="sectionhead sub"><h3 className="h3">Recent events</h3></div> : null}
-            {recentEvents.map((e) => <EventRow key={e.name} e={e} live={false} />)}
-            <p className="small muted">From the <a href={eventsSource} target="_blank" rel="noreferrer">wiki Events page</a> (CC BY-NC-SA), checked {eventsBuiltAt}.</p>
-          </section>
+          <IntelEvents />
           <TraderRestocks mode={mode} />
         </div>
       </div>
