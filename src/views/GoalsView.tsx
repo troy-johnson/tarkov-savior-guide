@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { GameImage } from '../components/GameImage';
 import { Chip } from '../components/ui';
 import { EndgamePlans } from '../components/EndgamePlans';
+import { loadAchievements } from '../data/achievementData';
 import {
   RARITY_ORDER, conditionState, conditionText, levelProgress, matchesAchievement, prestigeFor, rarityLabel, tickedAchievements,
   type AchievementFile, type CondState, type PlayerFacts, type PrestigeFile,
@@ -19,8 +20,8 @@ function useGoalsData() {
   const [error, setError] = useState(false);
   useEffect(() => {
     if (cache) return;
-    Promise.all([import('../data/prestige.json'), import('../data/achievements.json')])
-      .then(([p, a]) => { cache = { prestige: p.default as unknown as PrestigeFile, ach: a.default as unknown as AchievementFile }; setData(cache); })
+    Promise.all([import('../data/prestige.json'), loadAchievements()])
+      .then(([p, ach]) => { cache = { prestige: p.default as unknown as PrestigeFile, ach }; setData(cache); })
       .catch(() => setError(true));
   }, []);
   return { data, error };

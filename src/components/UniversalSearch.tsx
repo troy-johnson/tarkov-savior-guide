@@ -18,7 +18,10 @@ export function UniversalSearch({ mode }: { mode: PlayMode }) {
     return () => window.removeEventListener('keydown', shortcut);
   }, []);
   return <>
-    <button className="btn dark" aria-keyshortcuts="Control+k Meta+k" onClick={() => setOpen(true)}>Search · Ctrl+K</button>
+    <button className="btn dark searchbtn" aria-label="Search Exfil" aria-keyshortcuts="Control+k Meta+k" title="Search Exfil" onClick={() => setOpen(true)}>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6" /><path d="m15 15 5 5" /></svg>
+      <span>Search · Ctrl+K</span>
+    </button>
     {open && <Results mode={mode} close={() => setOpen(false)} />}
   </>;
 }

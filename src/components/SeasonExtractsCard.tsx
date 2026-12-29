@@ -53,7 +53,7 @@ export function SeasonRulesBanner() {
       <span>Flea locked until the fuel task is done</span>
       <span>Flea uses euros only</span>
       <span>Meds and food scarce</span>
-      <a href="#/season">Season 2 page and starter checklist</a>
+      <a href="#/season">Open Seasonal and the starter checklist</a>
     </div>
   );
 }

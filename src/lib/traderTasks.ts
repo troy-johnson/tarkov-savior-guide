@@ -132,6 +132,7 @@ export function loyaltyNeeds(t: TraderTask): Array<{ trader: string; level: numb
 
 // "[PVP ZONE]" quests (PvE mode: "[PVE ZONE]") are for the Arena zone, not a raid map.
 export const isArenaTask = (t: TraderTask) => /\[PV[PE] ZONE\]/i.test(t.name);
+export const isStandardTask = (t: TraderTask) => !isArenaTask(t) && !t.prestige;
 
 export type TaskState = {
   status: TaskStatus;

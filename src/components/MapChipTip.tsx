@@ -1,4 +1,4 @@
-import { useState, type PointerEvent } from 'react';
+import { useState, type CSSProperties, type PointerEvent } from 'react';
 import { mapIntel } from '../data/mapIntel';
 import { mapNeedsSummary, seasonNeeds } from '../lib/extractNeeds';
 
@@ -19,7 +19,7 @@ export function useMapChipTip(seasonal = false) {
   });
   const rows = tip ? needs(tip.map) : [];
   const card = tip ? (
-    <div className="hovercard chiptip" role="tooltip" style={{ left: tip.left, top: tip.top }}>
+    <div className="hovercard chiptip" role="tooltip" style={{ left: tip.left, '--tip-top': `${tip.top}px` } as CSSProperties}>
       <div className="label">Extract needs on {tip.map}</div>
       <ul>
         {rows.map((r) => <li key={r.extract}><b>{r.extract}</b>: {r.parts.slice(0, 3).join(' · ')}{r.parts.length > 3 ? ' …' : ''}</li>)}

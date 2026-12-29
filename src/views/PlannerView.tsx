@@ -239,7 +239,7 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
                   </a>
                 ))}
               </div>
-              {raid.quests.length > 8 ? <a className="btn wide" href={`#/quests/${mapSlug(map)}`}>All {raid.quests.length} on the Quests tab</a> : null}
+              {raid.quests.length > 8 ? <a className="btn wide" href={`#/quests/${mapSlug(map)}`}>View all {raid.quests.length} in Quests</a> : null}
             </section>
           ) : null}
           {docs ? <DocsCard map={map} docs={mapDocs} squad={docs} on={overlays.docs} /> : null}
@@ -298,7 +298,7 @@ export function PlannerView({ storyQuests, allSteps, history, mapSlugParam, step
               {numbers.get(selected.id) ? <span className="numb">{numbers.get(selected.id)}</span> : null}
               <span className="label">{numbers.get(selected.id) ? `Pin ${numbers.get(selected.id)} on ${map}` : selected.quest.title}</span>
               <span className="spacer" />
-              <a className="btn" href={`#/journal/${selected.quest_id}/${selected.id}`}>Open in journal</a>
+              <a className="btn" href={`#/journal/${selected.quest_id}/${selected.id}`}>Open in Story</a>
               <button type="button" className="btn icon dark-fill" onClick={() => open(null)} aria-label="Close">✕</button>
             </div>
             <StepDetail step={selected} questSteps={selectedQuest.steps} allSteps={allSteps} actions={actions} />
