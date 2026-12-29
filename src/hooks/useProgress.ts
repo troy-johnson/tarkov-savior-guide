@@ -10,7 +10,7 @@ import { HIDEOUT_KEY } from '../lib/hideout';
 import { TIMER_KEY } from '../lib/hideoutTimers';
 import { CHECKLIST_KEY, PERKS_KEY } from '../lib/season2';
 import { isExtractsRecordId } from '../lib/seasonExtracts';
-import { FLEA_KEY, FLEA_RAW_KEY, fleaMarkTime, newestFleaMark } from '../lib/fuel';
+import { FLEA_KEY, FLEA_RAW_KEY, fleaMarkTime, newestFleaMark } from '../lib/fleaMarket';
 import { DOCS_KEY } from '../lib/battlepass';
 import { ACH_KEY } from '../lib/goals';
 import { WISH_KEY } from '../lib/wishlist';

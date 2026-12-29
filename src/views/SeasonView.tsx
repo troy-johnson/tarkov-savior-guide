@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import raw from '../data/season2.json';
 import type { ConfirmOptions } from '../components/ConfirmDialog';
 import { Fold } from '../components/Fold';
-import { FleaCounter, type FleaMarket } from '../components/FleaCounter';
+import { FleaMarketCard, type FleaMarket } from '../components/FleaMarket';
 import { WarnIcon } from '../components/ui';
 import { CHECKLIST_IDS, CHECKLIST_RAW_KEY, STARTER_CHECKLIST, toggleChecked, CREATOR_BUILDS, CREATOR_VIDEOS, PERKS_RAW_KEY, TEMPLATES, balance, matchesSearch, parsePerks, togglePick, unevenText, type Modifier, type Season2File } from '../lib/season2';
 import type { Player } from '../lib/squad';
@@ -29,6 +29,7 @@ type Props = {
   onSeasonal: () => void;
   ask: (o: ConfirmOptions) => Promise<boolean>;
   flea: FleaMarket;
+  isSquad: boolean;
 };
 
 function Effect({ m }: { m: Modifier }) {
@@ -108,7 +109,7 @@ function StarterChecklist({ mine, others, seasonal, fleaOpen, setChecklist, onSe
 }
 
 // The Season 2 page (#/season): global modifiers, and a perk planner where each squad player picks personal modifiers.
-export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setChecklist, onSeasonal, ask, flea }: Props) {
+export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setChecklist, onSeasonal, ask, flea, isSquad }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const modsHead = useRef<HTMLHeadingElement>(null);
@@ -137,7 +138,7 @@ export function SeasonView({ players, me, rawProgress, setPerks, seasonal, setCh
         <h1 className="h2">Season 2: UNTAR Control</h1>
         <span className="small muted">Plan your seasonal PvP modifiers. Started 26 December 2026 (patch 1.4.0.0). Picks sync with the squad; each player sets their own.</span>
       </div>
-      {seasonal ? <FleaCounter flea={flea} /> : null}
+      {seasonal ? <FleaMarketCard flea={flea} isSquad={isSquad} /> : null}
       <div className="s2caveat small" role="note">
         <WarnIcon /> <span><b>Your points must be even:</b> the negative modifiers must pay for the positive ones exactly, so your balance must be 0. There is no cap. These are the launch values, which differ from BSG's sheet of 25 December. The character screen in game is final.</span>
       </div>

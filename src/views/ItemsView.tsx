@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ItemArt } from '../components/GameImage';
 import { Fold } from '../components/Fold';
-import { FleaSwitch, type FleaMarket } from '../components/FleaCounter';
+import { FleaSwitch, type FleaMarket } from '../components/FleaMarket';
 import { wishes, wishKey } from '../lib/wishlist';
 import { HowToGet } from '../components/HowToGet';
 import { useRoute } from '../hooks/useRoute';

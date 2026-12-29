@@ -8,10 +8,9 @@ import { TARGET_ENDING_KEY, endingLabel, parseEnding } from './lib/endings';
 import { fieldData } from './data/fieldData';
 import { questDataGamePatch, questDataVerifiedOn } from './data/tasks';
 import { useProgress } from './hooks/useProgress';
-import { useFuelCounter } from './hooks/useFuelCounter';
-import type { FleaMarket } from './components/FleaCounter';
+import type { FleaMarket } from './components/FleaMarket';
 import { readSetting } from './lib/browserStorage';
-import { fleaIsLocked, LEGACY_FLEA_KEY, newestFleaMark } from './lib/fuel';
+import { fleaIsLocked, LEGACY_FLEA_KEY, newestFleaMark } from './lib/fleaMarket';
 import { useRoute } from './hooks/useRoute';
 import type { StepStatus, StepView } from './types';
 import { JoinView } from './views/JoinView';
@@ -143,9 +142,8 @@ function App() {
   const needsPick = session && !session.me && route.view !== 'join';
   const mark = seasonal ? newestFleaMark(players, p.rawProgress) : null;
   const locked = seasonal && fleaIsLocked(mark, readSetting(LEGACY_FLEA_KEY));
-  const fuel = useFuelCounter(locked && !needsPick && (route.view === 'season' || route.view === 'items' || route.view === 'guns'));
   const flea: FleaMarket = {
-    ...fuel, locked, setLocked: p.setFleaLocked,
+    locked, setLocked: p.setFleaLocked,
     confirmedBy: mark?.player.id === me ? 'you' : mark?.player.name,
   };
   // The raid screen has its own one-line header, and shows the dialog itself (it can be in the pop-out window).
@@ -198,7 +196,7 @@ function App() {
       ) : null}
       {route.view === 'intel' && !needsPick ? <IntelView dataMode={p.mode === 'pve' ? 'pve' : 'regular'} /> : null}
       {route.view === 'season' && !needsPick ? (
-        <SeasonView players={players} me={me} rawProgress={p.rawProgress} ask={ask} flea={flea}
+        <SeasonView players={players} me={me} rawProgress={p.rawProgress} ask={ask} flea={flea} isSquad={Boolean(session)}
           setPerks={(ids) => p.updateRaw(PERKS_RAW_KEY, { current_note: JSON.stringify(ids) })}
           seasonal={p.mode === 'seasonal'} onSeasonal={() => p.setMode('seasonal')}
           setChecklist={(ids) => p.updateRaw(CHECKLIST_RAW_KEY, { current_note: JSON.stringify(ids) })} />

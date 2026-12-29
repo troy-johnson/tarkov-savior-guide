@@ -4,7 +4,7 @@ import { Choice } from '../components/Choice';
 import { Fold } from '../components/Fold';
 import { GunBench } from '../components/GunBench';
 import { WarnIcon } from '../components/ui';
-import { FleaSwitch, type FleaMarket } from '../components/FleaCounter';
+import { FleaSwitch, type FleaMarket } from '../components/FleaMarket';
 import { useTaskData } from '../data/traderTaskData';
 import { useGunData } from '../hooks/useGunData';
 import type { Route } from '../hooks/useRoute';
