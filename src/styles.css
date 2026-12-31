@@ -532,6 +532,15 @@ html, body, #root { min-height: 100%; }
 .quests__more { margin-top: 24px; }
 .quests__more .h3 { margin-bottom: 8px; }
 .quests__note { margin-top: 20px; }
+.squad-catchup__entry { margin-bottom: var(--space-2); overflow-wrap: anywhere; }
+.squad-catchup__players { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); }
+.squad-catchup .mapchip { text-align: left; }
+.squad-catchup .mapchip[aria-pressed="true"] { background: var(--selected); border-color: var(--selected); color: var(--on-solid); }
+.squad-catchup .mapchip[aria-pressed="true"] .n,
+.squad-catchup .mapchip[aria-pressed="true"] .c { color: var(--on-solid); }
+.squad-catchup .mapchip[aria-pressed="true"] .c b { color: inherit; }
+.squad-catchup .mapchip[aria-pressed="true"] .n::after { content: " ✓"; }
+.squad-catchup .quests__more .maphead .h3 { margin: 0; }
 @media (max-width: 720px) {
   .qf { flex: 1 1 140px; min-width: 0; }
   .qf.narrow { width: auto; }
