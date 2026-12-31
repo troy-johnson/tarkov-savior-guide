@@ -7,6 +7,7 @@ and Season 2 perks. The repo and site address keep the old name, `tarkov-savior-
 
 - Loads the story quest data from `src/data/quests.json`. This file is the only source of story quest data.
 - Lists every trader quest by raid map (Quests tab, `#/quests/<map>`), from `src/data/trader-tasks.json`.
+- Shows which quests each player still needs in **Squad catch-up**. Filter by map to plan the next raid.
 - Saves step status and notes in the browser's localStorage. Progress is not shared between browsers or devices.
 - Keeps a separate progress profile for each run ID that you enter in the RUN PROFILE field.
 - Ranks maps by shared objectives, then by the total number of available Story steps and active Quests.
